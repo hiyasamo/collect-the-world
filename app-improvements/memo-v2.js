@@ -329,7 +329,7 @@ function openDraw(){
   const el=document.createElement('section');el.className='mv2-dv';el.setAttribute('aria-label','그리기');
   el.innerHTML=
     '<header class="mv2-hd2"><button type="button" class="mv2-back mv2-dcx"><span aria-hidden="true">‹</span> 취소</button><b>그리기</b><div class="mv2-ha"><button type="button" class="mv2-done mv2-dok">완료</button></div></header>'+
-    '<div class="mv2-dtop"><button type="button" class="mv2-sec mv2-more">'+IC.add+'<span>종이 늘리기</span></button><span class="mv2-dhint"></span><label class="mv2-sw2">펜만<input type="checkbox" class="mv2-pen"><i></i></label></div>'+
+    '<div class="mv2-dtop"><button type="button" class="mv2-sec mv2-more" aria-label="종이 늘리기">'+IC.add+'<span>늘리기</span></button><button type="button" class="mv2-sec mv2-less" aria-label="종이 줄이기" hidden>'+SV('<path d="M5 12h14"/>')+'<span>줄이기</span></button><span class="mv2-dhint"></span><label class="mv2-sw2">펜만<input type="checkbox" class="mv2-pen"><i></i></label></div>'+
     '<div class="mv2-dcb"><canvas class="mv2-cv"></canvas></div>'+
     '<div class="mv2-dopt"><div class="mv2-inks">'+INK.map((c,i)=>'<button type="button" data-c="'+i+'" aria-label="펜 색 '+(i+1)+'" style="--ink:'+c+'"></button>').join('')+'</div><div class="mv2-wids">'+WID.map((w,i)=>'<button type="button" data-w="'+i+'" aria-label="'+['가늘게','보통','굵게'][i]+'"><i style="width:'+(4+i*5)+'px;height:'+(4+i*5)+'px"></i></button>').join('')+'</div></div>'+
     '<footer class="mv2-foot"><button type="button" class="mv2-fb mv2-tp" data-t="pen">'+IC.draw+'<span>펜</span></button><button type="button" class="mv2-fb mv2-tp" data-t="eraser">'+IC.eraser+'<span>지우개</span></button><button type="button" class="mv2-fb mv2-und">'+IC.undo+'<span>되돌리기</span></button><button type="button" class="mv2-fb mv2-ic mv2-dcl" aria-label="전체 지우기">'+IC.del+'</button></footer>';
@@ -361,6 +361,7 @@ function openDraw(){
     el.querySelector('.mv2-pen').checked=st.penOnly;
     el.querySelector('.mv2-dhint').textContent=cv.height>page()+4?(st.penOnly?'손가락으로 밀어 움직여요':'두 손가락으로 밀어 움직여요'):'';
     el.querySelector('.mv2-more').disabled=cv.height>=MAXH;
+    el.querySelector('.mv2-less').hidden=!(cv.height>page()+4);
     el.querySelector('.mv2-und').disabled=!st.ops.length;
   };
   st.ui=ui;
@@ -374,6 +375,13 @@ function openDraw(){
   el.querySelector('.mv2-und').onclick=()=>{if(!st.ops.length)return;st.ops.pop();redraw();ui()};
   el.querySelector('.mv2-dcl').onclick=()=>{if(!st.ops.length&&!st.base)return;st.ops.push({clear:1});redraw();ui()};
   const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height,e.pointerType==='pen'&&e.pressure>0?e.pressure:.5]};
+  el.querySelector('.mv2-less').onclick=async()=>{
+    const pg=page();if(cv.height<=pg+4)return;
+    const to=Math.max(pg,cv.height-pg);
+    let has=false;try{const d=st.x.getImageData(0,to,cv.width,cv.height-to).data;for(let i=3;i<d.length;i+=16){if(d[i]>8){has=true;break}}}catch(e){has=true}
+    if(has){const v=await ask('종이를 줄일까요?','줄어드는 아래쪽에 그린 그림이 지워져요. 되돌리기로 다시 살릴 수 있어요.',[{t:'그대로 두기',v:0},{t:'줄이기',v:1,cls:'mv2-red'}]);if(!v||dv!==st)return;st.ops.push({cut:to})}
+    cv.height=to;fit();redraw();ui();box.scrollTop=Math.min(box.scrollTop,box.scrollHeight-box.clientHeight);
+  };
   /* 손가락 두 개(펜만 모드에서는 한 개)로 밀면 긴 종이가 움직여요 */
   const tch=new Map();let pan=null;
   const avgY=()=>{let t=0;tch.forEach(v=>t+=v);return t/Math.max(1,tch.size)};
@@ -427,7 +435,7 @@ function redraw(){
   x.clearRect(0,0,cv.width,cv.height);
   let from=0;for(let i=st.ops.length-1;i>=0;i--)if(st.ops[i].clear){from=i+1;break}
   if(!from&&st.base)x.drawImage(st.base,0,0,DW,DW*st.base.height/st.base.width);
-  for(let i=from;i<st.ops.length;i++)strokeAll(x,st.ops[i]);
+  for(let i=from;i<st.ops.length;i++){const o=st.ops[i];if(o.cut){x.clearRect(0,o.cut,cv.width,1e6);continue}if(o.pts)strokeAll(x,o)}
 }
 function closeDraw(){if(dv){try{if(dv.ro)dv.ro.disconnect()}catch(e){}dv.el.remove();dv=null}}
 async function cancelDraw(){
