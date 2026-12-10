@@ -1,0 +1,113 @@
+/* Keep record controls reachable on small phones and when the keyboard opens. */
+.ctw-diary .ctw-save-status{margin:-6px 0 18px;color:#7b806c;font:13px/1.4 system-ui,sans-serif;min-height:19px}
+.ctw-save-status[data-ok=false],[data-ok=false].ctw-autosave-note{color:#ab3e32!important}
+#sub .ctw-diary:has(.ctw-toolbar){padding-bottom:175px!important}
+.ctw-diary .ctw-toolbar{display:none!important}
+.ctw-floating-tools{position:fixed;z-index:73;bottom:var(--ctw-keyboard,0px);left:50%;transform:translateX(-50%);width:100%;max-width:560px;box-sizing:border-box;background:#faf7f0f5;border-top:1px solid #dcd5c8;padding:7px 14px max(6px,env(safe-area-inset-bottom));color:#49473e;backdrop-filter:blur(10px)}
+.ctw-floating-tools[hidden],.ctw-floating-tools.ctw-covered{display:none!important}
+.ctw-proxy-row,.ctw-proxy-save{display:flex;align-items:center;justify-content:space-evenly;gap:7px}
+.ctw-floating-tools .ctw-proxy{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;border:0;min-width:44px;min-height:47px;padding:3px;color:#49473e;box-shadow:none;border-radius:8px}
+.ctw-proxy img,.ctw-proxy svg{width:23px!important;height:23px!important;object-fit:contain}
+.ctw-proxy .ctw-tool-label{font:14px/1.2 'Gamja Flower','MyHand',sans-serif;color:#645f53}
+.ctw-proxy-save{margin-top:5px;justify-content:stretch}
+.ctw-floating-tools .ctw-proxy-save .ctw-proxy{flex:1;flex-direction:row;gap:7px;border:1px solid #c5b49e;background:#f0e5d7;min-height:40px}
+.ctw-proxy-save .ctw-proxy:disabled{opacity:.35;background:transparent}
+.ctw-dock-status{font:11px/1.4 system-ui,sans-serif;text-align:center;margin:5px 0 0;color:#7b786e}
+
+.ctw-panel-done{position:absolute!important;right:10px!important;top:8px!important;left:auto!important;min-height:36px;min-width:65px;border-radius:9px;border:1px solid #8095a0;background:#eaf0ee;font:16px 'Gamja Flower','MyHand',sans-serif;padding:4px 12px;z-index:2}
+.ctw-diary .dpanel.dpal{padding-bottom:15px;min-height:110px}
+.ctw-calendar-popup{position:fixed!important;z-index:110!important;left:50%!important;top:calc((100dvh - var(--ctw-keyboard,0px)) / 2)!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-50%);width:calc(100vw - 32px)!important;max-width:450px;max-height:calc(100dvh - var(--ctw-keyboard,0px) - 22px);height:auto!important;overflow:auto;box-sizing:border-box;border:1.5px solid #b3c1c5;border-radius:16px;background:#fffdf7;color:#49473e;padding:19px;font:18px/1.5 'Gamja Flower','MyHand',sans-serif;box-shadow:none}
+.ctw-calendar-popup .dkh{font-size:24px;margin-bottom:10px}
+.ctw-calendar-popup textarea{width:100%;min-height:110px;resize:vertical;box-sizing:border-box;font:18px/1.6 'Gamja Flower','MyHand',sans-serif;padding:9px;background:#faf7f0;border:1px solid #ddd5c8;border-radius:8px;color:#49473e}
+.ctw-calendar-popup .ctw-autosave-note{font:13px/1.4 system-ui,sans-serif;color:#7c786d;margin:9px 0}
+.ctw-calendar-popup .dkb{display:flex;flex-wrap:wrap;gap:7px;justify-content:space-between}
+.ctw-calendar-popup button{min-height:44px;border:1px solid #d4ccbf;border-radius:9px;font:16px 'Gamja Flower','MyHand',sans-serif;padding:7px 10px;background:#faf7f0;color:#49473e;box-shadow:none}
+.ctw-calendar-popup .dkb .ok{background:#526e80;color:white;border-color:#526e80}
+.ctw-calendar-popup .dl{color:#a65346}
+.ctw-calendar-backdrop{position:fixed!important;inset:0!important;z-index:109!important;width:100vw!important;height:100dvh!important;background:#393b3655}
+.ctw-day-label time{font:12px/1.4 system-ui,sans-serif;white-space:nowrap;color:#737568}
+.ctw-challenge-actions{display:flex;gap:7px;flex-wrap:wrap;margin:-10px 0 12px}
+.ctw-action{min-height:44px;padding:7px 12px;border:1px solid #d1cabc;border-radius:10px;background:#fffdf7;color:#49473e;font:16px/1.4 'Gamja Flower','MyHand',sans-serif;box-shadow:none;cursor:pointer}
+.ctw-action:focus-visible{outline:2px dashed #698497;outline-offset:3px}
+.ctw-round-note{font-size:14px;color:#747b65;margin:5px 0 18px}
+.ctw-challenge-grid .dcb{font-size:19px}
+.ctw-dialog{position:fixed;inset:0;margin:auto;border:1.5px solid #c7c1b1;border-radius:18px;background:#faf7f0;color:#49473e;width:calc(100vw - 28px);max-width:520px;max-height:calc(100dvh - 30px);padding:0;box-sizing:border-box;font:18px/1.6 'Gamja Flower','MyHand',sans-serif;overflow:auto}
+.ctw-dialog::backdrop{background:#333b395e}
+.ctw-dialog-head{position:sticky;top:0;z-index:2;background:#faf7f0;border-bottom:1px solid #ded8cb;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px}
+.ctw-dialog h2{margin:0;font-size:25px;font-weight:400}
+.ctw-dialog-head button{min-width:52px;background:transparent}
+.ctw-dialog-body{padding:16px 18px 22px}
+.ctw-dialog-body>p:first-child{margin-top:0}
+.ctw-dialog input,.ctw-dialog select{box-sizing:border-box;width:100%;min-height:48px;margin:8px 0 12px;font:18px 'Gamja Flower','MyHand',sans-serif;background:#fffdf7;color:#49473e;border:1px solid #c8c4b6;border-radius:10px;padding:10px}
+.ctw-dialog .ctw-actions{display:flex;gap:10px;justify-content:flex-end}
+.ctw-history-card{padding:12px 0 20px;border-bottom:1px dashed #c7cab8}
+.ctw-history-card h3{font-size:21px;margin:0;font-weight:400}
+.ctw-history-card p{font-size:14px;color:#7c806f;margin:5px 0 12px}
+.ctw-history-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.ctw-history-grid span{font-size:13px;border:1px solid #d7d8c8;text-align:center;border-radius:4px;color:#8b8c7c}
+.ctw-history-grid .on{background:#dfe7cd;color:#526544;border-color:#93a17c}
+.ctw-room-utilities{display:flex;justify-content:center;gap:10px;padding:10px 12px 18px;background:#f8f5ef}
+.ctw-menu-search{display:block;width:100%;margin-top:18px;background:transparent}
+.ctw-search-count,.ctw-small{font-size:14px;color:#7c786d;margin:5px 0 12px}
+.ctw-result{display:block;width:100%;text-align:left;border:0;border-bottom:1px dashed #d5cebe;border-radius:0;padding:15px 2px;background:transparent}
+.ctw-result small{display:block;font-size:13px;color:#698497}
+.ctw-result strong{display:block;font-weight:400;font-size:21px;margin:2px 0}
+.ctw-result span{display:block;font-size:16px;color:#7c786d;overflow-wrap:anywhere}
+.ctw-undo{position:fixed;z-index:200;bottom:calc(155px + var(--ctw-keyboard,0px));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:500px;box-sizing:border-box;border:1px solid #c8c1b3;border-radius:12px;padding:10px 12px;background:#f7f1e2;display:flex;align-items:center;gap:6px;color:#49473e;font:16px 'Gamja Flower','MyHand',sans-serif}
+.ctw-undo span{flex:1}
+.ctw-undo button{padding:5px 8px;background:transparent}
+@media(max-width:360px){.ctw-challenge-actions .ctw-action{font-size:14px;padding:6px 8px}.ctw-challenge-grid .dcb{font-size:17px}.ctw-calendar-popup .dkb button{font-size:14px;padding:6px 8px}.ctw-floating-tools{padding-left:7px;padding-right:7px}}
+body{overflow-x:hidden}
+#sub>.sbody{scrollbar-width:none}
+#sub>.sbody::-webkit-scrollbar{display:none}
+.ctw-calendar-popup .dkb .ok{background:#526e80!important;color:#fff!important;border-color:#526e80!important}
+.ctw-calendar-popup textarea{font-size:18px!important;min-height:110px!important}
+.ctw-dock-status{font-size:13px}
+.ctw-day-label time{font-size:14px}
+
+/* Bottom-aligned sticker controls reserve scroll space without resizing the paper. */
+#sub>.sbody::after{content:"";display:block;height:var(--ctw-sticker-space,0px);pointer-events:none}
+.ctw-sticker-controls{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:74;pointer-events:none;container-type:inline-size}
+.ctw-sticker-controls[hidden],.ctw-panel-slot[hidden]{display:none!important}
+.ctw-sticker-controls.ctw-sticker-dragging{opacity:0;pointer-events:none}
+.ctw-sticker-controls.ctw-sticker-dragging *{pointer-events:none!important}
+.ctw-sticker-panel.dpanel{position:relative!important;inset:auto!important;transform:none!important;width:100%!important;height:auto!important;max-height:var(--ctw-sticker-max-height,300px)!important;box-sizing:border-box;border:1px solid #afbec2;border-radius:15px 15px 0 0;background:#fffdf8;box-shadow:none;padding:8px 12px 10px!important;pointer-events:auto;overflow:auto;gap:7px;font:16px/1.4 'Gamja Flower','MyHand',sans-serif;color:#49473e;container-type:inline-size}
+.ctw-sticker-panel[hidden]{display:none!important}
+.ctw-panel-header{display:flex;align-items:center;gap:8px;flex:none;min-height:40px;margin-bottom:3px}
+.ctw-panel-header>span{flex:1;font-size:16px}
+.ctw-sticker-panel .ctw-panel-done,.ctw-sticker-panel .ctw-panel-fold{position:static!important;min-height:40px;min-width:56px;width:auto!important;height:auto!important;flex:none;padding:5px 11px!important;font:16px 'Gamja Flower','MyHand',sans-serif;border:1px solid #9badb4;border-radius:8px;background:#edf2ef;color:#49473e}
+.ctw-sticker-panel .ctw-panel-done{min-width:92px;background:#dbe8e0;border-color:#7e9b89}
+.ctw-sticker-panel .ctw-panel-fold{background:transparent;border-color:#d0c9b9}
+.ctw-sticker-panel .ctw-sticker-undo{position:static!important;min-height:40px;width:auto!important;flex:none;padding:5px 10px!important;font:15px 'Gamja Flower','MyHand',sans-serif;border:1px solid #c57565;border-radius:8px;background:#fff8f5;color:#a65346}
+.ctw-sticker-panel .ctw-sticker-undo:disabled{opacity:.38}
+.ctw-sticker-panel.dtray{height:var(--ctw-sticker-max-height,300px)!important;display:flex;flex-direction:column;min-height:190px}
+.ctw-sticker-panel.dtray .tabs{display:flex;gap:7px;margin:0 0 4px;flex:none}
+.ctw-sticker-panel.dtray .tabs button{min-height:40px;font-size:16px;border:1px solid #bac5c8;border-radius:8px;padding:5px}
+.ctw-sticker-panel.dtray .tabs button.on{background:#e7edef}
+.ctw-sticker-panel.dtray .grid{min-height:0;gap:7px;overscroll-behavior:contain}
+.ctw-sticker-panel.dtray .grid button{padding:3px;min-height:44px}
+.ctw-sticker-panel.dsel{min-height:0;display:flex;flex-direction:column}
+.ctw-sticker-panel.dsel .r{display:flex;gap:8px;font-size:16px;min-height:40px}
+.ctw-sticker-panel.dsel label{font-size:16px;white-space:nowrap}
+.ctw-sticker-panel input[type=range]{position:static!important;min-width:0;flex:1;height:40px!important;margin:0;padding:0;width:100%;accent-color:#c57565}
+.ctw-sticker-panel.dsel .r:first-of-type{display:grid;grid-template-columns:30px minmax(0,1fr) 30px minmax(0,1fr)}
+.ctw-sticker-panel.dsel .r:has(button.dl){justify-content:flex-end;min-height:36px}
+.ctw-sticker-panel.dsel button.dl{font:15px 'Gamja Flower','MyHand',sans-serif;min-height:36px;border:1px solid #c57565;border-radius:8px;padding:4px 13px;color:#a65346}
+.ctw-sticker-help{display:block;font-size:13px;line-height:1.15;color:#847d70;font-weight:400}
+.ctw-sticker-guide{margin:2px 0 6px;text-align:center;color:#746e63;font:14px/1.25 'Gamja Flower','MyHand',sans-serif}
+.ctw-size-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+.ctw-sticker-panel .ctw-size-steps button{min-height:38px!important;margin:0!important;border:1px solid #9badb4!important;border-radius:8px!important;background:#f4f7f4!important;color:#49473e!important;font:15px 'Gamja Flower','MyHand',sans-serif!important}
+.ctw-sticker-notice{position:fixed;left:50%;bottom:calc(var(--ctw-keyboard,0px) + 92px);transform:translateX(-50%);z-index:90;max-width:calc(100vw - 32px);padding:8px 14px;border:1px solid #9badb4;border-radius:999px;background:#fffdf8;color:#49473e;box-shadow:0 4px 14px rgba(55,48,40,.13);font:15px 'Gamja Flower','MyHand',sans-serif;white-space:nowrap}
+.ctw-sticker-notice[hidden]{display:none!important}
+.ctw-diary .dol{overflow-anchor:none;contain:layout style}
+.ctw-diary .dol .dob{touch-action:none;user-select:none;-webkit-user-select:none}
+.ctw-diary .dol .dob.sel{z-index:3;filter:drop-shadow(0 2px 2px rgba(65,55,45,.18))}
+.ctw-diary .dol .dob.sel::after{content:"선택";position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%) rotate(calc(-1 * var(--ctw-sticker-angle,0deg)));padding:2px 7px;border:1px solid #c57565;border-radius:999px;background:#fffdf8;color:#a65346;font:13px/1.2 'Gamja Flower','MyHand',sans-serif;white-space:nowrap;pointer-events:none}
+#dtw,#dtw .dtx{overflow-anchor:none}
+@media(max-width:380px){.ctw-sticker-panel .ctw-panel-fold{display:none}.ctw-sticker-panel .ctw-panel-done{min-width:82px;padding-inline:8px!important}.ctw-sticker-panel .ctw-sticker-undo{padding-inline:7px!important}}
+.ctw-sticker-panel.dpal{display:flex;flex-wrap:wrap;min-height:115px;padding-bottom:14px!important;gap:10px}
+.ctw-sticker-panel.dpal .ctw-panel-header{flex-basis:100%}
+.ctw-sticker-panel.dpal>button{width:32px;height:32px;min-width:32px;min-height:32px;border-width:1px}
+/* Calendar finish stays in the toolbar; editing must not change sticker coordinates. */
+.ctw-diary .kdone{display:none!important}
+.ctw-sticker-panel.dsel .r:has(input[type=range]){display:grid;grid-template-columns:30px minmax(0,1fr) 30px minmax(0,1fr);align-items:center}

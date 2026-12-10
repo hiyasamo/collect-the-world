@@ -1,0 +1,25 @@
+/* Original line drawings; generous touch targets and text alongside every mood. */
+.ctw-diary .ctw-quick-record{position:relative!important;left:auto!important;top:auto!important;margin:0 0 25px;padding:17px 13px 12px;border:1px solid #ddd7c7;border-radius:14px 10px 17px 11px;background:#fffdf7;color:#49473e}
+.ctw-quick-title>span{font:10px/1.5 system-ui,sans-serif;letter-spacing:.12em;color:#a16755}
+.ctw-quick-title>p{font-size:22px;line-height:1.4;margin:3px 0 16px}
+.ctw-mood-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.ctw-diary .ctw-mood-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;min-width:0;border:1.5px solid transparent;border-radius:12px 9px 13px 10px;background:transparent;color:var(--mood-ink);padding:6px 1px;font:16px/1.3 var(--ctw-hand);cursor:pointer;box-shadow:none}
+.ctw-mood-choice svg{width:37px;height:37px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ctw-mood-choice .ctw-face-paper{fill:var(--mood-paper)}
+.ctw-diary .ctw-mood-choice[aria-pressed=true]{border-color:var(--mood-ink);background:var(--mood-paper)}
+.ctw-mood-choice[aria-pressed=true]>span::after{content:' ✓';font-size:12px}
+.ctw-quick-help{font-size:14px;line-height:1.5;color:#7c786d;margin:12px 0 18px}
+.ctw-activity-label{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 10px;font-size:17px}
+.ctw-activity-label span{font-size:14px;color:#7c786d}
+.ctw-activity-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ctw-diary .ctw-activity-choice{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:0;padding:7px 5px;border:1px solid #d5d7c9;border-radius:9px 12px 10px 8px;background:transparent;color:#636957;font:16px/1.3 var(--ctw-hand);box-shadow:none;cursor:pointer}
+.ctw-activity-choice svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ctw-diary .ctw-activity-choice[aria-pressed=true]{background:#e9eedf;border-color:#78866b;color:#4e633e}
+.ctw-activity-choice[aria-pressed=true]>span::after{content:' ✓';font-size:12px}
+.ctw-quick-state{font-size:14px;line-height:1.5;color:#7c786d;margin:12px 0 0;min-height:21px}
+.ctw-diary .ctw-mood-choice:disabled,.ctw-diary .ctw-activity-choice:disabled{cursor:default;opacity:.8}
+@media(max-width:360px){.ctw-diary .ctw-quick-record{padding:15px 10px 12px}.ctw-mood-choices{gap:2px}.ctw-mood-choice svg{width:32px;height:32px}.ctw-diary .ctw-mood-choice{font-size:15px}.ctw-activity-label{flex-wrap:wrap}.ctw-quick-title>p{font-size:21px}}
+/* Selection ticks do not widen Korean labels on compact screens. */
+.ctw-diary .ctw-mood-choice,.ctw-diary .ctw-activity-choice{position:relative}
+.ctw-mood-choice[aria-pressed=true]>span::after,.ctw-activity-choice[aria-pressed=true]>span::after{content:none}
+.ctw-mood-choice[aria-pressed=true]::after,.ctw-activity-choice[aria-pressed=true]::after{content:'✓';position:absolute;right:4px;top:3px;font:11px/1 system-ui,sans-serif;color:currentColor}

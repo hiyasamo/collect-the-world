@@ -1,0 +1,59 @@
+/* TODAY·Weekly 쓰기/꾸미기 모드, Calendar 꾸미기 정리 */
+:root{--wm-bar:60px}
+/* 기존 아래 두 줄 버튼, 화면 안 저장 문구, 큰 제목, 요일 줄은 숨겨요 */
+body.wm-on .ctw-floating-tools{display:none!important}
+.wm .ctw-save-status,.wm .ctw-heading,#dtw.wm .ctw-weekday-strip,.wm .ctw-nav-brand,.wm .ctw-home{display:none!important}
+#sub .wm.ctw-diary:has(.ctw-toolbar){padding-bottom:calc(var(--wm-bar) + 40px)!important}
+/* 위쪽 줄은 스크롤해도 붙어 있게 */
+.wm .ctw-nav{position:sticky!important;top:0;z-index:30;background:var(--ctw-paper,#faf7f0);margin:0 -22px 14px!important;padding:0 16px!important;min-height:56px;gap:10px}
+.wm-mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.wm-title{font:400 19px/1.25 var(--ctw-hand,"Gamja Flower",sans-serif);color:#49473e}
+.wm-status{height:15px;font:12px/15px system-ui,sans-serif;color:#8a857a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wm .wm-done{flex:none;min-height:38px;min-width:64px;padding:4px 14px!important;border:0;border-radius:10px;background:#526e80;color:#fff!important;font:17px var(--ctw-hand,"Gamja Flower",sans-serif)}
+.wm .wm-done.wm-done-pub{background:#fff8f2;color:#a65346!important;border:1.5px solid #d9a497}
+/* 기분·활동 한 줄 */
+.wm-chip{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:0;background:transparent;padding:2px 0!important;text-align:left;font:17px var(--ctw-hand,"Gamja Flower",sans-serif)}
+.wm-chip-face svg{width:28px;height:28px;fill:none;stroke:#b76f5e;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block}
+.wm-chip-face svg .ctw-face-paper{fill:#f8e9df}
+.wm-chip-face:empty{display:none}
+.wm-chip-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#49473e}
+.wm-chip-more{flex:none;font-size:15px;color:#8a857a}
+#dtw.wm .ctw-quick-record{padding:6px 12px!important;margin-bottom:16px!important}
+#dtw.wm .ctw-quick-record:not(.wm-open)>*:not(.wm-chip){display:none!important}
+#dtw.wm .ctw-quick-record.wm-open .wm-chip{border-bottom:1px dashed #ddd7c7;margin-bottom:10px}
+/* 스티커 층은 글 종이 기준 */
+#dtw.wm .dol{inset:auto!important;top:var(--wm-ol-top,0px)!important;left:0!important;right:0!important;bottom:0!important;height:auto!important}
+#dww.wm .dol{inset:auto!important;top:var(--wm-ol-top,0px)!important;left:0!important;right:0!important;bottom:auto!important;height:var(--wm-ol-h,100%)!important}
+#dkw.wm-cal .dol{inset:auto!important;left:var(--wm-kol-left,0px)!important;top:var(--wm-kol-top,0px)!important;width:var(--wm-kol-w,100%)!important;height:var(--wm-kol-h,100%)!important;right:auto!important;bottom:auto!important}
+/* 쓰기 모드: 스티커는 눌리지 않고, 쓰는 동안엔 흐리게 */
+body.wm-write .wm .dol .dob{pointer-events:none!important}
+body.wm-typing .wm .dol{opacity:.35;transition:opacity .2s}
+body.wm-write .ctw-sticker-controls{display:none!important}
+/* 꾸미기 모드 */
+body.wm-deco .wm .dol .dob{pointer-events:auto!important}
+body.wm-deco .wm [contenteditable],body.wm-deco .wm input{-webkit-user-select:none;user-select:none;caret-color:transparent}
+body.wm-deco .ctw-sticker-controls{bottom:calc(var(--wm-kb,0px) + var(--wm-bar) + env(safe-area-inset-bottom,0px))!important}
+body.wm-deco .ctw-panel-done,body.wm-kedit .ctw-panel-done,body.wm-deco .ctw-sticker-guide,body.wm-deco .ctw-sticker-help,body.wm-kedit .ctw-sticker-guide,body.wm-kedit .ctw-sticker-help{display:none!important}
+body.wm-deco .ctw-sticker-panel.dsel,body.wm-kedit .ctw-sticker-panel.dsel{padding-top:4px!important}
+body.wm-deco .ctw-sticker-panel.dsel .ctw-panel-header,body.wm-kedit .ctw-sticker-panel.dsel .ctw-panel-header{min-height:36px;margin-bottom:0}
+body.wm-deco .ctw-sticker-panel.dtray,body.wm-kedit .ctw-sticker-panel.dtray{height:min(var(--ctw-sticker-max-height,300px),250px)!important;min-height:170px}
+/* Calendar 꾸미기 중: 보기 탭·한 달 요약·저장 문구는 잠깐 숨겨요 */
+body.wm-kedit .ctw-calendar-tabs,body.wm-kedit .ctw-recap-open,body.wm-kedit .ctw-dock-status{display:none!important}
+/* 아래 버튼 한 줄 */
+.wm-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--wm-kb,0px);z-index:80;width:100%;max-width:560px;box-sizing:border-box;background:#f6f1e7;border-top:1px solid #ddd5c6;padding:4px 10px calc(4px + env(safe-area-inset-bottom,0px));font-family:"Gamja Flower","MyHand",sans-serif}
+.wm-bar[hidden],.wm-row[hidden],.wm-b[hidden]{display:none!important}
+.wm-row{display:flex;align-items:center;justify-content:space-around;gap:6px;min-height:calc(var(--wm-bar) - 8px)}
+.wm-b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:0;background:transparent;border-radius:10px;color:#4a463d;font:15px/1.2 "Gamja Flower","MyHand",sans-serif;padding:2px;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wm-b:active{background:#ebe3d4}
+.wm-ic svg{width:24px;height:24px;fill:none;stroke:#5f7486;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.wm-b.wm-primary{flex:1.3;flex-direction:row;gap:6px;background:#526e80;color:#fff;font-size:17px;min-height:44px}
+.wm-b.wm-primary .wm-ic svg{stroke:#fff}
+@media(max-width:360px){.wm-b{font-size:14px}.wm-title{font-size:17px}}
+/* 날짜 이동·날씨·기분·한 줄 메모는 스티커보다 위에 */
+#dtw.wm .ctw-date-nav,#dtw.wm .ctw-date-details,#dtw.wm .ctw-weather,#dtw.wm .ctw-quick-record,#dtw.wm .ctw-one-line,#dww.wm .ctw-date-nav,#dkw .ctw-date-nav{position:relative!important;z-index:5}
+/* 뒤로가기 줄 */
+.cx-back{display:flex;align-items:center;margin:-4px 0 6px;width:100%;flex:none;align-self:stretch}
+.cx-back button{white-space:nowrap;flex:none;display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 10px 4px 2px;border:0;background:transparent;color:#6b7f8e;font:17px "Gamja Flower","MyHand",sans-serif;cursor:pointer}
+.cx-back button span{font-size:26px;line-height:1}
+#bbar #btidy{background:transparent;border-style:dashed}
+#svMem>.cx-back{position:absolute;left:10px;top:10px;z-index:6;width:auto;margin:0}
