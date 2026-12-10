@@ -95,7 +95,7 @@ body{overflow-x:hidden}
 .ctw-sticker-panel.dsel button.dl{font:15px 'Gamja Flower','MyHand',sans-serif;min-height:36px;border:1px solid #c57565;border-radius:8px;padding:4px 13px;color:#a65346}
 .ctw-sticker-help{display:block;font-size:13px;line-height:1.15;color:#847d70;font-weight:400}
 .ctw-sticker-guide{margin:2px 0 6px;text-align:center;color:#746e63;font:14px/1.25 'Gamja Flower','MyHand',sans-serif}
-.ctw-size-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+.ctw-size-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:5px}.ctw-size-steps button[hidden]{display:none!important}
 .ctw-sticker-panel .ctw-size-steps button{min-height:38px!important;margin:0!important;border:1px solid #9badb4!important;border-radius:8px!important;background:#f4f7f4!important;color:#49473e!important;font:15px 'Gamja Flower','MyHand',sans-serif!important}
 .ctw-sticker-notice{position:fixed;left:50%;bottom:calc(var(--ctw-keyboard,0px) + 92px);transform:translateX(-50%);z-index:90;max-width:calc(100vw - 32px);padding:8px 14px;border:1px solid #9badb4;border-radius:999px;background:#fffdf8;color:#49473e;box-shadow:0 4px 14px rgba(55,48,40,.13);font:15px 'Gamja Flower','MyHand',sans-serif;white-space:nowrap}
 .ctw-sticker-notice[hidden]{display:none!important}
