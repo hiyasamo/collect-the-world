@@ -1,0 +1,63 @@
+/* 냥고고 새 디자인 (동생 시안) */
+#svG:not([hidden]){--nb:#526e80;--ni:#49473e;--np:#faf7f0;--nl:#ded5c5;--ns:#e6edf1;--nm:#7c786d;
+  background:var(--np)!important;color:var(--ni);display:flex;flex-direction:column;align-items:stretch;
+  padding:calc(env(safe-area-inset-top,0px) + 6px) 16px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;overflow-y:auto}
+#svG,#svG *{font-family:"Gamja Flower","MyHand",sans-serif;box-sizing:border-box}
+#svG button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#svG svg{pointer-events:none}
+#svG #ngB{pointer-events:auto}
+#svG .ng-hd{flex:none;margin-bottom:8px}
+#svG .ng-ib{padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--nb);display:inline-flex;align-items:center;justify-content:center}
+#svG .ng-ib svg{width:26px;height:26px}
+#svG .ng-ib:active{background:var(--ns)}
+#svG .ng-info{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 8px;font-size:17px}
+#svG .ng-info span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#svG .ng-info img{width:30px;height:30px}
+#svG .ng-info b{font-weight:400}
+#svG .ng-bw{flex:none;display:flex;justify-content:center}
+#svG #ngB{display:block;width:min(100%,calc(100dvh - 318px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),560px);height:auto;aspect-ratio:1;touch-action:manipulation;cursor:pointer}
+@keyframes ngbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#svG .ng-bob{animation:ngbob .5s ease-in-out infinite}
+#svG .ng-st{flex:none;text-align:center;margin:10px 0 8px;min-height:62px}
+#svG .ng-turn{display:inline-block;min-width:92px;padding:4px 16px;border-radius:999px;background:var(--ns);color:var(--nb);font-size:18px}
+#svG .ng-turn.op{background:#ece8df;color:var(--nm)}
+#svG #ngH{margin:6px 0 0;font-size:17px;min-height:1.3em;color:var(--ni)}
+#svG #ngH.bad{color:#a14941}
+#svG .ng-modes{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#svG .ng-modes button{min-height:48px;padding:0 4px;border:1.5px solid var(--nl);border-radius:12px;background:#fdfbf6;color:var(--nb);font-size:18px;box-shadow:none;white-space:nowrap}
+#svG .ng-modes button.on{background:var(--nb);border-color:var(--nb);color:#fff}
+#svG .ng-modes button:disabled{opacity:.45}
+#svG .ng-foot{flex:none;display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--nl)}
+#svG .ng-streak,#svG .ng-new{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;box-shadow:none;color:var(--nb);font-size:18px}
+#svG .ng-streak span{display:inline-flex;gap:2px}
+#svG .ng-streak svg,#svG .ng-pw svg{width:22px;height:22px}
+#svG .ng-streak b{font-weight:400}
+#svG .ng-new svg{width:22px;height:22px}
+/* 겹쳐 뜨는 화면 */
+#svG .ng-ov{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(60,56,48,.34)}
+#svG .ng-ov[hidden]{display:none}
+#svG .ng-ov.page{align-items:stretch;justify-content:center;padding:0;background:var(--np);overflow-y:auto}
+#svG .ng-card{width:100%;max-width:360px;padding:14px 18px 20px;border-radius:18px;background:#fdfbf6;text-align:center;box-shadow:0 10px 30px rgba(40,36,30,.2)}
+#svG .ng-card.sm{padding-top:22px}
+#svG .ng-art{display:block;width:100%;height:auto;margin:0 auto 2px}
+#svG .ng-ov h3{margin:4px 0 6px;font-weight:400;font-size:26px}
+#svG .ng-ov p{margin:0 0 12px;font-size:17px;line-height:1.45;color:var(--ni)}
+#svG .ng-ov p.sub{color:var(--nm);margin-bottom:14px}
+#svG .ng-pw{display:flex;align-items:center;justify-content:center;gap:3px;margin:4px 0 14px;color:var(--nb)}
+#svG .ng-pw b{font-weight:400;font-size:18px;margin-left:6px}
+#svG .ng-ov button{min-height:46px;padding:0 20px;border:1.5px solid var(--nl);border-radius:12px;background:#fdfbf6;color:var(--nb);font-size:18px;box-shadow:none}
+#svG .ng-ov button.pri{background:var(--nb);border-color:var(--nb);color:#fff}
+#svG .ng-ov button:disabled{opacity:.4}
+#svG .ng-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px}
+#svG .ng-row.nav{margin:2px 0 10px;font-size:16px;color:var(--nm)}
+#svG .ng-row.nav button{min-height:38px;padding:0 12px;font-size:16px}
+#svG .ng-pg{width:100%;max-width:520px;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center}
+#svG .ng-ph{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;margin-bottom:16px;border-bottom:1px solid var(--nl)}
+#svG .ng-ph b{grid-column:2;font-weight:400;font-size:24px}
+#svG .ng-ph .ng-x{grid-column:3;justify-self:end;min-height:40px;padding:0 6px;border:0;background:none;font-size:18px}
+#svG .ng-mini{display:block;width:min(74%,300px);height:auto;margin:10px auto 14px}
+#svG .ng-dots{display:flex;justify-content:center;gap:7px;margin:4px 0 14px}
+#svG .ng-dots i{width:8px;height:8px;border-radius:50%;background:var(--nl)}
+#svG .ng-dots i.on{background:var(--nb)}
+#svG .ng-tki{display:block;width:100%;max-width:440px;aspect-ratio:1080/660;margin:0 auto 12px;border-radius:14px;background:#f3efe6}
+@media (max-width:350px){#svG:not([hidden]){padding-left:12px;padding-right:12px}#svG .ng-info{font-size:15px}#svG .ng-info img{width:26px;height:26px}#svG .ng-modes button{font-size:16px}}
