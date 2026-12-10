@@ -1,0 +1,84 @@
+.record-header {
+  display: grid;
+  grid-template-columns: minmax(88px, 1fr) minmax(0, auto) minmax(88px, 1fr);
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  margin: 0 0 12px;
+  border-bottom: 1px solid #ddd5c6;
+  color: #49473e;
+}
+.record-header .record-title,
+.record-header .record-title b,
+.record-header .record-title .nvt {
+  grid-column: 2;
+  min-width: 0;
+  color: inherit;
+  text-align: center;
+  font: 400 24px/1.15 "Gamja Flower", "MyHand", sans-serif;
+}
+.record-header .record-title .nvt {
+  width: 100%;
+  box-sizing: border-box;
+}
+#sub .record-header .record-back {
+  grid-column: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 6px 0 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #526e80;
+  white-space: nowrap;
+  font: 400 18px/1 "Gamja Flower", "MyHand", sans-serif;
+  cursor: pointer;
+}
+.record-back span {
+  font-size: 27px;
+}
+.record-header .record-actions,
+.record-header > #madd,
+.record-header > .lkadd {
+  grid-column: 3;
+  justify-self: end;
+}
+.record-header .record-actions {
+  display: flex;
+  align-items: center;
+}
+.record-header .record-actions > button,
+#svMem .record-header > #madd,
+.record-header > .lkadd {
+  position: static !important;
+  transform: none !important;
+  box-sizing: border-box;
+  width: 44px !important;
+  height: 44px !important;
+}
+.record-header .record-actions > button svg,
+#svMem .record-header > #madd svg,
+.record-header > .lkadd svg {
+  width: 28px;
+  height: 28px;
+}
+#svMem #mhd.record-header {
+  display: grid;
+  justify-content: normal;
+  margin: -4px calc(16px - min(5vw, 28px)) 12px;
+}
+#svMem #mhd.record-header b {
+  color: inherit;
+  font: 400 24px/1.15 "Gamja Flower", "MyHand", sans-serif;
+}
+#svNV .record-header {
+  display: grid;
+  margin-top: 0;
+  gap: 0;
+}
+.record-filters {
+  justify-content: flex-end;
+}

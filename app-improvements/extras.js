@@ -3,9 +3,10 @@
 'use strict';
 const $=id=>document.getElementById(id);
 
-/* 1) Movie·Book·Memo·Work·Links 화면 위에 뒤로가기 */
-for(const id of ['svMV','svBK','svMem','svWK','svLK']){const sw=$(id);if(!sw||sw.querySelector('.cx-back'))continue;
-  const row=document.createElement('div');row.className='cx-back';const b=document.createElement('button');b.type='button';b.innerHTML='<span aria-hidden="true">‹</span> 뒤로';b.setAttribute('aria-label','뒤로 가기');b.onclick=()=>closeSub();row.appendChild(b);sw.prepend(row)}
+/* 1) 기록 화면의 공통 뒤로가기 */
+document.addEventListener('click',event=>{
+  if(event.target.closest('button[data-record-back]'))closeSub();
+});
 
 /* 2) 백업 창: 음악 빼고 가볍게 저장 + 3) 안 쓰는 일기 사진 정리 */
 function openStore(){return new Promise((ok,no)=>{const r=indexedDB.open('geulbodeum');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
