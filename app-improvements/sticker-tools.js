@@ -74,7 +74,14 @@ function mount(){
    const help=document.createElement('p');help.className='ctw-sticker-guide';help.textContent='분홍 테두리가 선택된 스티커예요 · 끌어서 이동하세요';head.after(help);
    const range=panel.querySelector('input[type=range]');if(range&&!panel.querySelector('.ctw-size-steps')){
     const row=document.createElement('div');row.className='ctw-size-steps';
-    for(const [text,delta]of [['− 작게',-2],['크게 +',2]]){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=()=>{begin(b,'크기');range.value=clamp(+range.value+delta,+range.min,+range.max);range.dispatchEvent(new Event('input',{bubbles:true}));range.dispatchEvent(new Event('change',{bubbles:true}));commit()};row.append(b)}
+    const setSize=(b,value)=>{begin(b,'크기');range.value=clamp(value,+range.min,+range.max);range.dispatchEvent(new Event('input',{bubbles:true}));range.dispatchEvent(new Event('change',{bubbles:true}));commit()};
+    // 작게·크게는 지금 크기의 약 1.2배씩, 중간은 글자 크기 기준(TODAY)
+    const step=(v,dir)=>{const n=dir>0?v*1.2:v/1.2;return Math.round((Math.abs(n-v)<.5?v+dir*.5:n)*2)/2};
+    const mk2=(text,cls,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;if(cls)b.className=cls;b.onclick=()=>fn(b);row.append(b);return b};
+    mk2('− 작게','',b=>setSize(b,step(+range.value,-1)));
+    const mid=mk2('중간','ctw-size-mid',b=>{const x=selectedInfo(range);if(!x||x.s.type!=='today'||typeof window.ctwStickerMid!=='function')return;setSize(b,x.item.t==='s'?window.ctwStickerMid(x.item.k):42)});
+    mid.hidden=!panel.closest('[data-sheet="dtw"]')&&!panel.closest('#dtw');
+    mk2('크게 +','',b=>setSize(b,step(+range.value,1)));
     panel.append(row);
    }
   }

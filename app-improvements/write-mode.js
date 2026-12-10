@@ -19,7 +19,8 @@ const I={photo:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15
 const lab=(icon,text)=>'<span class="wm-ic">'+icon+'</span><span>'+text+'</span>';
 const blurAll=()=>{document.activeElement?.blur?.()};
 
-/* 키보드 높이: 크게 바뀔 때만 반영해 화면이 들썩이지 않게 */
+/* 키보드 높이: 크게 바뀔 때만 반영해 화면이 들썩이지 않게
+   (안드로이드는 viewport의 interactive-widget=resizes-content 덕분에 화면 자체가 키보드 위로 줄어서 보통 0이에요) */
 let kb=0;const kbHooks=[];
 function readKb(){const v=window.visualViewport;const k=v?Math.max(0,Math.round(innerHeight-v.height-v.offsetTop)):0;if(Math.abs(k-kb)>40||(k===0&&kb!==0)){kb=k;document.documentElement.style.setProperty('--wm-kb',kb+'px');kbHooks.forEach(f=>f())}}
 window.visualViewport?.addEventListener('resize',readKb);window.visualViewport?.addEventListener('scroll',readKb);window.addEventListener('resize',readKb);readKb();
@@ -119,16 +120,27 @@ function setup(cfg){
   /* 쓰는 줄이 늘 보이게 */
   function limits(){const b=bar.hidden?innerHeight:bar.getBoundingClientRect().top;const n=nav?nav.getBoundingClientRect().bottom:0;return{top:Math.max(0,n)+8,bottom:b-14}}
   S.limits=limits;
-  function caretRect(){const s=getSelection();if(!s||!s.rangeCount)return null;const r=s.getRangeAt(0);let rc=r.getClientRects()[0]||r.getBoundingClientRect();
-    if(!rc||(!rc.height&&!rc.width)){let n=r.startContainer;if(n.nodeType===3)n=n.parentElement;if(n&&n.childNodes&&n.childNodes[r.startOffset]&&n.childNodes[r.startOffset].nodeType===1)n=n.childNodes[r.startOffset];rc=n&&n.getBoundingClientRect?n.getBoundingClientRect():null}
-    return rc&&(rc.height||rc.width)?rc:null}
-  let fr=0;
-  function keepCaret(){cancelAnimationFrame(fr);fr=requestAnimationFrame(()=>{if(!active()||S.mode==='deco'||!focusedEditor()||!body)return;const el=document.activeElement;
-    const rc=(el.tagName==='INPUT'||el.tagName==='TEXTAREA')?el.getBoundingClientRect():caretRect();if(!rc)return;const L=limits();
-    if(rc.bottom>L.bottom)body.scrollTop+=Math.ceil(rc.bottom-L.bottom+6);else if(rc.top<L.top)body.scrollTop-=Math.ceil(L.top-rc.top+6)})}
+  /* 커서 위치: 빈 줄·줄 바뀜 자리에서는 브라우저가 커서 자리를 못 줄 때가 있어
+     문단 전체 크기를 커서로 잘못 읽으면 화면이 확 내려갔다 돌아와요. 한 글자 범위로 다시 재고, 그래도 이상하면 움직이지 않아요. */
+  const lineH=el=>parseFloat(getComputedStyle(el).lineHeight)||30;
+  function caretRect(lh){const s=getSelection();if(!s||!s.rangeCount)return null;const r=s.getRangeAt(0);
+    const ok=rc=>rc&&(rc.height||rc.width)&&rc.height<=lh*1.6;
+    let rc=r.getClientRects()[0];if(ok(rc))return rc;
+    if(r.collapsed){const n=r.startContainer,o=r.startOffset;
+      if(n.nodeType===3&&n.length){const x=document.createRange();if(o>0){x.setStart(n,o-1);x.setEnd(n,o);const a=x.getClientRects();rc=a[a.length-1]}else{x.setStart(n,0);x.setEnd(n,1);rc=x.getClientRects()[0]}if(ok(rc))return rc}
+      else if(n.nodeType===1){const c=n.childNodes[o]||n.childNodes[o-1];if(c&&c.nodeType===1){rc=c.getBoundingClientRect();if(ok(rc))return rc}}}
+    rc=r.getBoundingClientRect();return ok(rc)?rc:null}
+  let fr=0,composing=false;
+  function keepCaret(){cancelAnimationFrame(fr);fr=requestAnimationFrame(()=>{if(!active()||S.mode==='deco'||!focusedEditor()||!body)return;const el=document.activeElement;const lh=lineH(el);
+    const rc=(el.tagName==='INPUT'||el.tagName==='TEXTAREA')?el.getBoundingClientRect():caretRect(lh);if(!rc)return;const L=limits();
+    // 아래로 갈 때는 한 줄 여유를 더 두고 한 번에 움직여서, 글자마다 화면이 들썩이지 않게
+    if(rc.bottom>L.bottom)body.scrollTop+=Math.ceil(rc.bottom-L.bottom+lh);else if(rc.top<L.top)body.scrollTop-=Math.ceil(L.top-rc.top+6)})}
   kbHooks.push(keepCaret);
-  tw.addEventListener('input',keepCaret);tw.addEventListener('keyup',keepCaret);
-  document.addEventListener('selectionchange',()=>{if(focusedEditor())keepCaret()});
+  tw.addEventListener('compositionstart',()=>{composing=true});
+  tw.addEventListener('compositionend',()=>{composing=false;keepCaret()});
+  tw.addEventListener('input',keepCaret);
+  // 한글 조합 중에는 커서 이동 신호가 아주 잦아서, 조합 중엔 글자가 들어올 때(input)만 따라가요
+  document.addEventListener('selectionchange',()=>{if(!composing&&focusedEditor())keepCaret()});
   tw.addEventListener('focusin',()=>{sync();setTimeout(keepCaret,120);setTimeout(keepCaret,450)});
   tw.addEventListener('focusout',()=>setTimeout(()=>{if(active())sync()},0));
   function showEnd(){const tx=editors()[0];if(!active()||!body||!tx||!(tx.textContent||'').trim())return;const r=document.createRange();r.selectNodeContents(tx);r.collapse(false);let rc=r.getClientRects()[0];if(!rc)rc=(tx.lastElementChild||tx).getBoundingClientRect();
