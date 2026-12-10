@@ -1,0 +1,43 @@
+/* 게임기 선택 화면 + 빗길 우편배달 */
+#svGS:not([hidden]),#svRP:not([hidden]){--nb:#526e80;--ni:#49473e;--np:#faf7f0;--nl:#ded5c5;--ns:#e6edf1;--nm:#7c786d;
+  position:fixed;inset:0;z-index:41;background:var(--np);color:var(--ni);display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 6px) 16px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;overflow-y:auto}
+#svGS,#svGS *,#svRP,#svRP *{font-family:"Gamja Flower","MyHand",sans-serif;box-sizing:border-box}
+#svGS button,#svRP button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#svGS .rp-hd,#svRP .rp-hd{flex:none;margin-bottom:10px}
+/* 선택 */
+#svGS .gs-list{display:flex;flex-direction:column;gap:14px;width:100%;max-width:460px;margin:4px auto 0}
+#svGS .gs-card{position:relative;display:block;width:100%;padding:0;border:1.5px solid var(--nl);border-radius:16px;background:#fdfbf6;box-shadow:none;overflow:hidden;text-align:left;color:var(--ni)}
+#svGS .gs-card:active{border-color:var(--nb)}
+#svGS .gs-card img{display:block;width:100%;height:auto;aspect-ratio:360/164;object-fit:cover}
+#svGS .gs-tx{display:flex;flex-direction:column;gap:3px;padding:10px 44px 12px 16px}
+#svGS .gs-tx b{font-weight:400;font-size:23px}
+#svGS .gs-tx small{font-size:15px;color:var(--nm)}
+#svGS .gs-card i{position:absolute;right:12px;bottom:18px;color:var(--nb);display:flex}
+#svGS .gs-card i svg{width:22px;height:22px}
+/* 우편배달 */
+#svRP:not([hidden]){user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden}
+#svRP .rp-ib{padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--nb);display:inline-flex;align-items:center;justify-content:center}
+#svRP .rp-ib svg{width:26px;height:26px;pointer-events:none}
+#svRP .rp-top{flex:none;display:flex;justify-content:space-between;font-size:16px;color:var(--nm);margin:0 2px 6px}
+#svRP .rp-stage{flex:none;display:flex;justify-content:center}
+#svRP #rpV{display:block;height:auto;aspect-ratio:360/560;width:min(100%,calc((100dvh - 206px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 360 / 560),440px);border-radius:10px;cursor:pointer}
+#svRP .rp-hint{flex:none;margin:8px 0 0;min-height:1.4em;text-align:center;font-size:20px;color:var(--ni)}
+#svRP .rp-hint.go{color:var(--nb)}
+#svRP .rp-hint.wait{color:#a14941}
+#svRP .rp-foot{flex:none;margin:4px 0 0;text-align:center;font-size:14px;color:var(--nm)}
+#svRP .rp-ov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(60,56,48,.34)}
+#svRP .rp-ov[hidden]{display:none}
+#svRP .rp-card{width:100%;max-width:340px;padding:16px 18px 20px;border-radius:18px;background:#fdfbf6;text-align:center;box-shadow:0 10px 30px rgba(40,36,30,.2)}
+#svRP .rp-card.wide{max-width:380px}
+#svRP .rp-art{display:block;width:92px;height:auto;margin:2px auto 6px}
+#svRP .rp-card h3{margin:4px 0 6px;font-weight:400;font-size:25px}
+#svRP .rp-card p{margin:0 0 14px;font-size:17px;line-height:1.45}
+#svRP .rp-card p.rp-next{margin:14px 0 0;font-size:14px;color:var(--nm)}
+#svRP .rp-row{display:flex;justify-content:center;gap:8px}
+#svRP .rp-row button{min-height:46px;padding:0 20px;border:1.5px solid var(--nl);border-radius:12px;background:#fdfbf6;color:var(--nb);font-size:18px;box-shadow:none}
+#svRP .rp-row button.pri{background:var(--nb);border-color:var(--nb);color:#fff}
+#svRP .rp-pc{position:relative;margin:10px 0 16px}
+#svRP .rp-pc img{display:block;width:100%;height:auto}
+#svRP .rp-pc span{position:absolute;left:14%;right:14%;top:50%;transform:translateY(-58%);font-size:clamp(16px,5vw,21px);line-height:1.4;color:var(--ni)}
+@media (max-width:350px){#svRP .record-title{font-size:20px;white-space:nowrap}#svGS:not([hidden]),#svRP:not([hidden]){padding-left:12px;padding-right:12px}#svRP .rp-hint{font-size:18px}}
