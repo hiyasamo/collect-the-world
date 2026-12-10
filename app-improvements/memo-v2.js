@@ -162,7 +162,7 @@ function fitVV(){
   if(kb>40){const ta=root.querySelector('.mv2-ta');if(ta&&document.activeElement===ta)setTimeout(()=>caret(ta),30)}
 }
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV)}
-window.addEventListener('resize',()=>{if(dv&&dv.fit)dv.fit()});
+window.addEventListener('resize',()=>{if(dv&&dv.fit){dv.fit();if(dv.ui)dv.ui()}});
 
 /* ---------- 상세 ---------- */
 function openDetail(id){
@@ -329,7 +329,7 @@ function openDraw(){
   const el=document.createElement('section');el.className='mv2-dv';el.setAttribute('aria-label','그리기');
   el.innerHTML=
     '<header class="mv2-hd2"><button type="button" class="mv2-back mv2-dcx"><span aria-hidden="true">‹</span> 취소</button><b>그리기</b><div class="mv2-ha"><button type="button" class="mv2-done mv2-dok">완료</button></div></header>'+
-    '<div class="mv2-dtop"><span class="mv2-dhint"></span><label class="mv2-sw2">펜만<input type="checkbox" class="mv2-pen"><i></i></label></div>'+
+    '<div class="mv2-dtop"><button type="button" class="mv2-sec mv2-more">'+IC.add+'<span>종이 늘리기</span></button><span class="mv2-dhint"></span><label class="mv2-sw2">펜만<input type="checkbox" class="mv2-pen"><i></i></label></div>'+
     '<div class="mv2-dcb"><canvas class="mv2-cv"></canvas></div>'+
     '<div class="mv2-dopt"><div class="mv2-inks">'+INK.map((c,i)=>'<button type="button" data-c="'+i+'" aria-label="펜 색 '+(i+1)+'" style="--ink:'+c+'"></button>').join('')+'</div><div class="mv2-wids">'+WID.map((w,i)=>'<button type="button" data-w="'+i+'" aria-label="'+['가늘게','보통','굵게'][i]+'"><i style="width:'+(4+i*5)+'px;height:'+(4+i*5)+'px"></i></button>').join('')+'</div></div>'+
     '<footer class="mv2-foot"><button type="button" class="mv2-fb mv2-tp" data-t="pen">'+IC.draw+'<span>펜</span></button><button type="button" class="mv2-fb mv2-tp" data-t="eraser">'+IC.eraser+'<span>지우개</span></button><button type="button" class="mv2-fb mv2-und">'+IC.undo+'<span>되돌리기</span></button><button type="button" class="mv2-fb mv2-ic mv2-dcl" aria-label="전체 지우기">'+IC.del+'</button></footer>';
@@ -337,20 +337,29 @@ function openDraw(){
   const cv=el.querySelector('canvas'),box=el.querySelector('.mv2-dcb');
   const st={el,cv,x:cv.getContext('2d'),ops:[],base:null,tool:'pen',ci:1,wi:1,penOnly:!!R.memoPen,cur:null,pid:null,sawPen:false};
   dv=st;
-  const ratio=Math.max(.8,Math.min(1.35,(box.clientHeight-4)/Math.max(1,box.clientWidth)));
-  cv.width=DW;cv.height=Math.round(DW*ratio);
-  const fit=()=>{const bw=box.clientWidth,bh=box.clientHeight-4,r=cv.height/cv.width;let w=bw,h=w*r;if(h>bh){h=bh;w=h/r}cv.style.width=Math.floor(w)+'px';cv.style.height=Math.floor(h)+'px'};
+  /* 종이는 화면에 꽉 차게. 더 길어지면 상자 안에서 위아래로 움직여요 */
+  const page=()=>Math.round(DW*Math.max(.8,(box.clientHeight-3)/Math.max(1,box.clientWidth)));
+  const MAXH=DW*7;
+  cv.width=DW;cv.height=page();
+  const fit=()=>{const w=box.clientWidth;cv.style.width=w+'px';cv.style.height=Math.round(w*cv.height/cv.width)+'px';el.classList.toggle('mv2-long',cv.height>page()+4)};
   st.fit=fit;fit();
+  el.querySelector('.mv2-more').onclick=()=>{
+    if(cv.height>=MAXH){say('종이를 더 늘릴 수 없어요');return}
+    const add=page(),old=box.scrollTop;cv.height=Math.min(MAXH,cv.height+add);fit();redraw();ui();
+    box.scrollTop=old+box.clientHeight*.7;
+    if(!st.told){st.told=1;say(st.penOnly?'손가락으로 밀면 종이가 움직여요':'두 손가락으로 밀면 종이가 움직여요')}
+  };
   const ui=()=>{
     el.querySelectorAll('.mv2-tp').forEach(b=>b.classList.toggle('on',b.dataset.t===st.tool));
     el.querySelectorAll('.mv2-inks button').forEach((b,i)=>b.classList.toggle('on',i===st.ci));
     el.querySelectorAll('.mv2-wids button').forEach((b,i)=>b.classList.toggle('on',i===st.wi));
     el.querySelector('.mv2-pen').checked=st.penOnly;
-    el.querySelector('.mv2-dhint').textContent=st.penOnly?'펜으로만 그려져요':'손가락과 펜으로 그릴 수 있어요';
+    el.querySelector('.mv2-dhint').textContent=cv.height>page()+4?(st.penOnly?'손가락으로 밀어 움직여요':'두 손가락으로 밀어 움직여요'):'';
+    el.querySelector('.mv2-more').disabled=cv.height>=MAXH;
     el.querySelector('.mv2-und').disabled=!st.ops.length;
   };
   st.ui=ui;
-  if(ed.draw){const im=new Image();im.onload=()=>{if(dv!==st)return;if(im.height>cv.height*im.width/DW){cv.height=Math.round(DW*im.height/im.width);fit()}st.base=im;redraw()};im.src=ed.draw}
+  if(ed.draw){const im=new Image();im.onload=()=>{if(dv!==st)return;if(im.height>cv.height*im.width/DW){cv.height=Math.min(MAXH,Math.round(DW*im.height/im.width));fit()}st.base=im;redraw();ui()};im.src=ed.draw}
   el.querySelector('.mv2-dcx').onclick=cancelDraw;
   el.querySelector('.mv2-dok').onclick=doneDraw;
   el.querySelectorAll('.mv2-tp').forEach(b=>b.onclick=()=>{st.tool=b.dataset.t;ui()});
@@ -360,10 +369,22 @@ function openDraw(){
   el.querySelector('.mv2-und').onclick=()=>{if(!st.ops.length)return;st.ops.pop();redraw();ui()};
   el.querySelector('.mv2-dcl').onclick=()=>{if(!st.ops.length&&!st.base)return;st.ops.push({clear:1});redraw();ui()};
   const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height,e.pointerType==='pen'&&e.pressure>0?e.pressure:.5]};
+  /* 손가락 두 개(펜만 모드에서는 한 개)로 밀면 긴 종이가 움직여요 */
+  const tch=new Map();let pan=null;
+  const avgY=()=>{let t=0;tch.forEach(v=>t+=v);return t/Math.max(1,tch.size)};
+  const long=()=>cv.height>page()+4;
   cv.addEventListener('pointerdown',e=>{
     if(e.pointerType==='pen')st.sawPen=true;
+    if(e.pointerType==='touch'){
+      tch.set(e.pointerId,e.clientY);try{cv.setPointerCapture(e.pointerId)}catch(x){}
+      if(tch.size>=2||st.penOnly){
+        if(st.cur&&!st.cur.pen){st.cur=null;st.pid=null;redraw()}
+        if(long()){pan={y:avgY(),moved:0};e.preventDefault();return}
+        if(tch.size>=2){e.preventDefault();return}
+      }
+    }
     if(st.pid!==null)return;
-    if(st.penOnly&&e.pointerType!=='pen'){if(!st.warned){st.warned=1;say('지금은 펜으로만 그려져요. 손가락으로 그리려면 "펜만"을 꺼 주세요')}return}
+    if(st.penOnly&&e.pointerType!=='pen'){if(!st.warned&&!long()){st.warned=1;say('지금은 펜으로만 그려져요. 손가락으로 그리려면 "펜만"을 꺼 주세요')}return}
     if(e.pointerType==='mouse'&&e.button!==0)return;
     e.preventDefault();st.pid=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(x){}
     const er=st.tool==='eraser'||(e.pointerType==='pen'&&e.buttons===32);
@@ -371,11 +392,13 @@ function openDraw(){
     seg(st.x,st.cur,0);
   });
   cv.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'&&tch.has(e.pointerId)){tch.set(e.pointerId,e.clientY);if(pan){const y=avgY();box.scrollTop-=y-pan.y;pan.y=y;e.preventDefault();return}}
     if(e.pointerId!==st.pid||!st.cur)return;e.preventDefault();
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     for(const ev of (evs.length?evs:[e])){const p=pos(ev),l=st.cur.pts[st.cur.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.5)continue;st.cur.pts.push(p);seg(st.x,st.cur,st.cur.pts.length-1)}
   });
-  const up=e=>{if(e.pointerId!==st.pid)return;st.pid=null;if(st.cur){st.ops.push(st.cur);st.cur=null;ui()}};
+  const up=e=>{if(tch.has(e.pointerId)){tch.delete(e.pointerId);if(pan){if(tch.size&&!(tch.size<2&&!st.penOnly))pan.y=avgY();else pan=null}}
+    if(e.pointerId!==st.pid)return;st.pid=null;if(st.cur){st.ops.push(st.cur);st.cur=null;ui()}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
