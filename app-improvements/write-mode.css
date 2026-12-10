@@ -51,9 +51,4 @@ body.wm-kedit .ctw-calendar-tabs,body.wm-kedit .ctw-recap-open,body.wm-kedit .ct
 @media(max-width:360px){.wm-b{font-size:14px}.wm-title{font-size:17px}}
 /* 날짜 이동·날씨·기분·한 줄 메모는 스티커보다 위에 */
 #dtw.wm .ctw-date-nav,#dtw.wm .ctw-date-details,#dtw.wm .ctw-weather,#dtw.wm .ctw-quick-record,#dtw.wm .ctw-one-line,#dww.wm .ctw-date-nav,#dkw .ctw-date-nav{position:relative!important;z-index:5}
-/* 뒤로가기 줄 */
-.cx-back{display:flex;align-items:center;margin:-4px 0 6px;width:100%;flex:none;align-self:stretch}
-.cx-back button{white-space:nowrap;flex:none;display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 10px 4px 2px;border:0;background:transparent;color:#6b7f8e;font:17px "Gamja Flower","MyHand",sans-serif;cursor:pointer}
-.cx-back button span{font-size:26px;line-height:1}
 #bbar #btidy{background:transparent;border-style:dashed}
-#svMem>.cx-back{position:absolute;left:10px;top:10px;z-index:6;width:auto;margin:0}
