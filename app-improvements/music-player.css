@@ -1,0 +1,78 @@
+/* 음악 화면 새 디자인 · 가사 패널 (동생 시안 기반) */
+html body #svM{--mp-blue:#526e80;--mp-ink:#49473e;--mp-paper:#faf7f0;--mp-line:#ded5c5;--mp-soft:#e6edf1;color:var(--mp-ink)}
+
+/* 음반 */
+html body #svM .m-lp{background:radial-gradient(circle,#2f3034 0 30%,#26272b 31% 100%);box-shadow:0 0 0 2px #45443f}
+html body #svM .m-lp::before{background:repeating-radial-gradient(circle,transparent 0 3px,rgba(255,255,255,.05) 3px 4px)}
+html body #svM .m-lp::after{background:conic-gradient(from 20deg,transparent 0 20%,rgba(255,255,255,.07) 25%,transparent 30% 70%,rgba(255,255,255,.07) 75%,transparent 80%)}
+html body #svM .m-art{width:44%;background:var(--mp-paper);border:3px solid var(--mp-paper);box-shadow:0 0 0 1px var(--mp-line)}
+html body #svM .m-lpw.mp-nocv .m-art{opacity:0}
+html body #svM .m-lpw.mp-nocv::after{content:"";position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--mp-paper);box-shadow:0 0 0 1px var(--mp-line);z-index:2}
+html body #svM .m-hole{width:4%;background:var(--mp-ink);border:1.5px solid var(--mp-paper)}
+
+/* 제목 줄 + 가사 버튼 */
+html body #svM .m-info{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;text-align:left;margin:4px 2px 6px}
+html body #svM .m-info #tname,html body #svM .m-info #tsub{grid-column:1}
+html body #svM #tname{color:var(--mp-ink)}
+html body #svM #tsub{color:#7c786d}
+html body #svM .mp-lyb{grid-column:2;grid-row:1/span 2;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px 0 14px;border:1.5px solid var(--mp-blue);border-radius:999px;background:transparent;color:var(--mp-blue);font-size:14px;line-height:1;box-shadow:none;cursor:pointer}
+html body #svM .mp-lyb i{display:inline-block;flex:none;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h11M4 10h9M4 15h7m4 1 3 3 3-3'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #svM .mp-lyb[aria-expanded="true"]{background:var(--mp-soft)}
+html body #svM .mp-lyb[aria-expanded="true"] i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h11M4 10h9M4 15h7m4 4 3-3 3 3'/%3E%3C/svg%3E")}
+
+/* 진행 막대 */
+html body #svM #pb::before{background:#e4ddd0}
+html body #svM #pbi{background:var(--mp-blue)}
+html body #svM #pbu{background:#fff;border-color:var(--mp-blue)}
+
+/* 재생 버튼 */
+html body #svM .m-ctl{gap:min(5vw,22px)}
+html body #svM .m-ctl button,html body #svM .m-vol #tmute{background-size:62% 62%;background-position:center;background-repeat:no-repeat;filter:none!important;border-radius:50%}
+html body #svM .m-ctl button.act{background-color:transparent}
+html body #svM #tshuf{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3afb7' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h2.5c4.2 0 6.7 8 11 8H21m-3-3 3 3-3 3M3 16h2.5c4.2 0 6.7-8 11-8H21m-3-3 3 3-3 3'/%3E%3C/svg%3E")}
+html body #svM #tshuf.act{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h2.5c4.2 0 6.7 8 11 8H21m-3-3 3 3-3 3M3 16h2.5c4.2 0 6.7-8 11-8H21m-3-3 3 3-3 3'/%3E%3C/svg%3E");background-color:var(--mp-soft)}
+html body #svM #tprev{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5v14m13-13-9 6 9 6Z'/%3E%3C/svg%3E")}
+html body #svM #tnext{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 5v14M6 6l9 6-9 6Z'/%3E%3C/svg%3E")}
+html body #svM #trep{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3afb7' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10V8a3 3 0 0 1 2-2.8M12 5h8m-3-3 3 3-3 3m3 6v2a3 3 0 0 1-2 2.8M12 19H4m3-3-3 3 3 3M3.5 3.5l17 17'/%3E%3C/svg%3E")}
+html body #svM #trep.act{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11V9a3 3 0 0 1 3-3h13m-3-3 3 3-3 3m3 4v2a3 3 0 0 1-3 3H4m3-3-3 3 3 3'/%3E%3C/svg%3E")}
+html body #svM #trep.act.one{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10V8a3 3 0 0 1 3-3h13m-3-3 3 3-3 3m3 6v2a3 3 0 0 1-3 3H4m3-3-3 3 3 3m4-11 1.5-1v5'/%3E%3C/svg%3E")}
+html body #svM #trep.one::after{display:none}
+html body #svM .m-ctl #tplay{background-color:var(--mp-blue);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5.5 19 12 8 18.5Z'/%3E%3C/svg%3E");background-size:46% 46%;background-position:56% 50%}
+html body #svM .m-ctl #tplay.ps{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5.5v13m6-13v13'/%3E%3C/svg%3E");background-position:center}
+html body #svM .m-vol #tmute{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9h3.2l4.8-4v14l-4.8-4H3.5ZM15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8'/%3E%3C/svg%3E")}
+html body #svM .m-vol #tmute.mu{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 9h3.2l4.8-4v14l-4.8-4H3.5ZM15.5 9l5 6m0-6-5 6'/%3E%3C/svg%3E");opacity:1}
+html body #svM .m-vol input[type=range]{accent-color:var(--mp-blue)}
+html body #svM #tmode{display:none}
+
+/* 가사 패널 */
+html body #svM .mp-lyp{margin:8px 0 10px;border:1.5px solid var(--mp-line);border-radius:14px;background:#fdfbf6;overflow:hidden}
+html body #svM .mp-lyp[hidden]{display:none!important}
+html body #svM .mp-lyh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 14px;border-bottom:1px solid var(--mp-line)}
+html body #svM .mp-lyh b{font-size:16px;font-weight:400;color:var(--mp-ink)}
+html body #svM .mp-lyx{min-height:32px;padding:0 4px;border:0;background:none;box-shadow:none;color:var(--mp-blue);font-size:14px;cursor:pointer}
+html body #svM .mp-lyb2{max-height:min(42vh,320px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 16px 14px}
+html body #svM .mp-lyb2 p{margin:0;font-size:15px;line-height:1.75;color:var(--mp-ink);word-break:keep-all;overflow-wrap:anywhere}
+html body #svM .mp-lyb2 .mp-sec{margin:12px 0 2px;font-size:12px;line-height:1.4;color:var(--mp-blue)}
+html body #svM .mp-lyb2 .mp-sec:first-child{margin-top:0}
+html body #svM .mp-lyb2 .mp-gap{height:.8em}
+
+/* 재생목록 카드 */
+html body #svM #ptabs .fcd{border:1.5px solid var(--mp-line);border-radius:14px;background:#fdfbf6!important;box-shadow:none}
+html body #svM #ptabs .fcd.on{box-shadow:0 0 0 2px var(--mp-soft);border-color:var(--mp-blue)}
+html body #svM #ptabs .fcd.pl{border-color:var(--mp-blue);background:var(--mp-soft)!important}
+html body #svM #ptabs .fcd.pl small{color:var(--mp-blue)}
+html body #svM #ptabs .fcd .fi{width:30px;height:30px;font-size:0;color:transparent;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5h14M4 11h10M4 15.5h6m8.5-5v7c0 1.7-2.1 2.8-3.8 2.1-1.3-.6-1.1-2 .2-2.7 1-.5 2.6-.4 3.6 0l.1-6.4 2.5.5'/%3E%3C/svg%3E") center/24px 24px no-repeat}
+html body #svM #ptabs .fcd.all .fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17V5l9-1.5V15M10 9l9-1.5M10 17c0 2-2 3-4 2.6-2.1-.4-2.3-2.3-.7-3.3 1.3-.8 3.3-.7 4.7-.1m9-1.2c0 2-2 3-4 2.6-2-.4-2.3-2.3-.7-3.3 1.3-.8 3.3-.7 4.7-.1'/%3E%3C/svg%3E")}
+html body #svM #ptabs .fcd.c0 .fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20S3.5 15.1 3.5 9.1C3.5 4.7 9 2.6 12 7c3-4.4 8.5-2.3 8.5 2.1C20.5 15.1 12 20 12 20Z'/%3E%3C/svg%3E")}
+html body #svM #ptabs .fcd.add{border-style:dashed;background:transparent!important}
+html body #svM #ptabs .fcd.add .fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23526e80' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+html body #svM #ptabs .fcd .fpp{border-color:var(--mp-line);color:var(--mp-blue)}
+html body #svM #ptabs .fcd.pl .fpp{background:var(--mp-blue);border-color:var(--mp-blue);color:#fff}
+html body #svM #ptabs .fcd.pl .fi{animation:none}
+html body #svM #ptabs .fcd b{color:var(--mp-ink)}
+
+/* 곡 목록 */
+html body #svM .trk{border-radius:10px;border-bottom:1px solid var(--mp-line)}
+html body #svM .trk.on{background:var(--mp-soft)}
+html body #svM .trk.on .nm b{color:var(--mp-blue)}
+html body #svM .trk .hb{color:var(--mp-blue)}
