@@ -82,3 +82,18 @@
 .record-filters {
   justify-content: flex-end;
 }
+/* 수정 버튼은 연필 + "다시 수정" 글자가 함께 있어서 44px에 갇히면 글자가 잘려요 */
+.record-header .record-actions > .mvedt {
+  width: auto !important;
+  min-width: 44px;
+  padding: 0 2px;
+  gap: 2px;
+  font-size: 15px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 340px) {
+  .record-header .record-actions > .mvedt { font-size: 13px; }
+  .record-header .record-actions > .mvedt svg { width: 22px; height: 22px; }
+}
