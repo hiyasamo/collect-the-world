@@ -162,7 +162,7 @@ function fitVV(){
   if(kb>40){const ta=root.querySelector('.mv2-ta');if(ta&&document.activeElement===ta)setTimeout(()=>caret(ta),30)}
 }
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV)}
-window.addEventListener('resize',()=>{if(dv&&dv.fit){dv.fit();if(dv.ui)dv.ui()}});
+window.addEventListener('resize',()=>{if(dv&&dv.grow)dv.grow()});
 
 /* ---------- 상세 ---------- */
 function openDetail(id){
@@ -343,6 +343,11 @@ function openDraw(){
   cv.width=DW;cv.height=page();
   const fit=()=>{const w=box.clientWidth;cv.style.width=w+'px';cv.style.height=Math.round(w*cv.height/cv.width)+'px';el.classList.toggle('mv2-long',cv.height>page()+4)};
   st.fit=fit;fit();
+  /* 키보드가 내려가는 등 화면이 커지면 종이도 화면 끝까지 따라 커져요 */
+  const grow=()=>{if(dv!==st)return;if(st.cur){st.late=1;return}st.late=0;const pg=page();if(cv.height<pg-2){cv.height=pg;fit();redraw()}else fit();if(st.ui)st.ui()};
+  st.grow=grow;
+  if(window.ResizeObserver){st.ro=new ResizeObserver(grow);st.ro.observe(box)}
+  setTimeout(grow,350);setTimeout(grow,900);
   el.querySelector('.mv2-more').onclick=()=>{
     if(cv.height>=MAXH){say('종이를 더 늘릴 수 없어요');return}
     const add=page(),old=box.scrollTop;cv.height=Math.min(MAXH,cv.height+add);fit();redraw();ui();
@@ -398,7 +403,7 @@ function openDraw(){
     for(const ev of (evs.length?evs:[e])){const p=pos(ev),l=st.cur.pts[st.cur.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.5)continue;st.cur.pts.push(p);seg(st.x,st.cur,st.cur.pts.length-1)}
   });
   const up=e=>{if(tch.has(e.pointerId)){tch.delete(e.pointerId);if(pan){if(tch.size&&!(tch.size<2&&!st.penOnly))pan.y=avgY();else pan=null}}
-    if(e.pointerId!==st.pid)return;st.pid=null;if(st.cur){st.ops.push(st.cur);st.cur=null;ui()}};
+    if(e.pointerId!==st.pid)return;st.pid=null;if(st.cur){st.ops.push(st.cur);st.cur=null;ui()}if(st.late)grow()};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -424,7 +429,7 @@ function redraw(){
   if(!from&&st.base)x.drawImage(st.base,0,0,DW,DW*st.base.height/st.base.width);
   for(let i=from;i<st.ops.length;i++)strokeAll(x,st.ops[i]);
 }
-function closeDraw(){if(dv){dv.el.remove();dv=null}}
+function closeDraw(){if(dv){try{if(dv.ro)dv.ro.disconnect()}catch(e){}dv.el.remove();dv=null}}
 async function cancelDraw(){
   if(!dv)return;
   if(dv.ops.length){const v=await ask('그린 그림을 버릴까요?','지금 그린 내용은 저장되지 않아요.',[{t:'계속 그리기',v:0},{t:'버리기',v:1,cls:'mv2-red'}]);if(!v)return}
