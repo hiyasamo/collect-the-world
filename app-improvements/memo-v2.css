@@ -154,7 +154,7 @@
 #mv2 .mv2-sw2 input:checked+i{background:var(--mb)}
 #mv2 .mv2-sw2 input:checked+i::after{transform:translateX(20px)}
 #mv2 .mv2-sw2 input:focus-visible+i{outline:2px solid var(--mb);outline-offset:2px}
-#mv2 .mv2-dcb{flex:1;min-height:0;margin:0 12px;display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border:1.5px solid var(--ml);border-radius:12px;background:#efeadf;scrollbar-width:thin}
+#mv2 .mv2-dcb{flex:1;min-height:0;margin:0 28px;display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;border:1.5px solid var(--ml);border-radius:12px;background:#efeadf;scrollbar-width:thin}
 #mv2 .mv2-cv{display:block;background:#fffdf7;touch-action:none;cursor:crosshair}
 #mv2 .mv2-dopt{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 18px}
 #mv2 .mv2-inks,#mv2 .mv2-wids{display:flex;align-items:center;gap:6px}
@@ -183,3 +183,4 @@
 #mv2 .mv2-dhint{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mv2 .mv2-dopt{padding:6px 14px 4px}
 #mv2 .mv2-dv.mv2-long .mv2-dcb{box-shadow:inset 0 -10px 10px -10px rgba(60,50,40,.25),inset 0 10px 10px -10px rgba(60,50,40,.18)}
+@media (max-width:350px){#mv2 .mv2-dcb{margin:0 22px}}
