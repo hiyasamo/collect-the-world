@@ -2328,6 +2328,15 @@ B.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(a==='ds'){arm(b,()=>{dropS(sc);saveR();if(cp)rPart();else rWork();top();toast('장면을 지웠어요')});return}
   if(a==='dw'){arm(b,()=>{N().list=N().list.filter(x=>x!==cur);saveR();rList();top();toast('소설을 지웠어요')});return}
 };
+/* 소설 목록: 새 소설 · 이어 쓰기 (마지막으로 본문을 고친 장면 바로 열기) */
+IC.rs=SV(BL,'<circle cx="50" cy="50" r="38"/><path d="M31 70 L35 56 L60 31 L70 41 L45 66 Z"/><path d="M54 37 L64 47"/>');
+const nvLast=()=>{if(scM||fmM)return null;let best=null,bt=-1;N().list.forEach(w=>{(w.parts||[]).forEach(p=>(p.sc||[]).forEach(s=>{if(!cnt(s.tx))return;const t=+(s.tat||s.at||w.at||0);if(t>bt){bt=t;best={w,s}}}))});return best};
+const LB=(ic,a,lab)=>'<button type="button" class="nvlb" data-a="'+a+'" aria-label="'+lab+'"><span class="ib">'+IC[ic]+'</span><span class="nvlbt">'+lab+'</span></button>';
+const _rsL=rList;
+try{rList=function(){_rsL.apply(this,arguments);try{if(scM||fmM)return;const bar=B.querySelector('.nvbar');if(!bar)return;bar.classList.add('nvlbar');bar.innerHTML=LB('add','nw','새 소설')+(nvLast()?LB('rs','rs','이어 쓰기'):'')}catch(e){}}}catch(e){}
+B.addEventListener('click',e=>{const b=e.target.closest('button[data-a="rs"]');if(!b)return;e.stopImmediatePropagation();const r=nvLast();if(!r){toast('이어 쓸 장면이 없어요');rList();return}cur=r.w;fromAll=false;goS(r.s)},true);
+B.addEventListener('input',e=>{if(e.target&&e.target.id==='nvtx'&&sc){sc.tat=Date.now()}},true);
+if(!document.getElementById('nvrscss')){const st=document.createElement('style');st.id='nvrscss';st.textContent='#svNV .nvlbar{gap:34px;align-items:flex-start}#svNV .nvlb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:64px;border:0;background:none;padding:2px 4px;color:#4a3b36;cursor:pointer;-webkit-tap-highlight-color:transparent}#svNV .nvbar.nvlbar .nvlb .ib{width:46px;height:46px;pointer-events:none}#svNV .nvbar.nvlbar .nvlb .ib svg{width:40px;height:40px}#svNV .nvlb:active .ib{transform:scale(.9)}#svNV .nvlbt{font-size:16px;line-height:1.2;white-space:nowrap}';document.head.appendChild(st)}
 window.nvBack=()=>{if(view==='all'){rWork();top();return true}if(view==='scene'&&fromAll){fromAll=false;leaveS();rAll();top();return true}if(view==='scene'){leaveS();if(cp&&cur.parts.includes(cp))rPart();else rWork();top();return true}if(view==='part'){flush();rWork();top();return true}if(view==='work'){leaveW();rList();top();return true}flush();return false};
 window.ctwNovelRecord=id=>{const x=N().list.find(x=>x.id===id);if(x){cur=x;rWork();top()}};window.nvOpen=()=>{const L=N().list;if(L.length===1){cur=L[0];rWork()}else rList()};
 })();
