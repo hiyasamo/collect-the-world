@@ -76,3 +76,8 @@ html body #svM .trk{border-radius:10px;border-bottom:1px solid var(--mp-line)}
 html body #svM .trk.on{background:var(--mp-soft)}
 html body #svM .trk.on .nm b{color:var(--mp-blue)}
 html body #svM .trk .hb{color:var(--mp-blue)}
+/* 왼쪽 위 방으로 버튼 */
+#svM{position:relative}
+#svM .mp-home{position:absolute;left:4px;top:2px;z-index:3;display:flex;align-items:center;gap:5px;border:0;background:rgba(253,246,240,.85);border-radius:14px;padding:6px 10px 6px 8px;font:400 19px "Gamja Flower","MyHand",sans-serif;color:#49473e;line-height:1}
+#svM .mp-home svg{width:21px;height:21px;flex:none}
+@media (max-width:360px){#svM .mp-home span{display:none}#svM .mp-home{padding:7px}}
