@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.1"><link rel="stylesheet" href="app-improvements/ui.css?v=2.2"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=1"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=4"><link rel="stylesheet" href="app-improvements/record-header.css?v=2"><link rel="stylesheet" href="app-improvements/music-player.css?v=4"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=7"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=1"><link rel="stylesheet" href="app-improvements/rain-post.css?v=1"><link rel="stylesheet" href="app-improvements/room-tools.css?v=9"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=2"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=1"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
+<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.1"><link rel="stylesheet" href="app-improvements/ui.css?v=2.2"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=1"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=4"><link rel="stylesheet" href="app-improvements/record-header.css?v=2"><link rel="stylesheet" href="app-improvements/music-player.css?v=4"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=7"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=1"><link rel="stylesheet" href="app-improvements/rain-post.css?v=1"><link rel="stylesheet" href="app-improvements/room-tools.css?v=9">
+<link rel="stylesheet" href="app-improvements/book-search.css?v=1"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=2"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=1"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
 if(!window.claude){window.claude={use:async function(n){
  if(n==='downloads')return{save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]);var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=o.filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}};
  return null;}}}</script>
@@ -1830,27 +1831,29 @@ function rList(){view='list';cur=null;closeP();const y=new Date().getFullYear(),
   const qi=B.querySelector('.mvq'),sr=B.querySelector('.mvsrch'),sb=B.querySelector('.mvsb');qi.value=q;qi.oninput=()=>{q=qi.value;rGrid()};sb.classList.toggle('on',!!q);
   sb.onclick=()=>{if(sr.hidden){sr.hidden=false;sb.classList.add('on');qi.focus()}else{sr.hidden=true;sb.classList.remove('on');if(q){q='';qi.value='';rGrid()}}};
   B.querySelector('.mvqx').onclick=()=>{sr.hidden=true;sb.classList.remove('on');q='';qi.value='';rGrid()};
-  B.querySelector('.mvadd').onclick=()=>{const m={id:uid(),title:'',author:'',one:'',qs:[{id:uid(),tx:'',hx:''}],at:Date.now(),st:[],ph:[]};M().list.push(m);openD(m.id)};
+  B.querySelector('.mvadd').onclick=()=>rFind();
   rGrid()}
 function rGrid(){const g=B.querySelector('.mvg');if(!g)return;const k=q.trim().toLowerCase();let A=M().list.filter(m=>!k||(m.title||'').toLowerCase().includes(k)||(m.author||'').toLowerCase().includes(k));A.sort((a,b)=>(b.at||0)-(a.at||0));
-  g.innerHTML=A.length?A.map(m=>'<button class="mvp" data-id="'+m.id+'" aria-label="'+esc(m.title||'제목 없음')+'">'+(m.cover?'<img alt="" data-im="bkp_'+m.cover+'">':'')+'<span class="t">'+esc(m.title||'제목 없음')+'</span></button>').join(''):'<p class="wkn" style="grid-column:1/-1">'+(q?'찾는 책이 없어요':'첫 책을 등록해 보세요')+'</p>';
+  g.innerHTML=A.length?A.map(m=>'<button class="mvp" data-id="'+m.id+'" aria-label="'+esc(m.title||'제목 없음')+'">'+(m.cover?'<img alt="" data-im="bkp_'+m.cover+'">':m.cvu?'<img alt="" referrerpolicy="no-referrer" src="'+esc(m.cvu)+'">':'')+'<span class="t">'+esc(m.title||'제목 없음')+'</span></button>').join(''):'<p class="wkn" style="grid-column:1/-1">'+(q?'찾는 책이 없어요':'첫 책을 등록해 보세요')+'</p>';
   g.querySelectorAll('.mvp').forEach(b=>b.onclick=()=>openD(b.dataset.id));fillIm()}
 /* 책 페이지 */
 function openD(id){cur=M().list.find(m=>m.id===id);if(!cur)return rList();view='detail';rDetail();try{document.querySelector('#sub .sbody').scrollTop=0}catch(e){}}
 function leaveD(){flush();if(cur){cur.qs=(cur.qs||[]).filter(x=>x.tx);if(isEmpty(cur)){const L=M().list,i=L.indexOf(cur);if(i>=0)L.splice(i,1)}saveR()}rList()}
-window.bkBack=()=>{if(view==='detail'){leaveD();return true}return false};
+window.bkBack=()=>{if(view==='detail'){leaveD();return true}if(view==='find'){rList();return true}return false};
 function icoSrc(lab){const i=document.querySelector('#dtw .dti[aria-label="'+lab+'"] img');return i?i.src:''}
 function rDetail(){closeP();const m=cur,pub=!!m.pub;m.qs=m.qs||[];
   let h='<div class="mvd'+(pub?' pub':'')+'">'+'<header class="record-header"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> 뒤로</button><b class="record-title">Book</b><div class="record-actions">'+(pub?'<button class="mvi mvedt" aria-label="수정">'+(($('dtEd')||{}).innerHTML||'✎')+'</button>':'')+'</div></header>'
   +'<div class="mvtt bktt"><input class="mvti" maxlength="40" placeholder="책 제목" aria-label="책 제목"'+(pub?' disabled':'')+'><input class="bkau" maxlength="20" placeholder="저자" aria-label="저자"'+(pub?' disabled':'')+'></div>'
-  +'<div class="wkc bkcw"><button class="mvpo bkco'+(m.cover?' has':'')+'" aria-label="표지 넣기">'+(m.cover?'<img alt="" data-im="bkp_'+m.cover+'">':'+ 표지')+'</button></div>'
+  +'<div class="wkc bkcw"><button class="mvpo bkco'+(m.cover||m.cvu?' has':'')+'" aria-label="표지 넣기">'+(m.cover?'<img alt="" data-im="bkp_'+m.cover+'">':m.cvu?'<img alt="" referrerpolicy="no-referrer" src="'+esc(m.cvu)+'">':'+ 표지')+'</button></div>'+bkStars(m,pub)
   +'<input class="bkone" maxlength="60" placeholder="한 줄 평" aria-label="한 줄 평"'+(pub?' disabled':'')+'>'
   +'<div class="wkc"><div class="mvlab bkql">Favorite Lines</div><div class="bkqs"></div>'+(pub?'':'<button class="bkqa">+ 문장 추가</button>')+'<div class="mvsg"></div></div>'
-  +'<div class="mvol"></div>'
+  +bkExt(m)+'<div class="mvol"></div>'
   +(pub?'':'<div class="mvtb"><button class="ed" data-a="photo" aria-label="사진 붙이기"><img alt="" src="'+icoSrc('사진 붙이기')+'"></button><button class="ed" data-a="stk" aria-label="스티커"><img alt="" src="'+icoSrc('스티커')+'"></button><button class="ed" data-a="col" aria-label="글자색"><img alt="" src="'+icoSrc('글자색')+'"></button><button data-a="pub" aria-label="발행">'+(($('dtPub')||{}).innerHTML||'✓')+'</button><button class="mvdel" aria-label="삭제">'+ICO.del+'</button></div>')+'</div>';
   B.innerHTML=h;
   const ti=B.querySelector('.mvti'),au=B.querySelector('.bkau'),one=B.querySelector('.bkone');ti.value=m.title||'';au.value=m.author||'';one.value=m.one||'';
   ti.oninput=()=>{m.title=ti.value;sv()};au.oninput=()=>{m.author=au.value;sv()};one.oninput=()=>{m.one=one.value;sv()};
+  B.querySelectorAll('.bkst button').forEach(b=>b.onclick=()=>{if(m.pub)return toast('수정을 누르면 고칠 수 있어요');const v=+b.dataset.v;if(m.star===v)delete m.star;else m.star=v;sv();B.querySelectorAll('.bkst button').forEach(x=>x.classList.toggle('on',+x.dataset.v<=(m.star||0)))});
+  {const ex=B.querySelector('.bkext');if(ex){const upd=()=>{ex.innerHTML=bkExtIn(m)};ti.addEventListener('change',upd);au.addEventListener('change',upd)}}
   const ed=B.querySelector('.mvedt');if(ed)ed.onclick=()=>{delete m.pub;sv();rDetail();toast('이제 고칠 수 있어요')};
   const dl=B.querySelector('.mvdel');if(dl)dl.onclick=e=>arm(e.currentTarget,()=>{const L=M().list,i=L.indexOf(m);if(i>=0)L.splice(i,1);[m.cover?'bkp_'+m.cover:null,...(m.ph||[]).map(x=>'bkph_'+x)].filter(Boolean).forEach(k=>{try{idbDel(k)}catch(x){}});saveR();rList()});
   B.querySelector('.bkco').onclick=()=>{if(m.pub)return toast('수정을 누르면 고칠 수 있어요');pick(async f=>{const bl=await shrink(f,900,.85),u=await blobUrl(bl),id=uid();await idbSet('bkp_'+id,u);IMC['bkp_'+id]=u;if(m.cover){try{idbDel('bkp_'+m.cover)}catch(x){}}m.cover=id;sv();rDetail()})};
@@ -1865,6 +1868,52 @@ function rDetail(){closeP();const m=cur,pub=!!m.pub;m.qs=m.qs||[];
       else if(a==='pub'){if(isEmpty(m))return toast('먼저 책을 적어 주세요');m.qs=m.qs.filter(x=>x.tx);m.pub=Date.now();flush();rDetail();toast('기록을 마쳤어요')}
       else if(a==='ed'){delete m.pub;sv();rDetail();toast('이제 고칠 수 있어요')}}});
   rO();fillIm()}
+/* 별점 (안 골라도 돼요) · 다른 독자 후기 링크 */
+function bkStars(m,pub){const v=m.star||0;if(pub&&!v)return '';return '<div class="bkst" role="group" aria-label="별점">'+[1,2,3,4,5].map(i=>'<button type="button" data-v="'+i+'" class="'+(i<=v?'on':'')+'" aria-label="별 '+i+'개"'+(pub?' disabled':'')+'>★</button>').join('')+'</div>'+(pub?'':'<p class="bkstn">별점은 안 골라도 돼요</p>')}
+function bkExtIn(m){const t=(m.title||'').trim();if(!t)return '';const isbn=(m.isbn||'').replace(/[^0-9Xx]/g,'');const w=isbn||(t+' '+(m.author||'')).trim();const u='https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord='+encodeURIComponent(w);
+  return '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+(isbn?'다른 독자 후기 보기':'외부에서 책 찾기')+' ↗</a><small>알라딘에서 열려요</small>'}
+function bkExt(m){return '<div class="bkext">'+bkExtIn(m)+'</div>'}
+/* 책 찾기: 책장 ＋ → 제목·저자 검색 → 고르면 채워진 책 상세 (책 정보: Google 도서) */
+const GBKEY='';/* 구글 클라우드에서 우리 주소로만 잠근 API 키를 넣으면 하루 검색량이 넉넉해져요 */
+let fq='',fres=null,fstate='',fseq=0,ftm=0;
+function bkNew(o){const m=Object.assign({id:uid(),title:'',author:'',one:'',qs:[{id:uid(),tx:'',hx:''}],at:Date.now(),st:[],ph:[]},o||{});M().list.push(m);sv();openD(m.id)}
+const norm=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
+function bkDup(r){return M().list.find(m=>(r.isbn&&m.isbn&&m.isbn===r.isbn)||(norm(m.title)===norm(r.title)&&norm(m.author)===norm(r.author)&&norm(r.title)))}
+function rFind(){view='find';cur=null;closeP();
+  B.innerHTML='<div class="bkf"><header class="record-header"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> 뒤로</button><b class="record-title">책 찾기</b><div class="record-actions"></div></header>'
+   +'<form class="bkfs" role="search"><input class="bkfq" type="search" enterkeyhint="search" autocomplete="off" placeholder="책 제목 또는 저자" aria-label="책 제목 또는 저자" maxlength="60"></form><p class="bkfn">제목이나 저자로 찾아요 · 책 정보: Google 도서</p><div class="bkfr" aria-live="polite"></div>'
+   +'<button type="button" class="bkfo">✎ 직접 등록<small>찾는 책이 없거나 인터넷이 안 될 때</small></button></div>';
+  const qi=B.querySelector('.bkfq');qi.value=fq;
+  qi.addEventListener('input',()=>{fq=qi.value;clearTimeout(ftm);ftm=setTimeout(bkSearch,450)});
+  B.querySelector('.bkfs').addEventListener('submit',e=>{e.preventDefault();clearTimeout(ftm);qi.blur();bkSearch()});
+  B.querySelector('.bkfo').onclick=()=>{const t=fq.trim();bkNew(t?{title:t}:{})};
+  rRes();setTimeout(()=>{try{qi.focus()}catch(e){}},60)}
+function rRes(){const box=B.querySelector('.bkfr');if(!box)return;
+  if(fstate==='busy'){box.innerHTML='<p class="bkfm">찾는 중…</p>';return}
+  if(fstate==='off'){box.innerHTML='<p class="bkfm">지금은 찾을 수 없어요<small>인터넷 연결을 확인하거나 직접 등록해 주세요</small></p>';return}
+  if(fstate==='limit'){box.innerHTML='<p class="bkfm">검색이 잠깐 막혔어요<small>조금 뒤에 다시 찾거나 직접 등록해 주세요</small></p>';return}
+  if(!fres){box.innerHTML='';return}
+  if(!fres.length){box.innerHTML='<p class="bkfm">찾는 책이 없어요<small>제목·저자만 적어서 직접 등록할 수 있어요</small></p>';return}
+  const cnt={};fres.forEach(r=>{const k=norm(r.title);cnt[k]=(cnt[k]||0)+1});
+  box.innerHTML=fres.map((r,i)=>'<button type="button" class="bkfi" data-i="'+i+'"><span class="bkfc">'+(r.th?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(r.th)+'">':'')+'</span><span class="bkft"><b>'+esc(r.title)+(r.sub&&cnt[norm(r.title)]>1?' <em>'+esc(r.sub)+'</em>':'')+'</b><small>'+esc([r.author,r.pub,r.year].filter(Boolean).join(' · '))+'</small></span></button>').join('');
+  box.querySelectorAll('.bkfi').forEach(b=>b.onclick=()=>{const r=fres[+b.dataset.i];if(!r)return;const d=bkDup(r);
+    if(d){const old=box.querySelector('.bkfd');if(old)old.remove();const n=document.createElement('div');n.className='bkfd';n.innerHTML='<span>이미 책장에 있는 책이에요</span><button type="button" data-a="open">기록 열기</button><button type="button" data-a="new">새로 등록</button>';b.after(n);
+      n.querySelector('[data-a=open]').onclick=()=>openD(d.id);n.querySelector('[data-a=new]').onclick=()=>pickR(r);return}
+    pickR(r)})}
+function pickR(r){const o={title:r.title,author:r.author||''};if(r.isbn)o.isbn=r.isbn;if(r.big||r.th)o.cvu=r.big||r.th;o.src='google';bkNew(o)}
+async function bkSearch(){const t=fq.trim();const my=++fseq;if(!t){fres=null;fstate='';rRes();return}
+  fstate='busy';rRes();
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
+    const r=await fetch('https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(t)+'&maxResults=20&printType=books'+(GBKEY?'&key='+GBKEY:''),{signal:ac.signal});clearTimeout(tm);
+    if(my!==fseq)return;
+    if(r.status===429||r.status===403){fstate='limit';fres=null;rRes();return}
+    const j=await r.json();const seen=new Set();
+    fres=(j.items||[]).map(it=>{const v=it.volumeInfo||{},ids=v.industryIdentifiers||[],i13=ids.find(x=>x.type==='ISBN_13'),i10=ids.find(x=>x.type==='ISBN_10'),il=v.imageLinks||{};
+      let th=(il.thumbnail||il.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','');
+      return {title:(v.title||'').trim(),sub:(v.subtitle||'').trim(),author:(v.authors||[]).join(', '),pub:v.publisher||'',year:(v.publishedDate||'').slice(0,4),isbn:(i13||i10||{}).identifier||'',th,big:th?th.replace('zoom=1','zoom=2'):''}})
+     .filter(r=>{if(!r.title)return false;const k=r.isbn||norm(r.title)+'|'+norm(r.author);if(seen.has(k))return false;seen.add(k);return true});
+    fstate='';rRes()}
+  catch(e){if(my!==fseq)return;fstate='off';fres=null;rRes()}}
 function rQs(){const box=B.querySelector('.bkqs'),m=cur,pub=!!m.pub;if(!box)return;
   box.innerHTML=m.qs.map((x,i)=>'<div class="bkq"><div class="rte mvrte" data-i="'+i+'" data-ph="마음에 남은 문장을 옮겨 적어요" role="textbox" aria-multiline="true" aria-label="좋았던 문장 '+(i+1)+'"></div>'+(pub?'':'<button class="bkqx" data-i="'+i+'" aria-label="문장 지우기">✕</button>')+'</div>').join('')||(pub?'<p class="wkn">적은 문장이 없어요</p>':'');
   box.querySelectorAll('.mvrte').forEach(el=>{const x=m.qs[+el.dataset.i];el.innerHTML=toHtml(x);el.contentEditable=pub?'false':'true';
