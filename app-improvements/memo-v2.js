@@ -445,6 +445,7 @@ async function cancelDraw(){
 }
 function doneDraw(){
   const st=dv;if(!st)return;
+  if(st.cur){st.ops.push(st.cur);st.cur=null;st.pid=null}
   if(!st.ops.length){closeDraw();return}
   redraw();
   const cv=st.cv,d=st.x.getImageData(0,0,cv.width,cv.height).data;let bottom=-1;
@@ -625,7 +626,8 @@ function closeExport(){const s=root.querySelector('.mv2-xs');if(s)s.remove()}
 function back(){
   if(dlg){closeDlg();return true}
   if(root.querySelector('.mv2-xs')){closeExport();return true}
-  if(root.querySelector('.mv2-dv')){cancelDraw();return true}
+  /* 그리는 중 뒤로 가기(화면 끝에서 밀기 포함)는 버리지 않고 그림을 붙여서 돌아가요. 버리려면 위의 '취소' */
+  if(root.querySelector('.mv2-dv')){const had=dv&&(dv.ops.length||dv.cur);doneDraw();if(had)say('그림을 붙였어요. 버리려면 그림의 ✕를 눌러요');return true}
   if(view==='edit'&&sheet){closeSheet();return true}
   if(view==='edit'&&sel>=0){sel=-1;restick();selUI();return true}
   if(view==='edit'){finish();return true}
