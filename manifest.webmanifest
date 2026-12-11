@@ -1,6 +1,7 @@
 {
-  "name": "Collect the World · 모듬글",
-  "short_name": "모듬글",
+  "name": "세상수집가",
+  "short_name": "세상수집가",
+  "description": "Collect the World",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
