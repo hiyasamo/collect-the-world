@@ -130,5 +130,69 @@ if(typeof tSet==='function'){
   tSet=function(){const r=orig.apply(this,arguments);try{after()}catch(e){}return r};
 }
 after();
-window.CTWMusic={readLyrics};
+
+/* ---------- 이어 듣기: 다음 곡을 미리 준비해 두었다가 곡이 끝나는 순간 바로 틀어요 ----------
+   (곡이 끝난 뒤에 파일을 읽기 시작하면, 화면이 꺼져 있거나 앱이 뒤에 있을 때 폰이 재생을 막을 수 있어요) */
+const say=m=>{try{toast(m)}catch(e){}};
+let pre=null,preBusy=false,stats={fast:0,slow:0};
+/* 폴더 안에서도 지금 나오는 곡에 표시가 맞게 */
+function mark(){try{document.querySelectorAll('#tlist .trk').forEach(e=>{const d=e.querySelector('[data-i]');if(d)e.classList.toggle('on',+d.dataset.i===tIdx)})}catch(e){}}
+function clearPre(){if(pre){try{if(pre.url!==tUrl)URL.revokeObjectURL(pre.url)}catch(e){}pre=null}}
+function preOK(){
+  if(!pre||pre.from!==tIdx)return false;
+  const t=R.tracks[pre.k];if(!t||t.id!==pre.id)return false;
+  const L=vwList(tQV);return !L.length||L.includes(pre.k);
+}
+async function prep(){
+  try{
+    if(preBusy||!hasR()||tIdx<0||tRep==='one')return;
+    if(preOK())return;
+    clearPre();
+    const k=nextIdx(1,true);if(k<0||k===tIdx)return;
+    const t=R.tracks[k],from=tIdx;if(!t)return;
+    preBusy=true;
+    const r=await idbGet('mu_'+t.id);
+    preBusy=false;
+    if(!r||!r.buf||tIdx!==from)return;
+    pre={k,id:t.id,from,url:URL.createObjectURL(new Blob([r.buf],{type:r.type||'audio/mpeg'}))};
+  }catch(e){preBusy=false}
+}
+if(typeof tAu!=='undefined'&&typeof nextIdx==='function'){
+  tAu.addEventListener('playing',()=>{setTimeout(prep,400);setTimeout(mark,60)});
+  tAu.addEventListener('timeupdate',()=>{const d=tAu.duration||0;if(d&&d-tAu.currentTime<25&&!preOK())prep()});
+  const oldEnd=tAu.onended;
+  tAu.onended=function(){
+    if(tRep==='one'||!preOK()){stats.slow++;clearPre();return oldEnd&&oldEnd.apply(this,arguments)}
+    const p=pre,t=R.tracks[p.k],old=tUrl;pre=null;stats.fast++;
+    tIdx=p.k;tKind='file';tPlaying=true;tUrl=p.url;
+    tAu.loop=false;tAu.src=p.url;tAu.muted=tMuted;tAu.volume=tVol;
+    const pr=tAu.play();if(pr&&pr.catch)pr.catch(()=>{tPlaying=false;try{mUI()}catch(e){}});
+    if(old&&old!==p.url)setTimeout(()=>{try{URL.revokeObjectURL(old)}catch(e){}},2000);
+    (async()=>{try{const art=await tArt();mUI();msMeta(t,art)}catch(e){try{mUI()}catch(x){}}
+      mark()})();
+  };
+  /* 잠금 화면·이어폰 버튼 */
+  try{if('mediaSession' in navigator){const ms=navigator.mediaSession;
+    ms.setActionHandler('play',()=>{if(!tPlaying)tToggle()});
+    ms.setActionHandler('pause',()=>{if(tPlaying)tToggle()});
+    ms.setActionHandler('nexttrack',()=>tNext(1));
+    ms.setActionHandler('previoustrack',()=>tPrev());
+  }}catch(e){}
+}
+/* ---------- 폴더(목록)를 누르면 그 폴더 전체를 반복해서 들어요 ---------- */
+if(typeof fPlay==='function'){
+  const of=fPlay;
+  fPlay=function(v){
+    try{const L=vwList(v),toggle=tIdx>=0&&tQV===v&&L.includes(tIdx);
+      if(!toggle&&L.length&&tRep==='one'){tRep='all';tAu.loop=false;try{localStorage.setItem('geulmoum.rep',tRep)}catch(e){}say('한 곡 반복을 풀고 '+listName(v)+' 전체를 반복해요')}
+    }catch(e){}
+    clearPre();
+    return of.apply(this,arguments);
+  };
+}
+/* 반복·셔플을 바꾸면 지금 상태를 글로 알려줘요 */
+const rb=$('trep'),sb=$('tshuf');
+if(rb)rb.addEventListener('click',()=>{clearPre();say(tRep==='all'?'전체 반복: 목록을 끝까지 듣고 처음부터 다시':tRep==='one'?'한 곡 반복: 지금 곡만 계속':'반복 안 함: 목록 끝에서 멈춰요');setTimeout(prep,300)});
+if(sb)sb.addEventListener('click',()=>{clearPre();say(tShuf?'셔플 켬: 순서를 섞어 들어요':'셔플 끔: 순서대로 들어요');setTimeout(prep,300)});
+window.CTWMusic={readLyrics,_stats:()=>({...stats,pre:pre?pre.k:null})};
 })();
