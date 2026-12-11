@@ -15,3 +15,10 @@ body>.ctw-rpop svg,.ctw-rg-tools svg{width:20px;height:20px;color:#526e80;flex:n
 
 .ctw-rg-tools{display:flex;gap:8px;margin:4px 0 12px}
 .ctw-rg-tools button{flex:1;justify-content:center;border:1.5px solid #ded5c5;background:#fdfbf6}
+/* 방 아래 빈칸 = 방 바닥 이어 깔기 */
+#ctwFloor{display:none;position:relative;width:100%;background:var(--fl-tile) 0 0/100% auto repeat-y;pointer-events:none;user-select:none}
+#ctwFloor>i{position:absolute;left:0;right:0;bottom:0;height:0;padding-bottom:calc(var(--fl-ar)*100%);background:var(--fl-edge) 0 100%/100% 100% no-repeat}
+/* 방 그림 맨 아래 테두리 줄은 바닥으로 덮어 이음매를 없애요 (가구보다 아래 층) */
+#ctwFloorSeam{display:none;position:absolute;left:0;right:0;bottom:0;height:0;padding-bottom:calc(var(--fl-ar)*100%);background:var(--fl-tile) 0 100%/100% auto repeat-y;pointer-events:none}
+html.ctw-floor-on #ctwFloorSeam{display:block}
+html.ctw-floor-on main{padding-bottom:0!important}
