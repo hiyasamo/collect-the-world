@@ -29,6 +29,7 @@ const IC={
   share:SV('<path d="M12 15V3m-4 4 4-4 4 4M7 10H5v10h14V10h-2"/>'),
   draw:SV('<path d="m4 20 1-4L16 5l3 3L8 19l-4 1zM14 7l3 3"/>'),
   eraser:SV('<path d="m7 20-4-4L14 5l6 6-9 9H7zM9 10l6 6M11 20h10"/>'),
+  check:SV('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   undo:SV('<path d="M8 6 3 11l5 5M3 11h11a5.5 5.5 0 0 1 0 11h-3"/>')
 };
 
@@ -70,6 +71,7 @@ root.id='mv2';host.appendChild(root);
 const fileIn=document.createElement('input');
 fileIn.type='file';fileIn.accept='image/*';fileIn.hidden=true;document.body.appendChild(fileIn);
 
+let pick=null,snackT=0;
 let view='list',q='',curId=null,ed=null,sel=-1,sheet=null,dlg=null,draftT=0,askedDraft=false,exportBlob=null,decoTab=0;
 
 /* ---------- 대화창 ---------- */
@@ -89,19 +91,76 @@ function closeDlg(){if(dlg&&dlg._close)dlg._close()}
 
 /* ---------- 목록 ---------- */
 function sorted(){return R.memos.slice().sort((a,b)=>(isFix(b)-isFix(a))||(when(b)-when(a)))}
+/* ---------- 여러 개 고르기 (꾹 누르기 또는 '선택') ---------- */
+function longPress(box,selector,onLong){
+  let tm=0,x0=0,y0=0,fired=false;
+  const stop=()=>{clearTimeout(tm);tm=0};
+  box.addEventListener('pointerdown',e=>{const r=e.target.closest(selector);if(!r||(e.pointerType==='mouse'&&e.button!==0))return;fired=false;x0=e.clientX;y0=e.clientY;stop();
+    tm=setTimeout(()=>{tm=0;fired=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}onLong(r)},480)});
+  box.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>box.addEventListener(ev,stop));
+  box.addEventListener('click',e=>{if(fired){fired=false;e.preventDefault();e.stopPropagation()}},true);
+  box.addEventListener('contextmenu',e=>{if(e.target.closest(selector))e.preventDefault()});
+}
+function pickStart(id){pick=new Set(id?[id]:[]);(view==='trash'?renderTrash:renderList)()}
+function pickEnd(){pick=null;(view==='trash'?renderTrash:renderList)()}
+function pickHead(total){
+  const all=total>0&&pick.size===total;
+  return '<header class="mv2-hd2 mv2-pickhd"><button type="button" class="mv2-back mv2-pcx">취소</button><b>'+(pick.size?pick.size+'개 선택':'메모 고르기')+'</b><div class="mv2-ha"><button type="button" class="mv2-tb mv2-pall">'+(all?'선택 해제':'전체 선택')+'</button></div></header>';
+}
+function pickBind(ids,refresh){
+  root.querySelector('.mv2-pcx').onclick=pickEnd;
+  root.querySelector('.mv2-pall').onclick=()=>{if(pick.size===ids.length)pick.clear();else ids.forEach(i=>pick.add(i));refresh()};
+}
+function snack(msg,undo){
+  clearTimeout(snackT);let s=root.querySelector('.mv2-snack');if(s)s.remove();
+  s=document.createElement('div');s.className='mv2-snack';s.setAttribute('role','status');
+  s.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button">되돌리기</button>':'');
+  if(undo)s.querySelector('button').onclick=()=>{clearTimeout(snackT);s.remove();undo()};
+  root.appendChild(s);snackT=setTimeout(()=>{if(s.isConnected)s.remove()},5000);
+}
+function toTrash(ids){
+  const now=Date.now(),moved=[];
+  R.memos=R.memos.filter(m=>{if(ids.has(m.id)){m.del=now;moved.push(m);return false}return true});
+  R.trash=R.trash||[];R.trash.unshift(...moved);saveR();return moved;
+}
 function renderList(){
   view='list';fitVV();curId=null;ed=null;sel=-1;sheet=null;
-  root.className='mv2-v-list';
+  root.className='mv2-v-list'+(pick?' mv2-picking':'');
+  if(pick){const keep=new Set(R.memos.map(m=>m.id));[...pick].forEach(i=>{if(!keep.has(i))pick.delete(i)})}
   root.innerHTML=
-    '<header class="record-header mv2-hd"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> 뒤로</button><b class="record-title">메모</b><div class="record-actions"><button type="button" class="mv2-ib mv2-new" aria-label="새 메모">'+IC.add+'</button></div></header>'+
+    (pick?pickHead(R.memos.length):'<header class="record-header mv2-hd"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> 뒤로</button><b class="record-title">메모</b><div class="record-actions">'+(R.memos.length?'<button type="button" class="mv2-tb mv2-pick">선택</button>':'')+'<button type="button" class="mv2-ib mv2-new" aria-label="새 메모">'+IC.add+'</button></div></header>')+
     '<div class="mv2-body"><label class="mv2-search">'+IC.search+'<input type="search" enterkeyhint="search" placeholder="메모 검색" aria-label="메모 검색" value="'+esc(q)+'"><button type="button" class="mv2-clr" aria-label="검색어 지우기"'+(q?'':' hidden')+'>'+IC.clear+'</button></label>'+
-    '<div class="mv2-list" role="list"></div><div class="mv2-tr"></div></div>';
+    '<div class="mv2-list" role="list"></div><div class="mv2-tr"></div></div>'+
+    (pick?'<footer class="mv2-foot mv2-pfoot"><button type="button" class="mv2-fb mv2-pfix">'+IC.pinOff+'<span>고정</span></button><button type="button" class="mv2-fb mv2-pdel">'+IC.del+'<span>휴지통으로</span></button></footer>':'');
   const inp=root.querySelector('.mv2-search input');
   inp.addEventListener('input',()=>{q=inp.value.trim();root.querySelector('.mv2-clr').hidden=!inp.value;fillList()});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
   root.querySelector('.mv2-clr').onclick=()=>{inp.value='';q='';root.querySelector('.mv2-clr').hidden=true;fillList();inp.focus()};
-  root.querySelector('.mv2-new').onclick=()=>openEditor(null);
-  fillList();
+  if(pick){
+    pickBind(R.memos.map(m=>m.id),()=>{fillList();pickUI()});
+    root.querySelector('.mv2-pfix').onclick=()=>{
+      if(!pick.size)return;const ms=R.memos.filter(m=>pick.has(m.id)),on=!ms.every(isFix);
+      ms.forEach(m=>m.fix=on?1:0);saveR();say(on?ms.length+'개를 목록 위에 고정했어요':'고정을 풀었어요');pickEnd();
+    };
+    root.querySelector('.mv2-pdel').onclick=()=>{
+      if(!pick.size)return;const moved=toTrash(pick);pick=null;renderList();
+      snack(moved.length+'개를 휴지통으로 옮겼어요',()=>{const ids=new Set(moved.map(m=>m.id));R.trash=R.trash.filter(t=>!ids.has(t.id));moved.forEach(m=>{delete m.del;R.memos.push(m)});saveR();renderList();say('되돌렸어요')});
+    };
+  }else{
+    root.querySelector('.mv2-new').onclick=()=>openEditor(null);
+    const pb=root.querySelector('.mv2-pick');if(pb)pb.onclick=()=>pickStart(null);
+  }
+  longPress(root.querySelector('.mv2-list'),'.mv2-row',r=>{if(pick){if(!pick.has(r.dataset.id)){pick.add(r.dataset.id);fillList();pickUI()}}else pickStart(r.dataset.id)});
+  fillList();pickUI();
+}
+function pickUI(){
+  if(!pick)return;
+  const h=root.querySelector('.mv2-pickhd b');if(h)h.textContent=pick.size?pick.size+'개 선택':(view==='trash'?'휴지통 메모 고르기':'메모 고르기');
+  const total=view==='trash'?(R.trash||[]).length:R.memos.length,a=root.querySelector('.mv2-pall');if(a)a.textContent=total&&pick.size===total?'선택 해제':'전체 선택';
+  root.querySelectorAll('.mv2-pfoot .mv2-fb').forEach(b=>b.disabled=!pick.size);
+  const fx=root.querySelector('.mv2-pfix');
+  if(fx){const ms=R.memos.filter(m=>pick.has(m.id)),un=ms.length&&ms.every(isFix);fx.innerHTML=(un?IC.pinOff:IC.pinOn)+'<span>'+(un?'고정 풀기':'고정')+'</span>'}
 }
 function fillList(){
   const box=root.querySelector('.mv2-list');if(!box)return;
@@ -116,16 +175,17 @@ function fillList(){
     box.innerHTML=L.map(m=>{
       const p=parts(m.txt),t=p.title||(m.img?'사진 메모':m.dr?'그림 메모':'꾸민 메모'),r=snip(p.rest,q),c=pcOf(m);
       const lead=m.img?'<span class="mv2-th" data-th="'+esc(m.id)+'"></span>':m.dr?'<span class="mv2-th mv2-thd" data-td="'+esc(m.id)+'"></span>':c?'<span class="mv2-dot" style="background:'+PC[c].tape+'"></span>':'';
-      return '<button type="button" class="mv2-row'+(isFix(m)?' fix':'')+'" role="listitem" data-id="'+esc(m.id)+'">'+
+      const on=pick&&pick.has(m.id);
+      return '<button type="button" class="mv2-row'+(isFix(m)?' fix':'')+(on?' on':'')+'" role="listitem" data-id="'+esc(m.id)+'"'+(pick?' aria-pressed="'+!!on+'"':'')+'>'+(pick?'<i class="mv2-ck" aria-hidden="true">'+(on?IC.check:'')+'</i>':'')+
         (isFix(m)?'<span class="mv2-pin" aria-label="고정됨">'+IC.pinOn+'</span>':'')+lead+
         '<span class="mv2-rt"><b>'+mark(t,q)+'</b>'+(r?'<small>'+mark(r,q)+'</small>':'')+'</span><time>'+md(when(m))+'</time></button>';
     }).join('');
-    box.querySelectorAll('.mv2-row').forEach(b=>b.onclick=()=>openDetail(b.dataset.id));
+    box.querySelectorAll('.mv2-row').forEach(b=>b.onclick=()=>{if(pick){const id=b.dataset.id;pick.has(id)?pick.delete(id):pick.add(id);fillList();pickUI();return}openDetail(b.dataset.id)});
     box.querySelectorAll('[data-td]').forEach(async s=>{const u=await drawUrl(s.dataset.td);if(u&&s.isConnected)s.style.backgroundImage='url("'+u+'")'});
     box.querySelectorAll('[data-th]').forEach(async s=>{const u=await photoUrl(s.dataset.th);if(u&&s.isConnected)s.style.backgroundImage='url("'+u+'")'});
   }
   const tr=root.querySelector('.mv2-tr');
-  if(tr){const n=(R.trash||[]).length;tr.innerHTML=n?'<button type="button" class="mv2-trb">'+IC.del+'<span>휴지통 '+n+'</span></button>':'';const b=tr.querySelector('button');if(b)b.onclick=renderTrash}
+  if(tr){const n=pick?0:(R.trash||[]).length;tr.innerHTML=n?'<button type="button" class="mv2-trb">'+IC.del+'<span>휴지통 '+n+'</span></button>':'';const b=tr.querySelector('button');if(b)b.onclick=()=>{pick=null;renderTrash()}}
 }
 
 /* ---------- 종이 (보기·쓰기 공통) ---------- */
@@ -166,6 +226,7 @@ window.addEventListener('resize',()=>{if(dv&&dv.grow)dv.grow()});
 
 /* ---------- 상세 ---------- */
 function openDetail(id){
+  pick=null;
   const m=R.memos.find(x=>x.id===id);if(!m){renderList();return}
   view='detail';fitVV();curId=id;ed=null;sel=-1;exportBlob=null;
   root.className='mv2-v-detail';
@@ -195,6 +256,7 @@ function openDetail(id){
 
 /* ---------- 쓰기 ---------- */
 function openEditor(m,draft){
+  pick=null;
   view='edit';curId=m?m.id:null;sel=-1;sheet=null;
   ed={id:m?m.id:null,txt:m?m.txt||'':'',pc:m?pcOf(m):0,st:m&&m.st?m.st.map(o=>({...o})):[],img:null,imgChanged:false,hadImg:!!(m&&m.img),draw:null,drawChanged:false};
   if(draft){ed.txt=draft.txt||'';ed.pc=+draft.pc||0;ed.st=(draft.st||[]).map(o=>({...o}))}
@@ -525,14 +587,29 @@ function purge(){try{const lim=Date.now()-30*864e5;(R.trash||[]).forEach(t=>{if(
 function renderTrash(){
   purge();
   view='trash';fitVV();curId=null;ed=null;
-  root.className='mv2-v-trash';
   const T=R.trash||[];
-  root.innerHTML='<header class="mv2-hd2"><button type="button" class="mv2-back"><span aria-hidden="true">‹</span> 메모</button><b>휴지통</b><div class="mv2-ha"></div></header>'+
-    '<div class="mv2-body"><p class="mv2-note">지운 메모는 30일 동안 보관돼요</p>'+
-    (T.length?T.map(t=>{const left=Math.max(0,30-Math.floor((Date.now()-(t.del||0))/864e5));const p=parts(t.txt);
-      return '<div class="mv2-trow" data-id="'+esc(t.id)+'"><span class="mv2-rt"><b>'+esc(p.title||(t.img?'사진 메모':t.dr?'그림 메모':'꾸민 메모'))+'</b><small>'+left+'일 남음</small></span><button type="button" class="mv2-sec" data-a="r">되살리기</button><button type="button" class="mv2-sec mv2-red" data-a="d">완전 삭제</button></div>'}).join('')
-      +'<button type="button" class="mv2-sec mv2-red mv2-empt">휴지통 비우기</button>'
-    :'<div class="mv2-empty"><b>휴지통이 비었어요</b></div>')+'</div>';
+  if(pick){const keep=new Set(T.map(t=>t.id));[...pick].forEach(i=>{if(!keep.has(i))pick.delete(i)});if(!T.length)pick=null}
+  root.className='mv2-v-trash'+(pick?' mv2-picking':'');
+  const row=t=>{const left=Math.max(0,30-Math.floor((Date.now()-(t.del||0))/864e5)),p=parts(t.txt),on=pick&&pick.has(t.id),nm='<span class="mv2-rt"><b>'+esc(p.title||(t.img?'사진 메모':t.dr?'그림 메모':'꾸민 메모'))+'</b><small>'+left+'일 남음</small></span>';
+    return pick?'<button type="button" class="mv2-trow mv2-tpk'+(on?' on':'')+'" data-id="'+esc(t.id)+'" aria-pressed="'+!!on+'"><i class="mv2-ck" aria-hidden="true">'+(on?IC.check:'')+'</i>'+nm+'</button>'
+      :'<div class="mv2-trow" data-id="'+esc(t.id)+'">'+nm+'<button type="button" class="mv2-sec" data-a="r">되살리기</button><button type="button" class="mv2-sec mv2-red" data-a="d">완전 삭제</button></div>'};
+  root.innerHTML=(pick?pickHead(T.length):'<header class="mv2-hd2"><button type="button" class="mv2-back"><span aria-hidden="true">‹</span> 메모</button><b>휴지통</b><div class="mv2-ha">'+(T.length?'<button type="button" class="mv2-tb mv2-pick">선택</button>':'')+'</div></header>')+
+    '<div class="mv2-body"><p class="mv2-note">지운 메모는 30일 동안 보관돼요</p><div class="mv2-tlist">'+
+    (T.length?T.map(row).join('')+(pick?'':'<button type="button" class="mv2-sec mv2-red mv2-empt">휴지통 비우기</button>')
+    :'<div class="mv2-empty"><b>휴지통이 비었어요</b></div>')+'</div></div>'+
+    (pick?'<footer class="mv2-foot mv2-pfoot"><button type="button" class="mv2-fb mv2-prs">'+IC.undo+'<span>되살리기</span></button><button type="button" class="mv2-fb mv2-pkill mv2-delb">'+IC.del+'<span>완전 삭제</span></button></footer>':'');
+  const kill=ids=>{R.trash.filter(t=>ids.has(t.id)).forEach(t=>{if(t.img){try{idbDel('mm_'+t.id).catch(()=>{})}catch(e){}cacheSet(t.id,null)}if(t.dr)dropDraw(t.id)});R.trash=R.trash.filter(t=>!ids.has(t.id));saveR()};
+  const tl=root.querySelector('.mv2-tlist');
+  if(tl)longPress(tl,'.mv2-trow',r=>{if(pick){if(!pick.has(r.dataset.id)){pick.add(r.dataset.id);renderTrash()}}else pickStart(r.dataset.id)});
+  if(pick){
+    pickBind(T.map(t=>t.id),()=>renderTrash());
+    root.querySelectorAll('.mv2-tpk').forEach(b=>b.onclick=()=>{const id=b.dataset.id;pick.has(id)?pick.delete(id):pick.add(id);renderTrash()});
+    root.querySelector('.mv2-prs').onclick=()=>{if(!pick.size)return;const ids=pick,back=R.trash.filter(t=>ids.has(t.id));R.trash=R.trash.filter(t=>!ids.has(t.id));back.forEach(t=>{delete t.del;R.memos.push(t)});saveR();pick=null;say(back.length+'개를 되살렸어요');renderTrash()};
+    root.querySelector('.mv2-pkill').onclick=async()=>{if(!pick.size)return;const n=pick.size;const v=await ask(n+'개를 완전히 지울까요?','지우면 되돌릴 수 없어요.',[{t:'취소',v:0},{t:'완전 삭제',v:1,cls:'mv2-red'}]);if(!v||!pick)return;kill(pick);pick=null;say(n+'개를 완전히 지웠어요');renderTrash()};
+    pickUI();
+    return;
+  }
+  const pb=root.querySelector('.mv2-pick');if(pb)pb.onclick=()=>pickStart(null);
   root.querySelector('.mv2-back').onclick=()=>renderList();
   root.querySelectorAll('.mv2-trow button').forEach(b=>b.onclick=async()=>{
     const id=b.closest('.mv2-trow').dataset.id,t=R.trash.find(x=>x.id===id);if(!t)return;
@@ -631,6 +708,7 @@ function back(){
   if(view==='edit'&&sheet){closeSheet();return true}
   if(view==='edit'&&sel>=0){sel=-1;restick();selUI();return true}
   if(view==='edit'){finish();return true}
+  if(pick){pickEnd();return true}
   if(view==='detail'||view==='trash'){renderList();return true}
   return false;
 }
