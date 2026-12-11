@@ -7,13 +7,14 @@ const orig=()=>document.querySelector('.ctw-room-utilities');
 const SV=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
 const I={more:SV('<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'),
   search:SV('<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>'),
-  backup:SV('<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>')};
-function run(label){const u=orig();if(!u)return;const b=[...u.querySelectorAll('button')].find(x=>x.textContent.trim()===label);if(b)b.click()}
+  backup:SV('<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>'),
+  deco:SV('<path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/><path d="M12 12.5v4.5M9.75 14.75h4.5"/>')};
+function run(label){if(label==='기능·꾸미기'){if(window.CTWRoom)window.CTWRoom.open('fn');return}const u=orig();if(!u)return;const b=[...u.querySelectorAll('button')].find(x=>x.textContent.trim()===label);if(b)b.click()}
 const fab=document.createElement('button');
-fab.type='button';fab.id='ctwRoomFab';fab.className='ctw-rfab';fab.setAttribute('aria-label','기록 검색 · 전체 백업');fab.setAttribute('aria-expanded','false');fab.innerHTML=I.more;
+fab.type='button';fab.id='ctwRoomFab';fab.className='ctw-rfab';fab.setAttribute('aria-label','기능·꾸미기 · 기록 검색 · 전체 백업');fab.setAttribute('aria-expanded','false');fab.innerHTML=I.more;
 const pop=document.createElement('div');
 pop.className='ctw-rpop';pop.hidden=true;pop.setAttribute('role','menu');
-pop.innerHTML='<button type="button" role="menuitem" data-a="기록 검색">'+I.search+'<span>기록 검색</span></button><button type="button" role="menuitem" data-a="전체 백업">'+I.backup+'<span>전체 백업</span></button>';
+pop.innerHTML='<button type="button" role="menuitem" data-a="기능·꾸미기">'+I.deco+'<span>기능·꾸미기</span></button><button type="button" role="menuitem" data-a="기록 검색">'+I.search+'<span>기록 검색</span></button><button type="button" role="menuitem" data-a="전체 백업">'+I.backup+'<span>전체 백업</span></button>';
 /* 방 안에 넣으면 방의 '누른 자리 물건 찾기'가 먼저 가로채서, 방 바깥(화면 위)에 띄우고 방 오른쪽 아래에 맞춰 둬요 */
 document.body.appendChild(fab);document.body.appendChild(pop);
 function place(){
