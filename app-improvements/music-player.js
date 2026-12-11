@@ -134,7 +134,7 @@ after();
 /* ---------- 이어 듣기: 다음 곡을 미리 준비해 두었다가 곡이 끝나는 순간 바로 틀어요 ----------
    (곡이 끝난 뒤에 파일을 읽기 시작하면, 화면이 꺼져 있거나 앱이 뒤에 있을 때 폰이 재생을 막을 수 있어요) */
 const say=m=>{try{toast(m)}catch(e){}};
-let pre=null,preBusy=false,stats={fast:0,slow:0};
+let pre=null,preBusy=false,stats={fast:0,slow:0,early:0};
 /* 폴더 안에서도 지금 나오는 곡에 표시가 맞게 */
 function mark(){try{document.querySelectorAll('#tlist .trk').forEach(e=>{const d=e.querySelector('[data-i]');if(d)e.classList.toggle('on',+d.dataset.i===tIdx)})}catch(e){}}
 function clearPre(){if(pre){try{if(pre.url!==tUrl)URL.revokeObjectURL(pre.url)}catch(e){}pre=null}}
@@ -161,16 +161,71 @@ if(typeof tAu!=='undefined'&&typeof nextIdx==='function'){
   tAu.addEventListener('playing',()=>{setTimeout(prep,400);setTimeout(mark,60)});
   tAu.addEventListener('timeupdate',()=>{const d=tAu.duration||0;if(d&&d-tAu.currentTime<25&&!preOK())prep()});
   const oldEnd=tAu.onended;
+  let endT=0,blocked=null,busy=false;
+  /* 다음 곡으로 바꾸고 바로 틀기 (src를 바꾼 직후 같은 흐름에서 play) */
+  function start(k,url,why){
+    const t=R.tracks[k],old=tUrl;
+    tIdx=k;tKind='file';tPlaying=true;tUrl=url;
+    tAu.loop=false;tAu.src=url;tAu.muted=tMuted;tAu.volume=tVol;
+    const pr=tAu.play();
+    if(pr&&pr.catch)pr.catch(err=>{
+      tPlaying=false;blocked={k,why,name:(err&&err.name)||'오류',at:Date.now()};stats.blocked=(stats.blocked||0)+1;
+      try{mUI()}catch(e){}
+      if(!document.hidden)say('다음 곡을 틀지 못했어요. ▶를 눌러 주세요');
+    });
+    if(old&&old!==url)setTimeout(()=>{try{URL.revokeObjectURL(old)}catch(e){}},3000);
+    (async()=>{try{const art=await tArt();mUI();msMeta(t,art)}catch(e){try{mUI()}catch(x){}}mark()})();
+  }
+  function goPre(why){const p=pre;pre=null;stats[why]=(stats[why]||0)+1;start(p.k,p.url,why)}
+  /* 미리 준비가 안 됐을 때: 파일만 빨리 꺼내서 바로 틀고, 그림은 나중에 */
+  async function slowNext(){
+    if(busy)return;busy=true;
+    try{
+      const k=nextIdx(1,true);
+      if(k<0){busy=false;return oldEnd&&oldEnd.call(tAu)}
+      const t=R.tracks[k];const r=t?await idbGet('mu_'+t.id):null;
+      if(!r||!r.buf){busy=false;return oldEnd&&oldEnd.call(tAu)}
+      stats.slow++;start(k,URL.createObjectURL(new Blob([r.buf],{type:r.type||'audio/mpeg'})),'slow');
+    }catch(e){try{oldEnd&&oldEnd.call(tAu)}catch(x){}}
+    busy=false;
+  }
+  /* 곡이 끝나기 0.2초 전에 미리 다음 곡으로 넘겨요.
+     곡이 '끝난' 상태가 되면 화면이 꺼져 있을 때 폰이 새 재생을 막는 경우가 있어서, 재생이 이어지는 중에 바꿔요 */
+  function arm(){
+    clearTimeout(endT);endT=0;
+    if(!tPlaying||tAu.paused||tRep==='one')return;
+    const d=tAu.duration;if(!d||!isFinite(d))return;
+    const left=(d-tAu.currentTime)/(tAu.playbackRate||1);
+    if(left<.25)return;
+    endT=setTimeout(fire,Math.max(0,(left-.2)*1000));
+  }
+  function fire(){
+    endT=0;
+    if(!tPlaying||tAu.paused||tRep==='one')return;
+    const d=tAu.duration,left=d-tAu.currentTime;
+    if(left>.7){arm();return}
+    if(preOK())goPre('early');
+  }
+  ['playing','seeked','ratechange','loadedmetadata'].forEach(ev=>tAu.addEventListener(ev,arm));
+  tAu.addEventListener('pause',()=>{clearTimeout(endT);endT=0});
+  let lastArm=0;tAu.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lastArm>4000){lastArm=n;arm()}});
   tAu.onended=function(){
-    if(tRep==='one'||!preOK()){stats.slow++;clearPre();return oldEnd&&oldEnd.apply(this,arguments)}
-    const p=pre,t=R.tracks[p.k],old=tUrl;pre=null;stats.fast++;
-    tIdx=p.k;tKind='file';tPlaying=true;tUrl=p.url;
-    tAu.loop=false;tAu.src=p.url;tAu.muted=tMuted;tAu.volume=tVol;
-    const pr=tAu.play();if(pr&&pr.catch)pr.catch(()=>{tPlaying=false;try{mUI()}catch(e){}});
-    if(old&&old!==p.url)setTimeout(()=>{try{URL.revokeObjectURL(old)}catch(e){}},2000);
-    (async()=>{try{const art=await tArt();mUI();msMeta(t,art)}catch(e){try{mUI()}catch(x){}}
-      mark()})();
+    clearTimeout(endT);endT=0;
+    if(tRep==='one')return oldEnd&&oldEnd.apply(this,arguments);
+    if(preOK()){goPre('fast');return}
+    clearPre();slowNext();
   };
+  /* 화면이 꺼진 동안 폰이 다음 곡을 막았으면, 다시 켰을 때 그 곡부터 이어서 틀어요 */
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden||!blocked)return;
+    const b=blocked;blocked=null;
+    if(tIdx!==b.k||tPlaying||Date.now()-b.at>30*60000)return;
+    tPlaying=true;const pr=tAu.play();
+    if(pr&&pr.catch)pr.catch(()=>{tPlaying=false;try{mUI()}catch(e){}say('다음 곡을 틀지 못했어요. ▶를 눌러 주세요')});
+    try{mUI()}catch(e){}
+    say('화면이 꺼진 동안 멈췄던 곡을 이어서 틀어요');
+  });
+  tAu.addEventListener('play',()=>{blocked=null});
   /* 잠금 화면·이어폰 버튼 */
   try{if('mediaSession' in navigator){const ms=navigator.mediaSession;
     ms.setActionHandler('play',()=>{if(!tPlaying)tToggle()});
