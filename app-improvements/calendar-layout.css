@@ -1,0 +1,26 @@
+/* 달력 아래 버튼 정리 — calendar-layout.js 와 짝 */
+/* 위에 한 번만: 아래쪽 '이 기기에 저장됨', 아래쪽 '한 달 요약'은 숨김 (월 제목 줄로 옮김) */
+body.ctw-cal .ctw-floating-tools .ctw-dock-status,
+body.ctw-cal .ctw-floating-tools .ctw-recap-open{display:none!important}
+/* 평소: 탭 한 줄 + 끝에 작은 스티커 버튼 */
+body.ctw-cal:not(.wm-kedit) .ctw-floating-tools:not([hidden]){display:flex!important;align-items:center;gap:8px}
+body.ctw-cal:not(.wm-kedit) .ctw-floating-tools .ctw-calendar-tabs{flex:1;min-width:0;padding:0}
+body.ctw-cal:not(.wm-kedit) .ctw-floating-tools .ctw-proxy-row{display:flex!important;flex:none;gap:0;margin:0;padding:0}
+body.ctw-cal:not(.wm-kedit) .ctw-floating-tools .ctw-proxy-row>button:not(.ctw-proxy){display:none!important}
+body.ctw-cal:not(.wm-kedit) .ctw-floating-tools .ctw-proxy{min-width:44px;min-height:40px;padding:2px}
+body.ctw-cal:not(.wm-kedit) .ctw-floating-tools .ctw-proxy .ctw-tool-label{display:none}
+/* 꾸미는 중: 탭 아래에 [스티커] [완료] 같은 크기로 나란히 */
+body.ctw-cal.wm-kedit .ctw-floating-tools .ctw-calendar-tabs{display:grid!important}
+body.ctw-cal.wm-kedit .ctw-floating-tools .ctw-proxy-row{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;padding:2px 0 0}
+body.ctw-cal.wm-kedit .ctw-floating-tools .ctw-proxy-row>button:not(.ctw-recap-open){display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;min-height:42px;width:100%;margin:0;border:1px solid #d8d1c3!important;border-radius:12px;background:#fffdf8!important;font:16px/1.2 'Gamja Flower','MyHand',sans-serif;color:#49473e}
+body.ctw-cal.wm-kedit .ctw-floating-tools .ctw-proxy-row>button svg{width:22px;height:22px}
+body.ctw-cal.wm-kedit .ctw-floating-tools .ctw-proxy-row>button:disabled{opacity:.5}
+/* 월 제목 줄의 한 달 요약 */
+#dkw .ctw-date-nav .ctw-cal-sep{color:#cfc6b6;font-size:14px;margin:0 -4px}
+#dkw .ctw-date-nav .ctw-cal-recap{position:static!important;flex:none;width:auto!important;height:auto!important;min-height:36px;border:0;background:none;padding:0 2px;font:400 15px/1.2 'Gamja Flower','MyHand',sans-serif;color:#49473e;white-space:nowrap}
+#dkw .ctw-date-nav .ctw-cal-recap:disabled{opacity:.45}
+@media (max-width:360px){
+  #dkw .ctw-date-nav{flex-wrap:wrap;row-gap:0}
+  #dkw .ctw-date-nav .ctw-cal-sep{display:none}
+  #dkw .ctw-date-nav .ctw-cal-recap{order:9;flex-basis:100%;min-height:28px;margin-top:-6px;font-size:14px;color:#7d716a}
+}
