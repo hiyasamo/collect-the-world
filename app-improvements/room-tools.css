@@ -24,3 +24,5 @@ html.ctw-floor-on #ctwFloorSeam{display:block}
 html.ctw-floor-on main{padding-bottom:0!important}
 /* 노래 나올 때 음표: 방 물건(최대 6)보다 앞, 위에 열리는 화면(#sub 40)·아래 메뉴(20)보다는 뒤 */
 #room #fxnotes{z-index:10!important}
+/* 세로로 긴 스킨을 화면에 맞춰 자를 때(room-fit.js) 아래 여백 없이 */
+html.ctw-fit-on main{padding-bottom:0!important}
