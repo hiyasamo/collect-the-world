@@ -96,7 +96,7 @@ function glow(f){if(!f||!f.el)return;f.el.classList.remove('ctw-glow');void f.el
 
 function place(id){const A=API(),f=carrier(id);if(!f)return;const S=A.S,prev=JSON.parse(JSON.stringify(S[f.k]||{}));
   let x,y;if(f.user&&prev.x!=null){x=prev.x;y=prev.y}else{[x,y]=spot(f)}
-  S[f.k]={x,y,hid:0};A.apply(f);A.reorder();try{saveR()}catch(e){}A.closeS();
+  S[f.k]={x,y,hid:0};if(A.top)A.top(f);A.apply(f);A.reorder();try{saveR()}catch(e){}A.closeS();
   try{f.el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
   setTimeout(()=>glow(f),250);
   const nm=(INFO[id]||[f.n])[0];
