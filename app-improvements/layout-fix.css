@@ -1,0 +1,8 @@
+/* 글 쓸 때·음악 들을 때 화면이 좌우로 왔다갔다 하던 것 막기
+   - 아래쪽 고정 줄들이 "왼쪽 50% + 폭 100% 후 반만큼 당기기" 방식이라, 실제 자리는 화면 오른쪽 밖까지 걸쳐 있었어요.
+     안드로이드 크롬은 키보드가 오르내릴 때 이걸 화면이 넓어진 걸로 보고 페이지 폭을 늘렸다 줄였다 해요.
+   - 같은 모양 그대로, 양옆을 0으로 두고 가운데 맞춤으로 바꿔요. */
+.wm-bar,.ctw-floating-tools,.ctw-sticker-controls{left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important;transform:none!important}
+/* 혹시 다른 게 살짝 넘쳐도 페이지가 옆으로 밀리지 않게 (스크롤 영역은 만들지 않는 clip) */
+html,body{overflow-x:clip}
+#sub .sbody{overflow-x:hidden}
