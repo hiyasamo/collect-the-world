@@ -1,4 +1,4 @@
-# Collect the World · 모듬글
+# 세상수집가 · Collect the World
 
 나만의 방에서 일기, 글, 음악, 영화·책 기록을 모으는 웹앱이에요. 빌드 과정 없이 HTML·CSS·JavaScript로만 만들었어요.
 

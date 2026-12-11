@@ -1,6 +1,7 @@
 {
-  "name": "Collect the World · 모듬글",
-  "short_name": "모듬글",
+  "name": "세상수집가",
+  "short_name": "세상수집가",
+  "description": "Collect the World",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -8,7 +9,29 @@
   "theme_color": "#faf7f0",
   "lang": "ko",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icons/star-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/star-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/star-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/star-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
