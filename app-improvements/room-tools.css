@@ -22,3 +22,5 @@ body>.ctw-rpop svg,.ctw-rg-tools svg{width:20px;height:20px;color:#526e80;flex:n
 #ctwFloorSeam{display:none;position:absolute;left:0;right:0;bottom:0;height:0;padding-bottom:calc(var(--fl-ar)*100%);background:var(--fl-tile) 0 100%/100% auto repeat-y;pointer-events:none}
 html.ctw-floor-on #ctwFloorSeam{display:block}
 html.ctw-floor-on main{padding-bottom:0!important}
+/* 노래 나올 때 음표: 방에 걸어둔 어떤 물건보다 앞에 (꾸미기 모드 판·이름표보다는 뒤) */
+#room #fxnotes{z-index:8000!important}
