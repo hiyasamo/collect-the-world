@@ -1,0 +1,17 @@
+/* 창밖 날씨 지역 정하기 (기존 #wxO 창 모양을 이어 써요) */
+#wxO.ctw-wxloc .wxc{position:relative;text-align:center}
+#wxO.ctw-wxloc .wxx{position:absolute;right:10px;top:8px;border:0;background:none;font-size:18px;color:#8a7a72;padding:6px;line-height:1}
+#wxO.ctw-wxloc .wxnow{margin:2px 0 12px;font-size:16px;color:#4a3b36;min-height:22px}
+#wxO.ctw-wxloc .wxnow b{font-weight:600}
+#wxO.ctw-wxloc .wxem{color:#a8958c;font-size:13px}
+#wxO.ctw-wxloc .wxf{display:flex;gap:6px}
+#wxO.ctw-wxloc .wxf input{flex:1;min-width:0;font:inherit;font-size:16px;border:2px solid #e6c4c4;border-radius:12px;padding:8px 10px;background:#fff;color:#4a3b36;outline:none}
+#wxO.ctw-wxloc .wxf input:focus{border-color:#6b94c9}
+#wxO.ctw-wxloc .wxf button{font:inherit;font-size:14px;border:0;border-radius:12px;padding:0 14px;background:#526e80;color:#fff}
+#wxO.ctw-wxloc .wxr{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+#wxO.ctw-wxloc .wxr:empty{display:none}
+#wxO.ctw-wxloc .wxr button{font:inherit;text-align:left;border:1.5px solid #ead9cf;background:#fff;border-radius:12px;padding:8px 12px;color:#4a3b36;display:flex;align-items:baseline;gap:8px}
+#wxO.ctw-wxloc .wxr button b{font-weight:600;font-size:15px}
+#wxO.ctw-wxloc .wxr button span{font-size:12px;color:#a8958c}
+#wxO.ctw-wxloc .wxme{margin-top:12px;font:inherit;font-size:14px;border:1.5px solid #e6c4c4;background:#fff;border-radius:12px;padding:7px 14px;color:#4a6d9c}
+#wxO.ctw-wxloc .wxsrc{margin-top:12px;font-size:10.5px;color:#c0b0a6}
