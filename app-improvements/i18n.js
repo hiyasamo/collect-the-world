@@ -10,7 +10,9 @@
 'use strict';
 const LANGS={ko:'한국어',en:'English',ja:'日本語'},KEY='geulmoum.lang';
 let lang='ko';
-try{const q=new URLSearchParams(location.search).get('lang');if(q&&LANGS[q])localStorage.setItem(KEY,q);const s=localStorage.getItem(KEY);if(s&&LANGS[s])lang=s}catch(e){}
+try{const q=new URLSearchParams(location.search).get('lang');if(q&&LANGS[q])localStorage.setItem(KEY,q);const s=localStorage.getItem(KEY);if(s&&LANGS[s])lang=s;
+  /* 처음 설치한 사람(기록이 하나도 없음)은 폰 언어로 시작: 한국어·일본어 폰은 그 말, 나머지는 영어 */
+  else if(!localStorage.getItem('geulmoum.room.v1')&&!localStorage.getItem('geulmoum.v1')){const nl=String((navigator.languages&&navigator.languages[0])||navigator.language||'ko').toLowerCase();lang=nl.startsWith('ko')?'ko':nl.startsWith('ja')?'ja':'en';localStorage.setItem(KEY,lang)}}catch(e){}
 window.CTWDICT=window.CTWDICT||{};
 const D=()=>window.CTWDICT[lang]||{};
 function fill(s,v){return v?String(s).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):s}
@@ -33,7 +35,7 @@ document.write('<style id="ctwI18nCss">'
  +'html:not([lang=ko]) .mv2-hd .record-actions{width:auto!important;min-width:max-content;gap:6px}html:not([lang=ko]) .mv2-hd .mv2-pick{white-space:nowrap;width:auto!important;min-width:44px;padding:0 6px}'
  +'</style>');
 /* 사전 읽기: 화면이 그려지기 전에 */
-document.write('<script src="i18n/'+lang+'.js?v=6"><\/script>');
+document.write('<script src="i18n/'+lang+'.js?v=7"><\/script>');
 /* 일본어: 손글씨 글꼴(요모기)을 감자꽃 이름으로 덧붙여, 가나·한자도 손글씨로 보이게 */
 if(lang==='ja'){fetch('https://fonts.googleapis.com/css2?family=Yomogi&display=swap').then(r=>r.ok?r.text():'').then(css=>{if(!css)return;const st=document.createElement('style');st.id='ctwJaFont';st.textContent=css.replace(/font-family:\s*'Yomogi'/g,"font-family:'Gamja Flower'");document.head.appendChild(st)}).catch(()=>{})}
 /* 화면 글자 바꿔 끼우기 */
