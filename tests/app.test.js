@@ -194,3 +194,23 @@ test('TV 영상 창: 영상 안내 펼치기, ⋯에서 TV 비우기는 목록�
   await page.click('#tvS .mo');await page.click('#tvS .mm [data-a="off"]');
   assert.deepStrictEqual(await page.evaluate(()=>[R.tvv.cur,R.tvv.list.length,document.getElementById('tvv').classList.contains('empty')]),[null,1,true]);
   noErr(errors,'TV 영상 창');await ctx.close()});
+
+/* 정리 4: 저장 지킴이 */
+test('저장이 실패하면 위에 띠가 떠 있고, 다시 저장되면 사라져요',async()=>{const {page,ctx}=await open({seed:{}});
+  await page.evaluate(()=>{const o=Storage.prototype.setItem;window.__o=o;Storage.prototype.setItem=function(k,v){if(k==='geulmoum.room.v1')throw new DOMException('full','QuotaExceededError');return o.call(this,k,v)};saveR()});
+  await page.waitForSelector('#ctwSave:not([hidden])');
+  await page.evaluate(()=>{Storage.prototype.setItem=window.__o;saveR()});await page.waitForTimeout(100);
+  assert.ok(await page.$eval('#ctwSave',e=>e.hidden),'저장이 다시 되면 띠가 사라져야 해요');
+  await ctx.close()});
+
+test('⋯ 메뉴 저장 공간: 기록 칸·백업 시점을 보여줘요',async()=>{const {page,ctx,errors}=await open({seed:{}});
+  await page.evaluate(()=>CTWSpace.show());await page.waitForSelector('#ctwSpace .row');
+  const t=await page.$eval('#ctwSpace',e=>e.textContent);assert.match(t,/기록 칸/);assert.match(t,/백업/);
+  noErr(errors,'저장 공간');await ctx.close()});
+
+test('마지막 백업 뒤로 기록이 30개 넘게 늘면 14일 전이라도 백업을 권해요',async()=>{const bk=Date.now()-5*864e5;
+  const {page,ctx,errors}=await open({seed:{memos:Array.from({length:35},(_,i)=>({id:'m'+i,t:'x'}))}});
+  await page.evaluate(b=>{localStorage.setItem('geulmoum.bk',String(b));localStorage.setItem('ctw.bk.seen',String(b));localStorage.setItem('ctw.bk.n','0');localStorage.removeItem('geulmoum.bkask')},bk);
+  await page.evaluate(()=>CTWSpace.check());await page.waitForSelector('#bm:not([hidden])');
+  assert.match(await page.$eval('#bmsg',e=>e.textContent),/늘었어요/);
+  noErr(errors,'백업 권하기');await ctx.close()});
