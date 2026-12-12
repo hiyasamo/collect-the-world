@@ -1429,5 +1429,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "고양이카페": "Cat Café",
  "천사 인형을 누르고<br>필요한 소품을 꺼내 보세요~": "Tap the angel doll<br>and take out the items you need~",
  "어서오세요 세상수집가님♡<br>저를 누르고 방을 먼저 꾸며주세요!": "Welcome, Collector♡<br>Tap me and decorate your room first!",
- "짠! 아직 텅 빈 방이에요<br>저를 누르고 좋아하는 걸로 채워주세요♡": "Ta-da! This room is still empty<br>Tap me and fill it with things you love♡"
+ "짠! 아직 텅 빈 방이에요<br>저를 누르고 좋아하는 걸로 채워주세요♡": "Ta-da! This room is still empty<br>Tap me and fill it with things you love♡",
+ "검은 벤치": "Black bench"
 };

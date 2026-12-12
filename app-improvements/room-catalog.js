@@ -102,8 +102,9 @@ function glow(f){if(!f||!f.el)return;f.el.classList.remove('ctw-glow');void f.el
 
 function place(id){const A=API(),f=carrier(id);if(!f)return;const S=A.S,prev=JSON.parse(JSON.stringify(S[f.k]||{}));
   let x,y;if(f.user&&prev.x!=null){x=prev.x;y=prev.y}else{[x,y]=spot(f)}
-  S[f.k]={x,y,hid:0};if(A.top)A.top(f);A.apply(f);A.reorder();try{saveR()}catch(e){}A.closeS();
-  try{f.el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+  S[f.k]={x,y,hid:0};if(A.top)A.top(f);A.apply(f);A.reorder();try{saveR()}catch(e){}
+  /* 창고는 열어 둔 채로: 기능을 여러 개 연달아 꺼낼 수 있어요 (다 고르면 ✕로 닫아요) */
+  const w=document.getElementById('fuS');if(w&&w.querySelector('.ctw-cat'))render(w);else{A.closeS();try{f.el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}}
   setTimeout(()=>glow(f),250);
   const nm=(INFO[id]||[f.n])[0];
   snack(esc(T('{name} 놓았어요 · 꾹 누르면 옮길 수 있어요',{name:jo(nm,'을','를')})),()=>{S[f.k]=Object.assign(prev,{hid:1});A.apply(f);try{saveR()}catch(e){}snack(esc(T('{name} 다시 넣어뒀어요',{name:jo(nm,'을','를')})))})}
