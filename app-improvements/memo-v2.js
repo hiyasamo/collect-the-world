@@ -169,7 +169,7 @@ function fillList(){
     box.innerHTML='<div class="mv2-empty"><b>아직 메모가 없어요</b><p>생각난 일을 한 줄 적어 보세요.</p><button type="button" class="mv2-pri mv2-new2">'+IC.add+'<span>새 메모</span></button></div>';
     box.querySelector('.mv2-new2').onclick=()=>openEditor(null);
   }else if(!L.length){
-    box.innerHTML='<div class="mv2-empty"><b>‘'+esc(q)+'’'+josa(q)+' 들어간 메모가 없어요</b><button type="button" class="mv2-sec mv2-clr2">검색어 지우기</button></div>';
+    box.innerHTML='<div class="mv2-empty"><b>'+(window.T||((t,v)=>v?String(t).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):t))('{q}{j} 들어간 메모가 없어요',{q:'‘'+esc(q)+'’',j:josa(q)})+'</b><button type="button" class="mv2-sec mv2-clr2">검색어 지우기</button></div>';
     box.querySelector('.mv2-clr2').onclick=()=>root.querySelector('.mv2-clr').click();
   }else{
     box.innerHTML=L.map(m=>{
@@ -248,7 +248,7 @@ function openDetail(id){
   root.querySelector('.mv2-save').onclick=()=>saveToPhone(m);
   root.querySelector('.mv2-delb').onclick=async()=>{
     const p=parts(m.txt).title||'이 메모';
-    const v=await ask('메모를 삭제할까요?','‘'+p+'’를 휴지통으로 옮겨요. 30일 안에 되살릴 수 있어요.',[{t:'취소',v:0},{t:'삭제',v:1,cls:'mv2-red'}]);
+    const v=await ask('메모를 삭제할까요?',(window.T||((t,v)=>v?String(t).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):t))('{p}를 휴지통으로 옮겨요. 30일 안에 되살릴 수 있어요.',{p:'‘'+p+'’'}),[{t:'취소',v:0},{t:'삭제',v:1,cls:'mv2-red'}]);
     if(!v)return;
     R.memos=R.memos.filter(x=>x.id!==m.id);m.del=Date.now();R.trash=R.trash||[];R.trash.unshift(m);saveR();say('휴지통으로 옮겼어요');renderList();
   };

@@ -30,15 +30,16 @@ document.write('<style id="ctwI18nCss">'
  +'html[lang=ja] body *{word-break:normal!important;line-break:strict}'
  +'html:not([lang=ko]) #fuS .tb button{white-space:nowrap;padding-left:3px!important;padding-right:3px!important}'
  +'html:not([lang=ko]) .dcb{white-space:nowrap;font-size:.82em!important;letter-spacing:-.02em}'
+ +'html:not([lang=ko]) .mv2-hd .record-actions{width:auto!important;min-width:max-content;gap:6px}html:not([lang=ko]) .mv2-hd .mv2-pick{white-space:nowrap;width:auto!important;min-width:44px;padding:0 6px}'
  +'</style>');
 /* 사전 읽기: 화면이 그려지기 전에 */
-document.write('<script src="i18n/'+lang+'.js?v=3"><\/script>');
+document.write('<script src="i18n/'+lang+'.js?v=5"><\/script>');
 /* 일본어: 손글씨 글꼴(요모기)을 감자꽃 이름으로 덧붙여, 가나·한자도 손글씨로 보이게 */
 if(lang==='ja'){fetch('https://fonts.googleapis.com/css2?family=Yomogi&display=swap').then(r=>r.ok?r.text():'').then(css=>{if(!css)return;const st=document.createElement('style');st.id='ctwJaFont';st.textContent=css.replace(/font-family:\s*'Yomogi'/g,"font-family:'Gamja Flower'");document.head.appendChild(st)}).catch(()=>{})}
 /* 화면 글자 바꿔 끼우기 */
 /* 사용자가 쓴 글이 보이는 곳 (사전에 같은 말이 있어도 바꾸지 않아요) */
 const SKIP='textarea,input,script,style,[contenteditable=""],[contenteditable="true"],[data-noi18n],#dtx,.rte,.dsr > span,.sr small';
-const ATTR=['placeholder','aria-label','title'];
+const ATTR=['placeholder','aria-label','title','data-placeholder','data-ph'];
 const busy=new WeakSet();
 /* 한국어 날짜·시간 모양 알아보기: 사전에 없을 때, 나라별 모양으로 다시 써요 */
 const WK='일월화수목금토',WS={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ja:['日','月','火','水','木','金','土']},WL={en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],ja:['日曜日','月曜日','火曜日','水曜日','木曜日','金曜日','土曜日']};
@@ -68,6 +69,8 @@ const LEAD=/^(\d{4}년 \d{1,2}월(?: \d{1,2}일)?(?: \([일월화수목금토]\)
 function tr(k,attr){const d=D();const t=d[k];if(t!=null&&t!=='')return t;
   for(const [re,f] of PAT){const m=k.match(re);if(m){try{const r=f(m,attr);if(r&&r!==k&&!/undefined/.test(r))return r}catch(e){}}}
   const m=k.match(LEAD);if(m){const tpl=d['{date} '+m[2]];if(tpl){const dd=tr(m[1]);if(dd)return fill(tpl,{date:dd})}}
+  /* 숫자가 든 문장: '올해 읽은 책 3권' → 사전 '올해 읽은 책 {n}권' (숫자가 둘이면 {n}, {n2}) */
+  if(/\d/.test(k)){const v={};let i=0;const tpl=k.replace(/\d+(?:[.,]\d+)*/g,x=>{i++;const key=i===1?'n':'n'+i;v[key]=x;return '{'+key+'}'});const t2=d[tpl];if(t2)return fill(t2,v)}
   return null}
 window.CTWI18N.tr=tr;
 function trText(n){const raw=n.nodeValue;if(!raw)return;const k=raw.trim();if(!k||!/[가-힣]/.test(k))return;const t=tr(k);if(t==null||t===''||t===k)return;
