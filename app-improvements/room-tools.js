@@ -8,7 +8,8 @@ const SV=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const I={more:SV('<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'),
   search:SV('<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>'),
   backup:SV('<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>'),
-  lang:SV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/>'),
+  lock:SV('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>'),
+lang:SV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/>'),
   help:SV('<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6"/><path d="M12 17.2v.1"/>'),
   deco:SV('<path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/><path d="M12 12.5v4.5M9.75 14.75h4.5"/>')};
 /* 언어 고르기: 한국어 · English · 日本語 (고르면 앱을 다시 열어요) */
@@ -16,12 +17,12 @@ function langPick(){const I18=window.CTWI18N;if(!I18)return;const o0=document.ge
   const o=document.createElement('div');o.id='ctwLang';o.className='ctw-lang';o.setAttribute('data-noi18n','');
   o.innerHTML='<div class="lc" role="dialog" aria-label="Language"><b>언어 · Language · 言語</b>'+Object.entries(I18.langs).map(([k,n])=>'<button type="button" data-l="'+k+'" class="'+(I18.lang===k?'on':'')+'">'+n+(I18.lang===k?' ✓':'')+'</button>').join('')+'<button type="button" class="x">✕</button></div>';
   document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.x')){o.remove();return}const b=e.target.closest('[data-l]');if(!b)return;if(b.dataset.l===I18.lang){o.remove();return}I18.set(b.dataset.l)})}
-function run(label){if(label==='기능·꾸미기'){if(window.CTWRoom)window.CTWRoom.open('fn');return}if(label==='사용 안내'){if(window.CTWOnb)window.CTWOnb.tour();return}if(label==='언어'){langPick();return}const u=orig();if(!u)return;const b=[...u.querySelectorAll('button')].find(x=>x.textContent.trim()===label);if(b)b.click()}
+function run(label){if(label==='잠금'){if(window.CTWLock)window.CTWLock.settings();return}if(label==='기능·꾸미기'){if(window.CTWRoom)window.CTWRoom.open('fn');return}if(label==='사용 안내'){if(window.CTWOnb)window.CTWOnb.tour();return}if(label==='언어'){langPick();return}const u=orig();if(!u)return;const b=[...u.querySelectorAll('button')].find(x=>x.textContent.trim()===label);if(b)b.click()}
 const fab=document.createElement('button');
 fab.type='button';fab.id='ctwRoomFab';fab.className='ctw-rfab';fab.setAttribute('aria-label','기능·꾸미기 · 기록 검색 · 전체 백업 · 사용 안내');fab.setAttribute('aria-expanded','false');fab.innerHTML=I.more;
 const pop=document.createElement('div');
 pop.className='ctw-rpop';pop.hidden=true;pop.setAttribute('role','menu');
-pop.innerHTML='<button type="button" role="menuitem" data-a="기능·꾸미기">'+I.deco+'<span>기능·꾸미기</span></button><button type="button" role="menuitem" data-a="기록 검색">'+I.search+'<span>기록 검색</span></button><button type="button" role="menuitem" data-a="전체 백업">'+I.backup+'<span>전체 백업</span></button><button type="button" role="menuitem" data-a="사용 안내">'+I.help+'<span>사용 안내</span></button><button type="button" role="menuitem" data-a="언어">'+I.lang+'<span data-noi18n>언어 · Language</span></button>';
+pop.innerHTML='<button type="button" role="menuitem" data-a="기능·꾸미기">'+I.deco+'<span>기능·꾸미기</span></button><button type="button" role="menuitem" data-a="기록 검색">'+I.search+'<span>기록 검색</span></button><button type="button" role="menuitem" data-a="전체 백업">'+I.backup+'<span>전체 백업</span></button><button type="button" role="menuitem" data-a="잠금">'+I.lock+'<span>잠금</span></button><button type="button" role="menuitem" data-a="사용 안내">'+I.help+'<span>사용 안내</span></button><button type="button" role="menuitem" data-a="언어">'+I.lang+'<span data-noi18n>언어 · Language</span></button>';
 /* 방 안에 넣으면 방의 '누른 자리 물건 찾기'가 먼저 가로채서, 방 바깥(화면 위)에 띄우고 방 오른쪽 아래에 맞춰 둬요 */
 document.body.appendChild(fab);document.body.appendChild(pop);
 function place(){
