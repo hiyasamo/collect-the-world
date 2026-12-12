@@ -1,4 +1,4 @@
-/* 잠금: 다이어리 · 메모 · 소설 · 시나리오 · Work
+/* 잠금: 다이어리 · 메모 · 소설 · 시나리오 · Work · 타임캡슐(time-capsule.js가 CTWLock.gate로 물어봐요)
    - 비밀번호 하나(4자리)로 고른 곳만 잠가요. 한 번 풀면 앱을 다시 열 때까지(또는 3분 넘게 다른 앱에 있다 돌아올 때까지) 다 열려요.
    - 처음 열 때 한 번씩 "비밀번호를 걸까요?" 물어봐요. 안 걸면 지금처럼 바로 열려요.
    - 화면 위 자물쇠: 여기 잠그기 / 지금 바로 잠그기 / 잠금 풀기 / 잠금 설정. ⋯ 메뉴 「잠금」에서도 설정해요.
@@ -9,8 +9,8 @@
 const $=id=>document.getElementById(id);
 const T=(s,v)=>(window.T?window.T(s,v):s);
 const save=()=>{try{saveR()}catch(e){}};
-const SEC={diary:'다이어리',memo:'메모',novel:'소설',scen:'시나리오',work:'Work'};
-const ORDER=['diary','memo','novel','scen','work'];
+const SEC={diary:'다이어리',memo:'메모',novel:'소설',scen:'시나리오',work:'Work',capsule:'타임캡슐'};
+const ORDER=['diary','memo','novel','scen','work','capsule'];
 /* curSub는 앱 본문 스크립트의 let 변수라 window에 없어요 */
 const CUR=()=>{try{return curSub}catch(e){return null}};
 const DIARY=['dm','dk','dt','dw','dc','ds','diary'];
@@ -175,5 +175,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 
 function boot(){if(!hook()){setTimeout(boot,200);return}setInterval(placeBtn,400)}
 boot();
-window.CTWLock={settings,isLocked,secOf,get open(){return open},lockNow(){open=false;toRoom()}};
+window.CTWLock={settings,isLocked,secOf,gate,get open(){return open},lockNow(){open=false;toRoom()}};
 })();

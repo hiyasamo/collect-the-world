@@ -149,3 +149,16 @@ python3 -m http.server 8000
   - 10판을 깨면 창고 기능 칸에 나와요. 단계별 그림이 바뀌어요: 100판 `cardbox-silver`, 200판 `cardbox-sparkle`, 300판 `cardbox-glow`.
   - 누르면 카드함이 열려요.
 - **그림**: `rain/journey/`의 장애물·배지·카드 그림, 방 폴더 8개의 `cardbox*.png`는 동생이 그렸어요(크기·기준점은 그림 묶음 README 참고).
+
+## 타임캡슐 (`app-improvements/time-capsule.js`)
+
+- **방 소품**: "타임캡슐 병"(`capsule`, px `tcp`)이에요. 처음엔 창고 → 기능 칸 「기록하기」에 있어요.
+  - 스킨마다 병 그림 `capsule.png`이 있고, 빈 병 `capsule-empty.png`은 편지가 0통일 때 보여요.
+  - 연출 그림은 `capsule/` 폴더에 있어요(동생 그림).
+- **편지 쓰기**: 쓰기 → 열 날짜 고르기(1주·한 달·100일·1년 뒤, 직접 고르기, 내일부터) → 봉인이에요.
+  - 편지는 100통까지, 한 통에 3,000자까지예요. 한도는 저장하기 바로 직전에 확인해요.
+- **편지 열기**: 열 날짜는 폰 날짜를 기준으로 해요.
+  - 그날이 되면 병 위에 "캡슐을 여는 날이에요!" 말풍선이 뜨고, 그날 처음 앱을 열면 천사 인형도 한 번 알려줘요(`ctw.capsule.told`).
+  - 열면 편지를 읽고 [답장 쓰기]를 할 수 있어요. 열 날짜 전에는 본문을 보여주지 않아요.
+- **잠금**: lock.js에 '타임캡슐'을 넣었어요(`CTWLock.gate('capsule', …)`). 처음 열 때 한 번 물어봐요.
+- **저장**: `localStorage['geulmoum.capsule.v1']`에 `{v:1,list:[{id,title,body,at,open,opened,re}]}`로 저장해요(새 키). `geulmoum.*` 키라 백업 파일에 같이 들어가요.

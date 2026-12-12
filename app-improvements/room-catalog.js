@@ -24,9 +24,9 @@ const INFO={
   hDiary:['일기장','하루의 기분과 날씨를 기록해요'],hWin:['창문','우리 동네의 실제 날씨를 보여줘요'],hNote:['메모지','떠오른 생각을 바로 적어요. 그림도 돼요'],hTv:['CD 플레이어','내가 모은 음악을 들어요'],
   hBook:['글담기','마음에 드는 문장을 모아요'],hNovel:['소설','장면별로 글을 쓰고 책처럼 모아요'],hEssay:['시나리오','인물과 대사를 나눠 써요'],hWork:['Work','촬영 노트와 수업을 정리해요'],
   hPhoto:['그림 모음','내 그림을 모아 봐요'],hMovie:['영화 노트','본 영화를 기록해요'],hLinks:['링크 모음','자주 가는 사이트를 모아요'],hLamp:['스탠드','누르면 오르골 음악이 흘러요'],
-  tvv:['TV','내가 넣은 짧은 영상이 소리 없이 반복돼요'],cbx:['카드 상자','빗길 우편배달에서 모은 좋은 말 카드를 봐요'],dfr:['디지털 액자','내 사진이 몇 초마다 넘어가요'],
+  tvv:['TV','내가 넣은 짧은 영상이 소리 없이 반복돼요'],cbx:['카드 상자','빗길 우편배달에서 모은 좋은 말 카드를 봐요'],tcp:['타임캡슐','미래의 나에게 편지를 보내요'],dfr:['디지털 액자','내 사진이 몇 초마다 넘어가요'],
   hGame:['게임기','냥고고와 빗길 우편배달을 해요'],hFish:['어항','하루 한 번 오늘의 운세를 뽑아요'],hPot:['화분','하루 한 번 바람 씨앗을 심어요'],hHeart:['체크 하트','기록을 파일로 백업하고 불러와요']};
-const GROUPS=[['기본 기능','g0',BASIC],['기록하기','g1',['hBook','hNovel','hEssay','hWork']],['보고 듣기','g2',['hPhoto','hMovie','hLinks','hLamp','tvv','dfr']],['놀기 · 마음','g3',['hGame','hFish','hPot','hHeart','cbx']]];
+const GROUPS=[['기본 기능','g0',BASIC],['기록하기','g1',['hBook','hNovel','hEssay','hWork','tcp']],['보고 듣기','g2',['hPhoto','hMovie','hLinks','hLamp','tvv','dfr']],['놀기 · 마음','g3',['hGame','hFish','hPot','hHeart','cbx']]];
 const ALL=GROUPS.reduce((a,g)=>a.concat(g[2]),[]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=(v)=>Array.isArray(v)?v.length:0;
@@ -48,6 +48,7 @@ function recs(id){try{
   if(id==='hLinks'){const n=N(R.links);return n?T('링크 {n}개',{n}):''}
   if(id==='tvv'){const n=N(R.tvv&&R.tvv.list);return n?T('영상 {n}편',{n}):''}
   if(id==='dfr'){const n=N(R.frame&&R.frame.list);return n?T('사진 {n}장',{n}):''}
+  if(id==='tcp'){try{const n=window.CTWCapsule?CTWCapsule.list().length:0;return n?T('편지 {n}통',{n}):''}catch(e){return ''}}
   if(id==='cbx'){try{const n=window.CTWRain?[...CTWRain.stars()].filter(c=>c!=='0').length:0;return n?T('카드 {n}장',{n}):''}catch(e){return ''}}
   if(id==='hGame'){const n=N(R.game&&R.game.tickets);return n?T('소원권 {n}장',{n}):''}
 }catch(e){}return ''}
