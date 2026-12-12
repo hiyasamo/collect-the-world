@@ -4,7 +4,7 @@
 #mv2{--mb:#526e80;--mi:#49473e;--mp:#faf7f0;--ml:#ded5c5;--ms:#e6edf1;--mm:#7c786d;
   position:absolute;inset:0;display:flex;flex-direction:column;color:var(--mi);
   padding:calc(env(safe-area-inset-top,0px) + 6px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box}
-#mv2,#mv2 *{font-family:"Gamja Flower","MyHand",sans-serif;box-sizing:border-box}
+#mv2,#mv2 *{font-family:"Gamja Flower",sans-serif;box-sizing:border-box}
 #mv2 button{cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
 #mv2 svg{width:24px;height:24px;flex:none;pointer-events:none}
 

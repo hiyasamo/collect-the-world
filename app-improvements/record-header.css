@@ -15,7 +15,7 @@
   min-width: 0;
   color: inherit;
   text-align: center;
-  font: 400 24px/1.15 "Gamja Flower", "MyHand", sans-serif;
+  font: 400 24px/1.15 "Gamja Flower",sans-serif;
 }
 .record-header .record-title .nvt {
   width: 100%;
@@ -34,7 +34,7 @@
   box-shadow: none;
   color: #526e80;
   white-space: nowrap;
-  font: 400 18px/1 "Gamja Flower", "MyHand", sans-serif;
+  font: 400 18px/1 "Gamja Flower",sans-serif;
   cursor: pointer;
 }
 .record-back span {
@@ -72,7 +72,7 @@
 }
 #svMem #mhd.record-header b {
   color: inherit;
-  font: 400 24px/1.15 "Gamja Flower", "MyHand", sans-serif;
+  font: 400 24px/1.15 "Gamja Flower",sans-serif;
 }
 #svNV .record-header {
   display: grid;

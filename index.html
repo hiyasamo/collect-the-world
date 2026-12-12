@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.1"><link rel="stylesheet" href="app-improvements/ui.css?v=2.2"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=1"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=4"><link rel="stylesheet" href="app-improvements/record-header.css?v=2"><link rel="stylesheet" href="app-improvements/music-player.css?v=4"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=7"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=1"><link rel="stylesheet" href="app-improvements/rain-post.css?v=1"><link rel="stylesheet" href="app-improvements/room-tools.css?v=9"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=2"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=1"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
+<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.2"><link rel="stylesheet" href="app-improvements/ui.css?v=2.3"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=2"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=5"><link rel="stylesheet" href="app-improvements/record-header.css?v=3"><link rel="stylesheet" href="app-improvements/music-player.css?v=5"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=8"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=2"><link rel="stylesheet" href="app-improvements/rain-post.css?v=2"><link rel="stylesheet" href="app-improvements/room-tools.css?v=10"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=3"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=2"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
 if(!window.claude){window.claude={use:async function(n){
  if(n==='downloads')return{save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]);var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=o.filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}};
  return null;}}}</script>
@@ -221,9 +221,9 @@ textarea{border-radius:22px}
 .wcard{border-radius:26px}
 #mon{display:none}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;background:#fff}
-@font-face{font-family:"MyHand";src:url(fonts/MyHand.woff2) format("woff2"),url(fonts/MyHand.ttf) format("truetype");font-display:swap}
+
 #ftext{letter-spacing:-0.2em;word-spacing:.25em}
-#ftext{font-family:"MyHand","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+#ftext{font-family:"Gamja Flower","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 
 #cover{background:#fcebf6}
 #cover h2{top:-14vh}
@@ -271,7 +271,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 .opts div{display:flex;gap:6px;flex-wrap:wrap}
 .opts button{padding:0 8px;font-size:22px;line-height:1.5;border-color:transparent;background:none}
 .opts button.on{background:var(--pink);border-color:var(--ink)}
-#dtext{font-family:"MyHand","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.2em;word-spacing:.25em;min-height:240px;margin-top:6px}
+#dtext{font-family:"Gamja Flower","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.2em;word-spacing:.25em;min-height:240px;margin-top:6px}
 .cal{margin-top:16px;background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:12px}
 .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 #dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
@@ -406,7 +406,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 .dec{position:absolute;pointer-events:none;object-fit:fill}
 
 #svP:not([hidden]){position:fixed;inset:0;z-index:41;background:#fcdcf5;overflow:hidden;--sw:min(100vw,calc(100dvh*.5137))}
-#pstage{position:absolute;left:50%;top:0;transform:translateX(-50%);width:var(--sw);aspect-ratio:899/1750;background:url(assets/i/bea990bb332a.jpg) 0 0/100% 100%;font-family:"Gamja Flower","MyHand",sans-serif}
+#pstage{position:absolute;left:50%;top:0;transform:translateX(-50%);width:var(--sw);aspect-ratio:899/1750;background:url(assets/i/bea990bb332a.jpg) 0 0/100% 100%;font-family:"Gamja Flower",sans-serif}
 #pslide{position:absolute;left:16.908%;top:22.870%;width:66.296%;height:38.536%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #pslide::-webkit-scrollbar{display:none}
 #pslide .ps{flex:0 0 100%;scroll-snap-align:center;padding:0;border:0;background:none;border-radius:0}
@@ -415,9 +415,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 #ptape{position:absolute;left:2.781%;top:15.552%;width:26.696%;height:11.321%;pointer-events:none}
 #pcap{position:absolute;left:14%;top:62.7%;width:72%;height:5.2%;display:flex;align-items:center;justify-content:center;text-align:center;color:#5a3e31;font-size:calc(var(--sw)*.052);line-height:1.15;overflow:hidden;pointer-events:none}
 #pcnt{position:absolute;right:11%;top:18.5%;font-size:calc(var(--sw)*.042);color:#6b4a3a;pointer-events:none}
-#padd{position:absolute;left:30%;top:75.2%;width:40%;height:4.2%;background:none;border:0;border-radius:0;font-family:"Gamja Flower","MyHand",sans-serif;font-size:calc(var(--sw)*.048);color:#6b4a3a;padding:0;line-height:1}
-#pgo{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3;font-family:"Gamja Flower","MyHand",sans-serif;font-size:18px;padding:5px 14px;border-radius:99px;background:#fff8e6;border:2px solid #5a3e31;color:#5a3e31}
-#pdel{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3;display:none;font-family:"Gamja Flower","MyHand",sans-serif;font-size:18px;padding:5px 14px;border-radius:99px;background:#fff8e6;border:2px solid #5a3e31;color:#5a3e31}
+#padd{position:absolute;left:30%;top:75.2%;width:40%;height:4.2%;background:none;border:0;border-radius:0;font-family:"Gamja Flower",sans-serif;font-size:calc(var(--sw)*.048);color:#6b4a3a;padding:0;line-height:1}
+#pgo{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3;font-family:"Gamja Flower",sans-serif;font-size:18px;padding:5px 14px;border-radius:99px;background:#fff8e6;border:2px solid #5a3e31;color:#5a3e31}
+#pdel{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3;display:none;font-family:"Gamja Flower",sans-serif;font-size:18px;padding:5px 14px;border-radius:99px;background:#fff8e6;border:2px solid #5a3e31;color:#5a3e31}
 #pdel.on{display:block}
 #pgrid button{position:relative}
 #pgrid button.sel img{opacity:.45}
@@ -427,18 +427,18 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 #plbi{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;pointer-events:none}
 #plbx,#plbe{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:2;width:42px;height:42px;min-height:42px;border-radius:50%;background:rgba(255,248,230,.92);border:2px solid #5a3e31;color:#5a3e31;font-size:18px;padding:0;line-height:1}
 #plbx{right:12px}#plbe{right:64px}
-#plbc{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;color:#fff;font-family:"Gamja Flower","MyHand",sans-serif;font-size:18px;text-shadow:0 1px 3px #000;pointer-events:none}
+#plbc{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;color:#fff;font-family:"Gamja Flower",sans-serif;font-size:18px;text-shadow:0 1px 3px #000;pointer-events:none}
 #pm #pmb{display:flex;flex-wrap:nowrap;gap:5px;justify-content:center}
-#pm #pmb button{flex:1 1 0;min-width:0;width:auto;min-height:38px;height:38px;padding:0 4px;font-family:"Gamja Flower","MyHand",sans-serif;font-size:19px;line-height:1;white-space:nowrap;border-radius:99px}
+#pm #pmb button{flex:1 1 0;min-width:0;width:auto;min-height:38px;height:38px;padding:0 4px;font-family:"Gamja Flower",sans-serif;font-size:19px;line-height:1;white-space:nowrap;border-radius:99px}
 #pm #pmb #pml,#pm #pmb #pmr,#pm #pmb #pmf{flex:0 0 40px;font-size:17px}
 #svG:not([hidden]){position:fixed;inset:0;z-index:41;background:#fbe3f3;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#gsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:"Gamja Flower","MyHand",sans-serif;-webkit-tap-highlight-color:transparent}
+#gsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:"Gamja Flower",sans-serif;-webkit-tap-highlight-color:transparent}
 #gsvg text{pointer-events:none}#gsvg [data-b]{cursor:pointer}
 @keyframes gbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 #gsvg .gbob{animation:gbob .5s ease-in-out infinite}
 #gmsg,#gtk{position:absolute;inset:0;z-index:5;background:rgba(60,30,50,.35);display:flex;align-items:center;justify-content:center}
 #gmsg[hidden],#gtk[hidden]{display:none}
-.gbox{background:#fff5e4;border:3px solid #5a4444;border-radius:22px;padding:18px 20px;text-align:center;max-width:86vw;font-family:"Gamja Flower","MyHand",sans-serif;color:#5a4444}
+.gbox{background:#fff5e4;border:3px solid #5a4444;border-radius:22px;padding:18px 20px;text-align:center;max-width:86vw;font-family:"Gamja Flower",sans-serif;color:#5a4444}
 .gbox p{margin:0 0 12px;font-size:24px}.gbox h3{margin:0 0 10px;font-size:24px}
 .gbox button{font-family:inherit;font-size:20px;padding:6px 18px;border-radius:99px;background:#ffeea0;border:2px solid #5a4444;color:#5a4444;min-height:38px;margin:0 4px}
 #gtki{width:min(80vw,420px);display:block;border-radius:12px}#gtkn{margin:8px 0;font-size:17px}.gbar{display:flex;justify-content:center}
@@ -446,7 +446,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 #gwin{position:relative;width:min(90vw,540px);aspect-ratio:1512/831;--w:min(90vw,540px)}
 #gwin[hidden],#glose[hidden]{display:none}
 #gwimg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-#gwt{position:absolute;left:75.3%;top:29.2%;transform:translate(-50%,-50%);font-family:"Gamja Flower","MyHand",sans-serif;font-size:calc(var(--w)*.062);color:#5a4444;white-space:nowrap;line-height:1}
+#gwt{position:absolute;left:75.3%;top:29.2%;transform:translate(-50%,-50%);font-family:"Gamja Flower",sans-serif;font-size:calc(var(--w)*.062);color:#5a4444;white-space:nowrap;line-height:1}
 #gwb{position:absolute;left:34.2%;top:50.5%;width:31.7%;height:33.7%;background:none;border:0;border-radius:99px;padding:0;min-height:0;margin:0}
 #gwc{position:absolute;left:9.9%;bottom:12.2%;width:21.8%;aspect-ratio:1;background:url(assets/i/76005c32d827.png) 0 0/600% 100% no-repeat;transform-origin:50% 100%;pointer-events:none;animation:gfr2 4.6s steps(1,end) forwards,gdn2 4.6s ease-in-out forwards}
 @keyframes gfr2{0.0%{background-position:0% 0}2.609%{background-position:20% 0}5.217%{background-position:40% 0}7.826%{background-position:60% 0}10.435%{background-position:0% 0}13.043%{background-position:20% 0}15.652%{background-position:40% 0}18.261%{background-position:60% 0}20.87%{background-position:0% 0}23.478%{background-position:20% 0}26.087%{background-position:40% 0}28.696%{background-position:60% 0}31.304%{background-position:0% 0}33.913%{background-position:20% 0}36.522%{background-position:40% 0}39.13%{background-position:60% 0}41.739%{background-position:0% 0}44.348%{background-position:20% 0}46.957%{background-position:40% 0}49.565%{background-position:60% 0}52.174%{background-position:0% 0}54.783%{background-position:20% 0}57.391%{background-position:40% 0}60.0%{background-position:60% 0}62.609%{background-position:0% 0}65.217%{background-position:20% 0}67.826%{background-position:40% 0}70.435%{background-position:60% 0}73.043%{background-position:0% 0}73.913%{background-position:100% 0}100%{background-position:100% 0}}
@@ -454,9 +454,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 #gwsp span{position:absolute;opacity:0;font-size:calc(var(--w)*.05);pointer-events:none;animation:gsp .9s ease-out 3.45s forwards}
 @keyframes gsp{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.8) translateY(-30%)}}
 #pheart{position:absolute;left:34%;top:17.6%;width:9%;height:3.6%;background:none;border:0;border-radius:0;padding:0;font-size:calc(var(--sw)*.07);line-height:1;color:#d9503f}
-#pfv{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3;font-family:"Gamja Flower","MyHand",sans-serif;font-size:18px;padding:5px 12px;border-radius:99px;background:#fff8e6;border:2px solid #5a3e31;color:#5a3e31}
+#pfv{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3;font-family:"Gamja Flower",sans-serif;font-size:18px;padding:5px 12px;border-radius:99px;background:#fff8e6;border:2px solid #5a3e31;color:#5a3e31}
 #pfv.on{background:#f9d6d0}
-#pgrid .pmon{grid-column:1/-1;margin:8px 10px 2px;font-family:"Gamja Flower","MyHand",sans-serif;font-size:20px;color:#7a5a6a}
+#pgrid .pmon{grid-column:1/-1;margin:8px 10px 2px;font-family:"Gamja Flower",sans-serif;font-size:20px;color:#7a5a6a}
 #pgrid button.fv::before{content:"♥";position:absolute;left:4px;bottom:2px;color:#e0503c;font-size:16px;z-index:1;text-shadow:0 0 3px #fff}
 #dph{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 #dph img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--ink)}
@@ -484,7 +484,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 #mgrid .mn{width:86%;justify-self:center}#mgrid .mn:nth-child(even){margin-top:18px}
 #mempty{text-align:center;margin-top:0!important;font-family:"Gamja Flower",var(--hand);font-size:22px;color:#8a7a62;margin-top:60px;line-height:1.5}
 .mn{position:relative;container-type:inline-size;width:100%;background-size:100% 100%;background-repeat:no-repeat;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(90,60,30,.22))}
-.mn .tx{position:absolute;display:flex;flex-direction:column;gap:2cqw;overflow:hidden;font-family:"Gamja Flower","MyHand",sans-serif;font-size:8.6cqw;line-height:1.22;color:#4d3b3b}
+.mn .tx{position:absolute;display:flex;flex-direction:column;gap:2cqw;overflow:hidden;font-family:"Gamja Flower",sans-serif;font-size:8.6cqw;line-height:1.22;color:#4d3b3b}
 .mn .ph{position:absolute;aspect-ratio:1;height:auto;object-fit:contain;background:#fff;border:1cqw solid #fff;border-radius:2cqw;box-shadow:0 .6cqw 1.6cqw rgba(60,40,30,.25);z-index:1;box-sizing:border-box;touch-action:none}#mpi{cursor:grab}
 #mpz,#mpg{align-items:center;gap:8px;font-family:"Gamja Flower",var(--hand);font-size:18px}#mpz input,#mpg input{flex:1}#mpz button,#mpg button{flex:0 0 auto;padding:0 12px}
 .mn .tt{flex:1;min-height:0;white-space:pre-wrap;word-break:break-all;overflow:hidden}
@@ -501,7 +501,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 #mta{flex:1;min-height:0;width:100%;border:0;outline:0;background:transparent;resize:none;padding:0;margin:0;font:inherit;color:inherit;line-height:inherit}
 #mvv .tx{overflow-y:auto}#mvv .tt{overflow:visible;flex:0 0 auto}
 .mbar{display:flex;gap:5px;justify-content:center;margin-top:6px}
-.mbar button{flex:1 1 0;min-width:0;height:38px;padding:0 4px;font-family:"Gamja Flower","MyHand",sans-serif;font-size:19px;line-height:1;white-space:nowrap;border-radius:99px}
+.mbar button{flex:1 1 0;min-width:0;height:38px;padding:0 4px;font-family:"Gamja Flower",sans-serif;font-size:19px;line-height:1;white-space:nowrap;border-radius:99px}
 .mn .sk{position:absolute;z-index:2;height:auto;pointer-events:none;filter:drop-shadow(0 .5cqw 1cqw rgba(60,40,30,.3))}
 /* 메모지 내부 공통 규칙: 어떤 화면(미리보기·보드·크게 보기)에서도 같은 배치 */
 .mn,.mn *{text-align:left;letter-spacing:0;word-spacing:0;font-kerning:normal;-webkit-text-size-adjust:none;text-size-adjust:none;text-rendering:geometricPrecision;font-synthesis:none}
@@ -526,7 +526,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bac
 #mtg{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px}#mtg .mn{cursor:default}
 .mtc .mbar button{font-size:15px;height:32px}.mdl{font-size:13px;color:#8a7a62;margin-top:3px}
 #mte{font-size:20px;color:#8a7a62;margin-top:60px}
-#svMem *,#mmk *,#mmv *,#mtr *{font-family:"Gamja Flower","MyHand",sans-serif}
+#svMem *,#mmk *,#mmv *,#mtr *{font-family:"Gamja Flower",sans-serif}
 #pm,#bm{position:fixed;inset:0;z-index:65;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(60,40,30,.5)}
 #pmi{max-width:100%;max-height:50vh;border-radius:10px;border:2px solid var(--ink)}
 #bm .nb{max-width:380px}
@@ -565,23 +565,23 @@ main{padding:0 0 24px!important;max-width:none!important}
 .dpw{position:relative;margin:-14px -16px 0;width:calc(100% + 32px);container-type:inline-size}
 .dpw>img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
 .dpw>*:not(img){position:absolute}
-.dpw input,.dpw textarea{font-family:"Gamja Flower","MyHand",sans-serif;color:#4a3b36;background:transparent;border:0;outline:0;padding:0;margin:0;box-sizing:border-box;border-radius:0;-webkit-appearance:none;appearance:none}
+.dpw input,.dpw textarea{font-family:"Gamja Flower",sans-serif;color:#4a3b36;background:transparent;border:0;outline:0;padding:0;margin:0;box-sizing:border-box;border-radius:0;-webkit-appearance:none;appearance:none}
 .dpw textarea{resize:none;font-size:4.7cqw;line-height:1.5;padding:1cqw 1.5cqw;overflow:auto}
 .dpw input{text-align:center;font-size:4.2cqw}
 #dty,#dtm,#dtd{font-size:3.6cqw!important}
 .dpw input::placeholder,.dpw textarea::placeholder{color:#c9b9b4}
-.dpb,.dwx,.dpn,.dcb{background:transparent;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:"Gamja Flower","MyHand",sans-serif}
+.dpb,.dwx,.dpn,.dcb{background:transparent;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:"Gamja Flower",sans-serif}
 .dpb:active{background:rgba(120,90,80,.07);border-radius:6cqw}
 .dwx.on{background:rgba(247,160,172,.5);border-radius:50%}
 .dwd{pointer-events:none;border-radius:1.6cqw}.dwd.on{background:rgba(240,110,125,.2)}
 .dpn{font-size:8cqw;line-height:1;color:#d96b74}
 .dwl{display:flex;align-items:center;justify-content:center;font-size:4.6cqw;color:#4f7d63;pointer-events:none;white-space:nowrap}
-.dcb.on::after{content:"성공";position:absolute;left:50%;top:50%;width:12.5cqw;height:12.5cqw;transform:translate(-50%,-50%) rotate(-12deg);box-sizing:border-box;border:.7cqw solid rgba(217,107,116,.8);border-radius:50%;background:rgba(253,238,240,.78);color:rgba(201,80,92,.92);font-family:"Gamja Flower","MyHand",sans-serif;font-size:4.2cqw;display:flex;align-items:center;justify-content:center;line-height:1}
+.dcb.on::after{content:"성공";position:absolute;left:50%;top:50%;width:12.5cqw;height:12.5cqw;transform:translate(-50%,-50%) rotate(-12deg);box-sizing:border-box;border:.7cqw solid rgba(217,107,116,.8);border-radius:50%;background:rgba(253,238,240,.78);color:rgba(201,80,92,.92);font-family:"Gamja Flower",sans-serif;font-size:4.2cqw;display:flex;align-items:center;justify-content:center;line-height:1}
 #dgoal{font-size:5.4cqw!important;text-align:center}
 </style>
 <style id="dkcss">
-.dkt{font-size:5.6cqw;color:#4a3b36;display:flex;align-items:center;justify-content:center;background:transparent;border:0;font-family:"Gamja Flower","MyHand",sans-serif;-webkit-tap-highlight-color:transparent}
-.dkc{background:transparent;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden;font-family:"Gamja Flower","MyHand",sans-serif}
+.dkt{font-size:5.6cqw;color:#4a3b36;display:flex;align-items:center;justify-content:center;background:transparent;border:0;font-family:"Gamja Flower",sans-serif;-webkit-tap-highlight-color:transparent}
+.dkc{background:transparent;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow:hidden;font-family:"Gamja Flower",sans-serif}
 .dkc.td{background:rgba(247,170,178,.28);border-radius:1.6cqw}
 .dkc:active{background:rgba(120,150,210,.16)}
 .dkc>img{position:absolute;left:1.3cqw;top:1.1cqw;pointer-events:none}
@@ -589,7 +589,7 @@ main{padding:0 0 24px!important;max-width:none!important}
 .dkc>.dkw{position:absolute;right:1cqw;top:.9cqw;font-size:3cqw;line-height:1;pointer-events:none}
 </style>
 <style id="dtcss">
-#dtx{font-size:4.7cqw;line-height:1.5;padding:1cqw 1.5cqw;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#4a3b36;font-family:"Gamja Flower","MyHand",sans-serif;outline:0;-webkit-user-select:text;user-select:text;-webkit-tap-highlight-color:transparent}
+#dtx{font-size:4.7cqw;line-height:1.5;padding:1cqw 1.5cqw;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#4a3b36;font-family:"Gamja Flower",sans-serif;outline:0;-webkit-user-select:text;user-select:text;-webkit-tap-highlight-color:transparent}
 #dtx:empty::before{content:attr(data-ph);color:#c9b9b4}
 .dpw input[type=range]{-webkit-appearance:auto;appearance:auto;padding:0;height:5cqw;width:100%;accent-color:#d96b74}
 .dol{left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:3}
@@ -605,7 +605,7 @@ main{padding:0 0 24px!important;max-width:none!important}
 .dti{display:flex;align-items:center;justify-content:center;background:transparent;border:0;padding:0;margin:0;cursor:pointer;z-index:4;-webkit-tap-highlight-color:transparent}
 .dti img{height:74%;width:auto;max-width:92%;pointer-events:none}
 .dti:active{background:rgba(120,150,210,.16);border-radius:3cqw}
-.dpanel{z-index:5;background:rgba(255,251,246,.97);border:.6cqw solid #6b94c9;border-radius:3cqw;box-sizing:border-box;font-family:"Gamja Flower","MyHand",sans-serif;color:#4a3b36}
+.dpanel{z-index:5;background:rgba(255,251,246,.97);border:.6cqw solid #6b94c9;border-radius:3cqw;box-sizing:border-box;font-family:"Gamja Flower",sans-serif;color:#4a3b36}
 .dpanel[hidden]{display:none}
 .dpal{display:flex;align-items:center;justify-content:space-around;padding:0 2cqw}
 .dpal button{width:7cqw;height:7cqw;border-radius:50%;border:.5cqw solid rgba(60,40,30,.35);padding:0;cursor:pointer}
@@ -623,7 +623,7 @@ main{padding:0 0 24px!important;max-width:none!important}
 .dsel button.dl{border-color:#d96b74;color:#d96b74;margin-left:auto}
 .dsi{pointer-events:none;display:flex;align-items:center;justify-content:center}.dsi img{height:100%;width:auto}
 .dsl{overflow-y:auto;-webkit-overflow-scrolling:touch}
-.dsr{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:.4cqw dashed #9bb5dc;padding:1.8cqw 1cqw;font-family:"Gamja Flower","MyHand",sans-serif;font-size:4.2cqw;line-height:1.3;color:#4a3b36;cursor:pointer}
+.dsr{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:.4cqw dashed #9bb5dc;padding:1.8cqw 1cqw;font-family:"Gamja Flower",sans-serif;font-size:4.2cqw;line-height:1.3;color:#4a3b36;cursor:pointer}
 .dsr b{display:block;font-size:3.8cqw;color:#d96b74;font-weight:400}
 .dsr span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 .dsn{font-size:3.8cqw;color:#9a8374;padding:1cqw}
@@ -642,7 +642,7 @@ main{padding:0 0 24px!important;max-width:none!important}
 .dkp .dkb button.ok{margin-left:auto;background:#d9e6f7}
 </style>
 <style id="wkcss">
-#svWK,#svWK *{font-family:"Gamja Flower","MyHand",sans-serif}
+#svWK,#svWK *{font-family:"Gamja Flower",sans-serif}
 #svWK{color:#4a3b36}
 .wkt{display:flex;gap:6px;margin-bottom:14px}
 .wkt button{flex:1;font-size:17px;border:2px solid #6b94c9;background:#fffdf8;border-radius:14px;padding:7px 0;color:#4a3b36;cursor:pointer}
@@ -690,13 +690,13 @@ main{padding:0 0 24px!important;max-width:none!important}
 .dti svg{height:70%;width:auto;pointer-events:none;overflow:visible}
 .dti:disabled{opacity:.28;cursor:default}
 .dtpub{display:flex;justify-content:center;gap:14px;padding:14px 0 6px}
-.dtpub button{font-family:"Gamja Flower","MyHand",sans-serif;font-size:21px;padding:7px 22px;border-radius:24px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 0 rgba(74,59,54,.12)}
+.dtpub button{font-family:"Gamja Flower",sans-serif;font-size:21px;padding:7px 22px;border-radius:24px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 0 rgba(74,59,54,.12)}
 .dtpub #dtPub{border:2.5px solid #d96b74;background:#fdeef0;color:#c9505c;transform:rotate(-1.5deg)}
 .dtpub #dtEd{border:2.5px solid #6b94c9;background:#eaf1fb;color:#4a7fc1;transform:rotate(1.5deg)}
 .dtpub button:disabled{opacity:.35;box-shadow:none;cursor:default}
 .dtpub button:not(:disabled):active{transform:scale(.96)}
-#dtSt{text-align:center;font-family:"Gamja Flower","MyHand",sans-serif;font-size:15px;color:#9a8374;padding:0 0 18px}
-.dstamp{display:flex;flex-direction:column;align-items:center;justify-content:center;border:.7cqw solid rgba(217,107,116,.75);border-radius:50%;color:rgba(201,80,92,.85);font-family:"Gamja Flower","MyHand",sans-serif;transform:rotate(-12deg);pointer-events:none;z-index:2;line-height:1.05;box-sizing:border-box;background:rgba(253,238,240,.25)}
+#dtSt{text-align:center;font-family:"Gamja Flower",sans-serif;font-size:15px;color:#9a8374;padding:0 0 18px}
+.dstamp{display:flex;flex-direction:column;align-items:center;justify-content:center;border:.7cqw solid rgba(217,107,116,.75);border-radius:50%;color:rgba(201,80,92,.85);font-family:"Gamja Flower",sans-serif;transform:rotate(-12deg);pointer-events:none;z-index:2;line-height:1.05;box-sizing:border-box;background:rgba(253,238,240,.25)}
 .dstamp[hidden]{display:none}.dstamp b{font-weight:400;font-size:3.7cqw}.dstamp small{font-size:2.3cqw}
 .dpw.pub .dob{pointer-events:none}
 .dpw.pub .dti.ed{opacity:.35}
@@ -704,14 +704,14 @@ main{padding:0 0 24px!important;max-width:none!important}
 #dtFp[hidden]{display:none}
 #dtFp button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(60,40,30,.3);padding:0;cursor:pointer}
 </style>
-<style id="wkdcss">.dpw .wrt{font-family:"Gamja Flower","MyHand",sans-serif;font-size:4.5cqw;line-height:1.45;padding:1cqw 1.5cqw;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#4a3b36;outline:0;-webkit-user-select:text;user-select:text;box-sizing:border-box}</style>
+<style id="wkdcss">.dpw .wrt{font-family:"Gamja Flower",sans-serif;font-size:4.5cqw;line-height:1.45;padding:1cqw 1.5cqw;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#4a3b36;outline:0;-webkit-user-select:text;user-select:text;box-sizing:border-box}</style>
 <style id="kstcss">#dkw:not(.kedit) .dob{pointer-events:none}
-#dkw .kdone{display:none;align-items:center;justify-content:center;font-family:"Gamja Flower","MyHand",sans-serif;font-size:4.2cqw;color:#fff;background:#6b94c9;border:0;border-radius:4cqw;z-index:6;cursor:pointer}
+#dkw .kdone{display:none;align-items:center;justify-content:center;font-family:"Gamja Flower",sans-serif;font-size:4.2cqw;color:#fff;background:#6b94c9;border:0;border-radius:4cqw;z-index:6;cursor:pointer}
 #dkw.kedit .kdone{display:flex}
 #dkw.kedit .kst{background:rgba(107,148,201,.18);border-radius:3cqw}
 </style>
 <style id="mvcss">
-#svMV,#svMV *{font-family:"Gamja Flower","MyHand",sans-serif}
+#svMV,#svMV *{font-family:"Gamja Flower",sans-serif}
 #svMV{color:#4a3b36}
 .mvtool{display:flex;gap:8px;margin:0 0 12px}
 .mvtool input,.mvtool select{font-size:17px;border:2px solid #6b94c9;border-radius:14px;padding:6px 10px;background:#fff;color:#4a3b36;min-width:0}
@@ -772,7 +772,7 @@ main{padding:0 0 24px!important;max-width:none!important}
 </style>
 <style id="mvtbcss">.mvtb{justify-content:space-between;padding:6px 4px 10px}.mvtb button{width:40px;height:40px}.mvtb button img,.mvtb button svg{height:26px;width:auto}.mvtb .mvbk svg{height:34px;width:34px}.mvtb .mvdel svg{height:28px;width:28px}.mvtb .mvdel.arm{background:#fdeef0;border-radius:12px}.mvd{padding-top:6px}</style>
 <style id="bkcss">
-#svBK,#svBK *{font-family:"Gamja Flower","MyHand",sans-serif}#svBK{color:#4a3b36}
+#svBK,#svBK *{font-family:"Gamja Flower",sans-serif}#svBK{color:#4a3b36}
 .bktt{flex-wrap:wrap;align-items:baseline}.bktt .mvti{flex:1 1 60%}
 .bktt .bkau{flex:0 1 32%;min-width:90px;font-size:17px;color:#9a8374;border:0;border-bottom:2px dashed #c9d8ee;background:transparent;padding:2px}
 .bkcw{display:flex;justify-content:center}.bkco{width:44%}
@@ -815,7 +815,7 @@ main{padding:0 0 24px!important;max-width:none!important}
 </style>
 <style id="memoc">#mhd{position:relative;justify-content:center}#mhd b{flex:none;text-align:center}#svMem #madd{position:absolute!important;left:auto!important;right:0!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important}#mcnt{text-align:center}</style>
 <style id="lkcss">
-#svLK,#svLK *{font-family:"Gamja Flower","MyHand",sans-serif}#svLK{color:#4a3b36}
+#svLK,#svLK *{font-family:"Gamja Flower",sans-serif}#svLK{color:#4a3b36}
 .lkadd{position:absolute;right:0;top:50%;transform:translateY(-50%);border:0;background:none;padding:2px;width:40px;height:40px;cursor:pointer}.lkadd svg{width:30px;height:30px;pointer-events:none}
 .lkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;transition:opacity .2s}.lkg.dim{opacity:.3;pointer-events:none}
 .lkc{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -2279,7 +2279,7 @@ function rAll(){view='all';sc=null;const w=cur,A=all(w),d=A.filter(s=>cnt(s.tx))
   {const pr=document.createElement('textarea');pr.className='nvtx';pr.style.cssText='position:absolute;visibility:hidden;height:0';B.appendChild(pr);const f=getComputedStyle(pr).fontFamily;pr.remove();B.querySelectorAll('.nvatx').forEach(e=>e.style.fontFamily=f)}}
 async function makePdf(withEmpty){const w=cur,W=1240,H=1754,M=130,cw=W-2*M;toast('PDF를 만드는 중이에요');
   const probe=document.createElement('textarea');probe.className='nvtx';probe.style.cssText='position:absolute;visibility:hidden;height:0';B.appendChild(probe);const BF=getComputedStyle(probe).fontFamily||'serif';probe.remove();
-  const HF='"Gamja Flower","MyHand",sans-serif';try{await document.fonts.ready}catch(e){}
+  const HF='"Gamja Flower",sans-serif';try{await document.fonts.ready}catch(e){}
   const pages=[];let cv,x,y;const np=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='top';pages.push(cv);y=M};
   const wrap=(t,font,max)=>{x.font=font;const out=[];let line='';for(const c of t){if(x.measureText(line+c).width>max&&line){out.push(line);line=c.trim()?c:''}else line+=c}if(line)out.push(line);return out};
   const put=(t,font,lh,color,ind)=>{x.font=font;const ls=wrap(t,font,cw-(ind||0));ls.forEach((l,i)=>{if(y+lh>H-M){np();x.font=font}x.fillStyle=color;x.fillText(l,M+(i===0?(ind||0):0),y);y+=lh})};
@@ -2765,10 +2765,10 @@ async function mmCanvas(m){const T=MTP[m.tpl]||MTP[0];const W=900,H=Math.round(W
   x.drawImage(await ld(T.src),0,0,W,H);try{await document.fonts.load('40px "Gamja Flower"')}catch(e){}
   const ps=m.ps||42,auto=!m.pp;
   if(T.ck){const c=T.ck,lines=(m.txt||'').split('\n').slice(0,5),fs=W*c.sp*T.h/T.w/100*.62;
-    lines.forEach((ln,i)=>{const cy=H*c.rows[i]/100,on=m.ck&&m.ck[i];x.font=fs+'px "Gamja Flower","MyHand",sans-serif';x.textBaseline='middle';x.textAlign='left';x.fillStyle='#4d3b3b';x.globalAlpha=on?.5:1;x.fillText(ln,W*c.x/100,cy);
+    lines.forEach((ln,i)=>{const cy=H*c.rows[i]/100,on=m.ck&&m.ck[i];x.font=fs+'px "Gamja Flower",sans-serif';x.textBaseline='middle';x.textAlign='left';x.fillStyle='#4d3b3b';x.globalAlpha=on?.5:1;x.fillText(ln,W*c.x/100,cy);
       if(on){const w=x.measureText(ln).width;x.fillRect(W*c.x/100,cy,w,3);x.globalAlpha=1;x.fillStyle='#e0607e';x.font='bold '+fs*1.9+'px "Gamja Flower",sans-serif';x.textAlign='center';x.fillText('✓',W*c.bx/100,cy)}x.globalAlpha=1})}
   else{const bx=W*T.b[0]/100,by=H*T.b[1]/100,bw=W*(100-T.b[0]-T.b[2])/100,bh=H*(100-T.b[1]-T.b[3])/100,fs=W*.086,lh=fs*1.22;
-    x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.font=fs+'px "Gamja Flower","MyHand",sans-serif';x.fillStyle='#4d3b3b';x.textBaseline='top';
+    x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.font=fs+'px "Gamja Flower",sans-serif';x.fillStyle='#4d3b3b';x.textBaseline='top';
     let y=by+(m.img&&auto?W*(ps+3)/100:0);
     for(const para of String(m.txt||'').split('\n')){let line='';for(const ch of para){if(x.measureText(line+ch).width>bw&&line){x.fillText(line,bx,y);y+=lh;line=ch}else line+=ch}x.fillText(line,bx,y);y+=lh}
     x.restore()}
@@ -3228,7 +3228,7 @@ function showHelp(i){helpPg=Math.max(0,Math.min(HELP.length-1,i));const p=HELP[h
 const ldImg=src=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src});
 async function drawCard(t,no){
   try{await document.fonts.load('40px "Gamja Flower"')}catch(e){}
-  const cv=document.createElement('canvas');cv.width=1080;cv.height=660;const x=cv.getContext('2d'),F='"Gamja Flower","MyHand","Noto Sans KR",sans-serif';
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=660;const x=cv.getContext('2d'),F='"Gamja Flower","Noto Sans KR",sans-serif';
   const bg=await ldImg(NA+'wish-ticket-bg.png');
   if(bg)x.drawImage(bg,0,0,1080,660);else{x.fillStyle='#faf7f0';x.fillRect(0,0,1080,660);x.strokeStyle='#526e80';x.lineWidth=5;x.strokeRect(26,26,1028,608)}
   x.textAlign='center';x.textBaseline='alphabetic';
@@ -3301,7 +3301,7 @@ window._gq={song:nyanSong,sad:sadMeow,state:()=>G,D,newGame,finish:w=>finish(w),
 #svGA .gtop .sp{flex:1}
 #svGA .gib{width:36px;height:36px;border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 #svGA .gib svg{width:32px;height:32px}
-#svGA h1{text-align:center;font:400 34px "Gamja Flower","MyHand",sans-serif;margin:0 0 14px;letter-spacing:1px}
+#svGA h1{text-align:center;font:400 34px "Gamja Flower",sans-serif;margin:0 0 14px;letter-spacing:1px}
 #svGA .gsr{display:block;margin:-6px auto 14px;width:70%;font:inherit;font-size:14px;border:1.5px solid #e6c4c4;border-radius:14px;padding:6px 12px;background:#fff;outline:none}
 #svGA .ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
 #svGA .gcard{border:0;background:none;padding:0;cursor:pointer;min-width:0;font:inherit;color:inherit}
@@ -3309,7 +3309,7 @@ window._gq={song:nyanSong,sad:sadMeow,state:()=>G,D,newGame,finish:w=>finish(w),
 #svGA .gcard span{display:block;font-size:12px;margin-top:5px;color:#6a5a52;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #svGA .gempty{text-align:center;color:#b3a39b;margin:60px 0;font-size:15px}
 #svGA .gbig{display:block;width:100%;border-radius:8px;box-shadow:0 3px 10px rgba(80,50,40,.18);margin:4px 0 14px;cursor:zoom-in}
-#svGA .gtt{text-align:center;font:400 26px "Gamja Flower","MyHand",sans-serif;margin:0 0 2px}
+#svGA .gtt{text-align:center;font:400 26px "Gamja Flower",sans-serif;margin:0 0 2px}
 #svGA .gsub{text-align:center;font-size:13px;color:#8a7a72;margin-bottom:12px}
 #svGA .grow{display:flex;font-size:14px;padding:7px 4px;border-bottom:1px dashed #ead8d0}
 #svGA .grow b{width:64px;flex:none;color:#a8958c;font-weight:400}
@@ -3407,7 +3407,7 @@ window._gq={song:nyanSong,sad:sadMeow,state:()=>G,D,newGame,finish:w=>finish(w),
 .fglow{animation:fglow 1.2s ease-in-out 3}
 @keyframes fglow{50%{filter:drop-shadow(0 0 10px #ffe36e) drop-shadow(0 0 4px #fff)}}
 #ftO{position:fixed;inset:0;z-index:9998;background:rgba(80,60,70,.25);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
-#ftO .fnote,#ftO .fnote *{font-family:"Gamja Flower","MyHand",sans-serif}
+#ftO .fnote,#ftO .fnote *{font-family:"Gamja Flower",sans-serif}
 #ftO .fnote .ftx{font-size:18px!important;line-height:1.8}
 #ftO .fnote .fdt{font-size:16px!important}
 #ftO .fnote .flk{font-size:16px!important}
@@ -3418,7 +3418,7 @@ window._gq={song:nyanSong,sad:sadMeow,state:()=>G,D,newGame,finish:w=>finish(w),
 #ftO .fnote:before{content:"";position:absolute;top:-10px;left:50%;width:76px;height:22px;margin-left:-38px;background:#bfe0f3;opacity:.85;transform:rotate(-3deg)}
 @keyframes frise{0%{transform:translateY(40vh) scale(.15) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
 #ftO .fdt{text-align:center;font-size:12px;color:#a8958c}
-#ftO .ftt{text-align:center;font:400 26px "Gamja Flower","MyHand",sans-serif;margin:4px 0 12px}
+#ftO .ftt{text-align:center;font:400 26px "Gamja Flower",sans-serif;margin:4px 0 12px}
 #ftO .fsj{display:flex;justify-content:center;gap:6px;margin:0 0 14px}
 #ftO .fsj div{width:38px;text-align:center;font:15px/1.35 "Noto Serif KR","Nanum Myeongjo",serif;border:1.5px solid #ead8d0;border-radius:8px;background:#fff;padding:3px 0}
 #ftO .fsj small{display:block;font:9px sans-serif;color:#a8958c}
@@ -3432,7 +3432,7 @@ window._gq={song:nyanSong,sad:sadMeow,state:()=>G,D,newGame,finish:w=>finish(w),
 #ftO .fx2 b{flex:none;width:76px;font-weight:400;color:#a8958c;font-size:12px}
 #ftO .fx{position:absolute;top:8px;right:10px;border:0;background:none;font-size:18px;color:#b3a39b}
 #ftO .fcard{width:100%;max-width:360px;background:#fffaf3;border:2.5px solid #5a4444;border-radius:20px;padding:20px 16px;box-sizing:border-box;color:#4a3b36;animation:frise .5s ease-out}
-#ftO .fcard h3{margin:0;text-align:center;font:400 24px "Gamja Flower","MyHand",sans-serif}
+#ftO .fcard h3{margin:0;text-align:center;font:400 24px "Gamja Flower",sans-serif}
 #ftO .fcard .s{margin:2px 0 12px;text-align:center;font-size:12px;color:#a8958c}
 #ftO .fcard label{display:block;font-size:12px;color:#a8958c;margin:10px 0 4px}
 #ftO .fr{display:flex;gap:8px}
@@ -3534,7 +3534,7 @@ window._gq={song:nyanSong,sad:sadMeow,state:()=>G,D,newGame,finish:w=>finish(w),
 #svWH .whtop{min-height:40px;display:flex;align-items:center}
 #svWH .whb{width:36px;height:36px;border:0;background:none;padding:0}
 #svWH .whb svg{width:32px;height:32px}
-#svWH h1{text-align:center;font:400 36px "Gamja Flower","MyHand",sans-serif;margin:0 0 30px}
+#svWH h1{text-align:center;font:400 36px "Gamja Flower",sans-serif;margin:0 0 30px}
 #svWH .whcards{display:flex;flex-direction:column;gap:18px}
 #svWH .whc{background:#fffaf6;border:2.5px solid #edd3d0;border-radius:22px;padding:20px 16px;display:flex;align-items:center;gap:16px;cursor:pointer}
 #svWH .whc.film{border-color:#c9d8ea}
@@ -3542,7 +3542,7 @@ window._gq={song:nyanSong,sad:sadMeow,state:()=>G,D,newGame,finish:w=>finish(w),
 #svWH .whi{width:58px;height:58px;flex:none;border-radius:16px;background:#fff;border:2px solid var(--bc);display:flex;align-items:center;justify-content:center}
 #svWH .whi svg{width:40px;height:40px}
 #svWH .wht{flex:1;min-width:0}
-#svWH .wht b{display:block;font:400 26px "Gamja Flower","MyHand",sans-serif}
+#svWH .wht b{display:block;font:400 26px "Gamja Flower",sans-serif}
 #svWH .wht small{font-size:12px;color:#a8958c}
 #svWH .whe{font:inherit;font-size:12px;border:1.5px solid #6b94c9;background:#fff;border-radius:12px;padding:4px 10px;color:#4a6d9c}
 #svWH .whc.off .whe{border-color:#e6c4c4;color:#a8958c}
@@ -3608,7 +3608,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 @media (prefers-reduced-motion:reduce){#winfx *{animation-duration:0s!important}}
 #wxO{position:fixed;inset:0;z-index:9998;background:rgba(80,60,70,.2);display:flex;align-items:center;justify-content:center;padding:18px}
 #wxO .wxc{width:100%;max-width:340px;background:#fffaf3;border:2.5px solid #5a4444;border-radius:20px;padding:18px 16px;color:#4a3b36;text-align:center}
-#wxO h3{margin:0 0 4px;font:400 24px "Gamja Flower","MyHand",sans-serif}
+#wxO h3{margin:0 0 4px;font:400 24px "Gamja Flower",sans-serif}
 #wxO p{margin:0 0 12px;font-size:12px;color:#a8958c}
 #wxO .wxg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #wxO .wxg button{font:inherit;font-size:13px;border:2px solid #e6c4c4;background:#fff;border-radius:14px;padding:8px 0;color:#4a3b36}
@@ -3639,7 +3639,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 (function(){
   const ref=$('hPhoto');if(!ref)return;const room=ref.parentNode;
   R.frame=R.frame&&typeof R.frame==='object'?R.frame:{};if(!Array.isArray(R.frame.list))R.frame.list=[];
-  const F=R.frame,GF='"Gamja Flower","MyHand",sans-serif';
+  const F=R.frame,GF='"Gamja Flower",sans-serif';
   const st=document.createElement('style');st.textContent=`
 #dfr{position:absolute;left:80.3%;top:25.4%;width:15.1%;height:9.9%;overflow:hidden;border-radius:2px;z-index:6;background:#fbe98a;padding:0;border:0;cursor:pointer;pointer-events:auto!important}
 #dfr.empty{background:transparent}
@@ -3666,7 +3666,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
   const mkF=(i,lab)=>{const b=document.createElement('button');b.className='hs dff';b.style.left=(62.4+i*4.85)+'%';b.setAttribute('aria-label',lab);room.appendChild(b);if(ZI&&ZI!=='auto')b.style.zIndex=ZI;return b};
   const fAdd={},fList={},fPlay={};ref.style.left='62.2%';ref.style.top='53.9%';ref.style.width='14.3%';ref.style.height='9.9%';try{const _rf=window.roomFx;if(_rf)window.roomFx=id=>{if(id!=='hPhoto')_rf(id)}}catch(e){}
   function zbar(){const z=$('gaZ');if(!z)return;const h=z.querySelector('.gzh');if(h)h.style.bottom='86px';const b=document.createElement('div');b.style.cssText='position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:10px;z-index:3';
-    const mk=(t,fn)=>{const x=document.createElement('button');x.textContent=t;x.style.cssText='font:400 19px "Gamja Flower","MyHand",sans-serif;border:2px solid #fffaf3;background:rgba(255,250,243,.92);color:#4a3b36;border-radius:14px;padding:6px 16px';x.onclick=e=>{e.stopPropagation();fn(x)};return x};
+    const mk=(t,fn)=>{const x=document.createElement('button');x.textContent=t;x.style.cssText='font:400 19px "Gamja Flower",sans-serif;border:2px solid #fffaf3;background:rgba(255,250,243,.92);color:#4a3b36;border-radius:14px;padding:6px 16px';x.onclick=e=>{e.stopPropagation();fn(x)};return x};
     b.append(mk('🌸 추가',()=>{z.remove();addMenu()}),mk('🌼 목록',()=>{z.remove();listSheet()}),mk(F.paused?'▶ 재생':'⏸ 멈춤',x=>{if(live().length<2){toast('사진이 두 장 이상이면 넘어가요');return}F.paused=!F.paused;saveR();loop();x.textContent=F.paused?'▶ 재생':'⏸ 멈춤';toast(F.paused?'이 사진에서 멈췄어요':'다시 넘어가요')}));
     ['pointerdown','pointerup','pointermove','pointercancel','click','wheel'].forEach(t=>b.addEventListener(t,ev=>ev.stopPropagation()));z.appendChild(b)}
   const L=box.querySelectorAll('img');let li=0,idx=-1,tm=null;
@@ -3713,7 +3713,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 (function(){
   const ref=$('hPhoto');if(!ref)return;const room=ref.parentNode;const ZI=getComputedStyle(ref).zIndex;
   if(!R.wish||typeof R.wish!=='object')R.wish={};const W=R.wish;if(!W.cur)W.cur={seeds:[]};if(!Array.isArray(W.cur.seeds))W.cur.seeds=[];if(!Array.isArray(W.past))W.past=[];
-  const GF='"Gamja Flower","MyHand",sans-serif',COLS=['#f6b8d0','#c9a7e8','#ffffff','#9fc4ec','#fbe98a'];
+  const GF='"Gamja Flower",sans-serif',COLS=['#f6b8d0','#c9a7e8','#ffffff','#9fc4ec','#fbe98a'];
   const P2=n=>String(n).padStart(2,'0'),tk=()=>{const d=new Date();return d.getFullYear()+'-'+P2(d.getMonth()+1)+'-'+P2(d.getDate())},dot=s=>String(s||'').replace(/-/g,'.');
   const curCol=()=>COLS[W.past.length%5];
   const st=document.createElement('style');st.textContent=`
@@ -3881,7 +3881,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 /* ===== 방 사용 설명서 (별 메달) ===== */
 (function(){
   const ref=$('hPhoto');if(!ref)return;const room=ref.parentNode;const ZI=getComputedStyle(ref).zIndex;
-  const GF='"Gamja Flower","MyHand",sans-serif';
+  const GF='"Gamja Flower",sans-serif';
   const LIST=[
     ['hDiary','일기장','날짜별로 하루를 기록해요. 기분과 날씨를 고를 수 있고, 일기를 쓴 날에는 점이 찍혀요. 고른 날씨는 창문에도 보여요.'],
     ['hWin','창문','창틀을 눌러 지역을 한 번 넣어두면, 그 지역의 실제 날씨대로 창밖이 맑음·흐림·비·눈으로 알아서 바뀌어요. 낮과 밤도 그 지역의 해 뜨고 지는 시간을 따라가요.'],
@@ -3956,7 +3956,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 /* ===== 꾸미기 모드 + 천사 인형 창고 ===== */
 (function(){
   const ref=$('hPhoto');if(!ref)return;const room=ref.parentNode;const ZI=getComputedStyle(ref).zIndex;
-  const GF='"Gamja Flower","MyHand",sans-serif';
+  const GF='"Gamja Flower",sans-serif';
   const F=[{"k":"window","n":"창문","x":2.31,"y":7.21,"w":38.43,"h":37.88,"s":1,"e":"wdw","p":"hWin","c":["winfx","fxwin"]},{"k":"mobile","n":"별 모빌","x":7.41,"y":3.89,"w":6.48,"h":21.34,"s":1,"e":"wdec","zb":60},{"k":"medal","n":"별 메달","x":44.44,"y":11.01,"w":8.33,"h":10.14,"s":0,"p":"hGuide"},{"k":"gheart","n":"초록 하트","x":41.48,"y":7.45,"w":7.13,"h":3.28,"s":1,"e":"hdec"},{"k":"catframe","n":"고양이 액자","x":54.81,"y":10.82,"w":24.07,"h":14.44,"s":1,"p":"hWork"},{"k":"clock","n":"시계","x":81.3,"y":13.86,"w":12.04,"h":6.09,"s":1,"c":["clk"]},{"k":"memo","n":"노란 메모","x":43.15,"y":23.97,"w":15.0,"h":7.24,"s":1,"p":"hNote"},{"k":"rock","n":"ROCK 배지","x":61.85,"y":29.05,"w":14.26,"h":4.46,"s":1,"p":"hLinks"},{"k":"starP","n":"보라 별","x":43.06,"y":34.5,"w":6.02,"h":2.92,"s":1},{"k":"starG","n":"초록 별","x":50.46,"y":31.89,"w":6.48,"h":3.15,"s":1},{"k":"starB","n":"파랑 별","x":58.33,"y":33.08,"w":6.48,"h":3.11,"s":1},{"k":"rabbit","n":"토끼 액자","x":77.04,"y":23.73,"w":21.3,"h":11.71,"s":1,"p":"hMovie"},{"k":"bheart","n":"하트 배지","x":65.93,"y":36.07,"w":10.93,"h":5.02,"s":0,"p":"hHeart"},{"k":"fish","n":"어항","x":42.78,"y":37.97,"w":28.33,"h":11.09,"s":1,"p":"hFish","c":["hFood"]},{"k":"diary","n":"일기장","x":77.96,"y":39.96,"w":14.44,"h":9.14,"s":1,"p":"hDiary"},{"k":"bookwall","n":"책 장식","x":81.02,"y":50.64,"w":10.19,"h":5.06,"s":1},{"k":"game","n":"게임기","x":80.74,"y":56.1,"w":16.3,"h":3.94,"s":1,"p":"hGame"},{"k":"fairy","n":"요정 그림","x":62.04,"y":53.73,"w":14.63,"h":6.01,"s":1,"p":"hPhoto"},{"k":"plaque","n":"꽃 받침","x":62.04,"y":61.08,"w":14.63,"h":2.27,"s":1},{"k":"lamp","n":"램프","x":0.56,"y":52.78,"w":24.26,"h":12.87,"s":1,"p":"hLamp","c":["fxlamp"]},{"k":"cd","n":"CD 플레이어","x":38.15,"y":55.15,"w":20.37,"h":10.19,"s":1,"p":"hTv","c":["fxnotes","fxcan"]},{"k":"dresser","n":"서랍장","x":1.85,"y":68.68,"w":37.5,"h":13.03,"s":1,"zb":-20},{"k":"essay","n":"시나리오","x":5.74,"y":75.37,"w":7.78,"h":5.02,"s":1,"p":"hEssay"},{"k":"bookb","n":"글담기","x":14.63,"y":76.13,"w":5.0,"h":4.13,"s":1,"p":"hBook"},{"k":"novel","n":"소설","x":21.48,"y":74.89,"w":16.3,"h":5.71,"s":1,"p":"hNovel"},{"k":"tv","n":"TV","x":23.33,"y":61.22,"w":14.44,"h":8.48,"s":1,"px":"dfr","c":["dfr","fxtv","fxtn"]},{"k":"doll","n":"천사 인형","x":39.81,"y":71.29,"w":15.74,"h":10.33,"s":0,"p":"hDoll"},{"k":"chair","n":"의자와 소녀","x":54.17,"y":64.55,"w":45.37,"h":22.1,"s":1},{"k":"pot","n":"화분","x":1.11,"y":82.82,"w":26.67,"h":10.01,"s":1,"p":"hPot"},{"k":"bear","n":"곰돌이","x":32.41,"y":85.29,"w":15.74,"h":6.09,"s":1},{"k":"vase","n":"꽃병","e":"hVase","s":0,"x":82,"y":88.6,"w":14,"h":10.4,"noimg":1}];
   if(!R.furn||typeof R.furn!=='object')R.furn={};const S=R.furn;
   if(!R.sk1){R.sk1=1;if(R.look!=='sage'){R.look='sage';R.bg='b4';R.cur='s_sage';R.toSage=1}try{saveR()}catch(x){}}
@@ -4283,12 +4283,12 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 /* ===== 기능 화면 스킨 색 + 꾸미기 (1단계: 일기) ===== */
 (function(){
   const mw=$('dmw');if(!mw)return;const im=mw.querySelector('img');if(!im)return;
-  const GF='"Gamja Flower","MyHand",sans-serif';
+  const GF='"Gamja Flower",sans-serif';
   const PAL={bw:['#fbfaf8','#2b2826','#2b2826','#6f6b67','#2b2826','#6f6b67'],cat:['#fdf6ec','#d4622c','#d4622c','#1f7a5c','#c48a12','#2f5ea8'],sage:['#faf7f1','#2f2b29','#2f2b29','#5f7d5a','#b8473f','#2f2b29']};PAL.sageT=PAL.sage;PAL.warm=PAL.warmT=['#fff5e9','#6b4a36','#d0706a','#5d8a52','#d99a2b','#5f86c0'];PAL.pastelT=['#fdf7f9','#4a5570','#e08aa5','#6f9e7a','#e0b04a','#6f8fcf'];
   const RG=[[150,150,750,380],[98,475,835,690],[105,762,835,978],[100,1048,840,1273],[100,1348,840,1573]],LB=['DIARY','TODAY','Weekly','I can do it!','Calendar'];
   const BGS=['','#fbe9ee','#e8f0e4','#e6ecf7','#fff4d6','#efe9e2'];
-  const FN=[['','그림 글씨'],['MyHand','내 손글씨'],['Gamja Flower','감자꽃']];
-  const st=()=>{R.dthm=R.dthm&&typeof R.dthm==='object'?R.dthm:{};return R.dthm};
+  const FN=[['','그림 글씨'],['Gamja Flower','감자꽃']];
+  const st=()=>{R.dthm=R.dthm&&typeof R.dthm==='object'?R.dthm:{};if(R.dthm.font==='MyHand')R.dthm.font='';return R.dthm};
   const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
   let orig=null,busy=0,pend=0;
   function load(){return new Promise(r=>{if(orig)return r(orig);const o=new Image();o.onload=()=>{orig=o;r(o)};o.onerror=()=>r(null);o.src=im.dataset.o||im.src;im.dataset.o=o.src})}
@@ -4306,7 +4306,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
         d[i]=R0;d[i+1]=G0;d[i+2]=B0}}
     x.putImageData(D,0,0);
     const ttl=(s.title||'').trim();
-    if(s.font||ttl){const fam=s.font||'MyHand';try{await document.fonts.load('60px "'+fam+'"')}catch(e){}
+    if(s.font||ttl){const fam=s.font||'Gamja Flower';try{await document.fonts.load('60px "'+fam+'"')}catch(e){}
       const C2=q=>cols?'rgb('+cols[q].join(',')+')':'#4a3b36';
       rr.forEach((r,q)=>{if(q===0&&!ttl&&!s.font)return;if(q>0&&!s.font)return;const ins=q?Math.round(26*k):0;x.fillStyle='rgb('+nb.join(',')+')';
         if(q===0)x.fillRect(r[0],r[1],r[2]-r[0],r[3]-r[1]);else{x.beginPath();const X0=r[0]+ins,Y0=r[1]+ins,X1=r[2]-ins,Y1=r[3]-ins,rd=Math.round(40*k);x.moveTo(X0+rd,Y0);x.arcTo(X1,Y0,X1,Y1,rd);x.arcTo(X1,Y1,X0,Y1,rd);x.arcTo(X0,Y1,X0,Y0,rd);x.arcTo(X0,Y0,X1,Y0,rd);x.fill()}
@@ -4369,7 +4369,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 #dcw{transform:translateX(-2.083333333333333%)}
 </style>
 
-<script src="diary-design/diary-design.js?v=1.1"></script>
+<script src="diary-design/diary-design.js?v=1.2"></script>
 <script src="app-improvements/core.js?v=2"></script><script src="app-improvements/backup.js?v=3"></script><script src="app-improvements/ui.js?v=2.4"></script><script src="app-improvements/sticker-tools.js?v=2"></script><script src="app-improvements/daily-data.js?v=3"></script><script src="app-improvements/daily.js?v=2"></script><script src="app-improvements/calendar-moods.js?v=1"></script><script src="app-improvements/monthly-recap.js?v=1"></script>
 <script src="app-improvements/write-mode.js?v=4"></script>
-<script src="app-improvements/extras.js?v=2"></script><script src="app-improvements/music-player.js?v=5"></script><script src="app-improvements/memo-v2.js?v=7"></script><script src="app-improvements/rain-post.js?v=1"></script><script src="app-improvements/room-tools.js?v=7"></script><script src="app-improvements/window-weather.js?v=1"></script><script src="app-improvements/room-catalog.js?v=2"></script><script src="app-improvements/calendar-layout.js?v=1"></script><script src="app-improvements/room-fit.js?v=1"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
+<script src="app-improvements/extras.js?v=2"></script><script src="app-improvements/music-player.js?v=5"></script><script src="app-improvements/memo-v2.js?v=8"></script><script src="app-improvements/rain-post.js?v=1"></script><script src="app-improvements/room-tools.js?v=7"></script><script src="app-improvements/window-weather.js?v=1"></script><script src="app-improvements/room-catalog.js?v=2"></script><script src="app-improvements/calendar-layout.js?v=1"></script><script src="app-improvements/room-fit.js?v=1"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>

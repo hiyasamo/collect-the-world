@@ -1,6 +1,6 @@
 /* 천사 인형 창고 [기능] 칸 (동생 시안: 창고 · 기능 고르기) */
 #fuS .ctw-cat{text-align:left;margin-top:2px}
-#fuS .ctw-cat h4{display:flex;align-items:center;gap:6px;margin:14px 2px 7px;font:400 17px "Gamja Flower","MyHand",sans-serif;color:#8a7a72}
+#fuS .ctw-cat h4{display:flex;align-items:center;gap:6px;margin:14px 2px 7px;font:400 17px "Gamja Flower",sans-serif;color:#8a7a72}
 #fuS .ctw-cat h4 svg{width:16px;height:16px;flex:none;color:#526e80}
 #fuS .ctw-cat h4 i{margin-left:auto;font-style:normal;font-size:15px;color:#a8958c}
 #fuS .ctc{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #ded5c5;border-radius:16px;padding:8px 9px 8px 8px;margin-bottom:7px}
@@ -8,25 +8,25 @@
 #fuS .ctc .im{width:52px;height:52px;flex:none;display:flex;align-items:center;justify-content:center}
 #fuS .ctc .im img{max-width:100%;max-height:100%;object-fit:contain;display:block;margin:0}
 #fuS .ctc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#fuS .ctc .tx b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:400 20px/1.15 "Gamja Flower","MyHand",sans-serif;color:#49473e}
+#fuS .ctc .tx b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:400 20px/1.15 "Gamja Flower",sans-serif;color:#49473e}
 #fuS .ctc .tx span{font:400 13px/1.35 -apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:#7d716a}
 #fuS .ctc .tx small{display:flex;align-items:center;gap:3px;font:500 12px/1.3 -apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:#526e80}
 #fuS .ctc .tx small svg{width:12px;height:12px;flex:none}
 #fuS .bd{display:inline-flex;align-items:center;gap:2px;font:500 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;font-style:normal;border-radius:8px;padding:3px 6px;background:#f1ebe4;color:#9a8a80}
 #fuS .bd.u{background:#dfeaf1;color:#3f6177}
 #fuS .bd svg{width:11px;height:11px}
-#fuS .ctc .bt{flex:none;display:inline-flex;align-items:center;gap:4px;font:400 16px "Gamja Flower","MyHand",sans-serif;border:0;border-radius:12px;padding:7px 10px;background:#526e80;color:#fff;margin:0}
+#fuS .ctc .bt{flex:none;display:inline-flex;align-items:center;gap:4px;font:400 16px "Gamja Flower",sans-serif;border:0;border-radius:12px;padding:7px 10px;background:#526e80;color:#fff;margin:0}
 #fuS .ctc .bt.o{background:#fff;border:1.5px solid #ded5c5;color:#6f625b;padding:6px 9px}
 #fuS .ctc .bt svg{width:15px;height:15px;flex:none}
 #fuS .emb{display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px dashed #ded5c5;border-radius:16px;padding:12px 10px;margin:6px 0 4px;background:#fffdf9;text-align:center}
 #fuS .emb svg{width:22px;height:22px;color:#526e80}
-#fuS .emb b{font:400 19px "Gamja Flower","MyHand",sans-serif;color:#49473e}
+#fuS .emb b{font:400 19px "Gamja Flower",sans-serif;color:#49473e}
 #fuS .emb span{font:400 13px -apple-system,BlinkMacSystemFont,sans-serif;color:#8a7a72}
-#fuS .ctw-rest{display:block;margin:16px auto 2px;font:400 17px "Gamja Flower","MyHand",sans-serif;border:1.5px solid #e6c4c4;background:#fff;border-radius:14px;padding:5px 14px;color:#8a6a62}
+#fuS .ctw-rest{display:block;margin:16px auto 2px;font:400 17px "Gamja Flower",sans-serif;border:1.5px solid #e6c4c4;background:#fff;border-radius:14px;padding:5px 14px;color:#8a6a62}
 #fuS .ctw-note{text-align:center;font:400 12px -apple-system,sans-serif;color:#b0a096;margin-bottom:4px}
 @media (max-width:360px){#fuS .ctc{gap:7px;padding:7px}#fuS .ctc .im{width:42px;height:42px}#fuS .ctc .tx b{font-size:18px}#fuS .ctc .bt{font-size:14.5px;padding:6px 7px}#fuS .ctc .bt svg{display:none}}
 /* 처음 안내 말풍선 + 천사 인형 반짝 */
-.ctw-bub{position:fixed;z-index:60;border:0;background:#526e80;color:#fff;font:400 18px/1.3 "Gamja Flower","MyHand",sans-serif;padding:9px 14px;border-radius:16px;box-shadow:0 4px 12px rgba(40,50,60,.22);text-align:center;animation:ctwbob 2.4s ease-in-out infinite}
+.ctw-bub{position:fixed;z-index:60;border:0;background:#526e80;color:#fff;font:400 18px/1.3 "Gamja Flower",sans-serif;padding:9px 14px;border-radius:16px;box-shadow:0 4px 12px rgba(40,50,60,.22);text-align:center;animation:ctwbob 2.4s ease-in-out infinite}
 .ctw-bub::after{content:"";position:absolute;bottom:-8px;left:var(--ax,50%);margin-left:-8px;border:8px solid transparent;border-top-color:#526e80;border-bottom:0}
 .ctw-bub[hidden]{display:none}
 @keyframes ctwbob{50%{transform:translateY(-4px)}}
