@@ -7,6 +7,7 @@
 const $=id=>document.getElementById(id);
 const save=()=>{try{saveR()}catch(e){}};
 const vis=el=>{if(!el||el.hidden)return false;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return false;const r=el.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight};
+const T=window.T||(s=>s);
 const STEPS=[
   {t:['#hDiary'],m:'일기장을 누르면<br>오늘 하루를 적을 수 있어요'},
   {t:['#hDoll'],m:'천사 인형은 창고예요<br>필요한 기능을 골라 방에 둬요'},
@@ -25,7 +26,7 @@ function place(el,txt,foot,tip){
   let y=below?r.bottom+pad+12:r.top-pad-12-h;y=Math.max(10,Math.min(innerHeight-h-10,y));bub.style.top=y+'px'}
 function draw(){const s=list[idx];if(!s)return finish();const el=s.el;if(!vis(el)){idx++;return draw()}
   const last=idx===list.length-1;
-  place(el,s.m,'<div class="f"><span class="n">'+(idx+1)+' / '+list.length+'</span><span><button type="button" class="sk">건너뛰기</button><button type="button" class="nx">'+(last?'시작하기':'다음')+'</button></span></div>');
+  place(el,T(s.m),'<div class="f"><span class="n">'+(idx+1)+' / '+list.length+'</span><span><button type="button" class="sk">'+T('건너뛰기')+'</button><button type="button" class="nx">'+T(last?'시작하기':'다음')+'</button></span></div>');
   bub.querySelector('.sk').onclick=e=>{e.stopPropagation();finish()};
   bub.querySelector('.nx').onclick=e=>{e.stopPropagation();idx++;draw()}}
 function finish(){clear();R.onb=1;R.catSeen=1;save();if(onEnd){const f=onEnd;onEnd=null;f()}}
@@ -49,7 +50,7 @@ function tip(key,target,txt){
     R.tips[key]=1;save();
     tipEl=document.createElement('div');tipEl.className='ctw-onb-bub tip';tipEl.setAttribute('role','status');
     const hold=bub;bub=tipEl;document.body.appendChild(tipEl);
-    place(el,txt,'<button type="button" class="ok">알겠어요</button>');bub=hold;
+    place(el,T(txt),'<button type="button" class="ok">'+T('알겠어요')+'</button>');bub=hold;
     /* 말풍선은 누름을 막지 않아요: 아무 데나 누르면 닫히고, 그 누름은 아래 물건에 그대로 가요 */
     const away=e=>{if(e.target&&e.target.closest&&e.target.closest('.ctw-onb-bub.tip .ok'))return;close()};
     const close=()=>{if(tipEl){tipEl.remove();tipEl=null}document.removeEventListener('pointerdown',away,true)};
