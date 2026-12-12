@@ -1470,5 +1470,11 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "한 번 더 눌러 주세요": "Enter it once more",
  "지금 비밀번호를 눌러 주세요": "Enter your current passcode",
  "비밀번호 4자리를 눌러 주세요": "Enter your 4-digit passcode",
- "힌트": "Hint"
+ "힌트": "Hint",
+ "오류 기록": "Error log",
+ "앱에서 난 오류예요. 문제를 알릴 때 [복사하기]로 보내 주세요. 쓴 글 내용은 들어 있지 않아요.": "Errors that happened in the app. When reporting a problem, send them with [Copy]. Your writing is not included.",
+ "오류 기록이 없어요. 잘 돌아가고 있어요 👍": "No errors. Everything is running fine 👍",
+ "복사하기": "Copy",
+ "오류 기록을 지웠어요": "Error log cleared",
+ "복사했어요. 메시지에 붙여 넣어 보내 주세요": "Copied. Paste it into a message and send it"
 };

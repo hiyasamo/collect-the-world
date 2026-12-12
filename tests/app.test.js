@@ -46,3 +46,15 @@ test('백업: 형식 그대로, 잠금 비밀번호는 빠져요',async()=>{cons
 for(const lang of ['en','ja'])test('번역 '+lang+': 열리고 글자가 바뀌어요',async()=>{const {page,ctx,errors}=await open({seed:{},query:'?lang='+lang});
   const r=await page.evaluate(()=>({lang:CTWI18N.lang,t:T('닫기')}));assert.strictEqual(r.lang,lang);assert.notStrictEqual(r.t,'닫기');
   await page.evaluate(()=>openSub('dm'));await page.waitForTimeout(300);noErr(errors,lang);await ctx.close()});
+
+test('오류 기록: 오류를 적어 두고 ⋯ 메뉴에서 보여줘요',async()=>{const {page,ctx}=await open({seed:{}});
+  await page.evaluate(()=>{CTWErr.clear();setTimeout(()=>{throw new Error('점검용 오류')},0)});await page.waitForTimeout(300);
+  const a=await page.evaluate(()=>CTWErr.list());assert.ok(a.some(x=>x.m.includes('점검용 오류')),'오류가 기록되지 않았어요');
+  assert.ok(!(await page.evaluate(async()=>{const o=await CTWBackup.create();return JSON.stringify(o).includes('점검용 오류')})),'오류 기록이 백업에 들어가면 안 돼요');
+  await page.click('#ctwRoomFab');await page.waitForTimeout(200);await page.click('.ctw-rpop [data-a="오류 기록"]');await page.waitForSelector('.ctw-errlog li');
+  assert.ok((await page.textContent('.ctw-errlog')).includes('점검용 오류'));
+  await page.evaluate(()=>CTWErr.clear());await ctx.close()});
+
+test('평소에 열 때는 오류 기록이 비어 있어요',async()=>{const {page,ctx}=await open({seed:{},wait:1500});
+  await page.evaluate(()=>{openSub('dm');closeSub();openSub('memo');closeSub()});await page.waitForTimeout(300);
+  assert.deepStrictEqual(await page.evaluate(()=>CTWErr.list().map(x=>x.m+' @ '+x.s)),[]);await ctx.close()});
