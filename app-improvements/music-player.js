@@ -113,7 +113,7 @@ function subText(){
 
 /* ---------- 표지 없으면 크림 라벨 ---------- */
 const art=$('lpart');
-function cover(){try{lpw&&lpw.classList.toggle('mp-nocv',!art||!art.getAttribute('src')||(typeof DEFART!=='undefined'&&art.src===DEFART))}catch(e){}}
+function cover(){try{lpw&&lpw.classList.toggle('mp-nocv',!art||!art.getAttribute('src')||(typeof DEFART!=='undefined'&&(art.src===DEFART||art.getAttribute('src')===DEFART||art.src===new URL(DEFART,location.href).href)))}catch(e){}}
 if(art)new MutationObserver(cover).observe(art,{attributes:true,attributeFilter:['src']});
 
 /* ---------- 기존 tSet 뒤에 덧붙이기 ---------- */
