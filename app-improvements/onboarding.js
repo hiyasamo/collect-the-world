@@ -33,7 +33,7 @@ function finish(){clear();R.onb=1;R.catSeen=1;save();if(onEnd){const f=onEnd;onE
 function tour(force){
   if(ov)return;
   try{const fs=$('fuS');if(fs)fs.remove()}catch(e){}
-  list=STEPS.map(s=>{const el=s.t.map(q=>document.querySelector(q)).find(vis);return el?{el,m:s.m}:null}).filter(Boolean);
+  list=STEPS.filter(s=>force||!R.dollSeen||s.t[0]!=='#hDoll').map(s=>{const el=s.t.map(q=>document.querySelector(q)).find(vis);return el?{el,m:s.m}:null}).filter(Boolean);
   if(!list.length){if(!force){R.onb=1;save()}return}
   idx=0;document.documentElement.classList.add('ctw-onb');
   ov=document.createElement('div');ov.className='ctw-onb-ov';
@@ -67,8 +67,23 @@ function boot(){
   if(R.onb)return;
   if(hasData()){R.onb=1;save();return}
   const A=window.CTWRoom,c=$('cover'),sub=$('sub'),bm=$('bm');
-  const busy=!A||!A.ready||A.edit||(c&&c.isConnected&&getComputedStyle(c).display!=='none')||(sub&&!sub.hidden)||(bm&&!bm.hidden)||$('fuS')||!(vis($('hDiary'))||vis($('hDoll')));
+  const busy=!A||!A.ready||A.edit||!!R.dollHi||(c&&c.isConnected&&getComputedStyle(c).display!=='none')||(sub&&!sub.hidden)||(bm&&!bm.hidden)||$('fuS')||!(vis($('hDiary'))||vis($('hDoll')));
   if(busy){if(++n<120)setTimeout(boot,500);return}
   tour(false)}
 setTimeout(boot,1800);
+/* 빈 방에서 천사 인형이 하는 인사 말풍선: 인형을 눌러 창고가 열리면 사라져요 */
+const HI={new:'어서오세요 세상수집가님♡<br>저를 누르고 방을 먼저 꾸며주세요!',skin:'짠! 아직 텅 빈 방이에요<br>저를 누르고 좋아하는 걸로 채워주세요♡'};
+let hiB=null,hiN=0;
+function dollHi(){
+  const mode=R.dollHi;if(!mode||!HI[mode]){if(hiB){hiB.remove();hiB=null}return}
+  if($('fuS')){R.dollHi=0;R.dollSeen=1;save();if(hiB){hiB.remove();hiB=null}return}
+  const A=window.CTWRoom,f=A&&A.ready&&A.L&&A.L.find(q=>q.k==='doll'),sub=$('sub'),bm=$('bm');
+  const off=!f||A.edit||A.hid(f)||(sub&&!sub.hidden)||(bm&&!bm.hidden)||document.documentElement.classList.contains('ctw-onb');
+  if(!hiB){hiB=document.createElement('div');hiB.className='ctw-dollhi';hiB.setAttribute('role','status');hiB.innerHTML=T(HI[mode]);document.body.appendChild(hiB)}
+  if(off){hiB.style.display='none';return}
+  const r=f.el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight){hiB.style.display='none';return}
+  hiB.style.display='';const W=hiB.offsetWidth,h=hiB.offsetHeight;
+  const cx=Math.max(10+W/2,Math.min(innerWidth-10-W/2,r.left+r.width/2));
+  hiB.style.left=(cx-W/2)+'px';hiB.style.top=Math.max(8,r.top-h-12)+'px';hiB.style.setProperty('--ax',(r.left+r.width/2-(cx-W/2))+'px')}
+setInterval(dollHi,300);
 })();
