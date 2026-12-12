@@ -1505,5 +1505,14 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "내가 넣은 짧은 영상이 소리 없이 반복돼요": "Your short videos loop silently",
  "내 사진이 몇 초마다 넘어가요": "Your photos change every few seconds",
  "영상 {n}편": "{n} videos",
- "사진 {n}장": "{n} photos"
+ "사진 {n}장": "{n} photos",
+ "5~10초 영상이 잘 어울려요. 폰으로 찍은 영상은 TV에 맞게 작게 바꿔서 넣고, 15초보다 길면 앞 15초만 넣어요.": "5–10 second clips look best. Videos from your phone are made smaller to fit the TV, and only the first 15 seconds are added if they're longer.",
+ "다 될 때까지 이 화면을 켜 두세요": "Keep this screen on until it's done",
+ "TV용으로 바꾸는 중이에요… {p}%": "Making it TV-sized… {p}%",
+ "파일이 너무 커요. 500MB 이하 영상으로 골라 주세요.": "The file is too big. Please pick a video under 500MB.",
+ "고효율(HEVC) 영상이라 이 폰에서 열 수 없어요. 카메라 설정에서 고효율 동영상을 끄고 찍은 영상으로 골라 주세요.": "This is a high-efficiency (HEVC) video, so this phone can't open it. Turn off high-efficiency video in your camera settings and pick a video recorded after that.",
+ "이 폰에서 열 수 없는 영상이에요. 다른 영상으로 골라 주세요.": "This phone can't open this video. Please pick another one.",
+ "영상 넣기를 취소했어요.": "Cancelled adding the video.",
+ "영상을 TV용으로 바꾸지 못했어요. 다시 해 보거나 다른 영상으로 골라 주세요.": "Couldn't make the video TV-sized. Try again or pick another video.",
+ "(앞 15초만 넣었어요)": "(Only the first 15 seconds were added)"
 };

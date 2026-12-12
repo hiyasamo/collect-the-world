@@ -1,6 +1,6 @@
 /* TV 영상 · 디지털 액자 빈 화면 안내
    - TV(#tvv): 내가 넣은 짧은 영상을 소리 없이 반복해요. 방을 떠나거나 앱을 내리면 멈춰요.
-   - 제한: 최대 5편, 한 편당 15초·10MB, 모두 합쳐 30MB. MP4(H.264)부터, 이 폰에서 실제로 틀리는지 확인해요.
+   - 제한: 최대 5편, 한 편당 15초·10MB, 모두 합쳐 30MB. 폰으로 찍은 큰 영상은 TV용으로 작게 바꿔서 넣어요(아래 convert).
    - 영상 파일은 이 폰의 따로 된 저장소(IndexedDB 'ctw-video')에만 두고, 첫 버전은 백업 파일에 넣지 않아요.
      목록은 R.tvv = {list:[{id,name,dur,size,at}], cur:틀고 있는 id} (새 필드). 작은 그림은 'id:th'로 영상 저장소에.
    - 디지털 액자(#dfr)에 사진이 없으면 '+ 사진 넣기', TV에 영상이 없으면 '+ 영상 넣기'. 작게 줄이면 '+'만. */
@@ -9,7 +9,7 @@
 const $=id=>document.getElementById(id);
 const T=(s,v)=>(window.T?window.T(s,v):s);
 const save=()=>{try{saveR()}catch(e){}};
-const MAX_N=5,MAX_S=15.5,MAX_B=10*1024*1024,MAX_ALL=30*1024*1024;
+const MAX_N=5,MAX_B=10*1024*1024,MAX_ALL=30*1024*1024;
 const st=()=>{if(!R.tvv||typeof R.tvv!=='object')R.tvv={};const v=R.tvv;if(!Array.isArray(v.list))v.list=[];return v};
 
 /* ---------- 영상 저장소 ---------- */
@@ -50,7 +50,15 @@ const CSS=`#tvv{display:block}#tvv video{position:absolute;inset:0;width:100%;he
 #tvS .off{display:block;margin:10px auto 0;border:0;background:none;color:#b58f8f;text-decoration:underline;font:400 15px "Gamja Flower",sans-serif}
 #tvS .wn{margin-top:10px;font-size:13px;line-height:1.45;color:#a9705f;background:#fbefe8;border-radius:10px;padding:7px 9px;text-align:center}
 #tvS .x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;border:1.5px solid #e6cfd8;background:#fff;color:#8a7a74;padding:0;font-size:15px}
-#tvS .wc{position:relative}`;
+#tvS .wc{position:relative}
+#tvS .cv{text-align:center;margin:4px 0 10px}
+#tvS .cv .pv{width:160px;height:100px;margin:0 auto 6px;border-radius:10px;overflow:hidden;background:#2e2a28}
+#tvS .cv .pv video{width:100%;height:100%;object-fit:cover;display:block}
+#tvS .cv .pt{margin:0;font-size:17px}
+#tvS .cv .pb{height:8px;border-radius:4px;background:#efe3dc;overflow:hidden;margin:6px 10px}
+#tvS .cv .pb i{display:block;height:100%;width:0;background:#6e5650;transition:width .3s}
+#tvS .cv .ph{margin:0 0 6px;font-size:13px;color:#a8958c}
+#tvS .cv .cn{min-height:36px;padding:0 18px;border-radius:18px;border:1.5px solid #c9b4ac;background:#fff;color:#6e5650;font:400 16px "Gamja Flower",sans-serif}`;
 function ph(el,txt){let p=el.querySelector('.ctw-ph');if(!p){p=document.createElement('span');p.className='ctw-ph';p.setAttribute('aria-hidden','true');p.innerHTML='<b></b>';el.appendChild(p)}p.dataset.t=txt;
   const tiny=el.classList.contains('tiny');p.firstChild.textContent=tiny?'+':T(txt)}
 const RO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{const el=e.target,w=e.contentRect.width;el.classList.toggle('tiny',w>0&&w<74);const p=el.querySelector('.ctw-ph');if(p&&p.dataset.t)p.firstChild.textContent=el.classList.contains('tiny')?'+':T(p.dataset.t)})):null;
@@ -90,7 +98,7 @@ function openSheet(msg,ok){closeSheet();const v=st();if(sel==null||!v.list.find(
     else slots.push('<button type="button" disabled aria-hidden="true"></button>')}
   const used=v.list.reduce((a,x)=>a+(x.size||0),0);
   o.innerHTML='<div class="wc"><button type="button" class="x" aria-label="'+T('닫기')+'">✕</button><h3>📺 '+T('TV 영상')+'</h3>'
-    +'<p class="ds">'+T('5~10초 영상이 잘 어울려요. 영상은 한 편당 최대 15초·10MB까지 넣을 수 있어요.')+'<br>'+T('최대 5편, 모두 합쳐 30MB까지 넣을 수 있어요. (지금 {n}편 · {mb}MB)',{n:v.list.length,mb:mb(used)})+'</p>'
+    +'<p class="ds">'+T('5~10초 영상이 잘 어울려요. 폰으로 찍은 영상은 TV에 맞게 작게 바꿔서 넣고, 15초보다 길면 앞 15초만 넣어요.')+'<br>'+T('최대 5편, 모두 합쳐 30MB까지 넣을 수 있어요. (지금 {n}편 · {mb}MB)',{n:v.list.length,mb:mb(used)})+'</p>'
     +'<p class="er" role="status"></p><div class="vl">'+slots.join('')+'</div>'
     +'<div class="bt"><button type="button" data-a="del"'+(sel?'':' disabled')+'>'+T('지우기')+'</button><button type="button" class="k" data-a="play"'+(sel&&!(v.list.find(x=>x.id===sel)||{}).miss?'':' disabled')+'>'+T(sel&&sel===v.cur?'지금 틀고 있어요':'TV에 틀기')+'</button></div>'
     +(v.cur?'<button type="button" class="off" data-a="off">'+T('영상 끄기 (TV 비우기)')+'</button>':'')
@@ -99,8 +107,8 @@ function openSheet(msg,ok){closeSheet();const v=st();if(sel==null||!v.list.find(
   document.body.appendChild(o);tick();
   /* 작은 그림은 영상 저장소에서 꺼내 와요. 백업으로 옮긴 폰처럼 영상이 없으면 '없음'으로 */
   v.list.forEach(it=>{if(it.miss)return;get(it.id+':th').then(async th=>{const b=o.querySelector('button[data-id="'+it.id+'"]');if(th&&b&&o.isConnected){b.firstChild.replaceWith(Object.assign(document.createElement('img'),{alt:'',src:th}));return}
-    if(!th&&!(await get(it.id))){it.miss=1;if(st().cur===it.id)st().cur=null;save();if(o.isConnected)openSheet(msg,ok)}}).catch(()=>{})});
-  o.addEventListener('click',async e=>{e.stopPropagation();if(e.target===o||e.target.closest('.x')){closeSheet();return}
+    if(!th&&!(await get(it.id))){it.miss=1;if(st().cur===it.id)st().cur=null;save();if(o.isConnected&&!busy)openSheet(msg,ok)}}).catch(()=>{})});
+  o.addEventListener('click',async e=>{e.stopPropagation();if(e.target===o||e.target.closest('.x')){closeSheet();return}if(busy)return;
     const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.add){pick();return}
     if(b.dataset.id){sel=b.dataset.id;openSheet();return}
@@ -108,36 +116,116 @@ function openSheet(msg,ok){closeSheet();const v=st();if(sel==null||!v.list.find(
     if(a==='play'){if(sel&&sel!==v.cur){v.cur=sel;save();await load();try{toast(T('TV에 틀었어요'))}catch(x){}}closeSheet();return}
     if(a==='off'){v.cur=null;save();await load();openSheet();return}
     if(a==='del'){const id=sel;v.list=v.list.filter(x=>x.id!==id);if(v.cur===id)v.cur=null;sel=null;save();await del(id);await del(id+':th');await load();openSheet();try{toast(T('영상을 지웠어요'))}catch(x){}}})}
-function closeSheet(){const o=$('tvS');if(o){o.remove();setTimeout(()=>tick(),50)}}
+function closeSheet(){if(job)job.cancel();const o=$('tvS');if(o){o.remove();setTimeout(()=>tick(),50)}}
 function pick(){const i=document.createElement('input');i.type='file';i.accept='video/mp4,video/*';i.onchange=()=>{const f=i.files&&i.files[0];if(f)add(f)};i.click()}
-/* 이 폰에서 실제로 틀리는지, 길이·크기를 확인해요 */
+/* ---------- 영상 고르기 → 확인 → (필요하면) TV용으로 바꾸기 → 저장 ----------
+   폰으로 찍은 영상은 크고(10초에 20~60MB) 화질이 높아서, 이 폰에서 직접 재생하며 작은 그림판(canvas)에 그리고
+   MediaRecorder로 다시 녹화해요(긴 쪽 480px, 약 0.7Mbps → 15초에 1~2MB). 소리는 넣지 않아요.
+   15초보다 길면 앞 15초만. 바꾸는 데는 영상 길이만큼 걸려요. */
+const CFG={sec:15,keepB:4*1024*1024,maxIn:500*1024*1024,edge:480,fps:24,bps:700000};
+const fcc=(d,o)=>String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3));
+/* MP4·MOV 머리말에서 길이와 영상 형식(avc1=H.264, hvc1/hev1=HEVC)을 읽어요. 재생하지 않아도 알 수 있어요 */
+async function mp4Info(file){let off=0,moov=null;
+  for(let n=0;n<64&&off+8<=file.size;n++){const d=new DataView(await file.slice(off,off+16).arrayBuffer());let sz=d.getUint32(0);const ty=fcc(d,4);
+    if(sz===1)sz=d.getUint32(8)*4294967296+d.getUint32(12);else if(sz===0)sz=file.size-off;if(sz<8)return null;
+    if(ty==='moov'){if(sz>32*1024*1024)return null;moov=new DataView(await file.slice(off,off+sz).arrayBuffer());break}
+    off+=sz}
+  if(!moov)return null;const out={};let vide=false;
+  (function walk(a,b){let o=a;while(o+8<=b){let sz=moov.getUint32(o),h=8;const ty=fcc(moov,o+4);if(sz===1){sz=moov.getUint32(o+12)+moov.getUint32(o+8)*4294967296;h=16}else if(sz===0)sz=b-o;if(sz<8||o+sz>b)break;const d=o+h;
+    if(ty==='mvhd'){const v1=moov.getUint8(d)===1,ts=moov.getUint32(d+(v1?20:12)),du=v1?moov.getUint32(d+24)*4294967296+moov.getUint32(d+28):moov.getUint32(d+16);if(ts)out.dur=du/ts}
+    else if(ty==='trak'){vide=false;walk(d,o+sz)}
+    else if(ty==='mdia'||ty==='minf'||ty==='stbl'||ty==='moov')walk(d,o+sz);
+    else if(ty==='hdlr')vide=fcc(moov,d+8)==='vide';
+    else if(ty==='stsd'&&vide&&!out.codec&&d+16<=o+sz)out.codec=fcc(moov,d+12);
+    o+=sz}})(0,moov.byteLength);
+  return out}
+const isHevc=c=>c==='hvc1'||c==='hev1';
+/* 정말 이 폰에서 열리는지: 화면 밖에 붙인 영상으로 머리말만 불러 봐요 (그림 만들기는 기다리지 않아요) */
+let hold=null;
+function holder(){if(!hold||!hold.isConnected){hold=document.createElement('div');hold.setAttribute('aria-hidden','true');hold.style.cssText='position:fixed;left:-400px;top:0;width:160px;height:90px;overflow:hidden;opacity:.01;pointer-events:none';document.body.appendChild(hold)}return hold}
 function probe(file){return new Promise(res=>{const u=URL.createObjectURL(file),v=document.createElement('video');let done=false;
-  const fin=r=>{if(done)return;done=true;clearTimeout(to);res(Object.assign({url:u,el:v},r))};
-  const to=setTimeout(()=>fin({err:'play'}),10000);
-  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
-  v.onloadedmetadata=()=>{if(!v.videoWidth||!isFinite(v.duration)){fin({err:'play'});return}
-    const d=v.duration;try{v.currentTime=Math.min(.6,d/3)}catch(e){fin({dur:d})}};
-  v.onseeked=()=>{let th='';try{const c=document.createElement('canvas'),s=96/Math.max(v.videoWidth,v.videoHeight);c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d').drawImage(v,0,0,c.width,c.height);th=c.toDataURL('image/jpeg',.7)}catch(e){}fin({dur:v.duration,th,w:v.videoWidth,h:v.videoHeight})};
-  v.onerror=()=>fin({err:'play'});v.src=u})}
-async function add(file){const v=st();
+  const fin=r=>{if(done)return;done=true;clearTimeout(to);v.onloadedmetadata=v.onerror=null;res(Object.assign({url:u,el:v},r))};
+  const to=setTimeout(()=>fin({err:'timeout'}),12000);
+  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
+  v.onloadedmetadata=()=>{if(!v.videoWidth){fin({err:'novideo'});return}fin({dur:isFinite(v.duration)?v.duration:0,w:v.videoWidth,h:v.videoHeight})};
+  v.onerror=()=>fin({err:'error',code:v.error&&v.error.code});
+  holder().appendChild(v);v.src=u;try{v.load()}catch(e){}})}
+function drop(p){try{p.el.pause();p.el.removeAttribute('src');p.el.load()}catch(e){}try{p.el.remove()}catch(e){}URL.revokeObjectURL(p.url)}
+function seek(v,t){return new Promise(r=>{if(Math.abs(v.currentTime-t)<.02){r();return}const f=()=>{v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);setTimeout(f,3000);try{v.currentTime=t}catch(e){f()}})}
+function thumbOf(v){try{const c=document.createElement('canvas'),k=96/Math.max(v.videoWidth,v.videoHeight);c.width=Math.max(1,Math.round(v.videoWidth*k));c.height=Math.max(1,Math.round(v.videoHeight*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}catch(e){return ''}}
+async function quickThumb(p,dur){const v=p.el;await Promise.race([seek(v,Math.min(.6,(dur||1)/3)),new Promise(r=>setTimeout(r,3000))]);return v.readyState>=2?thumbOf(v):''}
+function recMime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';
+  return ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||''}
+let job=null;
+function convert(p,len,ui){return new Promise(res=>{const v=p.el,mime=recMime();
+  const c=document.createElement('canvas');if(!mime||!c.captureStream){res({err:'norec'});return}
+  const k=Math.min(1,CFG.edge/Math.max(v.videoWidth,v.videoHeight));c.width=Math.max(2,Math.round(v.videoWidth*k/2)*2);c.height=Math.max(2,Math.round(v.videoHeight*k/2)*2);
+  const g=c.getContext('2d'),draw=()=>{try{g.drawImage(v,0,0,c.width,c.height)}catch(e){}};
+  let rec,chunks=[],th='',last=-1,stall=0,end=false,iv=0;
+  const st=c.captureStream(CFG.fps);
+  try{rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:CFG.bps})}catch(e){res({err:'norec'});return}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const finish=r=>{if(end)return;end=true;clearInterval(iv);try{v.pause()}catch(e){}document.removeEventListener('visibilitychange',vis);
+    if(r){try{rec.stop()}catch(e){}st.getTracks().forEach(t=>t.stop());res(r);return}
+    rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(chunks,{type:mime.split(';')[0]});res(b.size?{blob:b,th,dur:Math.min(len,v.currentTime||len)}:{err:'empty'})};try{rec.stop()}catch(e){res({err:'stop'})}};
+  const vis=()=>{if(!document.hidden&&!end)v.play().catch(()=>{})};document.addEventListener('visibilitychange',vis);
+  job={cancel:()=>finish({cancel:1})};
+  if(ui&&ui.box){v.removeAttribute('style');ui.box.appendChild(v)}
+  (async()=>{await seek(v,0);draw();
+    try{rec.start(500)}catch(e){finish({err:'start'});return}
+    try{await v.play()}catch(e){finish({err:'play'});return}
+    const frame=()=>{if(end)return;draw();if(!th&&v.currentTime>=Math.min(.6,len/3))th=thumbOf(v);if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(frame)};
+    if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(frame);
+    iv=setInterval(()=>{if(end)return;if(!v.requestVideoFrameCallback)draw();if(!th&&v.currentTime>=Math.min(.6,len/3))th=thumbOf(v);
+      const t=v.currentTime;if(ui&&ui.pg)ui.pg(Math.min(99,Math.round(t/len*100)));
+      if(t>=len-.04||v.ended){finish();return}
+      if(!document.hidden){if(t===last){stall+=1;if(stall>240)finish({err:'stall'})}else stall=0}last=t},1000/CFG.fps)})()})}
+function convUi(){const o=$('tvS');if(!o)return null;const had=o.querySelector('.cv');if(had)had.remove();const w=o.querySelector('.wc');o.querySelectorAll('.vl button,.bt button,.off').forEach(b=>b.disabled=true);
+  const d=document.createElement('div');d.className='cv';d.innerHTML='<div class="pv"></div><p class="pt" role="status"></p><div class="pb"><i></i></div><p class="ph">'+T('다 될 때까지 이 화면을 켜 두세요')+'</p><button type="button" class="cn">'+T('취소')+'</button>';
+  w.insertBefore(d,o.querySelector('.vl'));const er=o.querySelector('.er');if(er)er.textContent='';
+  const pt=d.querySelector('.pt'),bar=d.querySelector('.pb i');const pg=n=>{pt.textContent=T('TV용으로 바꾸는 중이에요… {p}%',{p:n});bar.style.width=n+'%'};pg(0);
+  d.querySelector('.cn').onclick=e=>{e.stopPropagation();if(job)job.cancel()};return {box:d.querySelector('.pv'),pg}}
+const log=(m)=>{try{window.CTWErr&&CTWErr.add('video',m,'tv-video')}catch(x){}};
+let busy=false;
+async function add(file){const v=st();if(busy)return;
   if(v.list.length>=MAX_N){openSheet(T('영상은 5편까지 넣을 수 있어요. 하나를 지우고 다시 골라 주세요.'));return}
-  if(file.size>MAX_B){openSheet(T('이 영상은 {mb}MB라서 넣을 수 없어요. 10MB 이하로 골라 주세요.',{mb:mb(file.size)}));return}
-  const used=v.list.reduce((a,x)=>a+(x.size||0),0);
-  if(used+file.size>MAX_ALL){openSheet(T('영상은 모두 합쳐 30MB까지 넣을 수 있어요. 하나를 지우고 다시 골라 주세요.'));return}
+  if(file.size>CFG.maxIn){openSheet(T('파일이 너무 커요. 500MB 이하 영상으로 골라 주세요.'));return}
+  busy=true;try{await add2(file,v)}finally{busy=false;job=null}}
+async function add2(file,v){
   openSheet(T('영상을 확인하는 중이에요…'));
-  const p=await probe(file);URL.revokeObjectURL(p.url);
-  if(p.err){openSheet(T('이 폰에서 틀 수 없는 영상이에요. MP4(H.264) 영상으로 골라 주세요.'));return}
-  if(p.dur>MAX_S){openSheet(T('이 영상은 {s}초라서 넣을 수 없어요. 15초 이하로 잘라서 다시 골라 주세요.',{s:Math.round(p.dur)}));return}
+  let info=null;try{info=await mp4Info(file)}catch(e){}
+  const p=await probe(file),what=(file.type||'?')+' '+mb(file.size)+'MB'+(info&&info.codec?' '+info.codec:'');
+  /* 폰이 화면 밖 영상을 안 불러와서 시간만 지난 경우: 보이는 자리에 놓고 틀어 보면서 한 번 더 기다려요 */
+  let ui=null;
+  if(p.err==='timeout'&&info&&info.dur){ui=convUi();if(ui){ui.box.appendChild(p.el);try{p.el.play().catch(()=>{})}catch(e){}
+    await new Promise(r=>{let n=0;const t=setInterval(()=>{if(p.el.videoWidth||p.el.error||++n>40){clearInterval(t);r()}},200)});
+    if(p.el.videoWidth){p.err=null;p.dur=isFinite(p.el.duration)?p.el.duration:0;try{p.el.pause()}catch(e){}}}}
+  if(p.err){drop(p);log('영상 열기 실패('+p.err+(p.code?' '+p.code:'')+'): '+what);
+    openSheet(T(info&&isHevc(info.codec)?'고효율(HEVC) 영상이라 이 폰에서 열 수 없어요. 카메라 설정에서 고효율 동영상을 끄고 찍은 영상으로 골라 주세요.':'이 폰에서 열 수 없는 영상이에요. 다른 영상으로 골라 주세요.'));return}
+  const dur=p.dur||(info&&info.dur)||0,lim=CFG.sec+.5;
+  const plain=!ui&&file.size<=CFG.keepB&&dur&&dur<=lim&&(/webm/.test(file.type)||(info&&info.codec==='avc1'));
+  let blob=file,th='',out=dur;
+  if(plain){th=await quickThumb(p,dur)}
+  else{const len=Math.min(dur||CFG.sec,CFG.sec);if(!ui)ui=convUi();const r=await convert(p,len,ui);
+    if(r.cancel){drop(p);openSheet(T('영상 넣기를 취소했어요.'));return}
+    if(r.err){drop(p);log('TV용 변환 실패('+r.err+'): '+what);openSheet(T('영상을 TV용으로 바꾸지 못했어요. 다시 해 보거나 다른 영상으로 골라 주세요.'));return}
+    blob=r.blob;th=r.th;out=r.dur}
+  drop(p);
+  if(blob.size>MAX_B){openSheet(T('이 영상은 {mb}MB라서 넣을 수 없어요. 10MB 이하로 골라 주세요.',{mb:mb(blob.size)}));return}
+  const used=v.list.reduce((a,x)=>a+(x.size||0),0);
+  if(used+blob.size>MAX_ALL){openSheet(T('영상은 모두 합쳐 30MB까지 넣을 수 있어요. 하나를 지우고 다시 골라 주세요.'));return}
   const id='tv_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  try{await put(id,file)}catch(e){try{window.CTWErr&&CTWErr.add('save','영상 저장 실패: '+(e&&e.name||e),'tv-video')}catch(x){}openSheet(T('저장 공간이 부족해서 영상을 넣지 못했어요. 원래 영상은 그대로예요.'));return}
-  if(p.th)try{await put(id+':th',p.th)}catch(e){}
-  v.list.push({id,name:String(file.name||'').slice(0,60),dur:Math.round(p.dur*10)/10,size:file.size,at:Date.now()});sel=id;
-  if(!v.cur)v.cur=id;save();await load();openSheet(T(v.cur===id?'넣었어요. TV에서 틀고 있어요':'넣었어요. [TV에 틀기]를 누르면 TV에 나와요'),1)}
+  try{await put(id,blob)}catch(e){log('영상 저장 실패: '+(e&&e.name||e));openSheet(T('저장 공간이 부족해서 영상을 넣지 못했어요. 원래 영상은 그대로예요.'));return}
+  if(th)try{await put(id+':th',th)}catch(e){}
+  v.list.push({id,name:String(file.name||'').slice(0,60),dur:Math.round(out*10)/10,size:blob.size,at:Date.now()});sel=id;
+  if(!v.cur)v.cur=id;save();await load();
+  const cut=!plain&&dur>lim;
+  openSheet(T(v.cur===id?'넣었어요. TV에서 틀고 있어요':'넣었어요. [TV에 틀기]를 누르면 TV에 나와요')+(cut?' '+T('(앞 15초만 넣었어요)'):''),1)}
 
 function boot(){if(!$('tvv')||!window.CTWRoom||!window.CTWRoom.ready){setTimeout(boot,300);return}
   const sc=document.createElement('style');sc.textContent=CSS;document.head.appendChild(sc);
   frameUi();if(!tvUi())return;load();
   document.addEventListener('visibilitychange',()=>tick());setInterval(()=>tick(),900)}
 boot();
-window.CTWTv={open:openSheet,add,list:()=>st().list,reload:load,_get:get};
+window.CTWTv={open:openSheet,add,list:()=>st().list,reload:load,cfg:CFG,_get:get,_info:mp4Info};
 })();
