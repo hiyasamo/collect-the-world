@@ -128,16 +128,24 @@ test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {pa
   assert.ok(await page.$('#fuS button[data-out="tvv"]'),'TV도 기능 칸에 있어야 해요');
   noErr(errors,'디지털 액자 꺼내기');await ctx.close()});
 
-test('빗길 우편배달: 하는 법 → 27걸음 → 배달 완료',async()=>{const {page,ctx,errors}=await open({seed:{}});
+test('빗길 우편배달: 첫 판은 힌트 따라 배달, 다음 판은 골목이 바뀌고 엽서가 젖어요',async()=>{const {page,ctx,errors}=await open({seed:{}});
   await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="rain"]');
   await page.click('#rpOv button[data-a="help"]');await page.click('#rpOv button[data-a="start"]');
+  assert.ok(await page.evaluate(()=>CTWRain.state().tut),'처음 한 판은 쉬운 골목이어야 해요');
   const t0=Date.now();let st='';
   while(Date.now()-t0<60000){const s=await page.evaluate(()=>{const x=CTWRain.state();return {st:x.st,mv:x.mv,h:document.getElementById('rpHint').className}});st=s.st;
-    if(st==='won')break;
-    if(st==='fail'){await page.click('#rpOv button[data-a="retry"]');continue}
+    if(st!=='play')break;
     if(!s.mv&&!/wait/.test(s.h))await page.evaluate(()=>CTWRain.step());await page.waitForTimeout(50)}
   assert.strictEqual(st,'won','우편함까지 못 갔어요');
-  await page.waitForSelector('#rpOv button[data-a="again"]');
+  assert.strictEqual(await page.evaluate(()=>R.game.rpTut),1,'첫 판을 마치면 기억해야 해요');
+  await page.click('#rpOv button[data-a="again"]');
+  const c=await page.evaluate(()=>{const s=CTWRain.state(),c=CTWRain.course();return {tut:s.tut,hz:s.hz,at:c.P.map(p=>p.i).concat(c.D.map(d=>d.i))}});
+  assert.ok(!c.tut&&c.hz>=6,'새 골목은 위험한 곳이 6군데 이상이어야 해요: '+c.hz);
+  assert.ok(c.at.every((a,i)=>c.at.every((b,k)=>k===i||Math.abs(a-b)>=2)),'위험한 칸이 붙어 있어요: '+c.at);
+  /* 깊은 물을 밟아도 바로 끝나지 않고 엽서가 한 칸 젖어요 */
+  const r=await page.evaluate(async()=>{const c=CTWRain.course(),p=c.P[0];for(let n=0;n<p.i-1;n++){CTWRain.step();await new Promise(r=>setTimeout(r,340))}
+    const ph=(CTWRain.state().t+.3+p.ph)%p.per/p.per;p.ph+=(p.on+.05-ph)*p.per;CTWRain.step();await new Promise(r=>setTimeout(r,500));return CTWRain.state()});
+  assert.strictEqual(r.st,'play','한 번 밟았다고 끝나면 안 돼요');assert.ok(r.wet>=1,'엽서가 젖어야 해요');
   noErr(errors,'빗길 우편배달');await ctx.close()});
 
 test('TV 영상: 전부 연달아 틀고, 한 편만 반복으로 바꿀 수 있어요',async()=>{const path=require('path'),FX=f=>path.join(__dirname,'fixtures',f);
