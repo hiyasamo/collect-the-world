@@ -1,0 +1,57 @@
+/* 잠금 화면 · 자물쇠 버튼 · 잠금 설정 */
+.ctw-lkpad:focus{outline:none}
+.ctw-lkpad{position:fixed;inset:0;z-index:100000;background:#faf7f0;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);font-family:"Gamja Flower",sans-serif;color:#4a3b36}
+.ctw-lkpad .lp-in{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;padding:24px 16px;box-sizing:border-box}
+.ctw-lkpad .lp-e{font:11px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.16em;color:#c46b55}
+.ctw-lkpad h2{margin:4px 0 2px;font-weight:400;font-size:32px;line-height:1.2;text-align:center}
+.ctw-lkpad .lp-s{margin:0;font-size:17px;color:#8a7a74;text-align:center}
+.ctw-lkpad .lp-pic{width:84px;height:84px;object-fit:contain;margin:18px 0 10px}
+.ctw-lkpad .lp-ic{width:64px;height:64px;margin:22px 0 14px;color:#6e5650}.ctw-lkpad .lp-ic svg{width:100%;height:100%}
+.ctw-lkpad .lp-dots{display:flex;gap:16px;margin:6px 0 4px}
+.ctw-lkpad .lp-dots i{width:15px;height:15px;border-radius:50%;border:2px solid #5a4444;box-sizing:border-box;transition:background .12s}
+.ctw-lkpad .lp-dots i.f{background:#5a4444}
+.ctw-lkpad .lp-msg{min-height:24px;margin:6px 0 10px;font-size:16px;color:#c9442c;text-align:center}
+.ctw-lkpad .lp-msg.hint{color:#6e5650}
+.ctw-lkpad .lp-kp{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px}
+.ctw-lkpad .lp-kp button{width:72px;height:72px;border-radius:50%;border:1.6px solid #5a4444;background:#fffdf8;color:#4a3b36;font:400 28px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ctw-lkpad .lp-kp button:active{background:#efe3dc;transform:scale(.95)}
+.ctw-lkpad .lp-kp .lp-x{border:0;background:none;font:400 17px "Gamja Flower",sans-serif;color:#8a7a74}
+.ctw-lkpad .lp-fg{margin-top:18px;border:0;background:none;font:400 16px "Gamja Flower",sans-serif;color:#b58f8f;text-decoration:underline;padding:8px}
+.ctw-lkpad.bad .lp-dots i{border-color:#c9442c}.ctw-lkpad.bad .lp-dots i.f{background:#c9442c}
+.ctw-lkpad.bad .lp-pic,.ctw-lkpad.bad .lp-ic,.ctw-lkpad.bad .lp-dots{animation:ctwLkNo .42s ease-in-out}
+@keyframes ctwLkNo{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-8px) rotate(-6deg)}40%{transform:translateX(7px) rotate(5deg)}60%{transform:translateX(-5px) rotate(-3deg)}80%{transform:translateX(3px) rotate(2deg)}}
+@media (max-height:600px){.ctw-lkpad .lp-pic,.ctw-lkpad .lp-ic{width:52px;height:52px;margin:8px 0 6px}.ctw-lkpad .lp-kp{grid-template-columns:repeat(3,60px);gap:10px 20px}.ctw-lkpad .lp-kp button{width:60px;height:60px;font-size:24px}.ctw-lkpad h2{font-size:26px}}
+
+.ctw-lkdlg{position:fixed;inset:0;z-index:100001;background:rgba(60,45,45,.35);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Gamja Flower",sans-serif}
+.ctw-lkdlg .ld-in{width:100%;max-width:330px;background:#fffaf3;border:2px solid #5a4444;border-radius:20px;padding:18px 16px 14px;box-sizing:border-box;color:#4a3b36;text-align:center}
+.ctw-lkdlg h3{margin:0 0 6px;font-weight:400;font-size:22px}
+.ctw-lkdlg p{margin:0 0 12px;font-size:16px;line-height:1.45;color:#7a6a64}
+.ctw-lkdlg input{width:100%;box-sizing:border-box;font:400 18px "Gamja Flower",sans-serif;border:1.5px solid #e6cfd8;border-radius:12px;padding:8px 10px;margin-bottom:12px;background:#fff;color:#4a3b36}
+.ctw-lkdlg .ld-bt{display:flex;gap:8px}
+.ctw-lkdlg .ld-bt button{flex:1;min-height:44px;border-radius:22px;border:1.5px solid #4a3b36;background:#fff;color:#4a3b36;font:400 18px "Gamja Flower",sans-serif}
+.ctw-lkdlg .ld-bt button.ok{background:#4a3b36;color:#fff}
+
+.ctw-lkb{position:fixed;z-index:9600;width:40px;height:40px;border-radius:50%;border:1.5px solid #d9cbc3;background:#fffdf8;color:#6e5650;padding:8px;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.ctw-lkb svg{width:100%;height:100%;display:block}
+.ctw-lkb.on{background:#6e5650;border-color:#6e5650;color:#fff}
+.ctw-lkb[hidden]{display:none}
+.ctw-lkm{position:fixed;z-index:9700;width:236px;background:#fffaf3;border:2px solid #5a4444;border-radius:16px;padding:6px;box-shadow:0 4px 12px rgba(0,0,0,.15);font-family:"Gamja Flower",sans-serif}
+.ctw-lkm button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:9px 10px;border-bottom:1px dashed #e6cfd8;color:#4a3b36}
+.ctw-lkm button:last-child{border-bottom:0}
+.ctw-lkm b{display:block;font-weight:400;font-size:17px}.ctw-lkm small{display:block;font-size:13px;color:#8a7a74;margin-top:1px}
+
+.ctw-lkset{position:fixed;inset:0;z-index:99995;background:rgba(60,45,45,.3);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Gamja Flower",sans-serif}
+.ctw-lkset .ls-in{position:relative;width:100%;max-width:340px;max-height:100%;overflow-y:auto;background:#fffaf3;border:2px solid #5a4444;border-radius:20px;padding:16px;box-sizing:border-box;color:#4a3b36}
+.ctw-lkset h3{margin:0 0 4px;text-align:center;font-weight:400;font-size:22px}
+.ctw-lkset p{margin:0 0 8px;text-align:center;font-size:15px;color:#8a7a74}
+.ctw-lkset .ls-x{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:1.5px solid #e6cfd8;background:#fff;color:#8a7a74;font-size:15px;padding:0}
+.ctw-lkset .ls-r{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:6px 4px;border:0;border-bottom:1px dashed #e6cfd8;background:none;font:400 18px "Gamja Flower",sans-serif;color:#4a3b36;text-align:left;box-sizing:border-box}
+.ctw-lkset .ls-r small{display:block;font-size:13px;color:#8a7a74}
+.ctw-lkset .ls-r em{font-style:normal;color:#8a7a74}
+.ctw-lkset .ls-b:disabled{opacity:.45}
+.ctw-lkset .ls-r input{position:absolute;opacity:0;pointer-events:none}
+.ctw-lkset .ls-r i{flex:none;position:relative;width:46px;height:26px;border-radius:13px;background:#d9cfc9;transition:background .15s}
+.ctw-lkset .ls-r i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.ctw-lkset .ls-r input:checked+i{background:#6e5650}.ctw-lkset .ls-r input:checked+i::after{left:23px}
+.ctw-lkset .ls-r input:focus-visible+i{outline:2px solid #f2a8c6;outline-offset:2px}
+.ctw-lkset .ls-n{margin-top:10px;font-size:13px;line-height:1.5;color:#8a7a74;text-align:center}
