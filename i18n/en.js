@@ -1,0 +1,28 @@
+/* English 사전 — 왼쪽 한국어 문장 그대로, 오른쪽에 번역. 비워두면 한국어가 보여요 */
+window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
+ "기능·꾸미기": "Items & Decor",
+ "기록 검색": "Search",
+ "전체 백업": "Backup",
+ "사용 안내": "How to use",
+ "건너뛰기": "Skip",
+ "다음": "Next",
+ "시작하기": "Start",
+ "알겠어요": "Got it",
+ "일기장을 누르면<br>오늘 하루를 적을 수 있어요": "Tap the diary<br>to write about your day",
+ "천사 인형은 창고예요<br>필요한 기능을 골라 방에 둬요": "The angel doll is your storage<br>Pick the things you need for your room",
+ "물건을 <b>꾹</b> 누르면 꾸미기가 돼요<br>끌어서 옮기고 겹쳐 놓을 수 있어요": "<b>Press and hold</b> anything to decorate<br>Drag to move it, or stack things up",
+ "⋯ 버튼에는 기록 검색, 전체 백업,<br>사용 안내가 있어요": "The ⋯ button has Search, Backup<br>and How to use",
+ "여러 개 골라서<br>한꺼번에 꺼낼 수 있어요": "Pick a few things<br>and take them out together",
+ "창고": "Storage",
+ "기능": "Items",
+ "장식": "Decor",
+ "배경": "Room",
+ "설정": "Settings",
+ "여러 개 골라서 한꺼번에 꺼낼 수 있어요": "Pick a few and take them out together",
+ "{n}개 꺼내기": "Take out {n}",
+ "선택 풀기": "Clear",
+ "완료": "Done",
+ "넣기": "Store",
+ "뒤로": "Back",
+ "뒤로 보내기": "Send back"
+};
