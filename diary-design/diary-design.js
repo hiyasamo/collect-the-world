@@ -70,7 +70,7 @@
     nav(today);heading(today,'DAILY NOTE','오늘의 기록','잊고 싶지 않은 순간을 남겨요.','coral');
     navDates(today,today.querySelector('[aria-label="전날"]'),today.querySelector('.dwl'),today.querySelector('[aria-label="다음날"]'));
     const details=make('details','ctw-date-details');details.appendChild(make('summary','','날짜 직접 선택'));
-    const fields=make('div','ctw-date-inputs');[['dty','년'],['dtm','월'],['dtd','일']].forEach(([id,label])=>{move(fields,$(id),make('span','',label));});move(details,fields);today.appendChild(details);
+    const fields=make('div','ctw-date-inputs');[['dty','년'],['dtm','월'],['dtd','일']].forEach(([id,label])=>{const nk=window.CTWI18N&&CTWI18N.lang!=='ko';const sp=make('span','',nk?T('날짜칸 '+label):label);if(nk)sp.setAttribute('data-noi18n','');move(fields,$(id),sp);});move(details,fields);today.appendChild(details);
     const weekdays=make('div','ctw-weekday-strip');[...today.querySelectorAll('.dwd')].forEach((el,i)=>{el.textContent='월화수목금토일'[i];move(weekdays,el);});today.appendChild(weekdays);
     const weather=make('div','ctw-weather');weather.appendChild(make('span','ctw-field-label','오늘의 날씨'));
     [...today.querySelectorAll('.dwx')].forEach((el,i)=>{const label=el.getAttribute('aria-label');el.innerHTML=icon(['sun','cloud','rain'][i])+'<span>'+label+'</span>';move(weather,el);});today.appendChild(weather);
@@ -83,7 +83,7 @@
     navDates(weekly,weekly.querySelector('[aria-label="지난주"]'),weekly.querySelector('.dwl'),weekly.querySelector('[aria-label="다음주"]'));
     const rows=make('div','ctw-week-rows');[...weekly.querySelectorAll('.wrt')].forEach((el,i)=>{const row=make('div','ctw-week-row');row.dataset.day=i;
       const label=make('div','ctw-day-label');label.appendChild(make('span','', ['MON','TUE','WED','THU','FRI','SAT','SUN'][i]));label.appendChild(make('strong','','월화수목금토일'[i]));
-      el.dataset.placeholder='계획이나 메모';move(row,label,el);rows.appendChild(row);});weekly.appendChild(rows);toolbar(weekly);
+      el.dataset.placeholder=(window.T||(t=>t))('계획이나 메모');move(row,label,el);rows.appendChild(row);});weekly.appendChild(rows);toolbar(weekly);
   }
   const challenge=$('dcw');
   if(challenge){
