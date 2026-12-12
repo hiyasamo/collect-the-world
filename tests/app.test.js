@@ -58,3 +58,33 @@ test('오류 기록: 오류를 적어 두고 ⋯ 메뉴에서 보여줘요',asyn
 test('평소에 열 때는 오류 기록이 비어 있어요',async()=>{const {page,ctx}=await open({seed:{},wait:1500});
   await page.evaluate(()=>{openSub('dm');closeSub();openSub('memo');closeSub()});await page.waitForTimeout(300);
   assert.deepStrictEqual(await page.evaluate(()=>CTWErr.list().map(x=>x.m+' @ '+x.s)),[]);await ctx.close()});
+
+/* ---- 처음 실행·업데이트 코드가 기존 배치를 건드리지 않는지 ---- */
+const DONE={noPastel:1,bear2:1,bearWin:1,cafeTbl:1,sk2:1};
+test('기존 사용자: 옮겨 둔 배치는 다시 열어도 그대로',async()=>{const lay={window:{x:10,y:12},diary:{hid:1},memo:{x:40,y:30,z:1.3}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',furn:lay,furnBy:{sage:lay}},DONE)});
+  const get=()=>page.evaluate(()=>({w:CTWRoom.S.window,d:CTWRoom.S.diary,m:CTWRoom.S.memo,dh:CTWRoom.hid(CTWRoom.L.find(f=>f.k==='diary'))}));
+  let r=await get();assert.deepStrictEqual([r.w.x,r.w.y,r.d.hid,r.m.z,r.dh],[10,12,1,1.3,true]);
+  for(let i=0;i<2;i++){await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(500)}
+  r=await get();assert.deepStrictEqual([r.w.x,r.w.y,r.d.hid,r.m.z,r.dh],[10,12,1,1.3,true],'다시 열었더니 배치가 바뀌었어요');
+  noErr(errors,'기존 배치');await ctx.close()});
+
+test('처음 설치: 다시 열어도 빈 방 그대로',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1000});
+  await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(800);
+  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.ok(vis.every(k=>k==='doll'||k==='vase'),'다시 열었더니 물건이 나왔어요: '+vis);
+  noErr(errors,'처음 설치 다시 열기');await ctx.close()});
+
+test('곰 방 창문 이어받기(A5)는 한 번만, 자리 그대로',async()=>{const d=Object.assign({},DONE);delete d.bearWin;
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',furnBy:{bear:{window:{hid:1},xpwin:{x:2,y:16,z:1.6}}}},d)});
+  const r=await page.evaluate(()=>({f:R.bearWin,w:R.furnBy.bear.window,x:R.furnBy.bear.xpwin}));
+  assert.strictEqual(r.f,1);assert.deepStrictEqual(r.w,{x:2,y:16,z:1.6});assert.ok(r.x,'예전 기록은 지우지 않아요');
+  noErr(errors,'곰 방 창문');await ctx.close()});
+
+test('처음 고른 스킨은 빈 방, 원래 방으로 돌아오면 배치 그대로',async()=>{const lay={window:{x:10,y:12}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',furn:lay,furnBy:{sage:lay}},DONE)});
+  const go=async s=>{await page.evaluate(()=>CTWRoom.open('set'));await page.click('#fuS button[data-s="'+s+'"]');await page.click('.ctw-skinpv .go, #fuS .go, button:has-text("이 스킨으로 바꾸기")');
+    await page.waitForEvent('load');await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(600)};
+  await go('s_cafe');const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));
+  assert.strictEqual(await page.evaluate(()=>R.look),'cafe');assert.ok(vis.every(k=>k==='doll'||k==='vase'),'새 스킨이 빈 방이 아니에요: '+vis);
+  await go('s_sage');const w=await page.evaluate(()=>CTWRoom.S.window);assert.deepStrictEqual([w.x,w.y],[10,12],'원래 방 배치가 바뀌었어요');
+  noErr(errors,'스킨 바꾸기');await ctx.close()});
