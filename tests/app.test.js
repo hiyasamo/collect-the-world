@@ -128,26 +128,51 @@ test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {pa
   assert.ok(await page.$('#fuS button[data-out="tvv"]'),'TV도 기능 칸에 있어야 해요');
   noErr(errors,'디지털 액자 꺼내기');await ctx.close()});
 
-test('빗길 우편배달: 첫 판은 힌트 따라 배달, 다음 판은 골목이 바뀌고 엽서가 젖어요',async()=>{const {page,ctx,errors}=await open({seed:{}});
-  await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="rain"]');
-  await page.click('#rpOv button[data-a="help"]');await page.click('#rpOv button[data-a="start"]');
-  assert.ok(await page.evaluate(()=>CTWRain.state().tut),'처음 한 판은 쉬운 골목이어야 해요');
+/* 빗길 우편배달 300판 */
+const toRain=async page=>{await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="rain"]');await page.waitForSelector('#rpOv .rp-map')};
+test('빗길 우편배달: 300판 모두 같은 골목으로 만들어지고, 시간 안에 풀 수 있어요',async()=>{const {page,ctx,errors}=await open({seed:{}});
+  const r=await page.evaluate(()=>{const strip=L=>JSON.stringify({P:L.P.map(p=>[p.i,p.per,p.on]),D:L.D.map(d=>[d.i,d.per]),C:L.C.map(c=>c.i),W:L.W.map(w=>w.i),M:L.M.map(m=>m.i),B:L.B.slice(0,5).map(b=>b.sp)});
+    const same=[1,57,133,250,300].every(n=>strip(CTWRain.gen(n,0,0))===strip(CTWRain.gen(n,0,0)));
+    const bad=[];let hz=[0,0];for(let n=1;n<=300;n++){const L=CTWRain.level(n);if(!(L.par>0&&L.par*1.25<L.limit&&L.target<=L.limit))bad.push(n);const h=L.P.length+L.D.length+L.C.length+L.W.length+L.M.length;if(n<=50)hz[0]+=h;if(n>250)hz[1]+=h}
+    return {same,bad,early:hz[0]/50,late:hz[1]/50,l1:CTWRain.level(1).limit,l300:CTWRain.level(300).limit}});
+  assert.ok(r.same,'같은 판인데 골목이 달라요');assert.deepStrictEqual(r.bad,[],'시간 안에 못 푸는 판');
+  assert.ok(r.late>r.early+3,'뒤로 갈수록 장애물이 늘어야 해요: '+r.early+' → '+r.late);assert.ok(r.l1>=55&&r.l300<=25,'시간 제한: '+r.l1+' → '+r.l300);
+  noErr(errors,'300판 만들기');await ctx.close()});
+
+test('빗길 우편배달: 1판을 힌트대로 깨면 별·카드가 생기고 2판이 열려요',async()=>{const {page,ctx,errors}=await open({seed:{}});
+  await toRain(page);
+  assert.ok(await page.$('#rpOv [data-lv="2"][aria-disabled="true"]'),'2판은 처음엔 잠겨 있어요');
+  await page.click('#rpOv [data-lv="1"]');await page.click('#rpOv [data-a="go"]');
   const t0=Date.now();let st='';
   while(Date.now()-t0<60000){const s=await page.evaluate(()=>{const x=CTWRain.state();return {st:x.st,mv:x.mv,h:document.getElementById('rpHint').className}});st=s.st;
-    if(st!=='play')break;
-    if(!s.mv&&!/wait/.test(s.h))await page.evaluate(()=>CTWRain.step());await page.waitForTimeout(50)}
+    if(st!=='play')break;if(!s.mv&&!/wait/.test(s.h))await page.evaluate(()=>CTWRain.step());await page.waitForTimeout(50)}
   assert.strictEqual(st,'won','우편함까지 못 갔어요');
-  assert.strictEqual(await page.evaluate(()=>R.game.rpTut),1,'첫 판을 마치면 기억해야 해요');
-  await page.click('#rpOv button[data-a="again"]');
-  const c=await page.evaluate(()=>{const s=CTWRain.state(),c=CTWRain.course();return {tut:s.tut,hz:s.hz,at:c.P.map(p=>p.i).concat(c.D.map(d=>d.i))}});
-  assert.ok(!c.tut&&c.hz>=6,'새 골목은 위험한 곳이 6군데 이상이어야 해요: '+c.hz);
-  assert.ok(c.at.every((a,i)=>c.at.every((b,k)=>k===i||Math.abs(a-b)>=2)),'위험한 칸이 붙어 있어요: '+c.at);
-  /* 깊은 물을 밟아도 바로 끝나지 않고 엽서가 한 칸 젖어요 */
-  await page.waitForTimeout(400);
-  const r=await page.evaluate(async()=>{const c=CTWRain.course(),p=c.P[0];c.D.length=0;p.on=0.001;CTWRain._set({idx:p.i-1});
+  await page.waitForSelector('#rpOv .rp-card3');
+  const r=await page.evaluate(()=>({s:+R.game.rps[0],card:document.querySelector('#rpOv .rp-card3 q').textContent}));
+  assert.ok(r.s>=1,'별이 저장돼야 해요');assert.ok(r.card.length>5,'좋은 말 카드가 보여야 해요');
+  await page.click('#rpOv [data-a="map"]');assert.ok(!(await page.$('#rpOv [data-lv="2"][aria-disabled="true"]')),'1판을 깨면 2판이 열려야 해요');
+  await page.click('#rpOv [data-a="cards"]');await page.waitForSelector('#rpCards [data-n="1"]');
+  assert.ok(!(await page.$eval('#rpCards [data-n="1"] .rp-card3',e=>e.classList.contains('sealed'))),'1번 카드는 열려 있어야 해요');
+  assert.ok(await page.$eval('#rpCards [data-n="2"] .rp-card3',e=>e.classList.contains('sealed')),'2번 카드는 아직 봉투여야 해요');
+  noErr(errors,'1판');await ctx.close()});
+
+test('빗길 우편배달: 깊은 물은 젖기만, 시간이 다 되면 실패',async()=>{const {page,ctx,errors}=await open({seed:{game:{rpTut:1,rps:'1'.padEnd(300,'0')}}});
+  await toRain(page);await page.click('#rpOv [data-lv="2"]');await page.click('#rpOv [data-a="go"]');await page.waitForTimeout(300);
+  const r=await page.evaluate(async()=>{const L=CTWRain.course(),p=L.P[0];L.D.length=0;L.C.length=0;L.W.length=0;p.on=0.001;CTWRain._set({idx:p.i-1});
     for(let n=0;n<40&&CTWRain.state().idx<p.i;n++){CTWRain.step();await new Promise(r=>setTimeout(r,100))}await new Promise(r=>setTimeout(r,300));return CTWRain.state()});
   assert.strictEqual(r.st,'play','한 번 밟았다고 끝나면 안 돼요');assert.ok(r.wet>=1,'엽서가 젖어야 해요');
-  noErr(errors,'빗길 우편배달');await ctx.close()});
+  await page.evaluate(()=>CTWRain._set({t:CTWRain.state().limit-.05}));await page.waitForFunction(()=>CTWRain.state().why==='time',null,{timeout:5000});
+  await page.waitForSelector('#rpOv [data-a="go"]');
+  noErr(errors,'젖음·시간');await ctx.close()});
+
+test('빗길 우편배달: 10판을 깨면 방 창고에 카드 상자, 누르면 카드함',async()=>{
+  const a=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,game:{rpTut:1,rps:'3'.repeat(9).padEnd(300,'0')}}});
+  await a.page.evaluate(()=>CTWRoom.open('fn'));assert.strictEqual(await a.page.$('#fuS button[data-put="cbx"]'),null,'9판까지는 카드 상자가 없어요');await a.ctx.close();
+  const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,game:{rpTut:1,rps:'3'.repeat(10).padEnd(300,'0')}}});
+  await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="cbx"]');await page.evaluate(()=>CTWRoom.closeS());await page.waitForTimeout(500);
+  assert.match(await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cardbox');return (f.el.tagName==='IMG'?f.el:f.el.querySelector('img')).getAttribute('src')}),/room6\/cardbox\.png/);
+  await page.evaluate(()=>document.getElementById('cbx').click());await page.waitForSelector('#rpCards');
+  noErr(errors,'카드 상자');await ctx.close()});
 
 test('TV 영상: 전부 연달아 틀고, 한 편만 반복으로 바꿀 수 있어요',async()=>{const path=require('path'),FX=f=>path.join(__dirname,'fixtures',f);
   const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1200});
