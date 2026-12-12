@@ -32,22 +32,22 @@ svS.innerHTML='<header class="record-header rp-hd">'+BACK('뒤로')+'<b class="r
   '<button type="button" class="gs-card" data-g="rain"><img src="'+A+'select-rain-post.svg" alt=""><span class="gs-tx"><b>빗길 우편배달</b><small>골목을 건너 엽서 한 장</small></span><i>'+ICO.go+'</i></button>'+
   '</div>';
 svP.innerHTML='<header class="record-header rp-hd">'+BACK('게임기')+'<b class="record-title">빗길 우편배달</b><div class="record-actions"><button type="button" class="rp-ib" id="rpSnd"></button></div></header>'+
-  '<div class="rp-top"><span id="rpLv"></span><span class="rp-time" id="rpTime"></span><button type="button" class="rp-mail" id="rpMail"><img src="'+J+'mailbox-hud.png" alt=""><b id="rpMailN">0</b></button></div>'+
+  '<div class="rp-top"><span id="rpLv"></span><span class="rp-time" id="rpTime"></span><button type="button" class="rp-mail" id="rpMail"><img data-src="'+J+'mailbox-hud.png" alt=""><b id="rpMailN">0</b></button></div>'+
   '<div class="rp-top rp-top2"><span class="rp-wet" id="rpWet"></span><span id="rpStep">0 / 27 걸음</span></div>'+
   '<div class="rp-stage" id="rpStage"><svg id="rpV" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 560" role="img" aria-label="비 오는 골목">'+
     '<defs><radialGradient id="rpHole"><stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>'+
     '<linearGradient id="rpFogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f3" stop-opacity=".92"/><stop offset=".78" stop-color="#eef1f3" stop-opacity=".78"/><stop offset="1" stop-color="#eef1f3" stop-opacity="0"/></linearGradient>'+
     '<mask id="rpDarkM" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="1400"><rect width="360" height="1400" fill="#fff"/><g id="rpHoles"></g></mask></defs>'+
-    '<g id="rpWorld"><image href="'+J+'board.webp" width="360" height="1400"/>'+
+    '<g id="rpWorld"><image data-href="'+J+'board.webp" width="360" height="1400"/>'+
     '<g id="rpHz"></g>'+
-    '<image href="'+J+'mailbox.png" x="154" y="32" width="52" height="68"/>'+
-    '<image id="rpArw" href="'+A+'start-of-bicycle-pass.svg" width="52" height="28.5"/>'+
-    '<g id="rpBk"><image href="'+J+'bike.png" width="106" height="111"/>'+
+    '<image data-href="'+J+'mailbox.png" x="154" y="32" width="52" height="68"/>'+
+    '<image id="rpArw" data-href="'+A+'start-of-bicycle-pass.svg" width="52" height="28.5"/>'+
+    '<g id="rpBk"><image data-href="'+J+'bike.png" width="106" height="111"/>'+
     '<g id="rpW1"></g><g id="rpW2"></g></g>'+
     '<g id="rpCats"></g>'+
     '<image id="rpCo" width="49" height="66"/>'+
     '<g id="rpDr"></g><g id="rpWind"></g>'+
-    '<image id="rpSp" href="'+A+'splash-burst.svg" width="92" height="61.3" opacity="0"/>'+
+    '<image id="rpSp" data-href="'+A+'splash-burst.svg" width="92" height="61.3" opacity="0"/>'+
     '<rect id="rpDark" width="360" height="1400" fill="#0b1326" opacity="0" mask="url(#rpDarkM)" pointer-events="none"/></g>'+
     '<rect id="rpFog" x="0" y="0" width="360" height="0" fill="url(#rpFogG)" pointer-events="none"/>'+
   '</svg><div class="rp-rain" id="rpRain"></div></div>'+
@@ -402,11 +402,13 @@ svS.addEventListener('click',e=>{const c=e.target.closest('.gs-card');if(!c)retu
 /* ---------- 방의 카드 상자 ---------- */
 function applyBox(){const A_=window.CTWRoom;if(!A_||!A_.ready)return;const f=A_.L.find(x=>x.k==='cardbox');if(!f)return;const stg=boxStage(),dir=(A_.XK&&A_.XK.dir)||({sage:'room4/',bw:'room2/',cat:'room3/'})[A_.LK]||'room4/';
   const file=['cardbox','cardbox','cardbox-silver','cardbox-sparkle','cardbox-glow'][stg]+'.png',im=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img'));
-  if(im&&stg&&!String(im.getAttribute('src')||'').endsWith(file)){im.src=dir+file;f.src=dir+file}
+  if(im&&stg&&!A_.hid(f)&&!String(im.getAttribute('src')||'').endsWith(file)){im.src=dir+file;f.src=dir+file}
   const h=$('cbx');if(h)h.setAttribute('aria-label',notice('카드 상자 · 좋은 말 카드 {n}장',{n:cardsHave()}))}
-function bootBox(){if(!window.CTWRoom||!CTWRoom.ready){setTimeout(bootBox,500);return}applyBox();const h=$('cbx');if(h&&!h._rp){h._rp=1;h.addEventListener('click',e=>{e.stopPropagation();showCards()})}}
+function bootBox(){if(!window.CTWRoom||!CTWRoom.ready){setTimeout(bootBox,500);return}applyBox();setInterval(()=>{try{if(!document.hidden)applyBox()}catch(e){}},2000);const h=$('cbx');if(h&&!h._rp){h._rp=1;h.addEventListener('click',e=>{e.stopPropagation();showCards()})}}
 bootBox();
 
+/* 게임 그림은 게임을 처음 열 때 받아요 (앱을 열 때마다 골목 그림 0.8MB를 받지 않게) */
+function wake(){svP.querySelectorAll('[data-href]').forEach(e=>{e.setAttribute('href',e.dataset.href);e.removeAttribute('data-href')});svP.querySelectorAll('img[data-src]').forEach(e=>{e.src=e.dataset.src;e.removeAttribute('data-src')})}
 /* ---------- 앱과 연결 ---------- */
 let direct=false;
 const oo=openSub;
@@ -415,7 +417,7 @@ openSub=function(k){
   direct=false;
   if(typeof curSub!=='undefined'&&curSub==='rain'&&k!=='rain')stop();
   const r=oo.call(this,k);
-  if(k==='rain'){try{$('sub').style.background='#faf7f0'}catch(e){}eng=null;cur=Math.min(LEVELS,cleared()+1);L=level(cur);prepStage();drawIdle();showMap(chOf(cur));cardsReady()}
+  if(k==='rain'){try{$('sub').style.background='#faf7f0'}catch(e){}wake();eng=null;cur=Math.min(LEVELS,cleared()+1);L=level(cur);prepStage();drawIdle();showMap(chOf(cur));cardsReady()}
   return r};
 const oc=closeSub;
 closeSub=function(){

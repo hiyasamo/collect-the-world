@@ -100,7 +100,7 @@ const CSS=`#tcp::before{content:attr(data-bubble);display:none;position:absolute
 /* ---------- 방의 병 ---------- */
 const dirOf=()=>{const A=window.CTWRoom;return (A&&A.XK&&A.XK.dir)||({sage:'room4/',bw:'room2/',cat:'room3/'})[A&&A.LK]||'room4/'};
 function applyJar(){const A=window.CTWRoom;if(!A||!A.ready)return;const f=A.L.find(x=>x.k==='capsule');const d=peek(),n=sealed(d).length,dn=due(d).length,h=$('tcp');
-  if(f){const im=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img')),file=(n?'capsule':'capsule-empty')+'.png';if(im&&!String(im.getAttribute('src')||'').endsWith('/'+file)){im.src=dirOf()+file;f.src=dirOf()+file}}
+  /* 창고에 있으면 그림을 바꾸지 않아요 (안 보이는 그림을 받지 않게) */if(f&&!A.hid(f)){const im=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img')),file=(n?'capsule':'capsule-empty')+'.png';if(im&&!String(im.getAttribute('src')||'').endsWith('/'+file)){im.src=dirOf()+file;f.src=dirOf()+file}}
   if(h){h.classList.toggle('due',dn>0);h.dataset.bubble=T('캡슐을 여는 날이에요!');h.setAttribute('aria-label',T('타임캡슐')+(n?' · '+T('캡슐 {n}개',{n}):'')+(dn?' · '+T('캡슐을 여는 날이에요!'):''))}
   dollTell(dn)}
 /* 그날 처음 앱을 열면 천사 인형이 알려줘요 (하루에 한 번) */
