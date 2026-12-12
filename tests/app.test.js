@@ -127,3 +127,15 @@ test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {pa
   assert.strictEqual(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='dframe'))),false,'액자가 방에 안 나왔어요');
   assert.ok(await page.$('#fuS button[data-out="tvv"]'),'TV도 기능 칸에 있어야 해요');
   noErr(errors,'디지털 액자 꺼내기');await ctx.close()});
+
+test('빗길 우편배달: 하는 법 → 27걸음 → 배달 완료',async()=>{const {page,ctx,errors}=await open({seed:{}});
+  await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="rain"]');
+  await page.click('#rpOv button[data-a="help"]');await page.click('#rpOv button[data-a="start"]');
+  const t0=Date.now();let st='';
+  while(Date.now()-t0<60000){const s=await page.evaluate(()=>{const x=CTWRain.state();return {st:x.st,mv:x.mv,h:document.getElementById('rpHint').className}});st=s.st;
+    if(st==='won')break;
+    if(st==='fail'){await page.click('#rpOv button[data-a="retry"]');continue}
+    if(!s.mv&&!/wait/.test(s.h))await page.evaluate(()=>CTWRain.step());await page.waitForTimeout(50)}
+  assert.strictEqual(st,'won','우편함까지 못 갔어요');
+  await page.waitForSelector('#rpOv button[data-a="again"]');
+  noErr(errors,'빗길 우편배달');await ctx.close()});

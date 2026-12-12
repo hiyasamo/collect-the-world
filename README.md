@@ -19,10 +19,11 @@ python3 -m http.server 8000
 | 경로 | 내용 |
 |---|---|
 | `index.html` | 앱 본체(아이콘·스티커·속지 그림이 base64로 들어 있어 큰 파일이에요) |
-| `app-improvements/` | 다이어리 개선 모듈: 백업, 기분·활동, 달력, 한 달 요약, 스티커 도구, 쓰기/꾸미기 모드(`write-mode.*`), 작은 보완(`extras.js`) |
+| `app-improvements/` | 다이어리 개선 모듈: 백업, 기분·활동, 달력, 한 달 요약, 스티커 도구, 쓰기/꾸미기 모드(`write-mode.*`), 작은 보완(`extras.js`), TV 영상(`tv-video.js`), 빗길 우편배달(`rain-post.js`) |
 | `diary-design/` | 다이어리 공통 디자인 |
 | `room2/` ~ `room6t/` | 방 스킨 그림(가구, 배경, 창밖 날씨, 썸네일) |
 | `guide*/` | 방 사용 설명서 아이콘 |
+| `rain/` | 빗길 우편배달 그림·소리. `rain/journey/`는 27걸음 긴 골목(배경 `board.webp`, 배달부·자전거·우편함). 예전 골목 `rain/alley.svg`는 시작 화면 「하는 법」 삽화로 써요 |
 | `bgm3.mp3`, `wish.mp3` | 배경음악, 스탠드 오르골 |
 | `manifest.webmanifest`, `sw.js`, `icons/` | 폰에 앱으로 설치하기 위한 설정 |
 

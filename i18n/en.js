@@ -1514,5 +1514,16 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "이 폰에서 열 수 없는 영상이에요. 다른 영상으로 골라 주세요.": "This phone can't open this video. Please pick another one.",
  "영상 넣기를 취소했어요.": "Cancelled adding the video.",
  "영상을 TV용으로 바꾸지 못했어요. 다시 해 보거나 다른 영상으로 골라 주세요.": "Couldn't make the video TV-sized. Try again or pick another video.",
- "(앞 15초만 넣었어요)": "(Only the first 15 seconds were added)"
+ "(앞 15초만 넣었어요)": "(Only the first 15 seconds were added)",
+ "배달 시작": "Start delivery",
+ "물이 얕아지면 건너요. 자전거가 지나간 뒤 길을 건너고, 우편함까지 걸어가요.": "Cross when the water gets shallow. Cross the road after the bike passes, then walk to the mailbox.",
+ "다음 판은 자전거가 반대편에서 와요.": "Next round, the bike comes from the other side.",
+ "걸음": "steps",
+ "건너편으로 한 걸음 더!": "One more step across!",
+ "우편함까지 한 걸음!": "One step to the mailbox!",
+ "자전거가 지나가요": "A bike is passing",
+ "깊은 물을 밟았어요": "You stepped in deep water",
+ "물이 잦아들 때 건너봐요.": "Try crossing when the water goes down.",
+ "자전거가 가까웠어요": "The bike was too close",
+ "자전거가 지나간 뒤 건너봐요.": "Try crossing after the bike passes."
 };
