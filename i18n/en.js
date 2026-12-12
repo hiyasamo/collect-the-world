@@ -1373,5 +1373,11 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "✎ 카드 숨기기": "✎ Hide cards",
  "여기를 눌러": "Tap here",
  "사진을 올려 보세요": "to upload photos",
- "이 기기의 방 배치, 기록, 사진·그림, 직접 올린 가구와 배경, 음악까지 파일 하나로 보관해요. 다른 기기로 옮길 때도 이 파일을 불러와 주세요. 음악이 많으면 \"음악 빼고 가볍게 저장\"이 더 빨라요. 이 파일로 덮어써도 이 기기의 음악은 그대로 남아요.": "Keeps your room layout, records, photos and drawings, your own furniture and backgrounds, and music in one file. Use this file to move to another device too. With lots of music, “Save without music” is faster. Replacing with that file keeps the music on this device."
+ "이 기기의 방 배치, 기록, 사진·그림, 직접 올린 가구와 배경, 음악까지 파일 하나로 보관해요. 다른 기기로 옮길 때도 이 파일을 불러와 주세요. 음악이 많으면 \"음악 빼고 가볍게 저장\"이 더 빨라요. 이 파일로 덮어써도 이 기기의 음악은 그대로 남아요.": "Keeps your room layout, records, photos and drawings, your own furniture and backgrounds, and music in one file. Use this file to move to another device too. With lots of music, “Save without music” is faster. Replacing with that file keeps the music on this device.",
+ "분홍 커튼 창문": "Window with pink curtains",
+ "파스텔 전구 줄": "Pastel string lights",
+ "책 선반": "Book shelf",
+ "파스텔 수납장": "Pastel cabinet",
+ "보라 소파": "Lilac sofa",
+ "타원 러그": "Oval rug"
 };
