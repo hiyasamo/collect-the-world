@@ -2968,9 +2968,10 @@ $('hGame').onclick=()=>openSub('game');
 $('hdec').onclick=()=>{openSub('search');$('sq').value='';sSearch()};$('hdec').setAttribute('role','button');$('hdec').setAttribute('aria-label','검색');$('hdec').removeAttribute('aria-hidden');
 (function(){let n=0;const iv=setInterval(()=>{n++;const c=$('cover');if(c&&c.offsetParent!==null&&getComputedStyle(c).display!=='none'&&getComputedStyle(c).visibility!=='hidden'&&getComputedStyle(c).opacity!=='0'){if(n>90)clearInterval(iv);return}
   clearInterval(iv);setTimeout(()=>{try{
-    const has=items.length||R.photos.length||Object.keys(R.diary).length||Object.keys((R.dpg&&R.dpg.t)||{}).length;if(!has)return;
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)return navigator.storage.persist()}).catch(()=>{})}catch(x){}
+    const has=items.length||R.photos.length||Object.keys(R.diary).length||Object.keys((R.dpg&&R.dpg.t)||{}).length||(R.memos&&R.memos.length)||(R.nv&&R.nv.list&&R.nv.list.length)||(R.bk&&R.bk.list&&R.bk.list.length);if(!has)return;
     const bk=+localStorage.getItem('geulmoum.bk')||0,ask=+localStorage.getItem('geulmoum.bkask')||0,now=Date.now();
-    if(now-bk>30*864e5&&now-ask>7*864e5){localStorage.setItem('geulmoum.bkask',String(now));openBackup();$('bmsg').textContent=(bk?'마지막 백업한 지 한 달이 넘었어요. ':'아직 백업한 적이 없어요. ')+'폰의 앱 데이터가 지워지면 기록이 사라질 수 있어요. 지금 파일로 저장해 둘까요?'}}catch(x){}},1500)},2000)})();
+    if(now-bk>14*864e5&&now-ask>5*864e5){localStorage.setItem('geulmoum.bkask',String(now));openBackup();$('bmsg').textContent=(bk?'마지막 백업한 지 '+Math.floor((now-bk)/864e5)+'일이 지났어요. ':'아직 백업한 적이 없어요. ')+'폰의 앱 데이터가 지워지면 기록이 사라질 수 있어요. 지금 파일로 저장해 둘까요?'}}catch(x){}},1500)},2000)})();
 
 /* 사진 크게 보기 + 확대 + 밀어서 이동 */
 (function(){
