@@ -4308,6 +4308,8 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
   const BGS=['','#fbe9ee','#e8f0e4','#e6ecf7','#fff4d6','#efe9e2'];
   const FN=[['','그림 글씨'],['Gamja Flower','감자꽃'],['Nanum Pen Script','나눔펜',1.25],['Jua','주아'],['Do Hyeon','도현'],['Gowun Dodum','고운 돋움'],['Gaegu','개구',1.05],['Dongle','동글',1.4],['Hi Melody','하이 멜로디',1.1],['Gowun Batang','고운 바탕']];
   /* 글꼴은 고를 때(또는 꾸미기 창을 열 때)만 받아와요. 감자꽃·고운바탕은 앱이 처음부터 받아둬요. */
+  /* 글꼴 칸 견본: 한국어는 '가나다', 영어·일본어는 'Abc' (한국어 글꼴엔 일본어 글자가 없어서) */
+  const SMP=()=>((window.CTWI18N&&CTWI18N.lang)||'ko')==='ko'?'가나다':'Abc';
   const FL={},fload=f=>{if(!f||f==='Gamja Flower'||f==='Gowun Batang')return Promise.resolve();if(FL[f])return FL[f];
     return FL[f]=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+'&display=swap';l.onload=l.onerror=()=>r();document.head.appendChild(l);setTimeout(r,6000)})};
   const fsc=f=>{const e=FN.find(x=>x[0]===f);return e&&e[2]||1};
@@ -4363,7 +4365,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
   function open(){if($('dthS'))return;const s=st();const o=document.createElement('div');o.id='dthS';
     o.innerHTML='<div class="wc"><h3>일기 꾸미기</h3>'
       +'<div class="r"><b>바탕</b><span class="dots">'+BGS.map(c=>'<button class="dot'+((s.bg||'')===c?' on':'')+'" data-bg="'+c+'" aria-pressed="'+((s.bg||'')===c)+'" aria-label="'+(c?'바탕색':'스킨 기본색')+'" style="background:'+(c||'linear-gradient(135deg,#fff 50%,#eee 50%)')+'">'+(c?'':'스킨')+'</button>').join('')+'</span></div>'
-      +'<div class="fnr"><b>글꼴</b><div class="fg">'+FN.map(f=>'<button class="ch'+((s.font||'')===f[0]?' on':'')+'" data-fn="'+f[0]+'" aria-pressed="'+((s.font||'')===f[0])+'" style="font-family:'+(f[0]?'\''+f[0]+'\',':'')+'\'Gamja Flower\',sans-serif'+(f[2]?';font-size:'+Math.round(15*f[2])+'px':'')+'">'+f[1]+'</button>').join('')+'</div></div>'
+      +'<div class="fnr"><b>글꼴</b><div class="fg">'+FN.map(f=>'<button class="ch'+((s.font||'')===f[0]?' on':'')+'" data-fn="'+f[0]+'" aria-pressed="'+((s.font||'')===f[0])+'" aria-label="'+f[1]+'" style="font-family:'+(f[0]?'\''+f[0]+'\',':'')+'\'Gamja Flower\',sans-serif;font-size:'+Math.round(17*(f[2]||1))+'px"><span data-noi18n>'+SMP()+'</span></button>').join('')+'</div></div>'
       +'<div class="r"><b>제목</b><input maxlength="10" placeholder="내 다이어리"></div>'
       +'<div class="ft"><button class="rs">처음으로</button><button class="ok">완료</button></div></div>';
     document.body.appendChild(o);FN.forEach(f=>fload(f[0]));const inp=o.querySelector('input');inp.value=s.title||'';
