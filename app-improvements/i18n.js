@@ -23,6 +23,8 @@ function date(d,opt){try{return new Intl.DateTimeFormat(LOC[lang],opt||{month:'l
 function num(n,opt){try{return new Intl.NumberFormat(LOC[lang],opt).format(n)}catch(e){return String(n)}}
 function set(l){if(!LANGS[l])return;try{localStorage.setItem(KEY,l)}catch(e){}location.reload()}
 window.T=T;
+/* 이 폰에서 앱을 처음 연 순간인지 (방을 빈 방으로 시작할 때 써요) */
+try{window.CTW_FRESH=!localStorage.getItem('geulmoum.room.v1')&&!localStorage.getItem('geulmoum.v1')}catch(e){window.CTW_FRESH=false}
 window.CTWI18N={get lang(){return lang},langs:LANGS,t:T,date,num,set,translate:()=>scan(document.body)};
 if(lang==='ko')return;
 /* --- 여기부터는 한국어가 아닐 때만 --- */
@@ -35,7 +37,7 @@ document.write('<style id="ctwI18nCss">'
  +'html:not([lang=ko]) .mv2-hd .record-actions{width:auto!important;min-width:max-content;gap:6px}html:not([lang=ko]) .mv2-hd .mv2-pick{white-space:nowrap;width:auto!important;min-width:44px;padding:0 6px}'
  +'</style>');
 /* 사전 읽기: 화면이 그려지기 전에 */
-document.write('<script src="i18n/'+lang+'.js?v=11"><\/script>');
+document.write('<script src="i18n/'+lang+'.js?v=13"><\/script>');
 /* 일본어: 손글씨 글꼴(요모기)을 감자꽃 이름으로 덧붙여, 가나·한자도 손글씨로 보이게 */
 if(lang==='ja'){fetch('https://fonts.googleapis.com/css2?family=Yomogi&display=swap').then(r=>r.ok?r.text():'').then(css=>{if(!css)return;const st=document.createElement('style');st.id='ctwJaFont';st.textContent=css.replace(/font-family:\s*'Yomogi'/g,"font-family:'Gamja Flower'");document.head.appendChild(st)}).catch(()=>{})}
 /* 화면 글자 바꿔 끼우기 */

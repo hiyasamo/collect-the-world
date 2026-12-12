@@ -11,3 +11,11 @@
 .ctw-onb-bub.tip{background:#526e80;color:#fff;font-size:19px;z-index:100003;pointer-events:none}
 .ctw-onb-bub.tip .ok{pointer-events:auto;display:block;margin:8px auto 0;background:rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:3px 16px;font-size:16px}
 html.ctw-onb .ctw-bub{display:none!important}
+
+/* 빈 방 천사 인형 인사 말풍선 */
+.ctw-dollhi{position:fixed;z-index:9500;max-width:min(350px,calc(100vw - 20px));box-sizing:border-box;background:#fffaf3;border:2.5px solid #5a4444;border-radius:20px;padding:10px 15px;font:400 17px/1.45 "Gamja Flower",sans-serif;color:#4a3b36;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;animation:ctwHi .5s ease-out both}
+.ctw-dollhi::after,.ctw-dollhi::before{content:"";position:absolute;left:var(--ax,50%);border:solid transparent;border-bottom:0}
+.ctw-dollhi::after{bottom:-11px;margin-left:-9px;border-width:11px 9px 0;border-top-color:#5a4444}
+.ctw-dollhi::before{bottom:-7px;margin-left:-6px;border-width:8px 6px 0;border-top-color:#fffaf3;z-index:1}
+@keyframes ctwHi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ctw-dollhi{animation:none}}
