@@ -1,0 +1,11 @@
+{
+  "name": "ctw-checks",
+  "private": true,
+  "description": "세상수집가 자동 점검 (PR마다 GitHub에서 실행)",
+  "scripts": {
+    "test": "node --test --test-concurrency=1"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
