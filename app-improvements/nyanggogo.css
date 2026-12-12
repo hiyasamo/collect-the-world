@@ -2,7 +2,7 @@
 #svG:not([hidden]){--nb:#526e80;--ni:#49473e;--np:#faf7f0;--nl:#ded5c5;--ns:#e6edf1;--nm:#7c786d;
   background:var(--np)!important;color:var(--ni);display:flex;flex-direction:column;align-items:stretch;
   padding:calc(env(safe-area-inset-top,0px) + 6px) 16px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;overflow-y:auto}
-#svG,#svG *{font-family:"Gamja Flower","MyHand",sans-serif;box-sizing:border-box}
+#svG,#svG *{font-family:"Gamja Flower",sans-serif;box-sizing:border-box}
 #svG button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #svG svg{pointer-events:none}
 #svG #ngB{pointer-events:auto}

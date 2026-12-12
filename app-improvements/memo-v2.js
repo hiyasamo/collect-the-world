@@ -631,7 +631,7 @@ async function memoCanvas(m){
   const W=1080,c=pcOf(m),P=PC[c],u=v=>W*v/100;
   const pad=u(U.pad),fs=u(U.font),lh=u(U.line),top=c?u(U.tape):u(4);
   const ld=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
-  const fam='"Gamja Flower","MyHand",sans-serif';
+  const fam='"Gamja Flower",sans-serif';
   try{await document.fonts.load(Math.round(fs)+'px "Gamja Flower"')}catch(e){}
   const meas=document.createElement('canvas').getContext('2d');meas.font=fs+'px '+fam;
   const tw=W-pad*2,rows=[];

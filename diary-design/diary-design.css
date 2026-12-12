@@ -1,7 +1,7 @@
 /* Diary design v1 — the original data, IDs and event handlers stay in place. */
 #sub.ctw-diary-active{background:#eee9df!important}
 #sub.ctw-diary-active>.sbody{padding:0!important;max-width:560px;width:100%;overflow-x:hidden;background:#faf7f0}
-.dpw.ctw-diary{--ctw-paper:#faf7f0;--ctw-ink:#49473e;--ctw-blue:#698497;--ctw-coral:#c57565;--ctw-sage:#73816a;--ctw-line:#ded8cb;--ctw-muted:#7c786d;--ctw-hand:"Gamja Flower","MyHand",sans-serif;position:relative!important;box-sizing:border-box;width:100%!important;margin:0!important;padding:0 22px 30px!important;min-height:100svh;height:auto!important;aspect-ratio:auto!important;transform:none!important;background:var(--ctw-paper)!important;color:var(--ctw-ink);font:16px/1.5 var(--ctw-hand);isolation:isolate;overflow:clip}
+.dpw.ctw-diary{--ctw-paper:#faf7f0;--ctw-ink:#49473e;--ctw-blue:#698497;--ctw-coral:#c57565;--ctw-sage:#73816a;--ctw-line:#ded8cb;--ctw-muted:#7c786d;--ctw-hand:"Gamja Flower",sans-serif;position:relative!important;box-sizing:border-box;width:100%!important;margin:0!important;padding:0 22px 30px!important;min-height:100svh;height:auto!important;aspect-ratio:auto!important;transform:none!important;background:var(--ctw-paper)!important;color:var(--ctw-ink);font:16px/1.5 var(--ctw-hand);isolation:isolate;overflow:clip}
 .dpw.ctw-diary>img{display:none!important}
 .dpw.ctw-diary>*:not(img){position:relative;left:auto;top:auto;bottom:auto;right:auto}
 .ctw-diary[data-accent=coral]{--ctw-accent:var(--ctw-coral)}

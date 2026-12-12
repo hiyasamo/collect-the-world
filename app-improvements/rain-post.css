@@ -2,7 +2,7 @@
 #svGS:not([hidden]),#svRP:not([hidden]){--nb:#526e80;--ni:#49473e;--np:#faf7f0;--nl:#ded5c5;--ns:#e6edf1;--nm:#7c786d;
   position:fixed;inset:0;z-index:41;background:var(--np);color:var(--ni);display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top,0px) + 6px) 16px calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;overflow-y:auto}
-#svGS,#svGS *,#svRP,#svRP *{font-family:"Gamja Flower","MyHand",sans-serif;box-sizing:border-box}
+#svGS,#svGS *,#svRP,#svRP *{font-family:"Gamja Flower",sans-serif;box-sizing:border-box}
 #svGS button,#svRP button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #svGS .rp-hd,#svRP .rp-hd{flex:none;margin-bottom:10px}
 /* 선택 */

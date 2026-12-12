@@ -23,7 +23,6 @@ python3 -m http.server 8000
 | `diary-design/` | 다이어리 공통 디자인 |
 | `room2/` ~ `room6t/` | 방 스킨 그림(가구, 배경, 창밖 날씨, 썸네일) |
 | `guide*/` | 방 사용 설명서 아이콘 |
-| `fonts/MyHand.ttf` | 손글씨 폰트 |
 | `bgm3.mp3`, `wish.mp3` | 배경음악, 스탠드 오르골 |
 | `manifest.webmanifest`, `sw.js`, `icons/` | 폰에 앱으로 설치하기 위한 설정 |
 

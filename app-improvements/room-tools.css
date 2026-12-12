@@ -9,7 +9,7 @@ body>.ctw-rpop{position:fixed;right:14px;bottom:66px;z-index:36;display:flex;fle
   background:#fdfbf6;border:1.5px solid #ded5c5;box-shadow:0 8px 22px rgba(40,36,30,.2);line-height:1.2}
 body>.ctw-rpop[hidden],#ctwRoomFab[hidden]{display:none}
 body>.ctw-rpop button,.ctw-rg-tools button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;box-shadow:none;
-  color:#49473e;font:400 18px "Gamja Flower","MyHand",sans-serif;text-align:left;cursor:pointer;white-space:nowrap}
+  color:#49473e;font:400 18px "Gamja Flower",sans-serif;text-align:left;cursor:pointer;white-space:nowrap}
 body>.ctw-rpop button:active{background:#e6edf1}
 body>.ctw-rpop svg,.ctw-rg-tools svg{width:20px;height:20px;color:#526e80;flex:none}
 
