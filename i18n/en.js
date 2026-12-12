@@ -1426,5 +1426,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "하트 장식": "Heart ornament",
  "벽걸이 오디오": "Wall audio",
  "네모 어항": "Square fish tank",
- "고양이카페": "Cat Café"
+ "고양이카페": "Cat Café",
+ "천사 인형을 누르고<br>필요한 소품을 꺼내 보세요~": "Tap the angel doll<br>and take out the items you need~"
 };

@@ -58,6 +58,8 @@ function inRoom(f){const A=API();return !!f&&!A.hid(f)}
 
 /* ---------- 처음 한 번: 지금 방을 보관하고 처음 쓰는 방처럼 ---------- */
 function firstRun(){const A=API();if(R.cat1||!A)return;
+  /* 앱을 처음 설치한 사람은 천사 인형만 있는 빈 방 그대로 시작해요 */
+  if(window.CTW_FRESH){R.cur='';R.cat1=1;R.catSeen=0;try{saveR()}catch(e){}return}
   /* 이미 쓰던 방(기록이나 내 그림·세트가 있음)만 되돌리기용으로 보관해요 */
   const used=ALL.some(id=>recs(id))||(R.ufu||[]).length||(R.sets||[]).length;
   if(used){try{R.catPrev={t:Date.now(),look:R.look,bg:R.bg,cur:R.cur||'',furnBy:JSON.parse(JSON.stringify(R.furnBy||{}))}}catch(e){return}}

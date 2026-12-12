@@ -10,7 +10,7 @@ const vis=el=>{if(!el||el.hidden)return false;const cs=getComputedStyle(el);if(c
 const T=window.T||(s=>s);
 const STEPS=[
   {t:['#hDiary'],m:'일기장을 누르면<br>오늘 하루를 적을 수 있어요'},
-  {t:['#hDoll'],m:'천사 인형은 창고예요<br>필요한 기능을 골라 방에 둬요'},
+  {t:['#hDoll'],m:'천사 인형을 누르고<br>필요한 소품을 꺼내 보세요~'},
   {t:['#hTv','#hWin','#hNote','#hDiary'],m:'물건을 <b>꾹</b> 누르면 꾸미기가 돼요<br>끌어서 옮기고 겹쳐 놓을 수 있어요'},
   {t:['#ctwRoomFab'],m:'⋯ 버튼에는 기록 검색, 전체 백업,<br>사용 안내가 있어요'}];
 let ov=null,hole=null,bub=null,list=[],idx=0,onEnd=null;
@@ -67,7 +67,7 @@ function boot(){
   if(R.onb)return;
   if(hasData()){R.onb=1;save();return}
   const A=window.CTWRoom,c=$('cover'),sub=$('sub'),bm=$('bm');
-  const busy=!A||!A.ready||A.edit||(c&&c.isConnected&&getComputedStyle(c).display!=='none')||(sub&&!sub.hidden)||(bm&&!bm.hidden)||$('fuS')||!vis($('hDiary'));
+  const busy=!A||!A.ready||A.edit||(c&&c.isConnected&&getComputedStyle(c).display!=='none')||(sub&&!sub.hidden)||(bm&&!bm.hidden)||$('fuS')||!(vis($('hDiary'))||vis($('hDoll')));
   if(busy){if(++n<120)setTimeout(boot,500);return}
   tour(false)}
 setTimeout(boot,1800);
