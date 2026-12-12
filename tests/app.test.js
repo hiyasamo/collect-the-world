@@ -88,3 +88,39 @@ test('처음 고른 스킨은 빈 방, 원래 방으로 돌아오면 배치 그�
   assert.strictEqual(await page.evaluate(()=>R.look),'cafe');assert.ok(vis.every(k=>k==='doll'||k==='vase'),'새 스킨이 빈 방이 아니에요: '+vis);
   await go('s_sage');const w=await page.evaluate(()=>CTWRoom.S.window);assert.deepStrictEqual([w.x,w.y],[10,12],'원래 방 배치가 바뀌었어요');
   noErr(errors,'스킨 바꾸기');await ctx.close()});
+
+/* TV 영상 · 디지털 액자 */
+const inside=(a,b,pad=2)=>a[0]>=b[0]-pad&&a[1]>=b[1]-pad&&a[0]+a[2]<=b[0]+b[2]+pad&&a[1]+a[3]<=b[1]+b[3]+pad;
+for(const [look,bg] of SKINS)test('스킨 '+look+': TV 화면·디지털 액자 화면이 그림 안에 맞아요',async()=>{const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
+  const r=await page.evaluate(()=>{const A=CTWRoom,df=A.L.find(q=>q.k==='dframe'),tv=A.L.find(q=>q.k==='tv'),hid0=!!A.hid(df);
+    for(const f of [df,tv]){A.S[f.k]=Object.assign(A.S[f.k]||{},{hid:0,z:1.7});A.apply(f)}
+    const bx=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]};const img=df.el.tagName==='IMG'?df.el:df.el.querySelector('img');
+    return {hid0,tv:bx(tv.el),tvv:bx(document.getElementById('tvv')),df:bx(df.el),dfr:bx(document.getElementById('dfr')),img:!!(img&&img.complete&&img.naturalWidth),empty:document.getElementById('dfr').classList.contains('empty')}});
+  assert.ok(r.hid0,'기존 사용자 방에 디지털 액자가 갑자기 나오면 안 돼요');assert.ok(r.img,'액자 그림이 안 떠요');
+  assert.ok(inside(r.tvv,r.tv),'TV 영상 화면이 TV 밖으로 나갔어요');assert.ok(inside(r.dfr,r.df),'사진 화면이 액자 밖으로 나갔어요');assert.ok(r.dfr[2]>r.df[2]*.5,'사진 화면이 너무 작아요');
+  assert.ok(r.empty,'사진이 없으면 빈 화면 안내가 보여야 해요');
+  noErr(errors,look+' TV·액자');await ctx.close()});
+
+test('TV 영상: 길면 거절, 넣으면 틀고, 백업에는 안 들어가요',async()=>{const path=require('path'),FX=f=>path.join(__dirname,'fixtures',f);
+  const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1200});
+  await page.click('#tvv');await page.waitForSelector('#tvS');
+  const add=async f=>{const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tvS button[data-add]')]);await fc.setFiles(f);
+    await page.waitForFunction(()=>{const e=document.querySelector('#tvS .er');return e&&e.textContent&&!/확인하는/.test(e.textContent)},null,{timeout:15000});return page.$eval('#tvS .er',e=>e.textContent)};
+  assert.match(await add({name:'big.mp4',mimeType:'video/mp4',buffer:Buffer.alloc(11*1024*1024)}),/10MB/);
+  assert.match(await add(FX('long.webm')),/15초/);
+  assert.match(await add(FX('short.webm')),/넣었어요/);
+  await page.click('#tvS .x');await page.waitForTimeout(1200);
+  assert.strictEqual(await page.evaluate(()=>document.querySelector('#tvv video').paused),false,'TV 영상이 안 틀려요');
+  await page.evaluate(()=>openSub('memo'));await page.waitForTimeout(1200);
+  assert.ok(await page.evaluate(()=>document.querySelector('#tvv video').paused),'다른 화면을 열면 영상이 멈춰야 해요');
+  await page.evaluate(()=>closeSub());
+  const bk=await page.evaluate(async()=>JSON.stringify(await CTWBackup.create()));
+  assert.ok(!/data:video|data:image\/jpeg/.test(bk),'백업 파일에 영상이 들어갔어요');
+  assert.strictEqual(await page.evaluate(()=>R.tvv.list.length),1);
+  noErr(errors,'TV 영상');await ctx.close()});
+
+test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
+  await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="dfr"]');await page.waitForTimeout(400);
+  assert.strictEqual(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='dframe'))),false,'액자가 방에 안 나왔어요');
+  assert.ok(await page.$('#fuS button[data-out="tvv"]'),'TV도 기능 칸에 있어야 해요');
+  noErr(errors,'디지털 액자 꺼내기');await ctx.close()});
