@@ -1387,5 +1387,10 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.ja={
  "개구": "Gaegu",
  "동글": "Dongle",
  "하이멜로디": "Hi Melody",
- "고운바탕": "Gowun Batang"
+ "고운바탕": "Gowun Batang",
+ "고운 돋움": "Gowun Dodum",
+ "하이 멜로디": "Hi Melody",
+ "고운 바탕": "Gowun Batang",
+ "바탕색": "背景の色",
+ "스킨 기본색": "スキンの基本色"
 };

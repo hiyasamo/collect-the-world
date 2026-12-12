@@ -13,7 +13,8 @@
 .ctw-nav-button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border:0;background:none;padding:0!important;font-size:16px;white-space:nowrap;border-radius:8px}
 .ctw-nav-button svg{width:18px;height:18px}
 .ctw-nav-brand{font:10px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.14em;color:var(--ctw-muted);white-space:nowrap}
-.ctw-diary #dthB{position:static!important;width:40px!important;height:40px!important;min-height:40px;border:1px solid var(--ctw-line);border-radius:50%;background:transparent;box-shadow:none;font-size:18px;padding:0}
+.ctw-diary #dthB{position:static!important;width:44px!important;height:44px!important;min-height:44px;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:18px;padding:0!important;color:inherit;margin-right:-8px}
+.ctw-diary #dthB svg{width:21px;height:21px}
 .ctw-heading{padding:0 2px 22px;position:relative;margin:0}
 .ctw-heading p{margin:0}
 .ctw-eyebrow{font:11px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.16em;color:var(--ctw-accent);margin-bottom:5px!important}
@@ -25,8 +26,8 @@
 #dmw .ctw-sheet-title{font-size:38px;max-width:none;white-space:nowrap;margin-top:8px}
 #dmw .ctw-caption{max-width:215px}
 #dmw .ctw-heading-doodle{display:none}
-.ctw-menu-art{position:absolute;right:-5px;top:24px;width:90px;transform:rotate(9deg)}
-.ctw-menu-art img{display:block;width:79px;height:110px;object-fit:contain}
+.ctw-menu-art{position:absolute;right:8px;top:30px;width:72px;transform:rotate(9deg)}
+.ctw-menu-art img{display:block;width:63px;height:88px;object-fit:contain}
 .ctw-menu-art svg{position:absolute;width:19px;right:0;top:-15px;color:var(--ctw-coral)}
 .ctw-menu-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .ctw-menu-cards .dpb{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:165px;text-align:left;padding:17px 15px!important;display:flex;flex-direction:column;align-items:flex-start;border:1.5px solid var(--ctw-line);border-radius:9px 16px 11px 14px;background:#fffdf8;transform:rotate(-.6deg);color:var(--ctw-ink);line-height:1.35;overflow:hidden}
