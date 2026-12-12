@@ -239,3 +239,37 @@ test('마지막 백업 뒤로 기록이 30개 넘게 늘면 14일 전이라도 �
   await page.evaluate(()=>CTWSpace.check());await page.waitForSelector('#bm:not([hidden])');
   assert.match(await page.$eval('#bmsg',e=>e.textContent),/늘었어요/);
   noErr(errors,'백업 권하기');await ctx.close()});
+
+/* 타임캡슐 */
+const ymdT=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+test('타임캡슐: 병을 꺼내 편지를 봉인하면 저장되고 병에 캡슐이 생겨요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,lock:{ask:{diary:1,memo:1,novel:1,scen:1,work:1,capsule:1}}}});
+  await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="tcp"]');await page.evaluate(()=>CTWRoom.closeS());await page.waitForTimeout(400);
+  const src=()=>page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='capsule');return (f.el.tagName==='IMG'?f.el:f.el.querySelector('img')).getAttribute('src')});
+  assert.match(await src(),/capsule-empty\.png/,'편지가 없으면 빈 병');
+  await page.evaluate(()=>document.getElementById('tcp').click());await page.click('#tcS [data-a="write"]');
+  await page.click('#tcS [data-a="seal"]');assert.match(await page.$eval('#tcE',e=>e.textContent),/적어/,'빈 편지는 봉인 안 돼요');
+  await page.fill('#tcB','미래의 나에게');await page.click('#tcS [data-q]');await page.click('#tcS [data-a="seal"]');
+  await page.waitForSelector('#tcS [data-a="write"]',{timeout:5000});
+  const d=await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.capsule.v1')));assert.strictEqual(d.list.length,1);assert.ok(d.list[0].open>ymdT(new Date()));
+  await page.waitForTimeout(1200);assert.match(await src(),/\/capsule\.png/,'편지가 있으면 캡슐 병');
+  const bk=await page.evaluate(async()=>JSON.stringify(await CTWBackup.create()).includes('geulmoum.capsule.v1'));assert.ok(bk,'편지는 백업 파일에 들어가야 해요');
+  noErr(errors,'타임캡슐 봉인');await ctx.close()});
+
+test('타임캡슐: 열 날짜 전엔 못 읽고, 그날이 되면 말풍선 → 열기 → 답장',async()=>{const y=ymdT(new Date(Date.now()-864e5)),f=ymdT(new Date(Date.now()+30*864e5));
+  const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,furnBy:{warm:{capsule:{hid:0}}},lock:{ask:{diary:1,memo:1,novel:1,scen:1,work:1,capsule:1}}}});
+  await page.evaluate(([y,f])=>{localStorage.setItem('geulmoum.capsule.v1',JSON.stringify({v:1,list:[{id:'a',title:'미래',body:'비밀-아직',at:Date.now(),open:f,opened:0},{id:'b',title:'작년',body:'잘 지내니',at:Date.now()-4e10,open:y,opened:0}]}));const A=CTWRoom,c=A.L.find(q=>q.k==='capsule');A.S.capsule={hid:0};A.apply(c)},[y,f]);
+  await page.waitForFunction(()=>document.getElementById('tcp').classList.contains('due'),null,{timeout:5000});
+  await page.evaluate(()=>document.getElementById('tcp').click());
+  await page.click('#tcS .it[data-id="a"]');assert.ok(!(await page.$eval('#tcS',e=>e.textContent.includes('비밀-아직'))),'열 날짜 전엔 내용이 보이면 안 돼요');
+  await page.click('#tcS [data-a="main"]');await page.click('#tcS [data-a="open1"]');
+  await page.waitForSelector('#tcS .lt',{timeout:5000});assert.match(await page.$eval('#tcS .lt',e=>e.textContent),/잘 지내니/);
+  assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.capsule.v1')).list.find(x=>x.id==='b').opened>0));
+  await page.click('#tcS [data-a="reply"]');assert.match(await page.$eval('#tcT',e=>e.value),/작년/,'답장 제목');
+  noErr(errors,'타임캡슐 열기');await ctx.close()});
+
+test('타임캡슐: 100통이면 새 봉인을 막아요',async()=>{const f=ymdT(new Date(Date.now()+864e5*3));
+  const {page,ctx,errors}=await open({seed:{lock:{ask:{diary:1,memo:1,novel:1,scen:1,work:1,capsule:1}}}});
+  await page.evaluate(f=>{localStorage.setItem('geulmoum.capsule.v1',JSON.stringify({v:1,list:Array.from({length:100},(_,i)=>({id:'x'+i,title:'',body:'b',at:1,open:f,opened:0}))}))},f);
+  await page.evaluate(()=>CTWCapsule.open());await page.waitForSelector('#tcS');
+  assert.ok(await page.$eval('#tcS [data-a="write"]',e=>e.disabled),'100통이면 쓰기 버튼이 막혀야 해요');
+  noErr(errors,'타임캡슐 한도');await ctx.close()});
