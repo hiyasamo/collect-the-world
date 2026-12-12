@@ -9,6 +9,7 @@
   const icon = name => {
     const paths = {
       home:'<path d="M4 11 12 4l8 7v10h-6v-7h-4v7H4Z"/>',
+      palette:'<path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 2-.8 2-1.8 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.9-1.7h2.2a4 4 0 0 0 4-4c0-4.1-4-7.4-9-7.4Z"/><circle cx="7.4" cy="11.4" r="1.25"/><circle cx="9.3" cy="7.3" r="1.25"/><circle cx="14.2" cy="6.9" r="1.25"/><circle cx="17.3" cy="10.2" r="1.25"/>',
       book:'<path d="M5 4h13a2 2 0 0 1 2 2v15H6a3 3 0 0 1-3-3V7a3 3 0 0 1 2-3Z"/><path d="M7 4v17m-3-4h16m-9-9h5m-5 4h4"/>',
       today:'<path d="M5 3h14l1 18H4Z"/><path d="M8 3v3m8-3v3M7 10h10m-10 4h10m-10 4h6"/>',
       week:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 4v17m6-12v12M3 15h18M8 2v4m8-4v2"/>',
@@ -28,7 +29,7 @@
     const n=make('nav','ctw-nav');n.setAttribute('aria-label','다이어리 화면 이동');
     const b=make('button','ctw-nav-button');b.type='button';b.innerHTML=icon(menu?'home':'book')+'<span>'+(menu?'방으로':'다이어리')+'</span>';b.onclick=menu?goRoom:goMenu;
     n.appendChild(b);n.appendChild(make('span','ctw-nav-brand','COLLECT THE WORLD'));
-    if(menu&&$('dthB'))move(n,$('dthB'));
+    if(menu&&$('dthB')){const pb=$('dthB');pb.innerHTML=icon('palette');pb.classList.add('ctw-nav-button');move(n,pb);}
     else {const h=make('button','ctw-nav-button ctw-home');h.type='button';h.innerHTML=icon('home')+'<span>방</span>';h.onclick=goRoom;n.appendChild(h);}
     root.prepend(n);return n;
   }

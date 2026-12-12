@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><script src="app-improvements/i18n.js?v=10"></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.3"><link rel="stylesheet" href="app-improvements/ui.css?v=2.3"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=2"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=5"><link rel="stylesheet" href="app-improvements/record-header.css?v=3"><link rel="stylesheet" href="app-improvements/music-player.css?v=5"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=8"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=2"><link rel="stylesheet" href="app-improvements/rain-post.css?v=2"><link rel="stylesheet" href="app-improvements/room-tools.css?v=11"><link rel="stylesheet" href="app-improvements/onboarding.css?v=1"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=3"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=2"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
+<!doctype html><html><head><meta charset=utf8><script src="app-improvements/i18n.js?v=11"></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.4"><link rel="stylesheet" href="app-improvements/ui.css?v=2.3"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=2"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=5"><link rel="stylesheet" href="app-improvements/record-header.css?v=3"><link rel="stylesheet" href="app-improvements/music-player.css?v=5"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=8"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=2"><link rel="stylesheet" href="app-improvements/rain-post.css?v=2"><link rel="stylesheet" href="app-improvements/room-tools.css?v=11"><link rel="stylesheet" href="app-improvements/onboarding.css?v=1"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=3"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=2"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
 if(!window.claude){window.claude={use:async function(n){
  if(n==='downloads')return{save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]);var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=o.filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}};
  return null;}}}</script>
@@ -4301,7 +4301,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
   const PAL={bw:['#fbfaf8','#2b2826','#2b2826','#6f6b67','#2b2826','#6f6b67'],cat:['#fdf6ec','#d4622c','#d4622c','#1f7a5c','#c48a12','#2f5ea8'],sage:['#faf7f1','#2f2b29','#2f2b29','#5f7d5a','#b8473f','#2f2b29']};PAL.sageT=PAL.sage;PAL.warm=PAL.warmT=['#fff5e9','#6b4a36','#d0706a','#5d8a52','#d99a2b','#5f86c0'];PAL.pastelT=['#fdf7f9','#4a5570','#e08aa5','#6f9e7a','#e0b04a','#6f8fcf'];
   const RG=[[150,150,750,380],[98,475,835,690],[105,762,835,978],[100,1048,840,1273],[100,1348,840,1573]],LB=['DIARY','TODAY','Weekly','I can do it!','Calendar'];
   const BGS=['','#fbe9ee','#e8f0e4','#e6ecf7','#fff4d6','#efe9e2'];
-  const FN=[['','그림 글씨'],['Gamja Flower','감자꽃'],['Nanum Pen Script','나눔펜',1.25],['Jua','주아'],['Do Hyeon','도현'],['Gowun Dodum','고운돋움'],['Gaegu','개구',1.05],['Dongle','동글',1.4],['Hi Melody','하이멜로디',1.1],['Gowun Batang','고운바탕']];
+  const FN=[['','그림 글씨'],['Gamja Flower','감자꽃'],['Nanum Pen Script','나눔펜',1.25],['Jua','주아'],['Do Hyeon','도현'],['Gowun Dodum','고운 돋움'],['Gaegu','개구',1.05],['Dongle','동글',1.4],['Hi Melody','하이 멜로디',1.1],['Gowun Batang','고운 바탕']];
   /* 글꼴은 고를 때(또는 꾸미기 창을 열 때)만 받아와요. 감자꽃·고운바탕은 앱이 처음부터 받아둬요. */
   const FL={},fload=f=>{if(!f||f==='Gamja Flower'||f==='Gowun Batang')return Promise.resolve();if(FL[f])return FL[f];
     return FL[f]=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+'&display=swap';l.onload=l.onerror=()=>r();document.head.appendChild(l);setTimeout(r,6000)})};
@@ -4335,16 +4335,18 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
   const cs=document.createElement('style');cs.textContent=`
 #dthB{right:3%;top:1.6%;width:46px;height:46px;border-radius:50%;border:1.8px solid #e6cfd8;background:#fffaf3;font-size:22px;line-height:1;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.12);z-index:3}
 #dthS{position:fixed;inset:0;z-index:99990;background:rgba(80,60,70,.2);display:flex;align-items:flex-end;justify-content:center;font-family:${GF}}
-#dthS .wc{width:100%;max-width:420px;background:#fffaf3;border:2.5px solid #5a4444;border-bottom:0;border-radius:22px 22px 0 0;padding:14px 16px 18px;box-sizing:border-box;color:#4a3b36}
+#dthS .wc{width:100%;max-width:420px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:#fffaf3;border:2.5px solid #5a4444;border-bottom:0;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;color:#4a3b36}
 #dthS h3{margin:0 0 8px;font:400 26px ${GF};text-align:center}
 #dthS .r{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
 #dthS .r>b{min-width:46px;white-space:nowrap;font-weight:400;font-size:19px}
-#dthS .dot{width:32px;height:32px;border-radius:50%;border:1.5px solid #0002;padding:0;font-size:11px;color:#a8958c}
+#dthS .dots{flex:1;min-width:0;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:6px;max-width:250px}
+#dthS .dot{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #0002;padding:0;font-size:11px;color:#a8958c}
 #dthS .dot.on{outline:3px solid #f2a8c6;outline-offset:1px}
-#dthS .chs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
-#dthS .r>b{align-self:flex-start;padding-top:4px}
-#dthS .ch{font:400 18px ${GF};line-height:1.3;border:1.5px solid #e6cfd8;background:#fff;color:#4a3b36;border-radius:16px;padding:3px 12px}
-#dthS .ch.on{background:#4a3b36;color:#fff;border-color:#4a3b36}
+#dthS .fnr{display:block;margin:10px 0}
+#dthS .fnr>b{display:block;font-weight:400;font-size:19px;margin-bottom:6px}
+#dthS .fg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#dthS .ch{min-width:0;min-height:44px;font:400 15px ${GF};line-height:1.08;border:1.5px solid #e6cfd8;background:#fff;color:#4a3b36;border-radius:12px;padding:2px;display:flex;align-items:center;justify-content:center;text-align:center;word-break:keep-all!important;overflow-wrap:normal;overflow:hidden}
+#dthS .ch.on{background:#6e5650;color:#fff;border-color:#6e5650}
 #dthS input{flex:1;min-width:0;font:400 19px ${GF};border:1.5px solid #e6cfd8;border-radius:12px;padding:5px 10px;background:#fff;color:#4a3b36}
 #dthS .ft{display:flex;justify-content:space-between;margin-top:14px}
 #dthS .ft button{font:400 19px ${GF};border:0;border-radius:16px;padding:5px 18px}
@@ -4354,20 +4356,28 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
   bt.onclick=e=>{e.stopPropagation();open()};
   let tmo=0;const later=()=>{clearTimeout(tmo);tmo=setTimeout(paint,250)};
   function open(){if($('dthS'))return;const s=st();const o=document.createElement('div');o.id='dthS';
-    o.innerHTML='<div class="wc"><h3>🎨 일기 꾸미기</h3>'
-      +'<div class="r"><b>바탕</b>'+BGS.map(c=>'<button class="dot'+((s.bg||'')===c?' on':'')+'" data-bg="'+c+'" style="background:'+(c||'linear-gradient(135deg,#fff 50%,#eee 50%)')+'">'+(c?'':'스킨')+'</button>').join('')+'</div>'
-      +'<div class="r"><b>글꼴</b><span class="chs">'+FN.map(f=>'<button class="ch'+((s.font||'')===f[0]?' on':'')+'" data-fn="'+f[0]+'" style="font-family:'+(f[0]?'\''+f[0]+'\',':'')+'\'Gamja Flower\',sans-serif'+(f[2]?';font-size:'+Math.round(18*f[2])+'px':'')+'">'+f[1]+'</button>').join('')+'</span></div>'
-      +'<div class="r"><b>제목</b><input maxlength="10" placeholder="DIARY"></div>'
+    o.innerHTML='<div class="wc"><h3>일기 꾸미기</h3>'
+      +'<div class="r"><b>바탕</b><span class="dots">'+BGS.map(c=>'<button class="dot'+((s.bg||'')===c?' on':'')+'" data-bg="'+c+'" aria-pressed="'+((s.bg||'')===c)+'" aria-label="'+(c?'바탕색':'스킨 기본색')+'" style="background:'+(c||'linear-gradient(135deg,#fff 50%,#eee 50%)')+'">'+(c?'':'스킨')+'</button>').join('')+'</span></div>'
+      +'<div class="fnr"><b>글꼴</b><div class="fg">'+FN.map(f=>'<button class="ch'+((s.font||'')===f[0]?' on':'')+'" data-fn="'+f[0]+'" aria-pressed="'+((s.font||'')===f[0])+'" style="font-family:'+(f[0]?'\''+f[0]+'\',':'')+'\'Gamja Flower\',sans-serif'+(f[2]?';font-size:'+Math.round(15*f[2])+'px':'')+'">'+f[1]+'</button>').join('')+'</div></div>'
+      +'<div class="r"><b>제목</b><input maxlength="10" placeholder="내 다이어리"></div>'
       +'<div class="ft"><button class="rs">처음으로</button><button class="ok">완료</button></div></div>';
     document.body.appendChild(o);FN.forEach(f=>fload(f[0]));const inp=o.querySelector('input');inp.value=s.title||'';
+    /* 제목칸은 고른 글꼴로 미리보기, 고른 칸은 화면 읽기에도 알려줘요 */
+    /* 글꼴 이름이 칸보다 길면(영어 이름, 작은 폰) 단어를 자르지 않고 글자를 조금 줄여요 */
+    const fitC=()=>{if(!o.isConnected)return;o.querySelectorAll('.ch').forEach(c=>{if(!('fs' in c.dataset))c.dataset.fs=c.style.fontSize;c.style.fontSize=c.dataset.fs;let f=parseFloat(getComputedStyle(c).fontSize);while(c.scrollWidth>c.clientWidth+1&&f>10){f-=.5;c.style.fontSize=f+'px'}})};
+    requestAnimationFrame(()=>requestAnimationFrame(fitC));if(document.fonts){document.fonts.addEventListener('loadingdone',fitC);document.fonts.ready.then(fitC)}o._fit=fitC;
+    const mark=()=>{inp.style.fontFamily=(s.font?'"'+s.font+'",':'')+GF;o.querySelectorAll('[data-fn],[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x.classList.contains('on')))};mark();
+    /* 작은 폰에서 키보드가 올라오면 창을 보이는 화면 안에 맞춰서 제목칸과 완료를 누를 수 있게 */
+    const vv=window.visualViewport,fit=()=>{if(!vv||!o.isConnected)return;o.style.top=vv.offsetTop+'px';o.style.height=vv.height+'px';o.style.bottom='auto'};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);o._vv=fit}
+    inp.addEventListener('focus',()=>setTimeout(()=>{try{inp.scrollIntoView({block:'nearest'})}catch(x){}},300));
     o.onclick=e=>{if(e.target===o){close();return}const b=e.target.closest('button');if(!b)return;
       if(b.dataset.bg!==undefined){s.bg=b.dataset.bg||'';o.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('on',x===b))}
       else if(b.dataset.fn!==undefined){s.font=b.dataset.fn||'';fload(s.font);o.querySelectorAll('[data-fn]').forEach(x=>x.classList.toggle('on',x===b))}
       else if(b.classList.contains('rs')){s.bg='';s.font='';s.title='';inp.value='';o.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));o.querySelector('[data-bg=""]').classList.add('on');o.querySelector('[data-fn=""]').classList.add('on')}
       else if(b.classList.contains('ok')){close();return}
-      try{saveR()}catch(x){}later()};
+      mark();try{saveR()}catch(x){}later()};
     inp.oninput=()=>{s.title=inp.value;try{saveR()}catch(x){}later()}}
-  function close(){const o=$('dthS');if(o)o.remove();try{saveR()}catch(x){}paint()}
+  function close(){const o=$('dthS');if(o){if(o._fit&&document.fonts)document.fonts.removeEventListener('loadingdone',o._fit);if(o._vv&&window.visualViewport){visualViewport.removeEventListener('resize',o._vv);visualViewport.removeEventListener('scroll',o._vv)}o.remove()}try{saveR()}catch(x){}paint()}
   fload(st().font);
   if(im.complete)paint();else im.addEventListener('load',function f(){im.removeEventListener('load',f);paint()});
 })();
@@ -4390,7 +4400,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 #dcw{transform:translateX(-2.083333333333333%)}
 </style>
 
-<script src="diary-design/diary-design.js?v=1.6"></script>
+<script src="diary-design/diary-design.js?v=1.7"></script>
 <script src="app-improvements/core.js?v=2"></script><script src="app-improvements/backup.js?v=3"></script><script src="app-improvements/ui.js?v=2.5"></script><script src="app-improvements/sticker-tools.js?v=2"></script><script src="app-improvements/daily-data.js?v=4"></script><script src="app-improvements/daily.js?v=3"></script><script src="app-improvements/calendar-moods.js?v=2"></script><script src="app-improvements/monthly-recap.js?v=2"></script>
 <script src="app-improvements/write-mode.js?v=4"></script>
 <script src="app-improvements/extras.js?v=2"></script><script src="app-improvements/music-player.js?v=5"></script><script src="app-improvements/memo-v2.js?v=9"></script><script src="app-improvements/rain-post.js?v=1"></script><script src="app-improvements/room-tools.js?v=9"></script><script src="app-improvements/onboarding.js?v=2"></script><script src="app-improvements/window-weather.js?v=2"></script><script src="app-improvements/room-catalog.js?v=3"></script><script src="app-improvements/calendar-layout.js?v=1"></script><script src="app-improvements/room-fit.js?v=1"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
