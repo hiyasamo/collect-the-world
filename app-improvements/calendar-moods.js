@@ -14,7 +14,7 @@ function render(){
  for(const cell of cells){const key=cell.dataset.dateKey,badge=cell.querySelector('.ctw-calendar-mood');if(!key||cell.style.visibility==='hidden'){badge.replaceChildren();continue}const e=R.dpg?.t?.[key]||{},m=D.moods.find(x=>x.id===e.mood),date=key.split('-').map(Number),base=date[1]+'월 '+date[2]+'일';
   const markup=m?D.face(m.id):(D.hasRecord(e)?'<span class="ctw-mood-empty">·</span>':'');if(badge.innerHTML!==markup)badge.innerHTML=markup;
   badge.style.setProperty('--mood-ink',m?.color||'#a8a494');badge.style.setProperty('--mood-paper',m?.paper||'transparent');
-  const label=active?base+' · '+(m?'기분 '+m.label:'기분 미선택')+(D.hasRecord(e)?' · 일기 보기':' · 기분 기록하기'):base;
+  const T=window.T||(t=>t);const label=active?(window.CTWI18N&&CTWI18N.lang!=='ko'&&CTWI18N.tr?(CTWI18N.tr(base)||base):base)+' · '+(m?T('기분 '+m.label):T('기분 미선택'))+(D.hasRecord(e)?' · '+T('일기 보기'):' · '+T('기분 기록하기')):base;
   if(cell.getAttribute('aria-label')!==label)cell.setAttribute('aria-label',label);
  }
  if(active)hint.textContent='표정을 누르면 그날 일기가 열려요. 점만 있는 날은 기분을 고르지 않은 날이에요.';

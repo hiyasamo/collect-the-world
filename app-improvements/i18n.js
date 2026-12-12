@@ -14,7 +14,7 @@ try{const q=new URLSearchParams(location.search).get('lang');if(q&&LANGS[q])loca
 window.CTWDICT=window.CTWDICT||{};
 const D=()=>window.CTWDICT[lang]||{};
 function fill(s,v){return v?String(s).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):s}
-function T(ko,v){if(lang==='ko')return fill(ko,v);const t=D()[ko];return fill(t!=null&&t!==''?t:ko,v)}
+function T(ko,v){if(lang==='ko')return fill(ko,v);const t=D()[ko];if(t!=null&&t!=='')return fill(t,v);try{const r=tr(ko);if(r)return fill(r,v)}catch(e){}return fill(ko,v)}
 /* 날짜·숫자: 나라별 모양으로 */
 const LOC={ko:'ko-KR',en:'en-US',ja:'ja-JP'};
 function date(d,opt){try{return new Intl.DateTimeFormat(LOC[lang],opt||{month:'long',day:'numeric',weekday:'short'}).format(d instanceof Date?d:new Date(d))}catch(e){return String(d)}}
@@ -29,18 +29,50 @@ try{document.documentElement.lang=lang}catch(e){}
 document.write('<style id="ctwI18nCss">'
  +'html[lang=ja] body *{word-break:normal!important;line-break:strict}'
  +'html:not([lang=ko]) #fuS .tb button{white-space:nowrap;padding-left:3px!important;padding-right:3px!important}'
+ +'html:not([lang=ko]) .dcb{white-space:nowrap;font-size:.82em!important;letter-spacing:-.02em}'
  +'</style>');
 /* 사전 읽기: 화면이 그려지기 전에 */
-document.write('<script src="i18n/'+lang+'.js?v=2"><\/script>');
+document.write('<script src="i18n/'+lang+'.js?v=3"><\/script>');
 /* 일본어: 손글씨 글꼴(요모기)을 감자꽃 이름으로 덧붙여, 가나·한자도 손글씨로 보이게 */
 if(lang==='ja'){fetch('https://fonts.googleapis.com/css2?family=Yomogi&display=swap').then(r=>r.ok?r.text():'').then(css=>{if(!css)return;const st=document.createElement('style');st.id='ctwJaFont';st.textContent=css.replace(/font-family:\s*'Yomogi'/g,"font-family:'Gamja Flower'");document.head.appendChild(st)}).catch(()=>{})}
 /* 화면 글자 바꿔 끼우기 */
-const SKIP='textarea,input,script,style,[contenteditable=""],[contenteditable="true"],[data-noi18n]';
+/* 사용자가 쓴 글이 보이는 곳 (사전에 같은 말이 있어도 바꾸지 않아요) */
+const SKIP='textarea,input,script,style,[contenteditable=""],[contenteditable="true"],[data-noi18n],#dtx,.rte,.dsr > span,.sr small';
 const ATTR=['placeholder','aria-label','title'];
 const busy=new WeakSet();
-function trText(n){const raw=n.nodeValue;if(!raw)return;const k=raw.trim();if(!k||!/[가-힣]/.test(k))return;const t=D()[k];if(t==null||t===''||t===k)return;
+/* 한국어 날짜·시간 모양 알아보기: 사전에 없을 때, 나라별 모양으로 다시 써요 */
+const WK='일월화수목금토',WS={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ja:['日','月','火','水','木','金','土']},WL={en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],ja:['日曜日','月曜日','火曜日','水曜日','木曜日','金曜日','土曜日']};
+const wS=c=>WS[lang][WK.indexOf(c)],wL=c=>WL[lang][WK.indexOf(c)];
+const F=(o,y,m,d)=>date(new Date(+y||2000,(+m||1)-1,+d||1),o);
+const tm=(ap,h,mi)=>{let H=+h%12;if(ap==='오후')H+=12;return new Intl.DateTimeFormat(LOC[lang],{hour:'numeric',minute:'2-digit'}).format(new Date(2000,0,1,H,+mi))};
+const PAT=[
+ [/^(\d{4})년 (\d{1,2})월 (\d{1,2})일 \(([일월화수목금토])\)$/,m=>F({year:'numeric',month:'long',day:'numeric',weekday:'short'},m[1],m[2],m[3])],
+ [/^(\d{4})년 (\d{1,2})월 (\d{1,2})일 ([일월화수목금토])요일$/,m=>F({year:'numeric',month:'long',day:'numeric',weekday:'long'},m[1],m[2],m[3])],
+ [/^(\d{4})년 (\d{1,2})월 (\d{1,2})일$/,m=>F({year:'numeric',month:'long',day:'numeric'},m[1],m[2],m[3])],
+ [/^(\d{4})년 (\d{1,2})월$/,m=>F({year:'numeric',month:'long'},m[1],m[2])],
+ [/^(\d{1,2})월 (\d{1,2})일 \(([일월화수목금토])\)$/,m=>lang==='ja'?m[1]+'月'+m[2]+'日('+wS(m[3])+')':wS(m[3])+', '+F({month:'long',day:'numeric'},0,m[1],m[2])],
+ [/^(\d{1,2})월 (\d{1,2})일$/,m=>F({month:'long',day:'numeric'},0,m[1],m[2])],
+ [/^(\d{1,2})월$/,m=>F({month:'long'},0,m[1])],
+ [/^(\d{1,2})\/(\d{1,2}) \(([일월화수목금토])\)$/,m=>lang==='ja'?m[1]+'/'+m[2]+' ('+wS(m[3])+')':wS(m[3])+' '+m[1]+'/'+m[2]],
+ [/^([일월화수목금토])요일 (\d{1,2})\/(\d{1,2})$/,m=>wL(m[1])+' '+m[2]+'/'+m[3]],
+ [/^(\d{4})\.(\d{1,2})\.(\d{1,2}) \(([일월화수목금토])\)$/,m=>lang==='ja'?m[1]+'.'+m[2]+'.'+m[3]+' ('+wS(m[4])+')':wS(m[4])+' '+m[1]+'.'+m[2]+'.'+m[3]],
+ [/^([일월화수목금토])$/,(m,attr)=>attr?null:wS(m[1])],
+ [/^([일월화수목금토])요일$/,m=>wL(m[1])],
+ [/^(\d+)일차$/,m=>fill(D()['{n}일차']||'{n}일차',{n:m[1]})],
+ [/^(\d+)일$/,m=>fill(D()['{n}일']||'{n}일',{n:m[1]})],
+ [/^(\d+)개$/,m=>fill(D()['{n}개']||'{n}개',{n:m[1]})],
+ [/^(.*?)\s*·\s*(오전|오후) (\d{1,2}):(\d{2})$/,m=>{const pre=D()[m[1].trim()]||m[1];return (pre?pre+' · ':'')+tm(m[2],m[3],m[4])}],
+ [/^(오전|오후) (\d{1,2}):(\d{2})$/,m=>tm(m[1],m[2],m[3])]];
+/* 날짜 + 뒷말: '2027년 1월 돌아보기' → 사전 '{date} 돌아보기' */
+const LEAD=/^(\d{4}년 \d{1,2}월(?: \d{1,2}일)?(?: \([일월화수목금토]\))?|\d{1,2}월 \d{1,2}일(?: \([일월화수목금토]\))?|\d{1,2}\/\d{1,2} \([일월화수목금토]\)) (.+)$/;
+function tr(k,attr){const d=D();const t=d[k];if(t!=null&&t!=='')return t;
+  for(const [re,f] of PAT){const m=k.match(re);if(m){try{const r=f(m,attr);if(r&&r!==k&&!/undefined/.test(r))return r}catch(e){}}}
+  const m=k.match(LEAD);if(m){const tpl=d['{date} '+m[2]];if(tpl){const dd=tr(m[1]);if(dd)return fill(tpl,{date:dd})}}
+  return null}
+window.CTWI18N.tr=tr;
+function trText(n){const raw=n.nodeValue;if(!raw)return;const k=raw.trim();if(!k||!/[가-힣]/.test(k))return;const t=tr(k);if(t==null||t===''||t===k)return;
   const p=n.parentElement;if(p&&p.closest(SKIP))return;busy.add(n);n.nodeValue=raw.replace(k,t)}
-function trAttr(el){if(el.closest&&el.closest('[data-noi18n]'))return;for(const a of ATTR){const v=el.getAttribute&&el.getAttribute(a);if(v&&/[가-힣]/.test(v)){const t=D()[v.trim()];if(t)el.setAttribute(a,t)}}}
+function trAttr(el){if(el.closest&&el.closest('[data-noi18n]'))return;for(const a of ATTR){const v=el.getAttribute&&el.getAttribute(a);if(v&&/[가-힣]/.test(v)){const t=tr(v.trim(),1);if(t)el.setAttribute(a,t)}}}
 function scan(root){if(!root)return;if(root.nodeType===3){trText(root);return}if(root.nodeType!==1)return;if(root.matches&&root.matches('script,style'))return;
   trAttr(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while((n=w.nextNode())){if(n.nodeType===3)trText(n);else trAttr(n)}}
 function start(){scan(document.body);
