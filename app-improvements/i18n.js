@@ -25,8 +25,13 @@ window.CTWI18N={get lang(){return lang},langs:LANGS,t:T,date,num,set,translate:(
 if(lang==='ko')return;
 /* --- 여기부터는 한국어가 아닐 때만 --- */
 try{document.documentElement.lang=lang}catch(e){}
+/* 나라별 줄바꿈·좁은 칸: 한국어용 '단어 안 끊기'(keep-all)는 띄어쓰기가 없는 일본어를 넘치게 해요 */
+document.write('<style id="ctwI18nCss">'
+ +'html[lang=ja] body *{word-break:normal!important;line-break:strict}'
+ +'html:not([lang=ko]) #fuS .tb button{white-space:nowrap;padding-left:3px!important;padding-right:3px!important}'
+ +'</style>');
 /* 사전 읽기: 화면이 그려지기 전에 */
-document.write('<script src="i18n/'+lang+'.js?v=1"><\/script>');
+document.write('<script src="i18n/'+lang+'.js?v=2"><\/script>');
 /* 일본어: 손글씨 글꼴(요모기)을 감자꽃 이름으로 덧붙여, 가나·한자도 손글씨로 보이게 */
 if(lang==='ja'){fetch('https://fonts.googleapis.com/css2?family=Yomogi&display=swap').then(r=>r.ok?r.text():'').then(css=>{if(!css)return;const st=document.createElement('style');st.id='ctwJaFont';st.textContent=css.replace(/font-family:\s*'Yomogi'/g,"font-family:'Gamja Flower'");document.head.appendChild(st)}).catch(()=>{})}
 /* 화면 글자 바꿔 끼우기 */

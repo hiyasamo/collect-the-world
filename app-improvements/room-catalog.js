@@ -29,19 +29,23 @@ const GROUPS=[['기본 기능','g0',BASIC],['기록하기','g1',['hBook','hNovel
 const ALL=GROUPS.reduce((a,g)=>a.concat(g[2]),[]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=(v)=>Array.isArray(v)?v.length:0;
-const jo=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
+const jo0=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)};
+/* 여러 나라 말: 한국어가 아니면 조사 없이 번역된 이름만 */
+const T=window.T||((t,v)=>v?String(t).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):t);
+const KO=()=>!window.CTWI18N||CTWI18N.lang==='ko';
+const jo=(w,a,b)=>KO()?jo0(w,a,b):T(w);
 /* 넣어둔 기능에 남아 있는 기록 */
 function recs(id){try{
-  if(id==='hDiary'){const t=R.dpg&&R.dpg.t||{};const n=Object.keys(t).filter(k=>t[k]&&String(t[k].tx||'').trim()).length;return n?'일기 '+n+'편':''}
-  if(id==='hNote'){const n=N(R.memos);return n?'메모 '+n+'장':''}
-  if(id==='hTv'){const n=N(R.tracks);return n?'노래 '+n+'곡':''}
-  if(id==='hBook'){const n=N(R.bk&&R.bk.list);return n?'책 '+n+'권':''}
-  if(id==='hNovel'){const n=N(R.nv&&R.nv.list);return n?'소설 '+n+'편':''}
-  if(id==='hEssay'){const n=N(R.scn&&R.scn.list);return n?'시나리오 '+n+'편':''}
-  if(id==='hPhoto'){const n=N(R.gal);return n?'그림 '+n+'장':''}
-  if(id==='hMovie'){const n=N(R.mv&&R.mv.list);return n?'영화 '+n+'편':''}
-  if(id==='hLinks'){const n=N(R.links);return n?'링크 '+n+'개':''}
-  if(id==='hGame'){const n=N(R.game&&R.game.tickets);return n?'소원권 '+n+'장':''}
+  if(id==='hDiary'){const t=R.dpg&&R.dpg.t||{};const n=Object.keys(t).filter(k=>t[k]&&String(t[k].tx||'').trim()).length;return n?T('일기 {n}편',{n}):''}
+  if(id==='hNote'){const n=N(R.memos);return n?T('메모 {n}장',{n}):''}
+  if(id==='hTv'){const n=N(R.tracks);return n?T('노래 {n}곡',{n}):''}
+  if(id==='hBook'){const n=N(R.bk&&R.bk.list);return n?T('책 {n}권',{n}):''}
+  if(id==='hNovel'){const n=N(R.nv&&R.nv.list);return n?T('소설 {n}편',{n}):''}
+  if(id==='hEssay'){const n=N(R.scn&&R.scn.list);return n?T('시나리오 {n}편',{n}):''}
+  if(id==='hPhoto'){const n=N(R.gal);return n?T('그림 {n}장',{n}):''}
+  if(id==='hMovie'){const n=N(R.mv&&R.mv.list);return n?T('영화 {n}편',{n}):''}
+  if(id==='hLinks'){const n=N(R.links);return n?T('링크 {n}개',{n}):''}
+  if(id==='hGame'){const n=N(R.game&&R.game.tickets);return n?T('소원권 {n}장',{n}):''}
 }catch(e){}return ''}
 const API=()=>window.CTWRoom;
 /* 이 기능을 지금 들고 있는 물건: 내 그림에 기능을 옮겼으면 그 그림, 아니면 원래 물건 */
@@ -100,27 +104,27 @@ function place(id){const A=API(),f=carrier(id);if(!f)return;const S=A.S,prev=JSO
   try{f.el.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
   setTimeout(()=>glow(f),250);
   const nm=(INFO[id]||[f.n])[0];
-  snack(esc(jo(nm,'을','를'))+' 놓았어요 · 꾹 누르면 옮길 수 있어요',()=>{S[f.k]=Object.assign(prev,{hid:1});A.apply(f);try{saveR()}catch(e){}snack(esc(jo(nm,'을','를'))+' 다시 넣어뒀어요')})}
+  snack(esc(T('{name} 놓았어요 · 꾹 누르면 옮길 수 있어요',{name:jo(nm,'을','를')})),()=>{S[f.k]=Object.assign(prev,{hid:1});A.apply(f);try{saveR()}catch(e){}snack(esc(T('{name} 다시 넣어뒀어요',{name:jo(nm,'을','를')})))})}
 function putAway(id,o){const A=API(),f=carrier(id);if(!f)return;const S=A.S;
   S[f.k]=Object.assign(S[f.k]||{},{hid:1});A.apply(f);try{saveR()}catch(e){}
   const nm=(INFO[id]||[f.n])[0];render(o);
-  snack(esc(jo(nm,'을','를'))+' 넣어뒀어요 · 기록은 그대로예요',()=>{S[f.k]=Object.assign(S[f.k]||{},{hid:0});A.apply(f);A.reorder();try{saveR()}catch(e){}const w=document.getElementById('fuS');if(w&&w.querySelector('.ctw-cat'))render(w)})}
+  snack(esc(T('{name} 넣어뒀어요 · 기록은 그대로예요',{name:jo(nm,'을','를')})),()=>{S[f.k]=Object.assign(S[f.k]||{},{hid:0});A.apply(f);A.reorder();try{saveR()}catch(e){}const w=document.getElementById('fuS');if(w&&w.querySelector('.ctw-cat'))render(w)})}
 
 /* ---------- [기능] 칸 그리기 ---------- */
 function card(id,on){const f=carrier(id),info=INFO[id];if(!f||!info)return '';const r=on?'':recs(id);
-  return '<div class="ctc'+(on?' on':'')+'"><span class="im"><img alt="" src="'+esc(srcOf(f))+'"></span><div class="tx"><b>'+esc(f.user?f.n:info[0])+(on?'<em class="bd u">'+IC.on+'사용 중</em>':'<em class="bd">넣어둠</em>')+'</b><span>'+esc(info[1])+'</span>'+(r?'<small>'+IC.rec+esc(jo(r,'이','가'))+' 그대로 있어요</small>':'')+'</div>'
+  return '<div class="ctc'+(on?' on':'')+'"><span class="im"><img alt="" src="'+esc(srcOf(f))+'"></span><div class="tx"><b>'+esc(f.user?f.n:T(info[0]))+(on?'<em class="bd u">'+IC.on+T('사용 중')+'</em>':'<em class="bd">'+T('넣어둠')+'</em>')+'</b><span>'+esc(T(info[1]))+'</span>'+(r?'<small>'+IC.rec+esc(T('{what} 그대로 있어요',{what:jo(r,'이','가')}))+'</small>':'')+'</div>'
     +(on?'<button type="button" class="bt o" data-out="'+id+'">'+IC.out+'넣어두기</button>':'<button type="button" class="bt" data-put="'+id+'">'+IC.put+'방에 두기</button>')+'</div>'}
 let armR=0;
 function render(o){const A=API();const w=o.querySelector('.wc');if(!w)return;
   w.querySelectorAll('.gr,.em,.ctw-cat').forEach(x=>x.remove());
   const p=w.querySelector('p');if(p)p.textContent='필요한 기능을 골라 방에 두고, 안 쓰는 건 넣어둬요';
   const ids=ALL.filter(id=>carrier(id)),on=ids.filter(id=>inRoom(carrier(id))),off=ids.filter(id=>on.indexOf(id)<0);
-  const tb=w.querySelector('[data-t="fn"]');if(tb)tb.textContent='기능 '+on.length;
+  const tb=w.querySelector('[data-t="fn"]');if(tb)tb.textContent=T('기능 {n}',{n:on.length});
   const onlyBasic=on.length&&on.every(id=>BASIC.indexOf(id)>=0)&&BASIC.every(id=>on.indexOf(id)>=0||!carrier(id));
   let h='<div class="ctw-cat">';
   if(!off.length)h+='<h4>'+IC.box+'넣어둔 기능</h4><div class="emb">'+IC.box+'<b>넣어둔 기능이 없어요</b><span>모든 기능이 방에 있어요</span></div>';
-  else if(onlyBasic)h+='<div class="emb">'+IC.put+'<b>기본 기능 '+on.length+'개가 방에 있어요</b><span>아래에서 필요한 기능을 골라 방에 둘 수 있어요</span></div>';
-  h+='<h4><span>방에 있어요</span><i>'+on.length+'개</i></h4>'+(on.length?on.map(id=>card(id,true)).join(''):'<div class="emb"><span>방에 놓인 기능이 없어요</span></div>');
+  else if(onlyBasic)h+='<div class="emb">'+IC.put+'<b>'+T('기본 기능 {n}개가 방에 있어요',{n:on.length})+'</b><span>아래에서 필요한 기능을 골라 방에 둘 수 있어요</span></div>';
+  h+='<h4><span>방에 있어요</span><i>'+T('{n}개',{n:on.length})+'</i></h4>'+(on.length?on.map(id=>card(id,true)).join(''):'<div class="emb"><span>방에 놓인 기능이 없어요</span></div>');
   GROUPS.forEach(g=>{const a=g[2].filter(id=>off.indexOf(id)>=0);if(a.length)h+='<h4>'+IC[g[1]]+'<span>'+g[0]+'</span></h4>'+a.map(id=>card(id,false)).join('')});
   if(R.catPrev)h+='<button type="button" class="ctw-rest">'+(armR?'한 번 더 누르면 예전 방으로 돌아가요':'↩ 예전 방 배치로 되돌리기')+'</button><div class="ctw-note">'+(armR?'지금 고른 기능 배치는 사라지고, 정리하기 전 방으로 돌아가요':'정리하기 전 방을 그대로 보관해 두었어요')+'</div>';
   h+='</div>';w.insertAdjacentHTML('beforeend',h);
