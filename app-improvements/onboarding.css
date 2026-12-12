@@ -1,0 +1,13 @@
+/* 처음 쓰는 사람 안내 */
+.ctw-onb-ov{position:fixed;inset:0;z-index:100000;background:transparent;touch-action:none}
+.ctw-onb-hole{position:fixed;z-index:100001;border-radius:18px;box-shadow:0 0 0 3000px rgba(40,30,30,.55);outline:3px dashed #fff;outline-offset:-1px;pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+.ctw-onb-bub{position:fixed;z-index:100002;box-sizing:border-box;background:#fffaf3;color:#4a3b36;border-radius:18px;padding:14px 16px 12px;font:400 20px/1.35 "Gamja Flower",sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ctw-onb-bub .m b{font-weight:700}
+.ctw-onb-bub .f{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.ctw-onb-bub .n{font-size:16px;color:#a8958c}
+.ctw-onb-bub button{font:400 17px "Gamja Flower",sans-serif;border:0;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
+.ctw-onb-bub .sk{background:none;color:#a8958c;padding:4px 10px;margin-right:4px}
+.ctw-onb-bub .nx{background:#4a3b36;color:#fff;border-radius:16px;padding:4px 18px}
+.ctw-onb-bub.tip{background:#526e80;color:#fff;font-size:19px;z-index:100003;pointer-events:none}
+.ctw-onb-bub.tip .ok{pointer-events:auto;display:block;margin:8px auto 0;background:rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:3px 16px;font-size:16px}
+html.ctw-onb .ctw-bub{display:none!important}
