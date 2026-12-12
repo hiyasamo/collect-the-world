@@ -168,3 +168,29 @@ test('디지털 액자: 꾸미기에서 사진 화면을 잡고 옮겨요',async
   await page.mouse.move(b.x,b.y);await page.mouse.down();await page.mouse.move(b.x+40,b.y+60,{steps:8});await page.mouse.up();
   assert.ok(await page.evaluate(()=>CTWRoom.S.dframe.x!=null),'액자가 안 움직였어요');
   noErr(errors,'액자 옮기기');await ctx.close()});
+
+test('디지털 액자 크게 보기: 이 사진 빼기는 연 사진을 빼고, 마지막 장이면 빈 액자로',async()=>{
+  const px='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+  const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,frame:{list:[{id:'a',img:{data:px}},{id:'b',img:{data:px}}]}}});
+  await page.evaluate(()=>{const A=CTWRoom,f=A.L.find(q=>q.k==='dframe');A.S.dframe={hid:0};A.apply(f)});
+  await page.evaluate(()=>document.getElementById('dfr').click());await page.waitForSelector('#gaZ .dfzb');
+  const first=await page.evaluate(()=>R.frame.list.map(x=>x.id));
+  await page.waitForTimeout(6500);/* 뒤에서 슬라이드가 한 장 넘어가도 */
+  await page.click('#gaZ .dfzb [data-a="more"]');await page.click('#gaZ .dfzm [data-a="rm"]');
+  const left=await page.evaluate(()=>R.frame.list.map(x=>x.id));assert.deepStrictEqual(left,[first[1]],'크게 본 사진이 아니라 다른 사진이 빠졌어요');
+  await page.waitForSelector('#gaZ .dfzb');await page.click('#gaZ .dfzb [data-a="more"]');
+  assert.strictEqual(await page.$('#gaZ .dfzm [data-a="pause"]'),null,'한 장일 땐 슬라이드 멈춤이 없어야 해요');
+  await page.click('#gaZ .dfzm [data-a="rm"]');await page.waitForTimeout(300);
+  assert.strictEqual(await page.$('#gaZ'),null,'마지막 장을 빼면 크게 보기가 닫혀야 해요');
+  assert.ok(await page.evaluate(()=>document.getElementById('dfr').classList.contains('empty')),'빈 액자(+ 사진 넣기)로 돌아가야 해요');
+  noErr(errors,'액자 사진 빼기');await ctx.close()});
+
+test('TV 영상 창: 영상 안내 펼치기, ⋯에서 TV 비우기는 목록을 남겨요',async()=>{const path=require('path');
+  const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1200});
+  await page.click('#tvv');await page.waitForSelector('#tvS');
+  assert.ok(await page.$eval('#tvGi',e=>e.hidden),'영상 안내는 처음엔 접혀 있어요');await page.click('#tvS .gd');assert.ok(!(await page.$eval('#tvGi',e=>e.hidden)));
+  const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tvS [data-add]')]);await fc.setFiles(path.join(__dirname,'fixtures','short.webm'));
+  await page.waitForFunction(()=>{const e=document.querySelector('#tvS .er');return e&&/넣었어요/.test(e.textContent)},null,{timeout:20000});
+  await page.click('#tvS .mo');await page.click('#tvS .mm [data-a="off"]');
+  assert.deepStrictEqual(await page.evaluate(()=>[R.tvv.cur,R.tvv.list.length,document.getElementById('tvv').classList.contains('empty')]),[null,1,true]);
+  noErr(errors,'TV 영상 창');await ctx.close()});
