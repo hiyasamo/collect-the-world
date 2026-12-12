@@ -1,0 +1,22 @@
+# 앱 자동 점검: PR을 올리거나 main에 합칠 때마다 tests/ 점검을 돌려요.
+name: 앱 점검
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 점검 도구 설치
+        run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: 점검 실행
+        run: npm test
