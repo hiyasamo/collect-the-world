@@ -122,7 +122,7 @@
   if(search){nav(search);heading(search,'FIND A MEMORY','기록 찾기','기억나는 단어로 하루를 찾아요.','blue');const label=make('label','ctw-search-field');label.appendChild(make('span','ctw-field-label','어떤 기록을 찾고 있나요?'));move(label,$('dsq'));search.appendChild(label);move(search,search.querySelector('.dsl'));}
   function syncTheme(){
     const theme=(typeof R!=='undefined'&&R.dthm)||{};
-    for(const root of roots){root.style.setProperty('--ctw-paper',theme.bg||'#faf7f0');root.style.setProperty('--ctw-hand',theme.font&&theme.font!=='MyHand'?'"'+theme.font+'", sans-serif':'"Gamja Flower",sans-serif');}
+    for(const root of roots){root.style.setProperty('--ctw-paper',theme.bg||'#faf7f0');root.style.setProperty('--ctw-hand',theme.font&&theme.font!=='MyHand'?'"'+theme.font+'","Gamja Flower", sans-serif':'"Gamja Flower",sans-serif');}
     const title=menu?.querySelector('.ctw-sheet-title');if(title)title.textContent=theme.title||'내 다이어리';
   }
   const originalMenuImage=menu?.querySelector(':scope > img');if(originalMenuImage)new MutationObserver(syncTheme).observe(originalMenuImage,{attributes:true,attributeFilter:['src']});syncTheme();

@@ -1379,5 +1379,13 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.ja={
  "책 선반": "本の棚",
  "파스텔 수납장": "パステルの収納棚",
  "보라 소파": "むらさきのソファ",
- "타원 러그": "だ円のラグ"
+ "타원 러그": "だ円のラグ",
+ "나눔펜": "Nanum Pen",
+ "주아": "Jua",
+ "도현": "Do Hyeon",
+ "고운돋움": "Gowun Dodum",
+ "개구": "Gaegu",
+ "동글": "Dongle",
+ "하이멜로디": "Hi Melody",
+ "고운바탕": "Gowun Batang"
 };
