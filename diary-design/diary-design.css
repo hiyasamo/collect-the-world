@@ -9,7 +9,7 @@
 .ctw-diary[data-accent=sage]{--ctw-accent:var(--ctw-sage)}
 .ctw-diary button{font-family:var(--ctw-hand);color:var(--ctw-ink);box-shadow:none}
 .ctw-diary button:focus-visible,.ctw-diary input:focus-visible,.ctw-diary [contenteditable]:focus-visible{outline:2px dashed var(--ctw-blue);outline-offset:4px}
-.ctw-nav{min-height:63px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--ctw-line);margin-bottom:24px}
+.ctw-nav{min-height:63px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:24px}
 .ctw-nav-button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border:0;background:none;padding:0!important;font-size:16px;white-space:nowrap;border-radius:8px}
 .ctw-nav-button svg{width:18px;height:18px}
 .ctw-nav-brand{font:10px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.14em;color:var(--ctw-muted);white-space:nowrap}
@@ -144,3 +144,6 @@
 
 /* 일본어: 첫 화면 설명이 "、"에서 줄바꿈되게 (끝 글자만 혼자 떨어지지 않게) */
 html:lang(ja) #dmw .ctw-caption{word-break:keep-all!important;overflow-wrap:anywhere}
+
+/* 위쪽을 깔끔하게: COLLECT THE WORLD 글자는 감춰요 (자물쇠·팔레트 자리) */
+.ctw-nav-brand{display:none}

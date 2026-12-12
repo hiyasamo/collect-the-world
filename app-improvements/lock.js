@@ -125,7 +125,7 @@ function anchor(){const k=CUR();
 function placeBtn(){const sec=curSec(),a=sec&&anchor();
   if(!sec||!a||$('fuS')||padEl){if(btn)btn.hidden=true;if(menu&&!sec)closeMenu();return}
   if(!btn){btn=document.createElement('button');btn.type='button';btn.className='ctw-lkb';btn.addEventListener('click',e=>{e.stopPropagation();menu?closeMenu():openMenu()});document.body.appendChild(btn)}
-  const on=isLocked(sec);btn.classList.toggle('on',on);btn.innerHTML=on?LK:UL;btn.setAttribute('aria-label',T(on?'{name} 잠금 켜짐':'{name} 잠그기',{name:T(SEC[sec])}));
+  const on=isLocked(sec);btn.classList.toggle('on',on);btn.classList.toggle('flat',CUR()==='dm');btn.innerHTML=on?LK:UL;btn.setAttribute('aria-label',T(on?'{name} 잠금 켜짐':'{name} 잠그기',{name:T(SEC[sec])}));
   btn.hidden=false;const S=40,vw=document.documentElement.clientWidth;const top=a.r.top+(a.r.height-S)/2;
   const left=a.side==='left'?a.r.left-S-8:vw-16-S;btn.style.top=Math.max(4,top)+'px';btn.style.left=Math.max(4,left)+'px';
   if(menu){const r=btn.getBoundingClientRect();menu.style.top=(r.bottom+8)+'px';menu.style.right=Math.max(8,vw-r.right)+'px'}}
