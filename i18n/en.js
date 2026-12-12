@@ -799,5 +799,12 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "비 오는 골목": "Rainy alley",
  "어땠나요?": "How was it?",
  "기억하고 싶은 대사": "A line to remember",
- "기억에 남는 장면": "A scene that stayed with you"
+ "기억에 남는 장면": "A scene that stayed with you",
+ "수업 요일": "Class days",
+ "수업하는 요일을 골라 주세요": "Choose the days you teach",
+ "고른 요일마다 반(Part)을 만들고 아이 이름을 넣어요": "Each day gets classes (Parts) — add your students’ names",
+ "+ 반 추가": "+ Add class",
+ "빈 반 지우기": "Remove empty class",
+ "명단은 그대로 두고 숨겼어요": "Hidden — the names are kept",
+ "수업 요일을 먼저 골라 주세요": "Choose class days first"
 };
