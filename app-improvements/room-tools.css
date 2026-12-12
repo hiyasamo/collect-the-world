@@ -26,3 +26,11 @@ html.ctw-floor-on main{padding-bottom:0!important}
 #room #fxnotes{z-index:10!important}
 /* 세로로 긴 스킨을 화면에 맞춰 자를 때(room-fit.js) 아래 여백 없이 */
 html.ctw-fit-on main{padding-bottom:0!important}
+
+/* 언어 고르기 */
+.ctw-lang{position:fixed;inset:0;z-index:9000;background:rgba(40,30,30,.35);display:flex;align-items:center;justify-content:center}
+.ctw-lang .lc{position:relative;background:#fffaf3;border-radius:20px;padding:22px 20px 16px;width:min(300px,86vw);display:flex;flex-direction:column;gap:8px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.ctw-lang b{font-weight:400;font-size:19px;color:#4a3b36;margin-bottom:4px}
+.ctw-lang [data-l]{border:1.5px solid #d9c7bd;border-radius:14px;background:#fff;font-size:19px;padding:9px;color:#4a3b36;cursor:pointer}
+.ctw-lang [data-l].on{border-color:#526e80;background:#eef3fb;color:#2f4d63}
+.ctw-lang .x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:16px;color:#a8958c;cursor:pointer}
