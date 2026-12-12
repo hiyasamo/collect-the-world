@@ -1571,5 +1571,20 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "목록": "List",
  "이 사진 빼기": "Remove this photo",
  "슬라이드 멈추기": "Pause slideshow",
- "슬라이드 다시 넘기기": "Resume slideshow"
+ "슬라이드 다시 넘기기": "Resume slideshow",
+ "저장이 안 되고 있어요. 지금 쓴 내용이 사라질 수 있어요.": "Saving isn't working. What you just wrote could be lost.",
+ "백업하기": "Back up",
+ "저장 공간": "Storage",
+ "글·설정 (기록 칸)": "Writing & settings",
+ "일기·메모·방 꾸미기 같은 글자 기록이에요.": "Text records like diary, memos and room decor.",
+ "사진·그림·음악·영상": "Photos, drawings, music & videos",
+ "오늘 백업했어요.": "Backed up today.",
+ "마지막 백업: {n}일 전": "Last backup: {n} days ago",
+ "이 폰이 기록을 지우지 않고 보관하고 있어요.": "This phone is keeping your records safe from cleanup.",
+ "폰 저장 공간이 모자라면 기록이 지워질 수도 있어요. 가끔 백업해 두세요.": "If your phone runs low on space, records could be cleared. Back up now and then.",
+ "홈 화면에 앱을 추가하면 기록이 더 안전하게 보관돼요.": "Add the app to your home screen to keep records safer.",
+ "공간이 거의 찼어요. 백업을 만든 뒤, 안 쓰는 사진·영상을 지우면 공간이 생겨요.": "Storage is almost full. Make a backup, then delete photos or videos you don't use.",
+ "백업 파일 만들기": "Make a backup file",
+ "저장 공간이 거의 찼어요": "Storage is almost full",
+ "마지막 백업 뒤로 기록이 {n}개 늘었어요. 폰의 앱 데이터가 지워지면 기록이 사라질 수 있어요. 지금 파일로 저장해 둘까요?": "You've added {n} records since your last backup. If the app data on your phone is cleared, they could be lost. Save a backup file now?"
 };
