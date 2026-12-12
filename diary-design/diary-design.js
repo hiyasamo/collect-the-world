@@ -125,6 +125,10 @@
     for(const root of roots){root.style.setProperty('--ctw-paper',theme.bg||'#faf7f0');root.style.setProperty('--ctw-hand',theme.font&&theme.font!=='MyHand'?'"'+theme.font+'","Gamja Flower", sans-serif':'"Gamja Flower",sans-serif');}
     const title=menu?.querySelector('.ctw-sheet-title');if(title)title.textContent=theme.title||'내 다이어리';
   }
+  // 다이어리 첫 화면 제목이 길면(일본어, 직접 쓴 제목, 큰 글꼴) 공책 그림에 겹치지 않게 한 줄 안에서 글자를 줄여요.
+  const menuTitle=menu?.querySelector('.ctw-sheet-title');
+  const fitTitle=()=>{const t=menuTitle;if(!t||!t.clientWidth)return;t.style.fontSize='';let fs=parseFloat(getComputedStyle(t).fontSize)||38;const rg=document.createRange(),w=()=>{rg.selectNodeContents(t);return rg.getBoundingClientRect().width},room=t.clientWidth-12;while(w()>room&&fs>20){fs-=1;t.style.fontSize=fs+'px';}};
+  if(menuTitle){new MutationObserver(fitTitle).observe(menuTitle,{childList:true,characterData:true,subtree:true});if(window.ResizeObserver)new ResizeObserver(fitTitle).observe(menuTitle);if(document.fonts){document.fonts.addEventListener('loadingdone',fitTitle);document.fonts.ready.then(fitTitle);}}
   const originalMenuImage=menu?.querySelector(':scope > img');if(originalMenuImage)new MutationObserver(syncTheme).observe(originalMenuImage,{attributes:true,attributeFilter:['src']});syncTheme();
   const sub=$('sub');const updateActive=()=>{const active=roots.some(root=>!root.closest('.sw').hidden);sub.classList.toggle('ctw-diary-active',active&&!sub.hidden);};
   new MutationObserver(updateActive).observe(sub,{attributes:true,attributeFilter:['hidden'],subtree:true});updateActive();
