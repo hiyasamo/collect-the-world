@@ -32,32 +32,37 @@ const CSS=`#tvv{display:block}#tvv{overflow:visible!important}#tvv video{positio
 #tvv.blocked .ctw-play{display:block}
 #tvS{position:fixed;inset:0;z-index:99990;background:rgba(80,60,70,.25);display:flex;align-items:flex-end;justify-content:center;font-family:"Gamja Flower",sans-serif}
 #tvS .wc{width:100%;max-width:420px;max-height:100%;overflow-y:auto;background:#fffaf3;border:2.5px solid #5a4444;border-bottom:0;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;color:#4a3b36}
-#tvS h3{margin:0 0 6px;text-align:center;font-weight:400;font-size:24px}
-#tvS .ds{margin:0 0 8px;text-align:center;font-size:15px;line-height:1.5;color:#7a6a64}
-#tvS .er{margin:0 0 8px;text-align:center;font-size:15px;line-height:1.45;color:#c9442c;min-height:0}
+#tvS .hd{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;margin:0 0 10px}
+#tvS h3{margin:0;text-align:center;font-weight:400;font-size:25px}
+#tvS .x{position:absolute;right:0;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1.5px solid #e6cfd8;background:#fff;color:#8a7a74;padding:0;font-size:15px}
+#tvS .er{margin:0 0 8px;text-align:center;font-size:15px;line-height:1.45;color:#c9442c}
 #tvS .er:empty{display:none}
 #tvS .er.ok{color:#5f7f5a}
-#tvS .vl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:6px 0 10px}
-#tvS .vl button{position:relative;aspect-ratio:1;border-radius:10px;border:1.5px solid #ead8d0;background:#f3ece6;padding:0;overflow:hidden;color:#b8a79f;font:400 24px "Gamja Flower",sans-serif}
+#tvS .md{display:flex;gap:4px;background:#efe3dc;border-radius:24px;padding:4px;margin:0 0 12px}
+#tvS .md button{flex:1;min-height:42px;border:1.5px solid transparent;border-radius:20px;background:none;font:400 18px "Gamja Flower",sans-serif;color:#7a6a64;padding:0 4px}
+#tvS .md button.on{background:#fffaf3;border-color:#d9c3b8;color:#4a3b36;box-shadow:0 1px 4px rgba(90,60,50,.14)}
+#tvS .vl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 2px 14px}
+#tvS .vl button{position:relative;aspect-ratio:1;border-radius:12px;border:0;background:#f3ece6;padding:0;overflow:hidden;color:#b8a79f;font:400 26px "Gamja Flower",sans-serif}
 #tvS .vl button img{width:100%;height:100%;object-fit:cover;display:block}
-#tvS .vl button small{position:absolute;right:3px;bottom:2px;font:600 10px sans-serif;color:#fff;text-shadow:0 0 3px #000}
-#tvS .vl button.on{outline:3px solid #6e5650;outline-offset:1px}
-#tvS .vl button.cur::after{content:"▶";position:absolute;left:4px;top:3px;font:700 10px sans-serif;color:#fff;text-shadow:0 0 3px #000}
-#tvS .vl button.miss{color:#c9442c;font-size:12px}
-#tvS .vl button:disabled{opacity:.5}
-#tvS .bt{display:flex;gap:8px}
-#tvS .bt button{flex:1;min-height:44px;border-radius:22px;border:1.5px solid #4a3b36;background:#fff;color:#4a3b36;font:400 18px "Gamja Flower",sans-serif}
-#tvS .bt button.k{background:#4a3b36;color:#fff}
-#tvS .bt button:disabled{opacity:.45}
-#tvS .off{display:block;margin:10px auto 0;border:0;background:none;color:#b58f8f;text-decoration:underline;font:400 15px "Gamja Flower",sans-serif}
-#tvS .wn{margin-top:10px;font-size:13px;line-height:1.45;color:#a9705f;background:#fbefe8;border-radius:10px;padding:7px 9px;text-align:center}
-#tvS .x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;border:1.5px solid #e6cfd8;background:#fff;color:#8a7a74;padding:0;font-size:15px}
+#tvS .vl button small{position:absolute;right:6px;bottom:4px;font:600 12px sans-serif;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.8)}
+#tvS .vl button.on{box-shadow:0 0 0 2px #fffaf3,0 0 0 5px #8a5a44}
+#tvS .vl button.cur::after{content:"";position:absolute;left:7px;top:7px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+#tvS .vl button.miss{color:#c9442c;font-size:13px}
+#tvS .vl button.add{border:1.5px solid #e2d3ca;background:#f8f1ec;color:#8a6e5e}
+#tvS .vl button.add.full{color:#c4b2a8;font-size:13px;line-height:1.3}
+#tvS .k{display:block;width:100%;min-height:50px;border:0;border-radius:25px;background:#6b4b3e;color:#fff;font:400 21px "Gamja Flower",sans-serif}
+#tvS .k:disabled{opacity:.45}
+#tvS .ft{position:relative;display:flex;align-items:center;justify-content:space-between;margin:12px 2px 0}
+#tvS .gd{border:0;background:none;padding:6px 0;color:#6b4b3e;text-decoration:underline;text-underline-offset:4px;font:400 17px "Gamja Flower",sans-serif}
+#tvS .mo{border:0;background:none;width:44px;height:36px;padding:0;color:#6b4b3e;font:700 20px sans-serif;letter-spacing:1px;border-radius:18px}
+#tvS .mo[aria-expanded="true"]{background:#efe3dc}
+#tvS .gi{margin:6px 0 0;padding:10px 12px;border-radius:12px;background:#f6eee8;font-size:15px;line-height:1.55;color:#6e5f58}
+#tvS .gi p{margin:0 0 4px}#tvS .gi p:last-child{margin:0;color:#a9705f}
+#tvS .mm{position:absolute;right:0;bottom:calc(100% + 6px);min-width:190px;background:#fffaf3;border:1.5px solid #e2d3ca;border-radius:14px;box-shadow:0 8px 24px rgba(70,50,40,.18);padding:6px;z-index:2}
+#tvS .mm button{display:block;width:100%;text-align:left;min-height:42px;border:0;background:none;border-radius:10px;padding:0 12px;font:400 18px "Gamja Flower",sans-serif;color:#4a3b36}
+#tvS .mm button:active{background:#f3ece6}#tvS .mm button:disabled{opacity:.4}
+#tvS .mm button.dl{color:#b4473a}
 #tvS .wc{position:relative}
-#tvS .md{display:flex;gap:6px;background:#f3ece6;border-radius:22px;padding:4px;margin:4px 0 8px}
-#tvS .md button{flex:1;min-height:40px;border:0;border-radius:18px;background:none;font:400 17px "Gamja Flower",sans-serif;color:#8a7a74;padding:0 4px}
-#tvS .md button.on{background:#fff;color:#4a3b36;box-shadow:0 1px 4px rgba(90,60,50,.18)}
-#tvS .mh{margin:0 0 8px;text-align:center;font-size:14px;line-height:1.4;color:#a8958c}
-#tvS .vl button .no{position:absolute;left:4px;bottom:2px;font:700 10px sans-serif;color:#fff;text-shadow:0 0 3px #000}
 #tvS .cv{text-align:center;margin:4px 0 10px}
 #tvS .cv .pv{width:160px;height:100px;margin:0 auto 6px;border-radius:10px;overflow:hidden;background:#2e2a28}
 #tvS .cv .pv video{width:100%;height:100%;object-fit:cover;display:block}
@@ -123,37 +128,41 @@ function tick(force){const v=vid();if(!v||!v.src)return;const on=visible();
 let sel=null;
 function fmtS(s){s=Math.round(s||0);return '0:'+String(s).padStart(2,'0')}
 function mb(b){const m=b/1048576;return !m?'0':m<.1?'0.1':m.toFixed(m<10?1:0)}
+let guide=false;
 function openSheet(msg,ok){closeSheet();const v=st(),all=mode()==='all',L=playable();
   if(sel==null||!v.list.find(x=>x.id===sel))sel=all?((L[0]||v.list[0]||{}).id||null):(v.cur||(v.list[0]&&v.list[0].id)||null);
-  const o=document.createElement('div');o.id='tvS';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
-  const slots=[];for(let i=0;i<MAX_N;i++){const it=v.list[i];
-    if(it)slots.push('<button type="button" data-id="'+it.id+'" class="'+(it.id===sel?'on ':'')+(it.id===pid?'cur ':'')+(it.miss?'miss':'')+'" aria-label="'+T('영상 {n}',{n:i+1})+'" aria-pressed="'+(it.id===sel)+'">'+(it.miss?T('없음'):'🎞')+'<small>'+fmtS(it.dur)+'</small><span class="no">'+(i+1)+'</span></button>');
-    else if(i===v.list.length)slots.push('<button type="button" data-add="1" aria-label="'+T('영상 넣기')+'">+</button>');
-    else slots.push('<button type="button" disabled aria-hidden="true"></button>')}
-  const used=v.list.reduce((a,x)=>a+(x.size||0),0),si=v.list.findIndex(x=>x.id===sel),sIt=v.list[si],first=L[0]&&L[0].id===sel;
-  const pl=!sIt||sIt.miss?T('TV에 틀기'):all?(first?T('처음부터 틀기'):T('{n}번부터 틀기',{n:si+1})):T(sel===v.cur&&pid===sel?'지금 틀고 있어요':'TV에 틀기');
-  o.innerHTML='<div class="wc"><button type="button" class="x" aria-label="'+T('닫기')+'">✕</button><h3>📺 '+T('TV 영상')+'</h3>'
-    +'<p class="ds">'+T('5~10초 영상이 잘 어울려요. 폰으로 찍은 영상은 TV에 맞게 작게 바꿔서 넣고, 15초보다 길면 앞 15초만 넣어요.')+'<br>'+T('최대 5편, 모두 합쳐 30MB까지 넣을 수 있어요. (지금 {n}편 · {mb}MB)',{n:v.list.length,mb:mb(used)})+'</p>'
-    +'<div class="md" role="radiogroup" aria-label="'+T('재생 방식')+'"><button type="button" role="radio" data-m="all" aria-checked="'+all+'"'+(all?' class="on"':'')+'>🔁 '+T('전부 연달아')+'</button><button type="button" role="radio" data-m="one" aria-checked="'+!all+'"'+(all?'':' class="on"')+'>🔂 '+T('한 편만 반복')+'</button></div>'
-    +'<p class="mh">'+esc(hint(L,L.findIndex(x=>x.id===pid)))+'</p>'
-    +'<p class="er" role="status"></p><div class="vl">'+slots.join('')+'</div>'
-    +'<div class="bt"><button type="button" data-a="del"'+(sel?'':' disabled')+'>'+T('지우기')+'</button><button type="button" class="k" data-a="play"'+(sIt&&!sIt.miss?'':' disabled')+'>'+pl+'</button></div>'
-    +(v.cur?'<button type="button" class="off" data-a="off">'+T('영상 끄기 (TV 비우기)')+'</button>':'')
-    +'<div class="wn">'+T('영상은 이 폰에만 저장되고, 아직 백업 파일에는 들어가지 않아요.')+'</div></div>';
+  const o=document.createElement('div');o.id='tvS';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',T('TV 영상'));
+  const tiles=v.list.map((it,i)=>'<button type="button" data-id="'+it.id+'" class="'+(it.id===sel?'on ':'')+(it.id===pid?'cur ':'')+(it.miss?'miss':'')+'" aria-label="'+T('영상 {n}',{n:i+1})+(it.id===pid?' · '+T('재생 중'):'')+'" aria-pressed="'+(it.id===sel)+'">'+(it.miss?T('없음'):'🎞')+'<small>'+fmtS(it.dur)+'</small></button>');
+  const full=v.list.length>=MAX_N;
+  tiles.push('<button type="button" class="add'+(full?' full':'')+'" data-add="1" aria-label="'+(full?T('영상은 5편까지 넣을 수 있어요'):T('영상 넣기'))+'">'+(full?'+<br>5/5':'+')+'</button>');
+  const used=v.list.reduce((a,x)=>a+(x.size||0),0),sIt=v.list.find(x=>x.id===sel);
+  const MM='<div class="mm" role="menu" hidden><button type="button" role="menuitem" class="dl" data-a="del"'+(sel?'':' disabled')+'>'+T('선택한 영상 지우기')+'</button><button type="button" role="menuitem" data-a="off"'+(v.cur||pid?'':' disabled')+'>'+T('TV 비우기')+'</button></div>';
+  o.innerHTML='<div class="wc"><div class="hd"><h3>'+T('TV 영상')+'</h3><button type="button" class="x" aria-label="'+T('닫기')+'">✕</button></div>'
+    +'<div class="md" role="radiogroup" aria-label="'+T('재생 방식')+'"><button type="button" role="radio" data-m="all" aria-checked="'+all+'"'+(all?' class="on"':'')+'>'+T('연속 재생')+'</button><button type="button" role="radio" data-m="one" aria-checked="'+!all+'"'+(all?'':' class="on"')+'>'+T('한 편 반복')+'</button></div>'
+    +'<p class="er" role="status"></p><div class="vl">'+tiles.join('')+'</div>'
+    +'<button type="button" class="k" data-a="play"'+(sIt&&!sIt.miss?'':' disabled')+'>'+T('선택한 영상 재생')+'</button>'
+    +'<div class="ft"><button type="button" class="gd" aria-expanded="'+guide+'" aria-controls="tvGi">'+T('영상 안내')+'</button><button type="button" class="mo" aria-label="'+T('더 보기')+'" aria-haspopup="menu" aria-expanded="false">⋯</button>'+MM+'</div>'
+    +'<div class="gi" id="tvGi"'+(guide?'':' hidden')+'><p>· '+T('5~10초 영상이 잘 어울려요.')+'</p><p>· '+T('한 편당 최대 15초·10MB, 최대 5편·모두 합쳐 30MB까지 넣을 수 있어요. (지금 {n}편 · {mb}MB)',{n:v.list.length,mb:mb(used)})+'</p><p>· '+T('폰으로 찍은 큰 영상은 TV에 맞게 작게 바꿔서 넣고, 15초보다 길면 앞 15초만 넣어요.')+'</p><p>· '+T('영상은 이 폰에만 저장되고, 아직 백업 파일에는 들어가지 않아요.')+'</p></div>'
+    +'</div>';
   if(msg){const er=o.querySelector('.er');er.textContent=msg;if(ok)er.classList.add('ok')}
   document.body.appendChild(o);tick();
   /* 작은 그림은 영상 저장소에서 꺼내 와요. 백업으로 옮긴 폰처럼 영상이 없으면 '없음'으로 */
   v.list.forEach(it=>{if(it.miss)return;get(it.id+':th').then(async th=>{const b=o.querySelector('button[data-id="'+it.id+'"]');if(th&&b&&o.isConnected){b.firstChild.replaceWith(Object.assign(document.createElement('img'),{alt:'',src:th}));return}
     if(!th&&!(await get(it.id))){it.miss=1;if(st().cur===it.id)st().cur=null;save();if(o.isConnected&&!busy)openSheet(msg,ok)}}).catch(()=>{})});
+  const mm=o.querySelector('.mm'),mo=o.querySelector('.mo'),menu=on=>{mm.hidden=!on;mo.setAttribute('aria-expanded',String(on))};
   o.addEventListener('click',async e=>{e.stopPropagation();if(e.target===o||e.target.closest('.x')){closeSheet();return}if(busy)return;
-    const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.add){pick();return}
+    const b=e.target.closest('button');if(!b||b.disabled){menu(false);return}
+    if(b.classList.contains('mo')){menu(mm.hidden);return}
+    if(!b.closest('.mm'))menu(false);
+    if(b.classList.contains('gd')){guide=!guide;o.querySelector('.gi').hidden=!guide;b.setAttribute('aria-expanded',String(guide));return}
+    if(b.dataset.add){if(st().list.length>=MAX_N){const er=o.querySelector('.er');er.classList.remove('ok');er.textContent=T('영상은 5편까지 넣을 수 있어요. 하나를 지우고 다시 골라 주세요.');return}pick();return}
     if(b.dataset.id){sel=b.dataset.id;openSheet();return}
     const v=st();
     if(b.dataset.m){if(b.dataset.m!==mode()){if(b.dataset.m==='one')v.mode='one';else delete v.mode;if(v.mode==='one'&&pid&&pid!==v.cur){v.cur=pid}save();sel=null;await prep();openSheet()}return}
     const a=b.dataset.a;
     if(a==='play'){if(sel){v.cur=sel;save();await load(sel);try{toast(T('TV에 틀었어요'))}catch(x){}}closeSheet();return}
-    if(a==='off'){v.cur=null;pid=null;save();await load();openSheet();return}
+    /* TV 비우기: 틀던 영상만 끄고 목록은 그대로 */
+    if(a==='off'){v.cur=null;pid=null;save();await load();openSheet(T('TV를 비웠어요. 영상 목록은 그대로예요.'),1);return}
     if(a==='del'){const id=sel,nx=after(id);v.list=v.list.filter(x=>x.id!==id);if(v.cur===id)v.cur=mode()==='all'&&nx&&nx!==id?nx:null;if(pid===id)pid=v.cur;sel=null;save();
       V.forEach(x=>{if(x.dataset.id===id)clear(x)});await del(id);await del(id+':th');await load();openSheet();try{toast(T('영상을 지웠어요'))}catch(x){}}})}
 function closeSheet(){if(job)job.cancel();const o=$('tvS');if(o){o.remove();setTimeout(()=>tick(),50)}}
@@ -220,7 +229,7 @@ function convert(p,len,ui){return new Promise(res=>{const v=p.el,mime=recMime();
       const t=v.currentTime;if(ui&&ui.pg)ui.pg(Math.min(99,Math.round(t/len*100)));
       if(t>=len-.04||v.ended){finish();return}
       if(!document.hidden){if(t===last){stall+=1;if(stall>240)finish({err:'stall'})}else stall=0}last=t},1000/CFG.fps)})()})}
-function convUi(){const o=$('tvS');if(!o)return null;const had=o.querySelector('.cv');if(had)had.remove();const w=o.querySelector('.wc');o.querySelectorAll('.vl button,.bt button,.off').forEach(b=>b.disabled=true);
+function convUi(){const o=$('tvS');if(!o)return null;const had=o.querySelector('.cv');if(had)had.remove();const w=o.querySelector('.wc');o.querySelectorAll('.vl button,.k,.mo,.md button').forEach(b=>b.disabled=true);
   const d=document.createElement('div');d.className='cv';d.innerHTML='<div class="pv"></div><p class="pt" role="status"></p><div class="pb"><i></i></div><p class="ph">'+T('다 될 때까지 이 화면을 켜 두세요')+'</p><button type="button" class="cn">'+T('취소')+'</button>';
   w.insertBefore(d,o.querySelector('.vl'));const er=o.querySelector('.er');if(er)er.textContent='';
   const pt=d.querySelector('.pt'),bar=d.querySelector('.pb i');const pg=n=>{pt.textContent=T('TV용으로 바꾸는 중이에요… {p}%',{p:n});bar.style.width=n+'%'};pg(0);
@@ -260,7 +269,7 @@ async function add2(file,v){
   v.list.push({id,name:String(file.name||'').slice(0,60),dur:Math.round(out*10)/10,size:blob.size,at:Date.now()});sel=id;
   if(!v.cur)v.cur=id;save();await load();
   const cut=!plain&&dur>lim;
-  openSheet(T(v.cur===id?'넣었어요. TV에서 틀고 있어요':'넣었어요. [TV에 틀기]를 누르면 TV에 나와요')+(cut?' '+T('(앞 15초만 넣었어요)'):''),1)}
+  openSheet(T(v.cur===id?'넣었어요. TV에서 틀고 있어요':'넣었어요. [선택한 영상 재생]을 누르면 TV에 나와요')+(cut?' '+T('(앞 15초만 넣었어요)'):''),1)}
 
 function boot(){if(!$('tvv')||!window.CTWRoom||!window.CTWRoom.ready){setTimeout(boot,300);return}
   const sc=document.createElement('style');sc.textContent=CSS;document.head.appendChild(sc);

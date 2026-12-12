@@ -37,7 +37,7 @@ svP.innerHTML='<header class="record-header rp-hd">'+BACK('게임기')+'<b class
   '</svg></div>'+
   '<p class="rp-hint" id="rpHint" aria-live="polite"></p><p class="rp-foot">톡 누르면 한 걸음 · 잠깐 기다려도 돼요</p>'+
   '<div class="rp-ov" id="rpOv" hidden></div>';
-{const sc=document.createElement('style');sc.textContent='#svRP .rp-wet{display:inline-flex;align-items:center;gap:5px}#svRP .rp-wet svg{width:22px;height:16px}#svRP .rp-wet .w path,#svRP .rp-wet .w rect{fill:#9cc3dd;stroke:#4f7f9e}#svRP .rp-res{display:flex;justify-content:center;gap:6px;margin:0 0 10px}#svRP .rp-res svg{width:30px;height:22px}#svRP .rp-res .w rect,#svRP .rp-res .w path{fill:#9cc3dd;stroke:#4f7f9e}#svRP .rp-pc.wet1 img{filter:saturate(.85) brightness(.97)}#svRP .rp-pc.wet2 img{filter:saturate(.7) brightness(.93) hue-rotate(-8deg)}';document.head.appendChild(sc)}
+{const sc=document.createElement('style');sc.textContent='#svRP #rpWorld,#svRP #rpBk{will-change:transform}#svRP .rp-wet{display:inline-flex;align-items:center;gap:5px}#svRP .rp-wet svg{width:22px;height:16px}#svRP .rp-wet .w path,#svRP .rp-wet .w rect{fill:#9cc3dd;stroke:#4f7f9e}#svRP .rp-res{display:flex;justify-content:center;gap:6px;margin:0 0 10px}#svRP .rp-res svg{width:30px;height:22px}#svRP .rp-res .w rect,#svRP .rp-res .w path{fill:#9cc3dd;stroke:#4f7f9e}#svRP .rp-pc.wet1 img{filter:saturate(.85) brightness(.97)}#svRP .rp-pc.wet2 img{filter:saturate(.7) brightness(.93) hue-rotate(-8deg)}';document.head.appendChild(sc)}
 
 /* ---------- 골목 월드 좌표 ----------
    v2(정리): 위험한 곳이 판마다 바뀌어요. 물웅덩이 2~3곳, 처마 물방울 2~3곳, 자전거 길 1곳(속도가 판마다·대마다 달라요).
@@ -150,30 +150,33 @@ function buildHz(){const g=q('#rpHz'),dr=q('#rpDr');g.innerHTML='';dr.innerHTML=
     const sh=document.createElementNS(NS,'ellipse');sh.setAttribute('cx',CX);sh.setAttribute('cy',Y[d.i]+6);sh.setAttribute('fill','#2f4f63');g.appendChild(sh);
     const drop=document.createElementNS(NS,'path');drop.setAttribute('d','M0 -11 C4 -4 6 0 6 3 A6 6 0 0 1 -6 3 C-6 0 -4 -4 0 -11Z');drop.setAttribute('fill','#a9d3ee');drop.setAttribute('stroke','#4f7f9e');drop.setAttribute('stroke-width','1.2');dr.appendChild(drop);
     const ring=document.createElementNS(NS,'ellipse');ring.setAttribute('cx',CX);ring.setAttribute('cy',Y[d.i]+6);ring.setAttribute('fill','none');ring.setAttribute('stroke','#a9d3ee');ring.setAttribute('stroke-width','2');g.appendChild(ring);d.sh=sh;d.drop=drop;d.ring=ring})}
+/* 같은 값이면 다시 안 넣어요: 그림 주소(href)를 매 프레임 다시 넣으면 폰에서 그림이 깜빡여요 */
+const sa=(el,k,v)=>{v=String(v);if(el.getAttribute(k)!==v)el.setAttribute(k,v)};
 function draw(){
   let cy=Y[idx];
   if(mv){const k=Math.min(1,(t-mv.t0)/MOVE),e=k*k*(3-2*k);cy=Y[mv.from]+(Y[mv.to]-Y[mv.from])*e}
   const camera=Math.max(0,Math.min(840,cy-389));
-  q('#rpWorld').setAttribute('transform','translate(0 '+(-camera)+')');
+  /* 골목 그림은 한 장으로 미리 올려 두고(will-change) 위치만 옮겨요. 걸을 때 화면 전체가 다시 그려지며 깜빡이지 않게 */
+  const wd=q('#rpWorld'),cam=Math.round(camera*2)/2;if(wd._cam!==cam){wd._cam=cam;wd.style.transform='translate3d(0,'+(-cam)+'px,0)'}
   course.P.forEach(p=>{const el=p.el,low=shallow(p,t),w=low?91:129,h=low?40:62;
-    el.setAttribute('href',A+(low?'puddle-low.svg':'puddle-full.svg'));el.setAttribute('x',CX-w/2);el.setAttribute('y',Y[p.i]-h/2);el.setAttribute('width',w);el.setAttribute('height',h)});
+    sa(el,'href',A+(low?'puddle-low.svg':'puddle-full.svg'));sa(el,'x',CX-w/2);sa(el,'y',Y[p.i]-h/2);sa(el,'width',w);sa(el,'height',h)});
   course.D.forEach(d=>{const u=dripU(d,t),warn=Math.max(0,(u-(d.per-1.3))/1.0),fall=u>=d.per-.62;
     const r=8+Math.min(1,warn)*22;d.sh.setAttribute('rx',r);d.sh.setAttribute('ry',r*.38);d.sh.setAttribute('opacity',warn>0?.2+.4*Math.min(1,warn):0);
     if(fall&&u<d.per-.36){const f=(u-(d.per-.62))/.26;d.drop.setAttribute('transform','translate('+CX+' '+(Y[d.i]-170+f*170)+') scale(1.7)');d.drop.setAttribute('opacity',1)}else d.drop.setAttribute('opacity',0);
     const s=u<.35?u/.35:dripHit(d,t)?.05:-1;if(s>=0){d.ring.setAttribute('rx',12+s*30);d.ring.setAttribute('ry',(12+s*30)*.38);d.ring.setAttribute('opacity',1-s)}else d.ring.setAttribute('opacity',0)});
   const b=bike(t),bk=q('#rpBk'),ar=q('#rpArw');
-  bk.setAttribute('opacity',b.on?1:0);
-  bk.setAttribute('transform','translate('+b.x+' '+(ROAD-78)+') scale('+b.d+' 1) translate(-53 0)');
+  sa(bk,'opacity',b.on?1:0);
+  if(b.on)bk.setAttribute('transform','translate('+b.x.toFixed(1)+' '+(ROAD-78)+') scale('+b.d+' 1) translate(-53 0)');
   /* 다음 자전거가 오는 쪽 화살표 */
   const nb=b.on?b:(course.B.find(c=>c.t0>t)||{d:1}),nd=b.on?b.d:nb.d,soon=b.on?b.u<.55:(nb.t0-t)<1.3;
-  ar.setAttribute('opacity',st==='play'&&soon?.9:0);
+  sa(ar,'opacity',st==='play'&&soon?.9:0);
   ar.setAttribute('transform','translate('+(nd>0?12:348)+' '+(ROAD-28)+') scale('+nd+' 1)');
   updateWheels(b.on?b:{sp:0,u:0});
   const sp=q('#rpSp'),hitNow=failFx&&t-graceT<.5;
-  sp.setAttribute('opacity',hitNow||st==='fail'?1:0);sp.setAttribute('x',CX-46);sp.setAttribute('y',cy-40);
-  const co=q('#rpCo');co.setAttribute('href',A+'journey/courier.png');co.setAttribute('x',CX-24.5);
+  sa(sp,'opacity',hitNow||st==='fail'?1:0);sp.setAttribute('x',CX-46);sp.setAttribute('y',cy-40);
+  const co=q('#rpCo');sa(co,'href',A+'journey/courier.png');sa(co,'x',CX-24.5);
   const bob=mv&&!calm?4*Math.sin(Math.PI*Math.min(1,(t-mv.t0)/MOVE)):0;
-  co.setAttribute('y',cy-64-bob);co.setAttribute('opacity',t-graceT<GRACE&&st==='play'?(Math.floor(t*10)%2?.45:1):1);
+  co.setAttribute('y',cy-64-bob);
   $('rpStep').textContent=(mv?mv.from:idx)+' / '+END+' '+notice('걸음');
   const wv=$('rpWet');if(wv.dataset.n!==String(wet)){wv.dataset.n=String(wet);wv.innerHTML=envs(wet);wv.setAttribute('aria-label',notice('엽서가 젖은 칸')+' '+wet+'/'+WET_MAX)}
   const [h,c]=hintText(),hp=$('rpHint'),hint=notice(h);
