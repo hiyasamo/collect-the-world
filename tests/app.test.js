@@ -143,8 +143,9 @@ test('빗길 우편배달: 첫 판은 힌트 따라 배달, 다음 판은 골목
   assert.ok(!c.tut&&c.hz>=6,'새 골목은 위험한 곳이 6군데 이상이어야 해요: '+c.hz);
   assert.ok(c.at.every((a,i)=>c.at.every((b,k)=>k===i||Math.abs(a-b)>=2)),'위험한 칸이 붙어 있어요: '+c.at);
   /* 깊은 물을 밟아도 바로 끝나지 않고 엽서가 한 칸 젖어요 */
-  const r=await page.evaluate(async()=>{const c=CTWRain.course(),p=c.P[0];for(let n=0;n<p.i-1;n++){CTWRain.step();await new Promise(r=>setTimeout(r,340))}
-    const ph=(CTWRain.state().t+.3+p.ph)%p.per/p.per;p.ph+=(p.on+.05-ph)*p.per;CTWRain.step();await new Promise(r=>setTimeout(r,500));return CTWRain.state()});
+  await page.waitForTimeout(400);
+  const r=await page.evaluate(async()=>{const c=CTWRain.course(),p=c.P[0];c.D.length=0;p.on=0.001;CTWRain._set({idx:p.i-1});
+    for(let n=0;n<40&&CTWRain.state().idx<p.i;n++){CTWRain.step();await new Promise(r=>setTimeout(r,100))}await new Promise(r=>setTimeout(r,300));return CTWRain.state()});
   assert.strictEqual(r.st,'play','한 번 밟았다고 끝나면 안 돼요');assert.ok(r.wet>=1,'엽서가 젖어야 해요');
   noErr(errors,'빗길 우편배달');await ctx.close()});
 

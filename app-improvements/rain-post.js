@@ -240,5 +240,5 @@ closeSub=function(){
   if((was==='game'||was==='rain')&&(typeof curSub==='undefined'||curSub===null)){direct=false;oo.call(this,'gsel')}
   return r;
 };
-window.CTWRain={state:()=>({st,idx,t,mv:!!mv,fail:failFx,wet,tut,hz:course?course.P.length+course.D.length+1:0}),_set:o=>{if('t' in o)t=o.t},step,danger,bike,begin,safeNext,course:()=>course};
+window.CTWRain={state:()=>({st,idx,t,mv:!!mv,fail:failFx,wet,tut,hz:course?course.P.length+course.D.length+1:0}),_set:o=>{if('t' in o)t=o.t;if('idx' in o){idx=o.idx;mv=null}},step,danger,bike,begin,safeNext,course:()=>course};
 })();
