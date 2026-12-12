@@ -139,3 +139,23 @@ test('빗길 우편배달: 하는 법 → 27걸음 → 배달 완료',async()=>{
   assert.strictEqual(st,'won','우편함까지 못 갔어요');
   await page.waitForSelector('#rpOv button[data-a="again"]');
   noErr(errors,'빗길 우편배달');await ctx.close()});
+
+test('TV 영상: 전부 연달아 틀고, 한 편만 반복으로 바꿀 수 있어요',async()=>{const path=require('path'),FX=f=>path.join(__dirname,'fixtures',f);
+  const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1200});
+  await page.click('#tvv');await page.waitForSelector('#tvS');
+  for(let i=0;i<2;i++){const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tvS button[data-add]')]);await fc.setFiles(FX('short.webm'));
+    await page.waitForFunction(()=>{const e=document.querySelector('#tvS .er');return e&&/넣었어요/.test(e.textContent)},null,{timeout:20000})}
+  assert.ok(await page.$('#tvS .md button[data-m="all"].on'),'처음엔 전부 연달아여야 해요');
+  await page.click('#tvS .x');const ids=await page.evaluate(()=>R.tvv.list.map(x=>x.id));
+  await page.waitForFunction(id=>CTWTv.playing()===id,ids[1],{timeout:8000});
+  await page.click('#tvv');await page.click('#tvS .md button[data-m="one"]');await page.click('#tvS .x');
+  const p0=await page.evaluate(()=>CTWTv.playing());await page.waitForTimeout(4500);
+  assert.strictEqual(await page.evaluate(()=>CTWTv.playing()),p0,'한 편만 반복인데 넘어갔어요');assert.strictEqual(await page.evaluate(()=>R.tvv.mode),'one');
+  noErr(errors,'TV 연달아');await ctx.close()});
+
+test('디지털 액자: 꾸미기에서 사진 화면을 잡고 옮겨요',async()=>{const {page,ctx,errors}=await open({seed:{look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1}});
+  await page.evaluate(()=>{const A=CTWRoom,f=A.L.find(q=>q.k==='dframe');A.S.dframe={hid:0};A.apply(f);A.enter()});await page.waitForTimeout(300);
+  const b=await page.$eval('#dfr',e=>{const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}});
+  await page.mouse.move(b.x,b.y);await page.mouse.down();await page.mouse.move(b.x+40,b.y+60,{steps:8});await page.mouse.up();
+  assert.ok(await page.evaluate(()=>CTWRoom.S.dframe.x!=null),'액자가 안 움직였어요');
+  noErr(errors,'액자 옮기기');await ctx.close()});

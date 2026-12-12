@@ -1525,5 +1525,14 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "깊은 물을 밟았어요": "You stepped in deep water",
  "물이 잦아들 때 건너봐요.": "Try crossing when the water goes down.",
  "자전거가 가까웠어요": "The bike was too close",
- "자전거가 지나간 뒤 건너봐요.": "Try crossing after the bike passes."
+ "자전거가 지나간 뒤 건너봐요.": "Try crossing after the bike passes.",
+ "재생 방식": "Play mode",
+ "전부 연달아": "Play all",
+ "한 편만 반복": "Repeat one",
+ "고른 영상 하나만 계속 틀어요": "Keeps playing the one you picked",
+ "영상이 두 편 이상이면 차례로 이어서 틀어요": "With two or more videos, they play one after another",
+ "다시 1번부터": "back to 1",
+ "지금 {n}번 틀고 있어요": "now playing {n}",
+ "처음부터 틀기": "Play from the start",
+ "{n}번부터 틀기": "Play from {n}"
 };
