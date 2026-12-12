@@ -18,6 +18,7 @@ function add(kind,msg,src){
   a.push({t:now,k:kind,m:msg,s:cut(src,160),w:where()});keep(a)}
 window.addEventListener('error',e=>{const el=e.target;
   if(el&&el!==window&&el.tagName){/* 그림·스크립트·스타일 파일을 못 불러온 경우 */const u=el.currentSrc||el.src||el.href||'';if(!u||/^data:/.test(u))return;
+    if(/^blob:/.test(u))return;/* 내가 고른 파일(영상 등)은 그 기능이 자세히 적어요 */
     if(/fonts\.(googleapis|gstatic)\.com|open-meteo/.test(u)&&!navigator.onLine)return;add('file',el.tagName.toLowerCase()+' 못 불러옴',String(u).replace(location.origin,''));return}
   add('error',e.message||(e.error&&e.error.message),(String(e.filename||'').replace(location.origin,''))+':'+(e.lineno||0)+':'+(e.colno||0))},true);
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;add('promise',r&&(r.message||r.name)||String(r),r&&r.stack?cut(String(r.stack).split('\n')[1]||'',160).trim().replace(location.origin,''):'')});

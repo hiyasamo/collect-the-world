@@ -101,14 +101,17 @@ for(const [look,bg] of SKINS)test('스킨 '+look+': TV 화면·디지털 액자 
   assert.ok(r.empty,'사진이 없으면 빈 화면 안내가 보여야 해요');
   noErr(errors,look+' TV·액자');await ctx.close()});
 
-test('TV 영상: 길면 거절, 넣으면 틀고, 백업에는 안 들어가요',async()=>{const path=require('path'),FX=f=>path.join(__dirname,'fixtures',f);
+test('TV 영상: 못 여는 건 거절, 긴 건 TV용으로 바꿔 넣고, 틀고, 백업에는 안 들어가요',async()=>{const path=require('path'),FX=f=>path.join(__dirname,'fixtures',f);
   const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1200});
   await page.click('#tvv');await page.waitForSelector('#tvS');
   const add=async f=>{const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tvS button[data-add]')]);await fc.setFiles(f);
-    await page.waitForFunction(()=>{const e=document.querySelector('#tvS .er');return e&&e.textContent&&!/확인하는/.test(e.textContent)},null,{timeout:15000});return page.$eval('#tvS .er',e=>e.textContent)};
-  assert.match(await add({name:'big.mp4',mimeType:'video/mp4',buffer:Buffer.alloc(11*1024*1024)}),/10MB/);
-  assert.match(await add(FX('long.webm')),/15초/);
+    await page.waitForFunction(()=>{const e=document.querySelector('#tvS .er');return e&&e.textContent&&!/확인하는/.test(e.textContent)&&!document.querySelector('#tvS .cv')},null,{timeout:30000});return page.$eval('#tvS .er',e=>e.textContent)};
+  assert.match(await add({name:'broken.mp4',mimeType:'video/mp4',buffer:Buffer.alloc(2*1024*1024)}),/열 수 없는/);
   assert.match(await add(FX('short.webm')),/넣었어요/);
+  /* 긴 영상은 TV용으로 바꾸면서 앞부분만 (점검에서는 2초만 잘라서 빨리) */
+  await page.evaluate(()=>{CTWTv.cfg.sec=2});
+  assert.match(await add(FX('long.webm')),/넣었어요.*앞 15초/);
+  const cv=await page.evaluate(()=>R.tvv.list[1]);assert.ok(cv.dur>1.5&&cv.dur<2.6,'잘린 길이가 이상해요: '+cv.dur);
   await page.click('#tvS .x');await page.waitForTimeout(1200);
   assert.strictEqual(await page.evaluate(()=>document.querySelector('#tvv video').paused),false,'TV 영상이 안 틀려요');
   await page.evaluate(()=>openSub('memo'));await page.waitForTimeout(1200);
@@ -116,7 +119,7 @@ test('TV 영상: 길면 거절, 넣으면 틀고, 백업에는 안 들어가요'
   await page.evaluate(()=>closeSub());
   const bk=await page.evaluate(async()=>JSON.stringify(await CTWBackup.create()));
   assert.ok(!/data:video|data:image\/jpeg/.test(bk),'백업 파일에 영상이 들어갔어요');
-  assert.strictEqual(await page.evaluate(()=>R.tvv.list.length),1);
+  assert.strictEqual(await page.evaluate(()=>R.tvv.list.length),2);
   noErr(errors,'TV 영상');await ctx.close()});
 
 test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
