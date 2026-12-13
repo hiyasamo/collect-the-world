@@ -51,7 +51,7 @@ function recs(id){try{
   if(id==='tcp'){try{const n=window.CTWCapsule?CTWCapsule.list().length:0;return n?T('편지 {n}통',{n}):''}catch(e){return ''}}
   if(id==='cbx'){try{const n=window.CTWRain?[...CTWRain.stars()].filter(c=>c!=='0').length:0;return n?T('카드 {n}장',{n}):''}catch(e){return ''}}
   if(id==='nsb'){const n=window.CTWStamp?CTWStamp.count():0;return n?T('도장 {n}개',{n}):''}
-  if(id==='hGame'){const n=window.CTWStamp?CTWStamp.count():N(R.game&&R.game.tickets);return n?T('도장 {n}개',{n}):''}
+  if(id==='hGame'){const n=window.CTWStamp?CTWStamp.count():0;return n?T('도장 {n}개',{n}):''}
 }catch(e){}return ''}
 const API=()=>window.CTWRoom;
 /* 이 기능을 지금 들고 있는 물건: 내 그림에 기능을 옮겼으면 그 그림, 아니면 원래 물건 */

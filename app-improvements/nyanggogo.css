@@ -60,7 +60,6 @@
 #svG .ng-dots{display:flex;justify-content:center;gap:7px;margin:4px 0 14px}
 #svG .ng-dots i{width:8px;height:8px;border-radius:50%;background:var(--nl)}
 #svG .ng-dots i.on{background:var(--nb)}
-#svG .ng-tki{display:block;width:100%;max-width:440px;aspect-ratio:1080/660;margin:0 auto 12px;border-radius:14px;background:#f3efe6}
 @media (max-width:350px){#svG:not([hidden]){padding-left:12px;padding-right:12px}#svG .ng-info{font-size:15px}#svG .ng-info img{width:26px;height:26px}#svG .ng-modes button{font-size:16px}}
 
 /* 상대 세기 표시 · 상대 고르기 (대장 고양이) */

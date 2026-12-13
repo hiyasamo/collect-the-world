@@ -292,11 +292,11 @@ test('냥고고: 이기면 새 승리 노래가 나오고, 다시 듣기로 또 
   noErr(errors);await ctx.close()});
 
 const toGame=async page=>{await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="game"]');await page.waitForSelector('#svG .ng-foot')};
-test('냥고고: 5연승하면 도장이 쾅, 스탬프북에 날짜와 함께 남고 창고에 스탬프북이 생겨요',async()=>{const {page,ctx,errors}=await open({seed:{game:{streak:4,stMig:1,stamps:[],tickets:[]}}});
+test('냥고고: 5연승하면 도장이 쾅, 스탬프북에 날짜와 함께 남고 창고에 스탬프북이 생겨요',async()=>{const {page,ctx,errors}=await open({seed:{game:{streak:4,stMig:1,stamps:[]}}});
   assert.equal(await page.evaluate(()=>CTWStamp.count()),0);
   await toGame(page);assert.equal(await page.evaluate(()=>window._gq.state().lv),2,'도장 걸린 판은 진지한 고양이');
   await page.evaluate(()=>window._gq.finish(true));await page.waitForSelector('#ngO .ng-stc');
-  const r=await page.evaluate(()=>({n:R.game.stamps.length,k:R.game.stamps[0].k,streak:R.game.streak,tk:R.game.tickets.length,txt:document.querySelector('#ngO .ng-stc').textContent}));
+  const r=await page.evaluate(()=>({n:R.game.stamps.length,k:R.game.stamps[0].k,streak:R.game.streak,tk:'tickets' in R.game?1:0,txt:document.querySelector('#ngO .ng-stc').textContent}));
   assert.equal(r.n,1);assert.ok(['o','p'].includes(r.k));assert.equal(r.streak,0);assert.equal(r.tk,0,'소원권은 새로 안 만들어요');assert.match(r.txt,/1번째 도장/);assert.match(r.txt,/스탬프북이 생겼어요/);
   await page.click('#ngO [data-a="book"]');await page.waitForSelector('#nsbOv .sl[data-i="0"]');
   assert.match(await page.textContent('#nsbOv .sl[data-i="0"] .dt'),/^\d{4}\.\d{2}\.\d{2}$/);
@@ -305,12 +305,13 @@ test('냥고고: 5연승하면 도장이 쾅, 스탬프북에 날짜와 함께 �
   assert.equal(await page.evaluate(()=>CTWStamp.count()),1,'다시 열어도 도장이 남아요');
   noErr(errors);await ctx.close()});
 
-test('냥고고: 예전 소원권은 그대로 두고, 받은 날짜를 첫 도장으로 옮겨 찍어요',async()=>{const d=Date.now()-864e5*40;
+test('냥고고: 예전 소원권은 받은 날짜를 첫 도장으로 옮겨 찍고 없애요',async()=>{const d=Date.now()-864e5*40;
   const {page,ctx,errors}=await open({seed:{game:{streak:1,tickets:[{id:'t1',at:d,exp:d+864e5*30},{id:'t2',at:d+864e5*5,exp:d+864e5*35}]}}});
-  const r=await page.evaluate(()=>({st:CTWStamp.list().map(s=>[s.at,s.t]),tk:R.game.tickets.length}));
-  assert.deepStrictEqual(r.st,[[d,1],[d+864e5*5,1]]);assert.equal(r.tk,2,'소원권은 지우지 않아요');
-  await page.evaluate(()=>CTWStamp.open());await page.waitForSelector('#nsbOv [data-old]');
-  await page.click('#nsbOv [data-old]');await page.waitForFunction(()=>{const im=document.querySelector('#nsbOv img.tk');return im&&/^data:image\/png/.test(im.src)});
+  await page.waitForFunction(()=>window.CTWStamp&&CTWStamp.count()===2);
+  const r=await page.evaluate(()=>({st:CTWStamp.list().map(s=>[s.at,s.t]),has:'tickets' in R.game,saved:'tickets' in JSON.parse(localStorage.getItem('geulmoum.room.v1')).game,streak:R.game.streak}));
+  assert.deepStrictEqual(r.st,[[d,1],[d+864e5*5,1]]);assert.equal(r.has,false,'소원권 기록은 지워요');assert.equal(r.saved,false,'저장된 기록에서도 지워요');assert.equal(r.streak,1,'연승은 그대로');
+  await page.evaluate(()=>CTWStamp.open());await page.waitForSelector('#nsbOv .sl[data-i="1"]');
+  assert.doesNotMatch(await page.textContent('#nsbOv'),/소원권/);
   noErr(errors);await ctx.close()});
 
 test('냥고고: 연승할수록 세지고, 도장 10개면 대장 고양이를 고를 수 있어요',async()=>{const st=Array.from({length:10},(_,i)=>({at:Date.now()-(10-i)*864e5,k:'o'}));
