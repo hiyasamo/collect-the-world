@@ -16,7 +16,7 @@ const ICO={on:SVI('<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M16 9q3 3 0 6m2-9q6
   l:SVI('<path d="m15 6-6 6 6 6"/>'),r:SVI('<path d="m9 6 6 6-6 6"/>'),map:SVI('<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/>'),
   star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg>'};
 const muted=()=>{try{return !!(typeof R!=='undefined'&&R.game&&R.game.mute)}catch(e){return false}};
-const G=()=>{R.game=R.game&&typeof R.game==='object'?R.game:{streak:0,tickets:[]};return R.game};
+const G=()=>{R.game=R.game&&typeof R.game==='object'?R.game:{streak:0};return R.game};
 function setMute(v){try{const g=G();if(v)g.mute=1;else delete g.mute;saveR()}catch(e){}}
 const notice=(s,v)=>typeof T==='function'?T(s,v):(v?String(s).replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m):s);
 const LN=()=>{try{return ({ko:0,en:1,ja:2})[window.CTWI18N&&CTWI18N.lang]||0}catch(e){return 0}};
