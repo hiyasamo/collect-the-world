@@ -290,3 +290,38 @@ test('냥고고: 이기면 새 승리 노래가 나오고, 다시 듣기로 또 
   await page.waitForFunction(()=>window.__st.filter(d=>d>4&&d<5).length>=2);
   assert.match(await page.textContent('#ngO .ng-card'),/한 판 더/);
   noErr(errors);await ctx.close()});
+
+const toGame=async page=>{await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="game"]');await page.waitForSelector('#svG .ng-foot')};
+test('냥고고: 5연승하면 도장이 쾅, 스탬프북에 날짜와 함께 남고 창고에 스탬프북이 생겨요',async()=>{const {page,ctx,errors}=await open({seed:{game:{streak:4,stMig:1,stamps:[],tickets:[]}}});
+  assert.equal(await page.evaluate(()=>CTWStamp.count()),0);
+  await toGame(page);assert.equal(await page.evaluate(()=>window._gq.state().lv),2,'도장 걸린 판은 진지한 고양이');
+  await page.evaluate(()=>window._gq.finish(true));await page.waitForSelector('#ngO .ng-stc');
+  const r=await page.evaluate(()=>({n:R.game.stamps.length,k:R.game.stamps[0].k,streak:R.game.streak,tk:R.game.tickets.length,txt:document.querySelector('#ngO .ng-stc').textContent}));
+  assert.equal(r.n,1);assert.ok(['o','p'].includes(r.k));assert.equal(r.streak,0);assert.equal(r.tk,0,'소원권은 새로 안 만들어요');assert.match(r.txt,/1번째 도장/);assert.match(r.txt,/스탬프북이 생겼어요/);
+  await page.click('#ngO [data-a="book"]');await page.waitForSelector('#nsbOv .sl[data-i="0"]');
+  assert.match(await page.textContent('#nsbOv .sl[data-i="0"] .dt'),/^\d{4}\.\d{2}\.\d{2}$/);
+  await page.click('#nsbOv .x');assert.equal(await page.$('#nsbOv'),null);
+  await page.reload();await page.waitForFunction(()=>window.CTWStamp&&window.CTWRoom&&CTWRoom.ready);
+  assert.equal(await page.evaluate(()=>CTWStamp.count()),1,'다시 열어도 도장이 남아요');
+  noErr(errors);await ctx.close()});
+
+test('냥고고: 예전 소원권은 그대로 두고, 받은 날짜를 첫 도장으로 옮겨 찍어요',async()=>{const d=Date.now()-864e5*40;
+  const {page,ctx,errors}=await open({seed:{game:{streak:1,tickets:[{id:'t1',at:d,exp:d+864e5*30},{id:'t2',at:d+864e5*5,exp:d+864e5*35}]}}});
+  const r=await page.evaluate(()=>({st:CTWStamp.list().map(s=>[s.at,s.t]),tk:R.game.tickets.length}));
+  assert.deepStrictEqual(r.st,[[d,1],[d+864e5*5,1]]);assert.equal(r.tk,2,'소원권은 지우지 않아요');
+  await page.evaluate(()=>CTWStamp.open());await page.waitForSelector('#nsbOv [data-old]');
+  await page.click('#nsbOv [data-old]');await page.waitForFunction(()=>{const im=document.querySelector('#nsbOv img.tk');return im&&/^data:image\/png/.test(im.src)});
+  noErr(errors);await ctx.close()});
+
+test('냥고고: 연승할수록 세지고, 도장 10개면 대장 고양이를 고를 수 있어요',async()=>{const st=Array.from({length:10},(_,i)=>({at:Date.now()-(10-i)*864e5,k:'o'}));
+  const a=await open({seed:{game:{streak:0,stMig:1,stamps:st.slice(0,9)}}});
+  assert.deepStrictEqual(await a.page.evaluate(()=>{const g=R.game,o=[];for(const n of [0,1,2,3,4]){g.streak=n;o.push(_gq.lv())}g.streak=0;return o}),[0,0,1,1,2]);
+  await toGame(a.page);assert.equal(await a.page.$eval('#ngF',e=>e.hidden),true,'도장 9개면 대장 고양이는 아직이에요');noErr(a.errors);await a.ctx.close();
+  const {page,ctx,errors}=await open({seed:{game:{streak:3,stMig:1,stamps:st}}});
+  await toGame(page);assert.equal(await page.$eval('#ngF',e=>e.hidden),false);
+  await page.click('#ngF');await page.click('#ngO [data-a="foeok"][data-v="1"]');
+  const r=await page.evaluate(()=>({lv:_gq.state().lv,streak:R.game.streak,boss:R.game.boss,chip:document.getElementById('ngL').textContent}));
+  assert.deepStrictEqual([r.lv,r.streak,r.boss],[3,0,1]);assert.match(r.chip,/대장 고양이/);
+  await page.evaluate(()=>{R.game.streak=4;_gq.finish(true)});await page.waitForSelector('#ngO .ng-stc');
+  assert.equal(await page.evaluate(()=>R.game.stamps.at(-1).k),'g','대장 고양이 5연승은 금색 도장');
+  noErr(errors);await ctx.close()});
