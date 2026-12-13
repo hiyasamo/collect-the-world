@@ -145,7 +145,7 @@ test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {pa
   noErr(errors,'디지털 액자 꺼내기');await ctx.close()});
 
 /* 빗길 우편배달 300판 */
-const toRain=async page=>{await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="rain"]');await page.waitForSelector('#rpOv .rp-map')};
+const toRain=async page=>{await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="rain"]');await page.waitForSelector('#rpOv .rp-map, #rpOv .rp-first')};
 test('빗길 우편배달: 300판 모두 같은 골목으로 만들어지고, 시간 안에 풀 수 있어요',async()=>{const {page,ctx,errors}=await open({seed:{}});
   const r=await page.evaluate(()=>{const strip=L=>JSON.stringify({P:L.P.map(p=>[p.i,p.per,p.on]),D:L.D.map(d=>[d.i,d.per]),C:L.C.map(c=>c.i),W:L.W.map(w=>w.i),M:L.M.map(m=>m.i),B:L.B.slice(0,5).map(b=>b.sp)});
     const same=[1,57,133,250,300].every(n=>strip(CTWRain.gen(n,0,0))===strip(CTWRain.gen(n,0,0)));
@@ -157,8 +157,9 @@ test('빗길 우편배달: 300판 모두 같은 골목으로 만들어지고, �
 
 test('빗길 우편배달: 1판을 힌트대로 깨면 별·카드가 생기고 2판이 열려요',async()=>{const {page,ctx,errors}=await open({seed:{}});
   await toRain(page);
-  assert.ok(await page.$('#rpOv [data-lv="2"][aria-disabled="true"]'),'2판은 처음엔 잠겨 있어요');
-  await page.click('#rpOv [data-lv="1"]');await page.click('#rpOv [data-a="go"]');
+  /* 한 판도 안 깼으면 지도(★ 0/900) 대신 첫 배달 카드 하나만 */
+  assert.equal(await page.$('#rpOv .rp-map'),null,'처음엔 지도가 아니에요');assert.match(await page.textContent('#rpOv .rp-first'),/첫 배달 시작/);
+  await page.click('#rpOv [data-a="go"]');
   const t0=Date.now();let st='';
   while(Date.now()-t0<60000){const s=await page.evaluate(()=>{const x=CTWRain.state();return {st:x.st,mv:x.mv,h:document.getElementById('rpHint').className}});st=s.st;
     if(st!=='play')break;if(!s.mv&&!/wait/.test(s.h))await page.evaluate(()=>CTWRain.step());await page.waitForTimeout(50)}

@@ -150,6 +150,7 @@ python3 -m http.server 8000
   - 10판을 깨면 창고 기능 칸에 나와요. 단계별 그림이 바뀌어요: 100판 `cardbox-silver`, 200판 `cardbox-sparkle`, 300판 `cardbox-glow`.
   - 누르면 카드함이 열려요.
 - **그림**: `rain/journey/`의 장애물·배지·카드 그림, 방 폴더 8개의 `cardbox*.png`는 동생이 그렸어요(크기·기준점은 그림 묶음 README 참고).
+- **처음 열 때**: 한 판도 안 깼으면(별 0개) 지도 대신 「첫 배달을 떠나요」 카드와 「첫 배달 시작」만 보여요(`showFirst`). 1판을 깨면 그때부터 지도·★·카드함이 나와요.
 
 ## 타임캡슐 (`app-improvements/time-capsule.js`)
 

@@ -1788,4 +1788,9 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "일기장 잠금": "Diary lock",
  "일기장에 비밀번호를 걸까요?": "Lock your diary with a passcode?",
  "나중에 ⋯ 메뉴의 잠금에서도 할 수 있어요": "You can also do this later from Lock in the ⋯ menu",
+ "첫 배달을 떠나요": "Off on your first delivery",
+ "비 오는 골목을 건너": "Cross the rainy alley",
+ "우편함에 엽서 한 장을 넣어요.": "and drop a postcard in the mailbox.",
+ "톡 누르면 한 걸음 · 물웅덩이는 얕아질 때 건너요": "Tap to take a step · cross puddles when they get shallow",
+ "첫 배달 시작": "Start first delivery",
 };

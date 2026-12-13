@@ -262,6 +262,10 @@ function showMap(ch){st()==='play'&&stopLoop();ch=Math.max(1,Math.min(30,ch||chO
   ov('<div class="rp-map"><div class="rp-mh"><button type="button" data-a="ch" data-x="'+(ch-1)+'" aria-label="'+esc(notice('이전 장'))+'"'+(ch<=1?' disabled':'')+'>'+ICO.l+'</button><div class="rp-mt"><img src="'+J+'weather-'+THEMES[th][0]+'.png" alt=""><b>'+esc(notice('{n}장',{n:ch}))+' · '+esc(thName(th))+'</b><small>'+esc(notice('{a}~{b}판',{a:(ch-1)*10+1,b:ch*10}))+'</small></div><button type="button" data-a="ch" data-x="'+(ch+1)+'" aria-label="'+esc(notice('다음 장'))+'"'+(ch>=30||ch*10+1>open?' disabled':'')+'>'+ICO.r+'</button></div>'+
     '<div class="rp-grid">'+g+'</div><div class="rp-mf"><span>★ '+totalStars()+' / 900</span><button type="button" data-a="cards"><img src="'+J+'mailbox-hud.png" alt="">'+esc(notice('카드함'))+' '+cardsHave()+' / 300</button></div></div>');
   hud()}
+/* 한 판도 안 깬 사람: 지도(★ 0/900·카드함 0/300) 대신 첫 배달부터. 1판을 깨면 그때부터 지도가 나와요 */
+function showFirst(){cur=1;L=level(1);eng=null;
+  ov('<div class="rp-card rp-first"><img class="rp-art" src="'+J+'courier.png" alt=""><h3>'+esc(notice('첫 배달을 떠나요'))+'</h3><p>'+esc(notice('비 오는 골목을 건너'))+'<br>'+esc(notice('우편함에 엽서 한 장을 넣어요.'))+'<small>'+esc(notice('톡 누르면 한 걸음 · 물웅덩이는 얕아질 때 건너요'))+'</small></p>'+
+    '<div class="rp-row">'+BTN('go','✉ '+notice('첫 배달 시작'),1)+'</div></div>');hud()}
 /* 판 시작 전 */
 function showLevel(n){cur=n;L=level(n);eng=null;const c=chOf(n),intro=INTRO[c]&&(c-1)*10+1===n?INTRO[c]:null,s=starOf(n);
   prepStage();drawIdle();
@@ -422,7 +426,7 @@ openSub=function(k){
   direct=false;
   if(typeof curSub!=='undefined'&&curSub==='rain'&&k!=='rain')stop();
   const r=oo.call(this,k);
-  if(k==='rain'){try{$('sub').style.background='#faf7f0'}catch(e){}wake();eng=null;cur=Math.min(LEVELS,cleared()+1);L=level(cur);prepStage();drawIdle();showMap(chOf(cur));cardsReady()}
+  if(k==='rain'){try{$('sub').style.background='#faf7f0'}catch(e){}wake();eng=null;cur=Math.min(LEVELS,cleared()+1);L=level(cur);prepStage();drawIdle();if(!totalStars())showFirst();else showMap(chOf(cur));cardsReady()}
   return r};
 const oc=closeSub;
 closeSub=function(){
