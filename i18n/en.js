@@ -1690,5 +1690,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "봉인하는 중…": "Sealing…",
  "캡슐을 여는 중…": "Opening the capsule…",
  "타임캡슐 병을 눌러 보세요♡": "Tap the time capsule jar♡",
- "창고에서 타임캡슐 병을 꺼내 보세요♡": "Take the time capsule jar out of storage♡"
+ "창고에서 타임캡슐 병을 꺼내 보세요♡": "Take the time capsule jar out of storage♡",
+ "♪ 다시 듣기": "♪ Hear it again",
+ "승리 노래 다시 듣기": "Play the victory song again",
 };
