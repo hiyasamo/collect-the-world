@@ -341,16 +341,40 @@ test('냥고고: 이기면 노래에 맞춰 고양이가 춤추고, 끝나면 �
   await page.click('#ngO [data-a="again"]');assert.equal(await page.$('#ngO .ng-dance'),null,'한 판 더를 누르면 춤도 정리돼요');
   noErr(errors);await ctx.close()});
 
-test('바람 씨앗: 하루 한 번 심으면 저장되고, 미리보기 링크는 없어요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
-  await page.evaluate(()=>document.getElementById('hPot').click());await page.waitForSelector('#wsO textarea');
-  assert.equal(await page.$('#wsO [data-a="pv"]'),null,'미리보기 링크는 뺐어요');
-  await page.fill('#wsO textarea','가족 모두 건강하기');await page.click('#wsO [data-a="ok"]');
-  await page.waitForFunction(()=>R.wish&&R.wish.cur.seeds.length===1);
+test('바람꽃 화분: 봉투를 골라 하루 세 번 심고, 지금의 R에 저장돼요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{wishpot:{hid:0}}}}});
+  await page.waitForFunction(()=>CTWRoom.ready&&!CTWRoom.hid(CTWRoom.L.find(q=>q.k==='wishpot')));
+  const plant=async(t,p)=>{await page.evaluate(()=>document.getElementById('wsp').click());await page.waitForSelector('#wfS textarea');
+    if(p!=null)await page.click('#wfS .pk [data-p="'+p+'"]');await page.fill('#wfS textarea',t);await page.click('#wfS [data-a="ok"]');await page.waitForSelector('#wfS',{state:'detached'})};
+  await plant('가족 모두 건강하기',0);await page.waitForFunction(()=>R.wf&&R.wf.cur.s.length===1);
   /* 백업을 불러와 R이 바뀐 다음에 심어도 지금의 R에 저장돼요 */
-  await page.evaluate(()=>{R=JSON.parse(JSON.stringify(R));R.wish.cur.seeds[0].d='2000-01-01'});
-  await page.evaluate(()=>document.getElementById('hPot').click());await page.waitForSelector('#wsO textarea');
-  await page.fill('#wsO textarea','그림 매일 그리기');await page.click('#wsO [data-a="ok"]');
-  await page.waitForFunction(()=>R.wish.cur.seeds.length===2);
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).wish.cur.seeds.map(s=>s.t));
-  assert.deepStrictEqual(saved,['가족 모두 건강하기','그림 매일 그리기']);
-  noErr(errors);await ctx.close()});
+  await page.evaluate(()=>{R=JSON.parse(JSON.stringify(R))});
+  await plant('그림 매일 그리기',2);await plant('여행 가기',2);await page.waitForFunction(()=>R.wf.cur.s.length===3);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).wf.cur.s.map(s=>s.t+'/'+s.p));
+  assert.deepStrictEqual(saved,['가족 모두 건강하기/0','그림 매일 그리기/2','여행 가기/2']);
+  /* 하루 세 번이 넘으면 봉투와 입력칸 대신 내일 또 만나요 */
+  await page.evaluate(()=>document.getElementById('wsp').click());await page.waitForSelector('#wfS .hint');
+  assert.equal(await page.$('#wfS textarea'),null);assert.match(await page.textContent('#wfS .sub'),/3 \/ 50 · 오늘 3 \/ 3/);
+  /* 방 화분 그림이 자란 모습(캔버스)으로 바뀌어요 */
+  await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='wishpot');const i=f.el.querySelector('img');return i&&i.src.startsWith('blob:')});
+  assert.ok(!(await page.evaluate(()=>!!document.getElementById('hPot'))),'예전 바람 씨앗 화분은 없어요');
+  noErr(errors,'바람꽃 화분');await ctx.close()});
+
+test('바람꽃 화분: 50개를 다 심으면 꽃이 피고, 크레딧 뒤 피운 꽃 화분을 받아요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bw',bg:'b2',cur:'s_bw',goRoom:1,furnBy:{bw:{wishpot:{hid:0}}}}});
+  await page.waitForFunction(()=>CTWRoom.ready);
+  /* 지난 날짜로 49개를 심어 둬요: 봉투 0만 하나 남아요 */
+  const f=await page.evaluate(()=>{const mp=[3,0,4,1,2],s=[];for(let p=0;p<5;p++)for(let i=0;i<10;i++)if(!(p===0&&i===9))s.push({d:'2000-01-01',t:'바람 '+p+'-'+i,p});R.wf={cur:{st:'2000-01-01',mp,s},done:[]};saveR();return mp[0]});
+  assert.equal(await page.evaluate(()=>CTWCatalog.carrier('wfd')),null,'피우기 전엔 피운 꽃 화분이 창고에 없어요');
+  await page.evaluate(()=>document.getElementById('wsp').click());await page.waitForSelector('#wfS textarea');
+  assert.equal(await page.$$eval('#wfS .pk button:not([disabled])',a=>a.length),1,'남은 봉투는 하나');
+  await page.fill('#wfS textarea','마지막 바람');await page.click('#wfS [data-a="ok"]');
+  await page.waitForSelector('#wfB h4');assert.match(await page.textContent('#wfB h4'),/수국/);
+  await page.click('#wfB');await page.waitForSelector('#wfC .roll .ln');
+  const lines=await page.$$eval('#wfC .ln',a=>a.map(x=>x.textContent));assert.equal(lines.length,50);assert.ok(lines.includes('마지막 바람'));
+  await page.click('#wfC [data-a="give"]');await page.waitForFunction(()=>R.wf.done.length===1&&R.wf.cur.s.length===0);
+  await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='wfdone');return f&&!CTWRoom.hid(f)});
+  const st=JSON.parse(await page.evaluate(()=>localStorage.getItem('geulmoum.room.v1'))).wf;
+  assert.equal(st.done[0].s.length,50);assert.equal(st.done[0].st,'2000-01-01');
+  /* 피운 꽃 화분을 누르면 지난 크레딧을 다시 봐요 */
+  await page.evaluate(()=>document.getElementById('wfd').click());await page.waitForSelector('#wfS .ls [data-i="0"]');
+  await page.click('#wfS .ls [data-i="0"]');await page.waitForSelector('#wfC [data-a="x"]');await page.click('#wfC [data-a="x"]');
+  noErr(errors,'바람꽃 엔딩');await ctx.close()});
