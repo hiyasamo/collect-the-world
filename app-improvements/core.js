@@ -20,11 +20,11 @@ function unpack(v){valid(v);if(!v||typeof v!=='object')return v;
 }
 const clone=v=>typeof structuredClone==='function'?structuredClone(v):JSON.parse(JSON.stringify(v));
 function merge(current,incoming,path=''){valid(incoming);if(current===undefined)return clone(incoming);
- if((path==='dpg.c'&&current&&(current.goal||current.done?.some(Boolean)))||(path==='wish.cur'&&current?.seeds?.length))return clone(current);
+ if((path==='dpg.c'&&current&&(current.goal||current.done?.some(Boolean)))||(path==='wish.cur'&&current?.seeds?.length)||(path==='wf.cur'&&current?.s?.length))return clone(current);
  if(Array.isArray(current)&&Array.isArray(incoming)){
   const withIds=[...current,...incoming].every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&x.id!==undefined);
   if(withIds){const out=clone(current),ids=new Set(current.map(x=>String(x.id)));for(const v of incoming)if(!ids.has(String(v.id))){out.push(clone(v));ids.add(String(v.id))}return out}
-  if(path==='wish.past'){const out=clone(current),seen=new Set(current.map(v=>JSON.stringify(v)));for(const v of incoming){const key=JSON.stringify(v);if(!seen.has(key)){out.push(clone(v));seen.add(key)}}return out}
+  if(path==='wish.past'||path==='wf.done'){const out=clone(current),seen=new Set(current.map(v=>JSON.stringify(v)));for(const v of incoming){const key=JSON.stringify(v);if(!seen.has(key)){out.push(clone(v));seen.add(key)}}return out}
   return clone(current.length?current:incoming);
  }
  if(current&&incoming&&typeof current==='object'&&typeof incoming==='object'&&!Array.isArray(current)&&!Array.isArray(incoming)){
