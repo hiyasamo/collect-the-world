@@ -41,3 +41,6 @@
 #svRP .rp-pc img{display:block;width:100%;height:auto}
 #svRP .rp-pc span{position:absolute;left:14%;right:14%;top:50%;transform:translateY(-58%);font-size:clamp(16px,5vw,21px);line-height:1.4;color:var(--ni)}
 @media (max-width:350px){#svRP .record-title{font-size:20px;white-space:nowrap}#svGS:not([hidden]),#svRP:not([hidden]){padding-left:12px;padding-right:12px}#svRP .rp-hint{font-size:18px}}
+/* 첫 배달 카드 (한 판도 안 깬 사람) */
+#svRP .rp-first p small{display:block;margin-top:6px;font-size:.82em;color:#a8958c}
+#svRP .rp-first .rp-row button.pri{min-width:72%}
