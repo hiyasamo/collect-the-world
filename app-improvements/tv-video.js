@@ -52,6 +52,9 @@ const CSS=`#tvv{display:block}#tvv{overflow:visible!important}#tvv video{positio
 #tvS .vl button.add.full{color:#c4b2a8;font-size:13px;line-height:1.3}
 #tvS .k{display:block;width:100%;min-height:50px;border:0;border-radius:25px;background:#6b4b3e;color:#fff;font:400 21px "Gamja Flower",sans-serif}
 #tvS .k:disabled{opacity:.45}
+#tvS .em{text-align:center;padding:12px 4px 12px;color:#8a7d74;font:400 18px "Gamja Flower",sans-serif;line-height:1.5}
+#tvS .em svg{display:block;margin:0 auto 8px}
+#tvS .em b{display:block;font-weight:400;color:#4a3b36;font-size:21px}
 #tvS .ft{position:relative;display:flex;align-items:center;justify-content:space-between;margin:12px 2px 0}
 #tvS .gd{border:0;background:none;padding:6px 0;color:#6b4b3e;text-decoration:underline;text-underline-offset:4px;font:400 17px "Gamja Flower",sans-serif}
 #tvS .mo{border:0;background:none;width:44px;height:36px;padding:0;color:#6b4b3e;font:700 20px sans-serif;letter-spacing:1px;border-radius:18px}
@@ -129,6 +132,8 @@ let sel=null;
 function fmtS(s){s=Math.round(s||0);return '0:'+String(s).padStart(2,'0')}
 function mb(b){const m=b/1048576;return !m?'0':m<.1?'0.1':m.toFixed(m<10?1:0)}
 let guide=false;
+/* 영상이 하나도 없을 때 보이는 선 TV 그림 (재생 표시) */
+const TVI='<svg viewBox="0 0 64 56" width="64" height="56" aria-hidden="true" fill="none" stroke="#6b4b3e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="52" height="34" rx="8"/><path d="M27 21v12l10-6z" fill="#e9b9a6"/><path d="M22 50h20"/></svg>';
 function openSheet(msg,ok){closeSheet();const v=st(),all=mode()==='all',L=playable();
   if(sel==null||!v.list.find(x=>x.id===sel))sel=all?((L[0]||v.list[0]||{}).id||null):(v.cur||(v.list[0]&&v.list[0].id)||null);
   const o=document.createElement('div');o.id='tvS';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',T('TV 영상'));
@@ -138,9 +143,11 @@ function openSheet(msg,ok){closeSheet();const v=st(),all=mode()==='all',L=playab
   const used=v.list.reduce((a,x)=>a+(x.size||0),0),sIt=v.list.find(x=>x.id===sel);
   const MM='<div class="mm" role="menu" hidden><button type="button" role="menuitem" class="dl" data-a="del"'+(sel?'':' disabled')+'>'+T('선택한 영상 지우기')+'</button><button type="button" role="menuitem" data-a="off"'+(v.cur||pid?'':' disabled')+'>'+T('TV 비우기')+'</button></div>';
   o.innerHTML='<div class="wc"><div class="hd"><h3>'+T('TV 영상')+'</h3><button type="button" class="x" aria-label="'+T('닫기')+'">✕</button></div>'
-    +'<div class="md" role="radiogroup" aria-label="'+T('재생 방식')+'"><button type="button" role="radio" data-m="all" aria-checked="'+all+'"'+(all?' class="on"':'')+'>'+T('연속 재생')+'</button><button type="button" role="radio" data-m="one" aria-checked="'+!all+'"'+(all?'':' class="on"')+'>'+T('한 편 반복')+'</button></div>'
-    +'<p class="er" role="status"></p><div class="vl">'+tiles.join('')+'</div>'
-    +'<button type="button" class="k" data-a="play"'+(sIt&&!sIt.miss?'':' disabled')+'>'+T('선택한 영상 재생')+'</button>'
+    +(v.list.length?'<div class="md" role="radiogroup" aria-label="'+T('재생 방식')+'"><button type="button" role="radio" data-m="all" aria-checked="'+all+'"'+(all?' class="on"':'')+'>'+T('연속 재생')+'</button><button type="button" role="radio" data-m="one" aria-checked="'+!all+'"'+(all?'':' class="on"')+'>'+T('한 편 반복')+'</button></div>'
+      +'<p class="er" role="status"></p><div class="vl">'+tiles.join('')+'</div>'
+      +'<button type="button" class="k" data-a="play"'+(sIt&&!sIt.miss?'':' disabled')+'>'+T('선택한 영상 재생')+'</button>'
+      :'<p class="er" role="status"></p><div class="em">'+TVI+'<b>'+T('아직 TV가 비어 있어요')+'</b><span>'+T('5~10초 짧은 영상을 넣으면')+'<br>'+T('TV에서 소리 없이 반복돼요')+'</span></div>'
+      +'<button type="button" class="k" data-add="1">＋ '+T('첫 영상 넣기')+'</button>')
     +'<div class="ft"><button type="button" class="gd" aria-expanded="'+guide+'" aria-controls="tvGi">'+T('영상 안내')+'</button><button type="button" class="mo" aria-label="'+T('더 보기')+'" aria-haspopup="menu" aria-expanded="false">⋯</button>'+MM+'</div>'
     +'<div class="gi" id="tvGi"'+(guide?'':' hidden')+'><p>· '+T('5~10초 영상이 잘 어울려요.')+'</p><p>· '+T('한 편당 최대 15초·10MB, 최대 5편·모두 합쳐 30MB까지 넣을 수 있어요. (지금 {n}편 · {mb}MB)',{n:v.list.length,mb:mb(used)})+'</p><p>· '+T('폰으로 찍은 큰 영상은 TV에 맞게 작게 바꿔서 넣고, 15초보다 길면 앞 15초만 넣어요.')+'</p><p>· '+T('영상은 이 폰에만 저장되고, 아직 백업 파일에는 들어가지 않아요.')+'</p></div>'
     +'</div>';
@@ -231,7 +238,7 @@ function convert(p,len,ui){return new Promise(res=>{const v=p.el,mime=recMime();
       if(!document.hidden){if(t===last){stall+=1;if(stall>240)finish({err:'stall'})}else stall=0}last=t},1000/CFG.fps)})()})}
 function convUi(){const o=$('tvS');if(!o)return null;const had=o.querySelector('.cv');if(had)had.remove();const w=o.querySelector('.wc');o.querySelectorAll('.vl button,.k,.mo,.md button').forEach(b=>b.disabled=true);
   const d=document.createElement('div');d.className='cv';d.innerHTML='<div class="pv"></div><p class="pt" role="status"></p><div class="pb"><i></i></div><p class="ph">'+T('다 될 때까지 이 화면을 켜 두세요')+'</p><button type="button" class="cn">'+T('취소')+'</button>';
-  w.insertBefore(d,o.querySelector('.vl'));const er=o.querySelector('.er');if(er)er.textContent='';
+  const em=o.querySelector('.em');if(em)em.hidden=true;w.insertBefore(d,o.querySelector('.vl')||em);const er=o.querySelector('.er');if(er)er.textContent='';
   const pt=d.querySelector('.pt'),bar=d.querySelector('.pb i');const pg=n=>{pt.textContent=T('TV용으로 바꾸는 중이에요… {p}%',{p:n});bar.style.width=n+'%'};pg(0);
   d.querySelector('.cn').onclick=e=>{e.stopPropagation();if(job)job.cancel()};return {box:d.querySelector('.pv'),pg}}
 const log=(m)=>{try{window.CTWErr&&CTWErr.add('video',m,'tv-video')}catch(x){}};

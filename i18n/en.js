@@ -1776,4 +1776,11 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "화분 {n}개": "{n} pots",
  "바람을 적고 씨앗 봉투를 골라 심어요. 하루 세 번까지 심을 수 있고, 봉투 다섯 개에 든 꽃은 활짝 피기 전까지 몰라요. 씨앗 50개로 꽃 다섯 송이가 다 피면 그동안 적은 바람이 크레딧처럼 흐르고, 꽃 화분을 선물로 받아요.": "Write a wish, pick a seed packet and plant it. You can plant up to three a day, and you won't know which flower is in each of the five packets until it blooms. When all five flowers bloom with 50 seeds, your wishes roll like credits and you get the flower pot as a gift.",
  "다 피운 바람꽃 화분이에요. 누르면 그때 적은 바람 크레딧을 다시 볼 수 있어요.": "A wish flower pot you brought into full bloom. Tap it to watch the credits of those wishes again.",
+ "아직 TV가 비어 있어요": "Your TV is empty",
+ "5~10초 짧은 영상을 넣으면": "Add a short 5–10 second video",
+ "TV에서 소리 없이 반복돼요": "and it will loop silently on the TV",
+ "첫 영상 넣기": "Add your first video",
+ "＋ 첫 곡 넣기": "＋ Add your first song",
+ "mp3 · m4a 파일을 골라요. 넣은 곡은 이 폰에 저장돼요": "Pick an mp3 or m4a file. Songs are saved on this phone",
+ "아직 넣은 곡이 없어요": "No songs yet",
 };
