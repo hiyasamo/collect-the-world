@@ -107,7 +107,7 @@ const C=[
 ["억지로 긍정적일 필요는 없다. 그저 오늘 하루가 끝났다는 사실에 안도하자.", "You don't have to force positivity. Just feel relief that today is over.", "無理に前向きになる必要はない。ただ、今日が終わったことにほっとしよう。"],
 ["누군가에게 상처받지 않으려 세웠던 가시를 밤에는 조용히 내려놓아도 좋다.", "At night, you can quietly lay down the thorns you raised to avoid getting hurt.", "傷つかないために立てたトゲを、夜はそっと下ろしてもいい。"],
 ["남들의 화려한 하이라이트와 나의 평범한 비하인드 씬을 비교하며 초라해지지 마라.", "Don't feel small comparing others' highlight reels to your ordinary behind-the-scenes.", "人の華やかなハイライトと自分の平凡な舞台裏を比べて、みじめにならないで。"],
-["상처받지 마, 넌 그럴 자격이 없어.", "Don't get hurt—you don't deserve to be.", "傷つかないで。あなたが傷つくいわれはないよ。"],
+["상처받지 마, 넌 그런 대접 받을 사람이 아니야.", "Don't let it hurt you—you don't deserve to be treated that way.", "傷つかないで。あなたはそんな扱いを受けるような人じゃないよ。"],
 ["어둠이 깊을수록 새벽은 가까이 있어.", "The darker it gets, the closer the dawn.", "闇が深いほど、夜明けは近くにあるよ。"],
 ["오늘 하루 당신을 괴롭혔던 말들은 전부 허공으로 흩어보내고 좋은 기억만 남기자.", "Scatter every hurtful word from today into the air, and keep only the good memories.", "今日あなたを苦しめた言葉はぜんぶ空へ散らして、いい記憶だけを残そう。"],
 ["애쓰지 않아도 너는 충분히 소중해.", "You're precious enough without even trying.", "がんばらなくても、あなたは十分大切だよ。"],
