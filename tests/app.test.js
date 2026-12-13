@@ -330,3 +330,13 @@ test('냥고고: 연승할수록 세지고, 도장 10개면 대장 고양이를 
   await page.evaluate(()=>{R.game.streak=4;_gq.finish(true)});await page.waitForSelector('#ngO .ng-stc');
   assert.equal(await page.evaluate(()=>R.game.stamps.at(-1).k),'g','대장 고양이 5연승은 금색 도장');
   noErr(errors);await ctx.close()});
+
+test('냥고고: 이기면 노래에 맞춰 고양이가 춤추고, 끝나면 정면으로 멈춰요 (소리를 꺼도 한 번)',async()=>{const {page,ctx,errors}=await open({seed:{game:{streak:0,stMig:1,stamps:[],mute:1}}});
+  await toGame(page);await page.waitForTimeout(300);
+  await page.evaluate(()=>window._gq.finish(true));await page.waitForSelector('#ngO .ng-dance');
+  assert.ok(await page.$eval('#ngO .ng-dance',e=>e.classList.contains('is-dancing')),'소리를 꺼도 한 번 춰요');
+  await page.waitForFunction(()=>{const e=document.querySelector('#ngO .ng-dance');return e&&!e.classList.contains('is-dancing')},null,{timeout:7000});
+  assert.equal(await page.$eval('#ngO .ng-pose-rest',e=>getComputedStyle(e).opacity),'1','끝나면 웃는 정면');
+  await page.click('#ngO [data-a="song"]');await page.waitForFunction(()=>document.querySelector('#ngO .ng-dance').classList.contains('is-dancing'),null,{timeout:5000});
+  await page.click('#ngO [data-a="again"]');assert.equal(await page.$('#ngO .ng-dance'),null,'한 판 더를 누르면 춤도 정리돼요');
+  noErr(errors);await ctx.close()});
