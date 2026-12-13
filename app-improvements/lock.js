@@ -175,5 +175,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=D
 
 function boot(){if(!hook()){setTimeout(boot,200);return}setInterval(placeBtn,400)}
 boot();
-window.CTWLock={settings,isLocked,secOf,gate,get open(){return open},lockNow(){open=false;toRoom()}};
+window.CTWLock={settings,isLocked,secOf,gate,turnOn,get open(){return open},lockNow(){open=false;toRoom()}};
 })();
