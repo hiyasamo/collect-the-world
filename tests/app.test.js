@@ -378,3 +378,13 @@ test('바람꽃 화분: 50개를 다 심으면 꽃이 피고, 크레딧 뒤 피�
   await page.evaluate(()=>document.getElementById('wfd').click());await page.waitForSelector('#wfS .ls [data-i="0"]');
   await page.click('#wfS .ls [data-i="0"]');await page.waitForSelector('#wfC [data-a="x"]');await page.click('#wfC [data-a="x"]');
   noErr(errors,'바람꽃 엔딩');await ctx.close()});
+
+test('빈 화면: 영상·곡이 없으면 「첫 영상 넣기」「첫 곡 넣기」를 크게 보여줘요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1}});
+  await page.evaluate(()=>CTWTv.open());await page.waitForSelector('#tvS .em');
+  assert.equal(await page.$('#tvS [data-a="play"]'),null,'영상이 없으면 재생 버튼은 안 보여요');
+  assert.match(await page.textContent('#tvS .k[data-add]'),/첫 영상 넣기/);
+  await page.evaluate(()=>document.getElementById('tvS').remove());
+  await page.evaluate(()=>openSub('music'));await page.waitForSelector('#tfirst');
+  assert.equal(await page.$eval('.m-add',e=>getComputedStyle(e).display),'none','아래 작은 추가 버튼은 숨겨요');
+  assert.equal(await page.textContent('#tname'),'아직 넣은 곡이 없어요');
+  noErr(errors,'빈 화면');await ctx.close()});
