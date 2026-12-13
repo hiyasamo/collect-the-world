@@ -153,6 +153,10 @@ test('빗길 우편배달: 1판을 힌트대로 깨면 별·카드가 생기고 
   await page.waitForSelector('#rpOv .rp-card3');
   const r=await page.evaluate(()=>({s:+R.game.rps[0],card:document.querySelector('#rpOv .rp-card3 q').textContent}));
   assert.ok(r.s>=1,'별이 저장돼야 해요');assert.ok(r.card.length>5,'좋은 말 카드가 보여야 해요');
+  /* 카드는 다 읽을 때까지 그대로: 다음 판·지도 버튼은 「다 읽었어요」를 누른 뒤에 나와요 */
+  await page.waitForTimeout(2600);assert.ok(await page.$('#rpOv #rpCw .rp-card3'),'카드가 저절로 사라지면 안 돼요');assert.equal(await page.$('#rpOv [data-a="map"]'),null);
+  assert.equal(r.card,await page.evaluate(()=>CTWRainCards.list[0][0]),'1판 카드는 새 문구 목록의 첫 장');
+  await page.click('#rpOv [data-a="read"]');await page.waitForSelector('#rpOv [data-a="map"]');
   await page.click('#rpOv [data-a="map"]');assert.ok(!(await page.$('#rpOv [data-lv="2"][aria-disabled="true"]')),'1판을 깨면 2판이 열려야 해요');
   await page.click('#rpOv [data-a="cards"]');await page.waitForSelector('#rpCards [data-n="1"]');
   assert.ok(!(await page.$eval('#rpCards [data-n="1"] .rp-card3',e=>e.classList.contains('sealed'))),'1번 카드는 열려 있어야 해요');
