@@ -129,7 +129,7 @@ function renderList(){
   root.className='mv2-v-list'+(pick?' mv2-picking':'');
   if(pick){const keep=new Set(R.memos.map(m=>m.id));[...pick].forEach(i=>{if(!keep.has(i))pick.delete(i)})}
   root.innerHTML=
-    (pick?pickHead(R.memos.length):'<header class="record-header mv2-hd"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> 뒤로</button><b class="record-title">메모</b><div class="record-actions">'+(R.memos.length?'<button type="button" class="mv2-tb mv2-pick">선택</button>':'')+'<button type="button" class="mv2-ib mv2-new" aria-label="새 메모">'+IC.add+'</button></div></header>')+
+    (pick?pickHead(R.memos.length):'<header class="record-header mv2-hd"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> 방</button><b class="record-title">메모</b><div class="record-actions">'+(R.memos.length?'<button type="button" class="mv2-tb mv2-pick">선택</button>':'')+'<button type="button" class="mv2-ib mv2-new" aria-label="새 메모">'+IC.add+'</button></div></header>')+
     '<div class="mv2-body"><label class="mv2-search">'+IC.search+'<input type="search" enterkeyhint="search" placeholder="메모 검색" aria-label="메모 검색" value="'+esc(q)+'"><button type="button" class="mv2-clr" aria-label="검색어 지우기"'+(q?'':' hidden')+'>'+IC.clear+'</button></label>'+
     '<div class="mv2-list" role="list"></div><div class="mv2-tr"></div></div>'+
     (pick?'<footer class="mv2-foot mv2-pfoot"><button type="button" class="mv2-fb mv2-pfix">'+IC.pinOff+'<span>고정</span></button><button type="button" class="mv2-fb mv2-pdel">'+IC.del+'<span>휴지통으로</span></button></footer>':'');
