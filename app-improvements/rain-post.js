@@ -26,7 +26,7 @@ const mk=(id)=>{const d=document.createElement('div');d.className='sw';d.id=id;d
 const svS=mk('svGS'),svP=mk('svRP');
 SUBS.gsel=['svGS','게임기'];SUBS.rain=['svRP','빗길 우편배달'];
 const BACK=t=>'<button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> '+t+'</button>';
-svS.innerHTML='<header class="record-header rp-hd">'+BACK('뒤로')+'<b class="record-title">게임기</b></header>'+
+svS.innerHTML='<header class="record-header rp-hd">'+BACK('방')+'<b class="record-title">게임기</b></header>'+
   '<div class="gs-list">'+
   '<button type="button" class="gs-card" data-g="game"><img src="'+A+'select-nyanggogo.svg" alt=""><span class="gs-tx"><b>냥고고</b><small>울타리를 두고 도착선까지</small></span><i>'+ICO.go+'</i></button>'+
   '<button type="button" class="gs-card" data-g="rain"><img src="'+A+'select-rain-post.svg" alt=""><span class="gs-tx"><b>빗길 우편배달</b><small>골목을 건너 엽서 한 장</small></span><i>'+ICO.go+'</i></button>'+

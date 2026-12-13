@@ -1793,4 +1793,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "우편함에 엽서 한 장을 넣어요.": "and drop a postcard in the mailbox.",
  "톡 누르면 한 걸음 · 물웅덩이는 얕아질 때 건너요": "Tap to take a step · cross puddles when they get shallow",
  "첫 배달 시작": "Start first delivery",
+ "목차": "Contents",
+ "달력": "Calendar",
 };

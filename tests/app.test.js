@@ -402,3 +402,13 @@ test('빈 화면: 영상·곡이 없으면 「첫 영상 넣기」「첫 곡 넣
   assert.equal(await page.$eval('.m-add',e=>getComputedStyle(e).display),'none','아래 작은 추가 버튼은 숨겨요');
   assert.equal(await page.textContent('#tname'),'아직 넣은 곡이 없어요');
   noErr(errors,'빈 화면');await ctx.close()});
+
+test('왼쪽 위 버튼은 갈 곳 이름: 방에서 연 화면은 「방」, 안쪽 화면은 위 화면 이름',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
+  for(const [k,lab,to] of [['dm','방','방'],['dc','다이어리','dm'],['memo','방','방'],['mv','방','방'],['bk','방','방'],['nv','방','방'],['music','방','방'],['game','방','방'],['rain','게임기','gsel']]){
+    await page.evaluate(k=>{document.getElementById('sub').hidden=true;curSub=null;openSub(k)},k);await page.waitForTimeout(400);
+    const got=await page.evaluate(()=>{document.querySelectorAll('[data-pb]').forEach(x=>x.removeAttribute('data-pb'));const b=[...document.querySelectorAll('#sub button')].find(b=>{const q=b.getBoundingClientRect();return q.width&&q.top<90&&q.left<120&&getComputedStyle(b).visibility!=='hidden'});b.setAttribute('data-pb','1');return b.textContent.replace('‹','').trim()});
+    assert.equal(got,lab,k+' 화면 왼쪽 위');
+    await page.click('[data-pb="1"]');await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(()=>document.getElementById('sub').hidden?'방':curSub),to,k+'에서 누르면 '+to+'(으)로')}
+  assert.equal(await page.$('.ctw-home'),null,'다이어리 안 화면의 오른쪽 「방」 버튼은 뺐어요');
+  noErr(errors,'왼쪽 위 버튼');await ctx.close()});

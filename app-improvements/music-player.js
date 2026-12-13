@@ -252,11 +252,11 @@ if(sb)sb.addEventListener('click',()=>{clearPre();say(tShuf?'셔플 켬: 순서�
 window.CTWMusic={readLyrics,_stats:()=>({...stats,pre:pre?pre.k:null})};
 })();
 
-/* 음악 화면 왼쪽 위 "⌂ 방으로" (일기장과 같은 모양). 화면 맨 위에만 있고, 아래로 내리면 같이 올라가요. */
+/* 음악 화면 왼쪽 위 "‹ 방" (일기장과 같은 모양). 화면 맨 위에만 있고, 아래로 내리면 같이 올라가요. */
 (function(){
   const v=document.getElementById('svM');if(!v||v.querySelector('.mp-home'))return;
   const b=document.createElement('button');b.type='button';b.className='mp-home';b.setAttribute('aria-label','방으로 돌아가기');
-  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v10h-6v-7h-4v7H4Z"/></svg><span>방으로</span>';
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg><span>방</span>';
   b.addEventListener('click',e=>{e.stopPropagation();const s=document.getElementById('sback');if(s)s.click();else if(typeof closeSub==='function')closeSub()});
   v.insertBefore(b,v.firstChild);
 })();
