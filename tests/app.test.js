@@ -4,10 +4,23 @@ const {open,stop}=require('./helpers');
 test.after(stop);
 const noErr=(errors,what)=>assert.deepStrictEqual(errors,[],what+'에서 오류가 났어요');
 
-test('처음 설치: 천사 인형만 있는 빈 방 + 인사 말풍선',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1500});
-  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));
-  assert.ok(vis.includes('doll'),'천사 인형이 보여야 해요');assert.ok(vis.every(k=>k==='doll'||k==='vase'),'천사 인형 말고는 창고에 있어야 해요: '+vis);
-  await page.waitForSelector('.ctw-dollhi',{timeout:5000});
+test('처음 설치: 천사 인형과 일기장만 있는 방 → 오늘 한 줄 → 칭찬과 잠금 묻기',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1500});
+  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k).sort());
+  assert.deepStrictEqual(vis,['diary','doll'],'천사 인형과 일기장만 보여야 해요: '+vis);
+  await page.waitForSelector('.ctw-dollhi');assert.match(await page.textContent('.ctw-dollhi'),/오늘 한 줄/);
+  /* 말풍선은 하나만: 둘러보기·창고 안내는 처음엔 안 떠요 */
+  await page.waitForTimeout(2500);
+  assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.ctw-bub,.ctw-onb-bub')].filter(e=>e.offsetWidth&&!e.hidden).length),0);
+  /* 일기장을 누르면 잠금 질문 없이 바로 오늘 쓰기 */
+  await page.evaluate(()=>document.getElementById('hDiary').click());await page.waitForFunction(()=>curSub==='dt');
+  assert.equal(await page.$('.ctw-lkdlg'),null,'처음 열 때는 잠금을 묻지 않아요');
+  await page.evaluate(()=>{const tx=document.getElementById('dtx');tx.focus();document.execCommand('insertText',false,'오늘은 앱을 처음 열었다');tx.dispatchEvent(new Event('input',{bubbles:true}))});
+  /* 뒤로 가면 방으로, 인형이 칭찬하고 잠금을 한 번 물어봐요 */
+  await page.evaluate(()=>closeSub());await page.waitForFunction(()=>document.getElementById('sub').hidden);
+  await page.waitForSelector('.ctw-lkask');assert.match(await page.textContent('.ctw-dollhi'),/첫 기록/);
+  await page.click('.ctw-lkask [data-a="no"]');assert.equal(await page.$('.ctw-lkask'),null);
+  /* 두 번째부터는 다이어리 첫 화면으로 */
+  await page.evaluate(()=>document.getElementById('hDiary').click());await page.waitForFunction(()=>curSub==='dm');
   noErr(errors,'처음 설치');await ctx.close()});
 
 const SKINS=[['sage','b4'],['bw','b2'],['cat','b3'],['bear','bx_bear'],['cafe','bx_cafe'],['warm','bx_warm'],['sageT','bx_sageT'],['warmT','bx_warmT']];
@@ -69,9 +82,9 @@ test('기존 사용자: 옮겨 둔 배치는 다시 열어도 그대로',async()
   r=await get();assert.deepStrictEqual([r.w.x,r.w.y,r.d.hid,r.m.z,r.dh],[10,12,1,1.3,true],'다시 열었더니 배치가 바뀌었어요');
   noErr(errors,'기존 배치');await ctx.close()});
 
-test('처음 설치: 다시 열어도 빈 방 그대로',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1000});
+test('처음 설치: 다시 열어도 인형과 일기장만 그대로',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1000});
   await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(800);
-  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.ok(vis.every(k=>k==='doll'||k==='vase'),'다시 열었더니 물건이 나왔어요: '+vis);
+  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.deepStrictEqual(vis.sort(),['diary','doll'],'다시 열었더니 물건이 나왔어요: '+vis);
   noErr(errors,'처음 설치 다시 열기');await ctx.close()});
 
 test('곰 방 창문 이어받기(A5)는 한 번만, 자리 그대로',async()=>{const d=Object.assign({},DONE);delete d.bearWin;

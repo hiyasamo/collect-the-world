@@ -71,19 +71,41 @@ function boot(){
   if(busy){if(++n<120)setTimeout(boot,500);return}
   tour(false)}
 setTimeout(boot,1800);
-/* 빈 방에서 천사 인형이 하는 인사 말풍선: 인형을 눌러 창고가 열리면 사라져요 */
-const HI={new:'어서오세요 세상수집가님♡<br>저를 누르고 방을 먼저 꾸며주세요!',skin:'짠! 아직 텅 빈 방이에요<br>저를 누르고 좋아하는 걸로 채워주세요♡'};
-let hiB=null,hiN=0;
+/* 빈 방에서 천사 인형이 하는 인사 말풍선: 인형을 눌러 창고가 열리면 사라져요
+   처음 설치한 사람은 'diary'(일기장을 가리켜요) → 첫 기록을 남기면 'first'(인형을 가리켜요) 순서예요. 말풍선은 늘 하나만 떠요. */
+const HI={new:['어서오세요 세상수집가님♡<br>저를 누르고 방을 먼저 꾸며주세요!','doll'],skin:['짠! 아직 텅 빈 방이에요<br>저를 누르고 좋아하는 걸로 채워주세요♡','doll'],
+  diary:['어서오세요 세상수집가님♡<br>일기장을 눌러 <b>오늘 한 줄</b> 남겨보세요','diary'],first:['첫 기록을 남겼어요! 잘했어요♡<br>이제 저를 누르면 방을 꾸밀 수 있어요','doll']};
+let hiB=null,hiM='',glowEl=null;
+const hasDiary=()=>{try{return !!(window.dpAll&&Object.keys(window.dpAll()).length)}catch(e){return false}};
+const glow=el=>{if(glowEl&&glowEl!==el)glowEl.classList.remove('ctw-glow');glowEl=el;if(el)el.classList.add('ctw-glow')};
 function dollHi(){
-  const mode=R.dollHi;if(!mode||!HI[mode]){if(hiB){hiB.remove();hiB=null}return}
-  if($('fuS')){R.dollHi=0;R.dollSeen=1;save();if(hiB){hiB.remove();hiB=null}return}
-  const A=window.CTWRoom,f=A&&A.ready&&A.L&&A.L.find(q=>q.k==='doll'),sub=$('sub'),bm=$('bm');
-  const off=!f||A.edit||A.hid(f)||(sub&&!sub.hidden)||(bm&&!bm.hidden)||document.documentElement.classList.contains('ctw-onb');
-  if(!hiB){hiB=document.createElement('div');hiB.className='ctw-dollhi';hiB.setAttribute('role','status');hiB.innerHTML=T(HI[mode]);document.body.appendChild(hiB)}
-  if(off){hiB.style.display='none';return}
+  let mode=R.dollHi;
+  if(!mode||!HI[mode]){if(hiB){hiB.remove();hiB=null}glow(null);return}
+  if($('fuS')){R.dollHi=0;R.dollSeen=1;save();if(hiB){hiB.remove();hiB=null}glow(null);return}
+  const A=window.CTWRoom,sub=$('sub'),bm=$('bm'),inSub=sub&&!sub.hidden;
+  /* 첫 기록을 남기고 방으로 돌아오면: 인형이 칭찬하고, 일기 잠금을 한 번 물어봐요 */
+  if(mode==='diary'&&!inSub&&hasDiary()){mode=R.dollHi='first';save();setTimeout(askLock,700)}
+  const f=A&&A.ready&&A.L&&A.L.find(q=>q.k===HI[mode][1]);
+  const off=!f||A.edit||A.hid(f)||inSub||(bm&&!bm.hidden)||document.documentElement.classList.contains('ctw-onb');
+  if(hiB&&hiM!==mode){hiB.remove();hiB=null}
+  if(!hiB){hiB=document.createElement('div');hiB.className='ctw-dollhi';hiB.setAttribute('role','status');hiB.innerHTML=T(HI[mode][0]);hiM=mode;document.body.appendChild(hiB)}
+  if(off){hiB.style.display='none';glow(null);return}
+  glow(mode==='diary'?f.el:null);
   const r=f.el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight){hiB.style.display='none';return}
   hiB.style.display='';const W=hiB.offsetWidth,h=hiB.offsetHeight;
   const cx=Math.max(10+W/2,Math.min(innerWidth-10-W/2,r.left+r.width/2));
   hiB.style.left=(cx-W/2)+'px';hiB.style.top=Math.max(8,r.top-h-12)+'px';hiB.style.setProperty('--ax',(r.left+r.width/2-(cx-W/2))+'px')}
 setInterval(dollHi,300);
+/* 처음 한 번: 일기장을 누르면 다이어리 첫 화면을 건너뛰고 바로 오늘 쓰기로 (뒤로 가면 방으로) */
+document.addEventListener('click',e=>{if(R.dollHi!=='diary')return;const b=e.target&&e.target.closest&&e.target.closest('#hDiary');if(!b)return;const A=window.CTWRoom;if(A&&A.edit)return;
+  e.stopImmediatePropagation();e.preventDefault();window.dtFrom='room';window.dpDate=new Date();try{openSub('dt')}catch(x){}},true);
+/* 첫 기록 뒤 한 번만: 일기장 잠금 묻기 (막지 않는 작은 카드, 나중에 ⋯ 잠금에서도 할 수 있어요) */
+function askLock(){if(R.fr1!==1)return;R.fr1=2;save();
+  try{if(window.CTWLock&&CTWLock.isLocked&&CTWLock.isLocked('diary'))return;if(R.lock&&R.lock.on&&R.lock.on.diary)return}catch(e){}
+  const c=document.createElement('div');c.className='ctw-lkask';c.setAttribute('role','dialog');c.setAttribute('aria-label',T('일기장 잠금'));
+  c.innerHTML='<p>🔒 '+T('일기장에 비밀번호를 걸까요?')+'</p><small>'+T('나중에 ⋯ 메뉴의 잠금에서도 할 수 있어요')+'</small><div><button type="button" data-a="no">'+T('괜찮아요')+'</button><button type="button" class="y" data-a="yes">'+T('걸게요')+'</button></div>';
+  document.body.appendChild(c);
+  c.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();c.remove();
+    if(b.dataset.a==='yes'){try{CTWLock.turnOn('diary')}catch(x){}}})}
+window.CTWOnb.askLock=askLock;
 })();

@@ -19,3 +19,12 @@ html.ctw-onb .ctw-bub{display:none!important}
 .ctw-dollhi::before{bottom:-7px;margin-left:-6px;border-width:8px 6px 0;border-top-color:#fffaf3;z-index:1}
 @keyframes ctwHi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ctw-dollhi{animation:none}}
+
+/* 첫 기록 뒤 한 번 묻는 일기장 잠금 카드 */
+.ctw-lkask{position:fixed;left:14px;right:14px;top:calc(64px + env(safe-area-inset-top,0px));z-index:9600;max-width:420px;margin:0 auto;box-sizing:border-box;background:#fffaf3;border:2px solid #e6d6cc;border-radius:18px;padding:12px 14px;font:400 19px "Gamja Flower",sans-serif;color:#4a3b36;box-shadow:0 6px 18px rgba(0,0,0,.12);text-align:center;animation:ctwLk .35s ease-out}
+.ctw-lkask p{margin:0}
+.ctw-lkask small{display:block;font-size:15px;color:#a8958c;margin:2px 0 10px}
+.ctw-lkask button{font:inherit;min-height:40px;border:1.5px solid #e6c4c4;background:#fff;border-radius:12px;padding:3px 16px;color:#8a7d74;margin:0 4px}
+.ctw-lkask button.y{border:0;background:#6b94c9;color:#fff}
+@keyframes ctwLk{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ctw-lkask{animation:none}}

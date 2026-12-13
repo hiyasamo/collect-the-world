@@ -1783,4 +1783,9 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "＋ 첫 곡 넣기": "＋ Add your first song",
  "mp3 · m4a 파일을 골라요. 넣은 곡은 이 폰에 저장돼요": "Pick an mp3 or m4a file. Songs are saved on this phone",
  "아직 넣은 곡이 없어요": "No songs yet",
+ "어서오세요 세상수집가님♡<br>일기장을 눌러 <b>오늘 한 줄</b> 남겨보세요": "Welcome, Collector♡<br>Tap the diary and write <b>one line for today</b>",
+ "첫 기록을 남겼어요! 잘했어요♡<br>이제 저를 누르면 방을 꾸밀 수 있어요": "Your first entry! Well done♡<br>Now tap me to decorate your room",
+ "일기장 잠금": "Diary lock",
+ "일기장에 비밀번호를 걸까요?": "Lock your diary with a passcode?",
+ "나중에 ⋯ 메뉴의 잠금에서도 할 수 있어요": "You can also do this later from Lock in the ⋯ menu",
 };
