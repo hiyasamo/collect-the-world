@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><script src="app-improvements/i18n.js?v=30"></script><script src="app-improvements/errlog.js?v=2"></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.5"><link rel="stylesheet" href="app-improvements/ui.css?v=2.3"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=2"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=5"><link rel="stylesheet" href="app-improvements/record-header.css?v=3"><link rel="stylesheet" href="app-improvements/music-player.css?v=5"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=8"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=5"><link rel="stylesheet" href="app-improvements/rain-post.css?v=2"><link rel="stylesheet" href="app-improvements/room-tools.css?v=11"><link rel="stylesheet" href="app-improvements/onboarding.css?v=3"><link rel="stylesheet" href="app-improvements/lock.css?v=2"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=3"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=2"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
+<!doctype html><html><head><meta charset=utf8><script src="app-improvements/i18n.js?v=30"></script><script src="app-improvements/errlog.js?v=2"></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.5"><link rel="stylesheet" href="app-improvements/ui.css?v=2.3"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=2"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=5"><link rel="stylesheet" href="app-improvements/record-header.css?v=3"><link rel="stylesheet" href="app-improvements/music-player.css?v=5"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=8"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=6"><link rel="stylesheet" href="app-improvements/rain-post.css?v=2"><link rel="stylesheet" href="app-improvements/room-tools.css?v=11"><link rel="stylesheet" href="app-improvements/onboarding.css?v=3"><link rel="stylesheet" href="app-improvements/lock.css?v=2"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=3"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=2"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
 if(!window.claude){window.claude={use:async function(n){
  if(n==='downloads')return{save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]);var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=o.filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}};
  return null;}}}</script>
@@ -3167,15 +3167,23 @@ let ac=null;
 function tone(f,d,type,at,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(at||0);o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const sfx={move:()=>tone(660,.09,'triangle'),wall:()=>{tone(180,.14,'square',0,.09);tone(140,.12,'square',.05,.07)},win:()=>playWin(),lose:()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();sadMeow(ac,ac.destination,ac.currentTime+.08)}catch(e){}}};
 /* 승리 노래: nyang/win-song.mp3 (못 받으면 예전 냥냥송) */
-let winBuf=null,winLd=null,winSrc=null;
+let winBuf=null,winLd=null,winSrc=null,winT0=0,winDur=4600,danceT=0;
 function loadWin(){if(winBuf)return Promise.resolve(winBuf);if(winLd)return winLd;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return Promise.resolve(null)}
   winLd=fetch(NA+'win-song.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{winBuf=b;return b}).catch(()=>{winLd=null;return null});
   return winLd}
 function playWin(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();
   if(winSrc){try{winSrc.stop()}catch(e){}winSrc=null}
-  if(winBuf){const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;s.buffer=winBuf;s.connect(g);g.connect(ac.destination);s.onended=()=>{if(winSrc===s)winSrc=null};s.start(ac.currentTime+.05);winSrc=s;return}
-  loadWin().then(b=>{if(b)playWin();else nyanSong(ac,ac.destination,ac.currentTime+.08)})}catch(e){}}
+  if(winBuf){const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;s.buffer=winBuf;s.connect(g);g.connect(ac.destination);s.onended=()=>{if(winSrc===s)winSrc=null};s.start(ac.currentTime+.05);winSrc=s;winT0=performance.now()+50;winDur=winBuf.duration*1000;syncDance();return}
+  loadWin().then(b=>{if(b)playWin();else{const t=ac.currentTime+.08,e=nyanSong(ac,ac.destination,t);winT0=performance.now()+80;winDur=Math.max(1000,(e-t)*1000);syncDance()}})}catch(e){}}
+function stopWin(){if(winSrc){try{winSrc.stop()}catch(e){}winSrc=null}winT0=0;clearTimeout(danceT);const el=svG.querySelector('.ng-dance');if(el)el.classList.remove('is-dancing')}
+/* 승리 춤 (동생 그림 nyang/victory/): 노래가 시작하는 순간에 맞춰 좌우로 흔들고, 끝나면 웃는 정면으로 멈춰요. 소리를 꺼 두면 소리 없이 한 번만 춰요 */
+function danceHTML(){const P=[[5,5,6,4],[11,16,7,3],[17,4,5,6],[24,11,6,3],[32,3,5,4],[39,10,6,3],[53,3,6,4],[62,9,5,3],[70,2,7,4],[79,8,6,5],[88,4,6,3],[95,10,5,4],[4,27,5,3],[11,30,6,4],[88,28,6,4],[95,24,5,3]],C=['#f1b49e','#c4add4','#afbc91','#edc265','#8eafd1'];
+  return '<div class="ng-dance" aria-hidden="true"><span class="ng-dance-paper">'+P.map(([x,y,w,h],i)=>`<i style="--x:${x}%;--y:${y}%;--w:${w}px;--h:${h}px;--c:${C[i%5]};--rd:${i%3?'1px':'45%'};--fall:${1450+(i%5)*150}ms;--pd:${(i%6)*42}ms;--fx:${i%2?12:-12}px;--fy:${24+(i%4)*7}px;--sp:${i%2?145:-145}deg"></i>`).join('')+'</span><span class="ng-dance-shadow"></span><span class="ng-dance-cats">'+['rest','left','right'].map(k=>`<img class="ng-pose-${k}" src="${NA}victory/dance-${k}.png" alt="">`).join('')+'</span></div>'}
+function syncDance(){const el=svG.querySelector('#ngO .ng-dance');if(!el)return;const now=performance.now();let dl;
+  if(winT0&&now-winT0<winDur)dl=winT0-now;else if(D().mute&&!el.dataset.done){winDur=4600;dl=0}else return;
+  el.dataset.done=1;el.classList.remove('is-dancing');el.style.setProperty('--song',winDur+'ms');el.style.setProperty('--dl',Math.round(dl)+'ms');void el.offsetWidth;el.classList.add('is-dancing');
+  clearTimeout(danceT);danceT=setTimeout(()=>{el.classList.remove('is-dancing')},winDur+Math.max(0,dl)+60)}
 /* ---------- 화면 (새 디자인: 동생 시안) ---------- */
 let G=null,mode='mv',ghost=null,busy=false,hist=[],built=false,ovKind='',helpPg=0;
 const NA='nyang/';
@@ -3247,9 +3255,9 @@ function newGame(){const lv=curLv();G={s:newState(),id:'g'+Date.now(),over:false
   if(lv===2)toast('보라 고양이가 진지해졌어요!');else if(lv===3)toast('대장 고양이와 한 판!')}
 /* ---------- 겹쳐 뜨는 화면 ---------- */
 function ov(kind,html,page){const o=gq('#ngO');ovKind=kind;o.className='ng-ov'+(page?' page':'');o.innerHTML=html;o.hidden=false}
-function closeOv(silent){const o=gq('#ngO');if(!o)return;o.hidden=true;o.innerHTML='';ovKind=''}
+function closeOv(silent){const o=gq('#ngO');if(!o)return;stopWin();o.hidden=true;o.innerHTML='';ovKind=''}
 function note(win){
-  if(win)ov('res',`<div class="ng-card"><img class="ng-art" src="${NA}victory-art.png" alt=""><h3>이겼어요!</h3><div class="ng-pw">${paws(win)}<b>${win}/5</b></div><div class="ng-row"><button type="button" class="ng-song" data-a="song" aria-label="승리 노래 다시 듣기">♪ 다시 듣기</button><button type="button" class="pri" data-a="again">한 판 더</button></div></div>`);
+  if(win)ov('res',`<div class="ng-card">${danceHTML()}<h3>이겼어요!</h3><div class="ng-pw">${paws(win)}<b>${win}/5</b></div><div class="ng-row"><button type="button" class="ng-song" data-a="song" aria-label="승리 노래 다시 듣기">♪ 다시 듣기</button><button type="button" class="pri" data-a="again">한 판 더</button></div></div>`);
   else ov('res',`<div class="ng-card"><img class="ng-art" src="${NA}defeat-art.png" alt=""><h3>아쉬워요</h3><p>다시 한 판 해볼까요?</p><button type="button" class="pri" data-a="again">다시 하기</button></div>`)}
 /* 5연승 도장 쾅 */
 function showStamp(st,n){const dt=new Date(st.at),boss=st.k==='g';
@@ -3278,7 +3286,7 @@ function showHelp(i){helpPg=Math.max(0,Math.min(HELP.length-1,i));const p=HELP[h
 function finish(win){if(G.over)return;G.over=true;busy=false;ghost=null;const d=D();delete d.cur;
   if(win){d.streak++;sfx.win();
     if(d.streak>=5&&d.last!==G.id){d.streak=0;d.last=G.id;const st={at:Date.now(),k:G.lv===3?'g':Math.random()<.3?'p':'o'};if(!Array.isArray(d.stamps))d.stamps=[];d.stamps.push(st);saveR();render();showStamp(st,d.stamps.length);return}
-    d.last=G.id;saveR();render();note(d.streak)}
+    d.last=G.id;saveR();render();note(d.streak);syncDance()}
   else{d.streak=0;d.last=G.id;saveR();sfx.lose();render();note(0)}}
 function after(){const s=G.s;saveG();if(s.p[0].r===0){finish(true);return}if(s.p[1].r===8){finish(false);return}
   if(s.turn===1){busy=true;render();setTimeout(aiTurn,450)}else{busy=false;render()}}
@@ -3313,10 +3321,11 @@ function uiTap(e){
   else if(a==='newok'){d.streak=0;saveR();newGame()}
   else if(a==='again')newGame()}
 /* ---------- 열기/닫기 ---------- */
-window.gOpen=function(){if(!built){build();built=true;loadWin()}
+window.gOpen=function(){if(!built){build();built=true;loadWin();['rest','left','right'].forEach(k=>{const im=new Image();im.src=NA+'victory/dance-'+k+'.png'})}
   if(!G){const c=D().cur;if(c&&c.s&&c.s.p&&c.s.hw&&c.s.vw&&c.s.wl){G={s:c.s,id:c.id,over:false,style:c.style,lv:c.lv==null?curLv():c.lv};hist=c.hist||[];mode='mv';ghost=null;busy=false;closeOv(true);render();if(G.s.turn===1)after();return}}
   if(!G||G.over)newGame();else{render();if(G.s.turn===1&&!busy)after()}};
-{const _cs=closeSub;closeSub=function(){if(typeof curSub!=='undefined'&&curSub==='game'&&built&&ovKind&&ovKind!=='res'&&ovKind!=='st'){closeOv();return}return _cs.apply(this,arguments)}}
+{const _cs=closeSub;closeSub=function(){if(typeof curSub!=='undefined'&&curSub==='game'&&built){if(ovKind&&ovKind!=='res'&&ovKind!=='st'){closeOv();return}stopWin()}return _cs.apply(this,arguments)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&built)stopWin()});
 window._gq={song:nyanSong,sad:sadMeow,state:()=>G,D,newGame,finish:w=>finish(w),ai:(s,h,lv)=>aiMove(s,h||[],0,lv),ns:newState,path,moves,wallLegal,render,lv:curLv,bossOpen,dep:()=>aiDep};
 })();
 /* ===== Art Gallery (사진첩 대신) ===== */
