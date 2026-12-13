@@ -277,3 +277,16 @@ test('타임캡슐: 100통이면 새 봉인을 막아요',async()=>{const f=ymdT
   await page.evaluate(()=>CTWCapsule.open());await page.waitForSelector('#tcS');
   assert.ok(await page.$eval('#tcS [data-a="write"]',e=>e.disabled),'100통이면 쓰기 버튼이 막혀야 해요');
   noErr(errors,'타임캡슐 한도');await ctx.close()});
+
+test('냥고고: 이기면 새 승리 노래가 나오고, 다시 듣기로 또 들어요',async()=>{const {page,ctx,errors}=await open({seed:{}});
+  await page.evaluate(()=>{window.__st=[];const o=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(){window.__st.push(this.buffer&&this.buffer.duration);return o.apply(this,arguments)}});
+  await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="game"]');
+  await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>/nyang\/win-song\.mp3/.test(e.name)));
+  await page.waitForTimeout(400);
+  await page.evaluate(()=>window._gq.finish(true));
+  await page.waitForSelector('#ngO .ng-song');
+  await page.waitForFunction(()=>window.__st.some(d=>d>4&&d<5));
+  await page.click('#ngO .ng-song');
+  await page.waitForFunction(()=>window.__st.filter(d=>d>4&&d<5).length>=2);
+  assert.match(await page.textContent('#ngO .ng-card'),/한 판 더/);
+  noErr(errors);await ctx.close()});

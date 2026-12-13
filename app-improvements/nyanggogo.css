@@ -48,7 +48,8 @@
 #svG .ng-ov button{min-height:46px;padding:0 20px;border:1.5px solid var(--nl);border-radius:12px;background:#fdfbf6;color:var(--nb);font-size:18px;box-shadow:none}
 #svG .ng-ov button.pri{background:var(--nb);border-color:var(--nb);color:#fff}
 #svG .ng-ov button:disabled{opacity:.4}
-#svG .ng-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px}
+#svG .ng-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:6px}
+#svG .ng-ov button.ng-song{min-height:42px;padding:0 14px;font-size:16px;color:var(--nm)}
 #svG .ng-row.nav{margin:2px 0 10px;font-size:16px;color:var(--nm)}
 #svG .ng-row.nav button{min-height:38px;padding:0 12px;font-size:16px}
 #svG .ng-pg{width:100%;max-width:520px;padding:calc(env(safe-area-inset-top,0px) + 6px) 16px calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center}
