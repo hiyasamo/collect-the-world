@@ -340,3 +340,17 @@ test('냥고고: 이기면 노래에 맞춰 고양이가 춤추고, 끝나면 �
   await page.click('#ngO [data-a="song"]');await page.waitForFunction(()=>document.querySelector('#ngO .ng-dance').classList.contains('is-dancing'),null,{timeout:5000});
   await page.click('#ngO [data-a="again"]');assert.equal(await page.$('#ngO .ng-dance'),null,'한 판 더를 누르면 춤도 정리돼요');
   noErr(errors);await ctx.close()});
+
+test('바람 씨앗: 하루 한 번 심으면 저장되고, 미리보기 링크는 없어요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
+  await page.evaluate(()=>document.getElementById('hPot').click());await page.waitForSelector('#wsO textarea');
+  assert.equal(await page.$('#wsO [data-a="pv"]'),null,'미리보기 링크는 뺐어요');
+  await page.fill('#wsO textarea','가족 모두 건강하기');await page.click('#wsO [data-a="ok"]');
+  await page.waitForFunction(()=>R.wish&&R.wish.cur.seeds.length===1);
+  /* 백업을 불러와 R이 바뀐 다음에 심어도 지금의 R에 저장돼요 */
+  await page.evaluate(()=>{R=JSON.parse(JSON.stringify(R));R.wish.cur.seeds[0].d='2000-01-01'});
+  await page.evaluate(()=>document.getElementById('hPot').click());await page.waitForSelector('#wsO textarea');
+  await page.fill('#wsO textarea','그림 매일 그리기');await page.click('#wsO [data-a="ok"]');
+  await page.waitForFunction(()=>R.wish.cur.seeds.length===2);
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).wish.cur.seeds.map(s=>s.t));
+  assert.deepStrictEqual(saved,['가족 모두 건강하기','그림 매일 그리기']);
+  noErr(errors);await ctx.close()});

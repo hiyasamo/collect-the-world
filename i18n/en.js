@@ -1739,4 +1739,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "스탬프북": "Stamp book",
  "냥고고 5연승 도장을 모아 봐요": "Collect your Nyang-Go-Go 5-win stamps",
  "다 읽었어요": "I've read it",
+ "아직 쓴 일기가 없어요": "No diary entries yet",
+ "찾는 글이 없어요": "Nothing found",
+ "바람을 적어 주세요": "Write your wish",
 };
