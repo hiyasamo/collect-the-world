@@ -60,7 +60,7 @@
   if(menu){
     const cards=[...menu.querySelectorAll('.dpb')];nav(menu,true);
     const head=heading(menu,'DEAR DIARY','내 다이어리','오늘의 작은 조각들을 차곡차곡.','coral');
-    const art=make('div','ctw-menu-art');art.innerHTML='<img src="room4/diary.png" alt="" draggable="false">'+icon('star');head.appendChild(art);
+    const art=make('div','ctw-menu-art');art.innerHTML='<img loading="lazy" src="room4/diary.png" alt="" draggable="false">'+icon('star');head.appendChild(art);
     const grid=make('div','ctw-menu-cards');
     const defs=[['today','TODAY','오늘의 기록','내 하루를 천천히 적어요','coral'],['week','Weekly','일주일 한눈에','일곱 날의 계획과 메모','blue'],['goal','I can do it!','작은 습관 만들기','한 칸씩 채우는 30일','sage'],['calendar','Calendar','한 달의 기록','날짜마다 남기는 작은 메모','blue']];
     cards.forEach((b,i)=>{const [ic,en,ko,desc,color]=defs[i];b.dataset.color=color;b.innerHTML='<span class="ctw-card-icon">'+icon(ic)+'</span><span class="ctw-card-en">'+en+'</span><strong>'+ko+'</strong><span class="ctw-card-caption">'+desc+'</span>';grid.appendChild(b);});

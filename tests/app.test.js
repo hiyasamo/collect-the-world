@@ -92,10 +92,13 @@ test('처음 고른 스킨은 빈 방, 원래 방으로 돌아오면 배치 그�
 /* TV 영상 · 디지털 액자 */
 const inside=(a,b,pad=2)=>a[0]>=b[0]-pad&&a[1]>=b[1]-pad&&a[0]+a[2]<=b[0]+b[2]+pad&&a[1]+a[3]<=b[1]+b[3]+pad;
 for(const [look,bg] of SKINS)test('스킨 '+look+': TV 화면·디지털 액자 화면이 그림 안에 맞아요',async()=>{const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
-  const r=await page.evaluate(()=>{const A=CTWRoom,df=A.L.find(q=>q.k==='dframe'),tv=A.L.find(q=>q.k==='tv'),hid0=!!A.hid(df);
-    for(const f of [df,tv]){A.S[f.k]=Object.assign(A.S[f.k]||{},{hid:0,z:1.7});A.apply(f)}
+  const hid0=await page.evaluate(()=>{const A=CTWRoom,df=A.L.find(q=>q.k==='dframe'),tv=A.L.find(q=>q.k==='tv'),h=!!A.hid(df);
+    for(const f of [df,tv]){A.S[f.k]=Object.assign(A.S[f.k]||{},{hid:0,z:1.7});A.apply(f)}return h});
+  /* 창고 소품 그림은 꺼낼 때 받아요 (loading=lazy): 다 받을 때까지 기다려요 */
+  await page.waitForFunction(()=>{const df=CTWRoom.L.find(q=>q.k==='dframe'),im=df.el.tagName==='IMG'?df.el:df.el.querySelector('img');return im&&im.complete&&im.naturalWidth>0},null,{timeout:8000}).catch(()=>{});
+  const r=await page.evaluate(h=>{const A=CTWRoom,df=A.L.find(q=>q.k==='dframe'),tv=A.L.find(q=>q.k==='tv'),hid0=h;
     const bx=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]};const img=df.el.tagName==='IMG'?df.el:df.el.querySelector('img');
-    return {hid0,tv:bx(tv.el),tvv:bx(document.getElementById('tvv')),df:bx(df.el),dfr:bx(document.getElementById('dfr')),img:!!(img&&img.complete&&img.naturalWidth),empty:document.getElementById('dfr').classList.contains('empty')}});
+    return {hid0,tv:bx(tv.el),tvv:bx(document.getElementById('tvv')),df:bx(df.el),dfr:bx(document.getElementById('dfr')),img:!!(img&&img.complete&&img.naturalWidth),empty:document.getElementById('dfr').classList.contains('empty')}},hid0);
   assert.ok(r.hid0,'기존 사용자 방에 디지털 액자가 갑자기 나오면 안 돼요');assert.ok(r.img,'액자 그림이 안 떠요');
   assert.ok(inside(r.tvv,r.tv),'TV 영상 화면이 TV 밖으로 나갔어요');assert.ok(inside(r.dfr,r.df),'사진 화면이 액자 밖으로 나갔어요');assert.ok(r.dfr[2]>r.df[2]*.5,'사진 화면이 너무 작아요');
   assert.ok(r.empty,'사진이 없으면 빈 화면 안내가 보여야 해요');
@@ -245,6 +248,7 @@ const ymdT=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 test('타임캡슐: 병을 꺼내 편지를 봉인하면 저장되고 병에 캡슐이 생겨요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,lock:{ask:{diary:1,memo:1,novel:1,scen:1,work:1,capsule:1}}}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="tcp"]');await page.evaluate(()=>CTWRoom.closeS());await page.waitForTimeout(400);
   const src=()=>page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='capsule');return (f.el.tagName==='IMG'?f.el:f.el.querySelector('img')).getAttribute('src')});
+  await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='capsule');return /capsule-empty\.png/.test((f.el.tagName==='IMG'?f.el:f.el.querySelector('img')).getAttribute('src'))},null,{timeout:4000}).catch(()=>{});
   assert.match(await src(),/capsule-empty\.png/,'편지가 없으면 빈 병');
   await page.evaluate(()=>document.getElementById('tcp').click());await page.click('#tcS [data-a="write"]');
   await page.click('#tcS [data-a="seal"]');assert.match(await page.$eval('#tcE',e=>e.textContent),/적어/,'빈 편지는 봉인 안 돼요');

@@ -23,7 +23,7 @@ python3 -m http.server 8000
 | `diary-design/` | 다이어리 공통 디자인 |
 | `room2/` ~ `room6t/` | 방 스킨 그림(가구, 배경, 창밖 날씨, 썸네일) |
 | `guide*/` | 방 사용 설명서 아이콘 |
-| `rain/` | 빗길 우편배달 그림·소리. `rain/journey/`는 27걸음 긴 골목(배경 `board.webp`, 배달부·자전거·우편함). 예전 골목 `rain/alley.svg`는 시작 화면 「하는 법」 삽화로 써요 |
+| `rain/` | 빗길 우편배달 그림·소리. `rain/journey/`는 27걸음 골목(배경 `board.webp`, 배달부·자전거·우편함·300판 장애물·카드) |
 | `bgm3.mp3`, `wish.mp3` | 배경음악, 스탠드 오르골 |
 | `manifest.webmanifest`, `sw.js`, `icons/` | 폰에 앱으로 설치하기 위한 설정 |
 
@@ -162,3 +162,11 @@ python3 -m http.server 8000
   - 열면 편지를 읽고 [답장 쓰기]를 할 수 있어요. 열 날짜 전에는 본문을 보여주지 않아요.
 - **잠금**: lock.js에 '타임캡슐'을 넣었어요(`CTWLock.gate('capsule', …)`). 처음 열 때 한 번 물어봐요.
 - **저장**: `localStorage['geulmoum.capsule.v1']`에 `{v:1,list:[{id,title,body,at,open,opened,re}]}`로 저장해요(새 키). `geulmoum.*` 키라 백업 파일에 같이 들어가요.
+
+## 처음 열 때 받는 양 줄이기 (정리 5)
+
+- 방 소품 그림은 `loading="lazy"`라서 창고에 있는(숨긴) 소품은 꺼낼 때 받아요. 누르는 모양(투명한 곳 빼기, `amask`)도 방에 나와 있는 소품만 미리 재요.
+- 방 배경 `#rimg`는 저장된 스킨 배경만 받아요(예전엔 세이지 방 배경을 받았다가 바꿨어요). 스킨을 새로 넣으면 `index.html` `#rimg` 옆 작은 스크립트의 폴더 목록에도 한 줄 넣어 주세요.
+- 닫힌 화면의 그림(다이어리 그림 등 `assets/i/`)은 `loading="lazy"`예요.
+- 빗길 우편배달 그림은 게임을 처음 열 때 받아요(`data-href` → `wake()`).
+- 처음 열 때 받는 양: 약 4.7MB(121개) → 약 2.4MB(92개), 따뜻한 방 기준.
