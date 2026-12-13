@@ -1738,4 +1738,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "스탬프북 · 도장 {n}개": "Stamp book · {n} stamps",
  "스탬프북": "Stamp book",
  "냥고고 5연승 도장을 모아 봐요": "Collect your Nyang-Go-Go 5-win stamps",
+ "다 읽었어요": "I've read it",
 };

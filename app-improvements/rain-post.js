@@ -226,7 +226,7 @@ const boxStage=()=>{const k=cleared();return k>=300?4:k>=200?3:k>=100?2:k>=10?1:
 
 /* ---------- 좋은 말 카드 ---------- */
 let cardsP=null;
-function cardsReady(){if(window.CTWRainCards)return Promise.resolve(window.CTWRainCards);if(!cardsP)cardsP=new Promise(res=>{const s=document.createElement('script');s.src='app-improvements/rain-cards.js?v=1';s.onload=()=>res(window.CTWRainCards||null);s.onerror=()=>res(null);document.head.appendChild(s)});return cardsP}
+function cardsReady(){if(window.CTWRainCards)return Promise.resolve(window.CTWRainCards);if(!cardsP)cardsP=new Promise(res=>{const s=document.createElement('script');s.src='app-improvements/rain-cards.js?v=2';s.onload=()=>res(window.CTWRainCards||null);s.onerror=()=>res(null);document.head.appendChild(s)});return cardsP}
 function cardHtml(n,opt){const C=window.CTWRainCards,c=C&&C.list[n-1],l=LN();opt=opt||{};
   if(!c||opt.sealed)return '<div class="rp-card3 sealed"><span class="no">'+n+'</span></div>';
   const by=(C.by[c[3]]||C.by.me)[l],tx=c[l]||c[0],fs=opt.fs||(tx.length>60?15:tx.length>36?17:19);
@@ -278,12 +278,17 @@ function showWin(){const sec=eng.t,s=1+(eng.wet===0?1:0)+(sec<=L.target?1:0),old
   cardsReady().then(()=>{
     ov('<div class="rp-card wide"><h3>'+esc(notice(title))+'</h3>'+starRow(s)+
       '<div class="rp-cardw" id="rpCw">'+(isNew?'<span class="rp-new">'+esc(notice('새 카드!'))+'</span>':(shiny&&old<3?'<span class="rp-new">'+esc(notice('반짝 카드가 됐어요!'))+'</span>':''))+cardHtml(cur,{shiny:s===3||old===3})+'</div>'+
-      '<div class="rp-row">'+(next?BTN('lv',notice('다음 판'),1,cur+1):'')+BTN('map',notice('지도'),!next)+'</div>'+
+      '<div class="rp-row" id="rpRow">'+BTN('read','📮 '+notice('다 읽었어요'),1)+'</div>'+
       '<p class="rp-next">'+esc(notice('걸린 시간 {s}초',{s:sec.toFixed(1)}))+' · '+esc(notice('목표 {s}초',{s:L.target}))+(eng.wet?' · '+esc(notice('엽서 젖음 {n}칸',{n:eng.wet})):'')+'</p></div>');
-    /* 카드가 우편함으로 쏙 */
-    setTimeout(()=>{const w=$('rpCw'),m=$('rpMail');if(!w||!m||calm){hud(1);return}const a=w.getBoundingClientRect(),b=m.getBoundingClientRect();w.style.transform='translate('+(b.left+b.width/2-(a.left+a.width/2))+'px,'+(b.top+b.height/2-(a.top+a.height/2))+'px) scale(.12)';w.classList.add('fly');
-      setTimeout(()=>{hud(1);if(w.isConnected){w.outerHTML='<p class="rp-next" style="margin:0 0 12px">📮 '+esc(notice('카드를 우편함에 넣었어요 · {n} / 300',{n:cardsHave()}))+' <button type="button" data-a="cards" style="border:0;background:none;color:var(--nb);text-decoration:underline;font:inherit">'+esc(notice('보기'))+'</button></p>'}},620)},1900);
-    if(stg1>stg0)setTimeout(()=>reward(stg1),2700)})}
+    /* 카드는 다 읽을 때까지 그대로 있어요. 「다 읽었어요」를 누르면 우편함으로 쏙 들어가고 다음 판·지도 버튼이 나와요 */
+    winDone=()=>{winDone=null;const w=$('rpCw'),m=$('rpMail'),row=$('rpRow');
+      const after=()=>{hud(1);if(w&&w.isConnected)w.outerHTML='<p class="rp-next" style="margin:0 0 12px">📮 '+esc(notice('카드를 우편함에 넣었어요 · {n} / 300',{n:cardsHave()}))+' <button type="button" data-a="cards" style="border:0;background:none;color:var(--nb);text-decoration:underline;font:inherit">'+esc(notice('보기'))+'</button></p>';
+        if(row&&row.isConnected){row.innerHTML=(next?BTN('lv',notice('다음 판'),1,cur+1):'')+BTN('map',notice('지도'),!next);const f=row.querySelector('button');if(f)try{f.focus()}catch(x){}}
+        if(stg1>stg0)setTimeout(()=>reward(stg1),700)};
+      if(!w||!m||calm){after();return}
+      if(row)row.innerHTML='';const a=w.getBoundingClientRect(),b=m.getBoundingClientRect();w.style.transform='translate('+(b.left+b.width/2-(a.left+a.width/2))+'px,'+(b.top+b.height/2-(a.top+a.height/2))+'px) scale(.12)';w.classList.add('fly');
+      setTimeout(after,620)}})}
+let winDone=null;
 let cleared0=0;const boxStageAt=k=>k>=300?4:k>=200?3:k>=100?2:k>=10?1:0;
 function reward(stg){const names=['','카드 상자를 받았어요!','카드 상자가 은빛이 됐어요!','카드 상자에 반짝이가 붙었어요!','빛나는 카드를 받았어요!'],img=['','cardbox.png','cardbox-silver.png','cardbox-sparkle.png','cardbox-glow.png'];let dir='room4/';try{dir=(window.CTWRoom&&CTWRoom.XK&&CTWRoom.XK.dir)||dir}catch(e){}
   ov('<div class="rp-card"><img class="rp-art" style="width:150px" src="'+dir+img[stg]+'" alt=""><h3>'+esc(notice(names[stg]))+'</h3><p>'+esc(notice(stg===1?'방 창고 → 기능 칸에서 꺼내 방에 둘 수 있어요. 누르면 모은 카드를 볼 수 있어요.':'방에 둔 카드 상자가 바뀌었어요.'))+'</p><div class="rp-row">'+BTN('map',notice('지도'),1)+'</div></div>');try{applyBox()}catch(e){}}
@@ -389,7 +394,7 @@ svP.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-lv]');
   if(b&&b.dataset.lv){if(b.getAttribute('aria-disabled')==='true'){try{toast(notice('앞 판을 먼저 깨면 열려요'))}catch(x){}return}showLevel(+b.dataset.lv);return}
   if(b){const a=b.dataset.a;
     if(a==='go')begin();else if(a==='lv')showLevel(+b.dataset.x);else if(a==='map'){eng=null;showMap(chOf(cur))}
-    else if(a==='ch')showMap(+b.dataset.x);else if(a==='cards')showCards();else if(a==='menu')closeSub();
+    else if(a==='ch')showMap(+b.dataset.x);else if(a==='cards')showCards();else if(a==='menu')closeSub();else if(a==='read'){if(winDone)winDone()}
     return}
   if(e.target.closest('#rpMail')){showCards();return}
   if(e.target.closest('#rpSnd')){const m=!muted();setMute(m);if(m)hush();hud();try{toast(m?'소리를 껐어요':'소리를 켰어요')}catch(x){}}});
