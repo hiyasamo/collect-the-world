@@ -4,6 +4,28 @@ const {open,stop}=require('./helpers');
 test.after(stop);
 const noErr=(errors,what)=>assert.deepStrictEqual(errors,[],what+'에서 오류가 났어요');
 
+test('처음 설치: 앱이 열리기 전에 소개 그림 3장, 「넘기기」로 끝까지 → 「시작하기」, 다시 열면 안 떠요',async()=>{const {page,ctx,errors}=await open({seed:null,intro:true,wait:600});
+  await page.waitForSelector('#ctwIntro img');const lab=[];
+  for(let k=0;k<3;k++){await page.waitForFunction(n=>{const im=document.querySelector('#ctwIntro img');return im&&im.complete&&im.naturalWidth>0&&im.getAttribute('src')==='intro/'+n+'.jpg'},k+1,{timeout:5000});
+    const r=await page.evaluate(()=>{const im=document.querySelector('#ctwIntro img').getBoundingClientRect(),b=document.querySelector('#ctwIntro button').getBoundingClientRect();return {t:document.querySelector('#ctwIntro button').textContent,inside:im.top>=0&&im.bottom<=b.top+1&&im.left>=0&&im.right<=innerWidth+1,bh:b.height}});
+    assert.ok(r.inside,'그림이 버튼과 겹치거나 화면 밖으로 나갔어요');assert.ok(r.bh>=44,'버튼이 너무 작아요');lab.push(r.t);
+    await page.click('#ctwIntro button');await page.waitForTimeout(300)}
+  assert.deepStrictEqual(lab,['넘기기','넘기기','시작하기']);
+  assert.strictEqual(await page.locator('#ctwIntro').count(),0,'시작하기 뒤에도 소개가 남아 있어요');
+  await page.waitForFunction(()=>{const r=JSON.parse(localStorage.getItem('geulmoum.room.v1')||'{}');return r.intro1===1},null,{timeout:5000});
+  await page.reload();await page.waitForFunction(()=>window.CTWRoom&&window.CTWRoom.ready);await page.waitForTimeout(500);
+  assert.strictEqual(await page.locator('#ctwIntro').count(),0,'다시 열었는데 또 떠요');
+  noErr(errors,'처음 소개');await ctx.close()});
+
+test('처음 소개: 다 보기 전에 앱을 닫으면 다음에 처음부터 다시 떠요',async()=>{const {page,ctx,errors}=await open({seed:null,intro:true,wait:600});
+  await page.click('#ctwIntro button');await page.waitForFunction(()=>(JSON.parse(localStorage.getItem('geulmoum.room.v1')||'{}')).intro0===1,null,{timeout:6000});
+  await page.reload();await page.waitForSelector('#ctwIntro img');assert.strictEqual(await page.getAttribute('#ctwIntro img','src'),'intro/1.jpg');
+  noErr(errors,'처음 소개 다시');await ctx.close()});
+
+test('처음 소개: 이미 쓰던 사람 · 영어로 쓰는 사람에게는 안 떠요',async()=>{
+  let o=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1},wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'쓰던 사람에게 떴어요');await o.ctx.close();
+  o=await open({seed:null,intro:true,query:'?lang=en',wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'영어인데 한국어 소개가 떴어요');await o.ctx.close()});
+
 test('처음 설치: 천사 인형과 일기장만 있는 방 → 오늘 한 줄 → 칭찬과 잠금 묻기',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1500});
   const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k).sort());
   assert.deepStrictEqual(vis,['diary','doll'],'천사 인형과 일기장만 보여야 해요: '+vis);
@@ -149,6 +171,16 @@ test('디지털 액자: 사진 추가는 창 없이 바로 휴대폰 사진 고�
   assert.match(x.bg,/rgba\(80, 64, 58/,'✕가 아래 바와 같은 갈색이 아니에요');assert.ok(x.w>=44,'✕가 너무 작아요');
   await page.click('#gaZ .gzx');assert.strictEqual(await page.locator('#gaZ').count(),0,'✕로 안 닫혀요');
   noErr(errors,'액자 사진 추가');await ctx.close()});
+
+test('⋯ 「물건 설명서」: 디지털 액자는 액자 그림, TV는 TV 그림, 스킨마다 그 방 그림',async()=>{
+  for(const [look,bg,dir] of [['cat','b3','guide3/'],['cafe','bx_cafe','room9/g/']]){const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
+    await page.evaluate(()=>{const A=CTWRoom;for(const k of ['dframe','tv']){const f=A.L.find(q=>q.k===k);A.S[k]=Object.assign(A.S[k]||{},{hid:0});A.apply(f)}});await page.waitForTimeout(300);
+    await page.click('#ctwRoomFab');await page.click('.ctw-rpop [data-a="물건 설명서"]');await page.waitForSelector('#rgO .r');await page.waitForTimeout(1500);
+    const r=await page.evaluate(()=>[...document.querySelectorAll('#rgO .r')].map(b=>{const im=b.querySelector('img');return [b.textContent.trim().slice(0,8),im&&im.complete&&im.naturalWidth>0?im.getAttribute('src'):null]}));
+    const by=n=>(r.find(x=>x[0].startsWith(n))||[])[1];
+    assert.strictEqual(by('디지털 액자'),dir+'dfr.png',look+' 디지털 액자 그림');assert.strictEqual(by('TV'),dir+'tvv.png',look+' TV 그림');
+    assert.ok(r.every(x=>x[1]),look+' 그림이 빠진 줄이 있어요: '+r.filter(x=>!x[1]).map(x=>x[0]).join(','));
+    noErr(errors.filter(e=>!/\/g\/w(sp|dl|fd)\.png/.test(e)),look+' 설명서');await ctx.close()}});
 
 test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="dfr"]');await page.waitForTimeout(400);
