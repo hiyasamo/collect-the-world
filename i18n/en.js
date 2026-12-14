@@ -1863,4 +1863,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "소품 만드는 법": "How to make a prop",
  "다 그리면 「내가 그린 배경 넣기」로 넣어요": "When it's done, add it with “My background”",
  "물건 설명서": "Item guide",
+ "이름을 넣고 편지를 받아 보세요": "Enter a name to get letters",
+ "여기를 누르세요": "Tap here",
 };

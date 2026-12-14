@@ -104,8 +104,13 @@ svP.innerHTML='<header class="record-header rp-hd">'+BACK('게임기')+'<b class
 .rp-let{text-align:left}.rp-let .to{display:block;font-weight:400;font-size:calc(var(--fs,18px)*1.05);margin-bottom:.5em}.rp-let q{display:block;line-height:1.6}.rp-let small{text-align:right;margin-top:.9em;line-height:1.35}.rp-let .no{text-align:center}.rp-let.sealed .to{display:none}
 #svRP .rp-wait{margin:6px 0 6px;font-size:19px}#svRP .rp-wait b{color:#c96f5b;font-weight:400}
 #svRP .rp-dots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}#svRP .rp-dots i{width:28px;height:8px;border-radius:4px;background:#e3dbd2}#svRP .rp-dots i.on{background:#6b94c9}
-#svRP .rp-nm{display:block;margin:10px 0 0}#svRP .rp-nm span{display:block;font-size:16px;color:var(--nm);margin-bottom:4px}
+#svRP .rp-nm{display:block;margin:10px 0 14px}#svRP .rp-nm>span:first-child{display:block;font-size:19px;color:#4a3b36;margin-bottom:8px}
 #svRP .rp-nm input,#rpCards .rn input{width:80%;box-sizing:border-box;font:400 20px "Gamja Flower",sans-serif;text-align:center;border:1.5px solid #e2d3c5;border-radius:12px;padding:7px;background:#fff;color:#4a3b36}
+#svRP .rp-in,#rpCards .rp-in{position:relative;display:block;width:80%;margin:0 auto}
+#svRP .rp-in input,#rpCards .rp-in input{display:block;width:100%;border:2px dashed #d8b9a8;background:#fffdf9;padding:9px 36px}
+#svRP .rp-in input::placeholder,#rpCards .rp-in input::placeholder{color:#c9bcb2;opacity:1}
+#svRP .rp-in input:focus,#rpCards .rp-in input:focus{outline:none;border-style:solid;border-color:#c09a86}
+#svRP .rp-pen,#rpCards .rp-pen{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:#c09a86;pointer-events:none}
 #svRP .rp-nmh{display:block;font-size:14px;color:#a8958c;margin:4px 0 8px}
 /* 카드함 (방에서도 열 수 있게 body에 붙여요) */
 #rpCards{position:fixed;inset:0;z-index:99970;background:rgba(60,56,48,.4);display:flex;align-items:flex-end;justify-content:center;font-family:"Gamja Flower",sans-serif}
@@ -260,7 +265,10 @@ function letHtml(k,opt){const W=window.CTWRainLetters,c=W&&W.list[k-1],l=LN();op
 function migrate(){const g=G();if(g.rpOld==null){g.rpOld=[...stars()].some(c=>c!=='0')?stars():'';try{saveR()}catch(e){}}}
 const oldCards=()=>{const o=String(G().rpOld||'');return [...o].map((c,i)=>c!=='0'&&c!==''?i+1:0).filter(Boolean)};
 /* 편지를 받을 이름 */
-const nameField=()=>'<label class="rp-nm"><span>'+esc(notice('편지를 받을 이름'))+'</span><input id="rpTo" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="'+esc(toDef())+'" value="'+esc(G().rpTo||'')+'"></label><small class="rp-nmh">'+esc(notice('비워 두면 「{n}」에게 와요',{n:toDef()}))+'</small>';
+/* 칸에 '세상수집가'가 진하게 있으면 이미 적힌 이름처럼 보여서: 적는 칸처럼(점선·연필), 안에는 연하게 '여기를 누르세요'.
+   말을 줄이려고 '비워 두면 …에게 와요'와 첫 배달 카드 설명은 뺐어요(규칙은 1판 안내에 있어요). 비워 두면 여전히 「세상수집가」에게 와요 (2026-12-14 지희) */
+const PEN='<svg class="rp-pen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 10.5-10.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 7l3 3"/></svg>';
+const nameField=()=>'<label class="rp-nm"><span>'+esc(notice('이름을 넣고 편지를 받아 보세요'))+'</span><span class="rp-in"><input id="rpTo" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="'+esc(notice('여기를 누르세요'))+'" value="'+esc(G().rpTo||'')+'">'+PEN+'</span></label>';
 function saveName(){const i=$('rpTo');if(!i)return;G().rpTo=String(i.value||'').trim().slice(0,12);try{saveR()}catch(e){}}
 
 /* ---------- 상태 ---------- */
@@ -295,7 +303,7 @@ function showMap(ch){st()==='play'&&stopLoop();ch=Math.max(1,Math.min(30,ch||chO
   hud()}
 /* 한 판도 안 깬 사람: 지도(★ 0/900·편지함 0/100) 대신 첫 배달부터. 편지 받을 이름도 여기서 물어봐요. 1판을 깨면 그때부터 지도가 나와요 */
 function showFirst(){cur=1;L=level(1);eng=null;
-  ov('<div class="rp-card rp-first"><img class="rp-art" src="'+J+'courier.png" alt=""><h3>'+esc(notice('첫 배달을 떠나요'))+'</h3><p>'+esc(notice('비 오는 골목을 건너'))+'<br>'+esc(notice('우편함에 엽서 한 장을 넣어요.'))+'<small>'+esc(notice('톡 누르면 한 걸음 · 물웅덩이는 얕아질 때 건너요'))+'</small></p>'+nameField()+
+  ov('<div class="rp-card rp-first"><img class="rp-art" src="'+J+'courier.png" alt=""><h3>'+esc(notice('첫 배달을 떠나요'))+'</h3>'+nameField()+
     '<div class="rp-row">'+BTN('go','✉ '+notice('첫 배달 시작'),1)+'</div></div>');hud()}
 /* 편지로 바뀌기 전부터 하던 사람: 처음 한 번 이름을 물어봐요 */
 function showName(){const n=letHave();
@@ -354,7 +362,7 @@ async function showCards(focus,tab){migrate();await lettersReady();const olds=ol
     b.onclick=e=>{e.stopPropagation();const p=e.target.closest('[data-p]');if(p){const i=ids.indexOf(n);big(ids[(i+ +p.dataset.p+ids.length)%ids.length]);return}if(e.target.closest('[data-c]')||e.target===b)b.remove()};o.querySelector('.wc').appendChild(b)};
   /* 받는 사람 이름 바꾸기 */
   const rename=()=>{const old=o.querySelector('.big');if(old)old.remove();const b=document.createElement('div');b.className='big';
-    b.innerHTML='<div class="rn"><p>'+esc(notice('편지를 받을 이름'))+'</p><input id="rpTo2" maxlength="12" autocomplete="off" placeholder="'+esc(toDef())+'" value="'+esc(G().rpTo||'')+'"><small style="color:#a8958c">'+esc(notice('비워 두면 「{n}」에게 와요',{n:toDef()}))+'</small></div><div class="nv"><button type="button" data-c="1">'+esc(notice('취소'))+'</button><button type="button" data-s="1">'+esc(notice('저장'))+'</button></div>';
+    b.innerHTML='<div class="rn"><p>'+esc(notice('편지를 받을 이름'))+'</p><span class="rp-in"><input id="rpTo2" maxlength="12" autocomplete="off" placeholder="'+esc(notice('여기를 누르세요'))+'" value="'+esc(G().rpTo||'')+'">'+PEN+'</span></div><div class="nv"><button type="button" data-c="1">'+esc(notice('취소'))+'</button><button type="button" data-s="1">'+esc(notice('저장'))+'</button></div>';
     const inp=b.querySelector('input');['keydown','keyup','input'].forEach(t=>inp.addEventListener(t,ev=>ev.stopPropagation()));
     b.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-s]')){G().rpTo=String(inp.value||'').trim().slice(0,12);try{saveR()}catch(x){}showCards(null,'let');return}if(e.target.closest('[data-c]')||e.target===b)b.remove()};
     o.querySelector('.wc').appendChild(b);setTimeout(()=>{try{inp.focus()}catch(x){}},50)};
