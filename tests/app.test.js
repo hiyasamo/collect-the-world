@@ -459,3 +459,22 @@ test('창고 장식 칸: 「? 이렇게 써요」를 누르면 내 그림으로 
   assert.match(await page.textContent('#upH'),/누르면 일기장이 열리는 소품도 만들 수 있어요/);
   await page.click('#upH [data-u="x"]');assert.equal(await page.$('#upH'),null);assert.ok(await page.$('#fuS'),'창고는 그대로 열려 있어요');
   noErr(errors,'이렇게 써요');await ctx.close()});
+
+test('내 그림 불러오기: 사진(JPG)도 받아서 흰 배경을 지우고, 배경 칸엔 빈 도화지·AI 문구 복사',async()=>{const {page,ctx,errors}=await open({seed:{look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1}});
+  await ctx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});
+  await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS');await page.click('#fuS [data-t="dc"]');
+  const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#fuS [data-add]')]);
+  assert.match(await fc.element().getAttribute('accept'),/jpeg/);
+  await fc.setFiles(require('path').join(__dirname,'fixture-drawing.jpg'));
+  await page.waitForSelector('#fuS',{timeout:5000});
+  /* 고르는 창에 미리보기가 PNG로 바뀌어 들어가고, 모서리는 투명해요 */
+  const a=await page.waitForFunction(()=>{const i=[...document.querySelectorAll('#fuS img')].find(x=>/^data:image\/png/.test(x.src));if(!i||!i.complete)return null;const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);return {a:x.getImageData(0,0,1,1).data[3],w:c.width}},null,{timeout:5000}).then(h=>h.jsonValue());
+  assert.equal(a.a,0,'흰 배경이 투명해져야 해요');assert.ok(a.w<120,'둘레 빈 공간이 잘려야 해요');
+  await page.evaluate(()=>{const o=document.getElementById('fuS');if(o)o.remove()});
+  /* 배경 칸 「? 이렇게 써요」 */
+  await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS');await page.click('#fuS [data-t="bg"]');
+  await page.click('#fuS [data-bgh]');await page.waitForSelector('#upH [data-u="cv"]');
+  const [dl]=await Promise.all([page.waitForEvent('download'),page.click('#upH [data-u="cv"]')]);assert.match(dl.suggestedFilename(),/canvas\.png/);
+  await page.click('#upH [data-u="ai"]');await page.waitForTimeout(300);
+  const clip=await page.evaluate(()=>navigator.clipboard.readText().catch(()=>''));if(clip)assert.match(clip,/898×1752/);
+  noErr(errors,'불러오기');await ctx.close()});
