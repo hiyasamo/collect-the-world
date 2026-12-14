@@ -1854,4 +1854,12 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "빈 도화지": "Blank canvas",
  "지금 배경": "Current background",
  "배경 고르기": "Pick a background",
+ "✓ 사용 중": "✓ In use",
+ "배경을 고르면 벽과 바닥이 바뀌어요.": "Pick a background to change the walls and floor.",
+ "＋ 내가 그린 배경 넣기": "＋ My background",
+ "＋ 내가 그린 소품 넣기": "＋ My prop",
+ "만드는 법": "How-to",
+ "배경 만드는 법": "How to make a background",
+ "소품 만드는 법": "How to make a prop",
+ "다 그리면 「내가 그린 배경 넣기」로 넣어요": "When it's done, add it with “My background”",
 };
