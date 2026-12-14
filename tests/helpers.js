@@ -16,7 +16,7 @@ async function stop(){if(browser)await browser.close();browser=null;if(server)aw
 const USED={onb:1,cat1:1,catSeen:1,sk1:1,thm:2,tips:{all:1,store:1,multi:1},lock:{ask:{diary:1,memo:1,novel:1,scen:1,work:1}}};
 /* page를 열어요. seed: null이면 처음 설치한 폰, 객체면 그 방 기록으로 시작 */
 async function open(opt={}){const {base,browser}=await start();
-  const ctx=await browser.newContext({viewport:{width:opt.w||390,height:opt.h||844},locale:opt.locale||'ko-KR',serviceWorkers:'block'});
+  const ctx=await browser.newContext(Object.assign({viewport:{width:opt.w||390,height:opt.h||844},locale:opt.locale||'ko-KR',serviceWorkers:'block'},opt.touch?{hasTouch:true,isMobile:true}:{}));
   await ctx.route(/fonts\.(googleapis|gstatic)\.com|open-meteo\.com/,r=>r.fulfill({status:200,contentType:'text/css',body:''}));
   if(opt.seed!==null&&opt.seed!==undefined){const seed=Object.assign({},USED,opt.seed);await ctx.addInitScript(s=>{if(!localStorage.getItem('ctw-test-seeded')){localStorage.setItem('ctw-test-seeded','1');localStorage.setItem('geulmoum.v1','{}');localStorage.setItem('geulmoum.room.v1',JSON.stringify(s));localStorage.setItem('geulmoum.bk',String(Date.now()))}},seed)}
   const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
