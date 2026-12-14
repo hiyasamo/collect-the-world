@@ -2,7 +2,7 @@
    - 불편한 점·아이디어·바라는 것을 적고 「보내기」를 누르면, 지희의 구글 설문지(시트)에 한 줄로 쌓여요.
    - 같이 가는 것: 적은 의견, 아직 안 보낸 오류 기록(errlog.js, 쓴 글 내용 없음), 폰 기종·화면 크기·언어·스킨.
      일기·메모 같은 기록은 보내지 않아요.
-   - 인터넷이 안 되면 「복사하기」로 메시지에 붙여 보낼 수 있어요.
+   - 「복사하기」는 뺐어요(2026-12-15 지희). 인터넷이 안 되면 연결된 뒤 다시 보내 달라고 안내해요. 적은 글은 창을 닫기 전까지 그대로 있어요.
    - 보낸 오류는 'ctw.errlog.sent'(보낸 시각)로 표시해서 다음엔 그 뒤 오류만 보내요. 오류 기록 자체는 지우지 않아요.
    - 설문지 주소는 비밀이 아니에요(누구나 여는 설문지 링크와 같아요). */
 (function(){
@@ -36,7 +36,7 @@ function show(){const old=document.getElementById('ctwFb');if(old)old.remove();
    +'<p class="ld">'+T('불편한 점, 아이디어, 바랐으면 하는 것')+'<br>'+T('뭐든 좋아요!')+'</p>'
    +'<textarea maxlength="2000" placeholder="'+T('여기에 적어 주세요')+'"></textarea>'
    +'<p class="nt">'+(errs.length?T('앱 오류 기록 {n}개와 폰 기종도 같이 가요.',{n:errs.length})+' <button type="button" data-a="log">'+T('오류 기록 보기')+'</button>':T('폰 기종도 같이 가요.'))+'<br>'+T('일기·메모 같은 내 기록은 보내지 않아요.')+'</p>'
-   +'<div class="bt"><button type="button" data-a="cp">'+T('복사하기')+'</button><button type="button" class="go" data-a="go">'+T('보내기')+'</button></div></div>';
+   +'<div class="bt"><button type="button" class="go" data-a="go">'+T('보내기')+'</button></div></div>';
   document.body.appendChild(o);
   const ta=o.querySelector('textarea'),go=o.querySelector('.go');
   const upd=()=>{go.disabled=!ta.value.trim()&&!errs.length};upd();
@@ -45,16 +45,12 @@ function show(){const old=document.getElementById('ctwFb');if(old)old.remove();
     if(k==='x'){o.remove();return}
     if(k==='log'){if(window.CTWErr)CTWErr.show();return}
     const msg=ta.value.trim(),err=errText(errs),dv=dev();
-    if(k==='cp'){const txt='[세상수집가 의견]\n'+(msg||'(의견 없음)')+'\n\n[기기] '+dv+(err?'\n\n[오류]\n'+err:'');let ok=false;
-      try{await navigator.clipboard.writeText(txt);ok=true}catch(x){}
-      if(!ok){const t2=document.createElement('textarea');t2.value=txt;t2.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(t2);t2.select();try{ok=document.execCommand('copy')}catch(x){}t2.remove()}
-      try{toast(T(ok?'복사했어요. 메시지에 붙여 넣어 보내 주세요':'복사하지 못했어요'))}catch(x){}return}
-    if(k==='go'){if(go.disabled)return;if(!navigator.onLine){try{toast(T('인터넷이 연결되지 않았어요. 「복사하기」로 보내 주세요'))}catch(x){}return}
+    if(k==='go'){if(go.disabled)return;if(!navigator.onLine){try{toast(T('인터넷이 연결되지 않았어요. 연결된 뒤에 다시 보내 주세요'))}catch(x){}return}
       go.disabled=true;go.textContent=T('보내는 중…');
       const body=new URLSearchParams();body.set(F.msg,msg);body.set(F.err,err.slice(0,30000));body.set(F.dev,dv);
       try{await fetch(FORM,{method:'POST',mode:'no-cors',body});
         if(errs.length)try{localStorage.setItem(SK,String(Math.max.apply(null,errs.map(x=>x.t))))}catch(x){}
         o.remove();try{toast(T('보냈어요. 고마워요!'))}catch(x){}}
-      catch(x){go.disabled=false;go.textContent=T('보내기');try{toast(T('보내지 못했어요. 「복사하기」로 보내 주세요'))}catch(y){}}}});}
+      catch(x){go.disabled=false;go.textContent=T('보내기');try{toast(T('보내지 못했어요. 잠시 뒤에 다시 보내 주세요'))}catch(y){}}}});}
 window.CTWFeedback={show};
 })();
