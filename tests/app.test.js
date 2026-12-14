@@ -90,6 +90,12 @@ test('오류 기록: 오류를 적어 두고 ⋯ 「의견 보내기」의 「�
   assert.ok((await page.textContent('.ctw-errlog')).includes('점검용 오류'));
   await page.evaluate(()=>CTWErr.clear());await ctx.close()});
 
+test('오류 기록: SVG 그림을 못 불러오면 그림 주소가 제대로 남아요',async()=>{const {page,ctx}=await open({seed:{},wait:600});
+  await page.evaluate(()=>{CTWErr.clear();const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),im=document.createElementNS('http://www.w3.org/2000/svg','image');im.setAttribute('href','no-such-picture.png');s.appendChild(im);document.body.appendChild(s)});
+  await page.waitForFunction(()=>CTWErr.list().some(x=>x.k==='file'),null,{timeout:5000});
+  const a=await page.evaluate(()=>CTWErr.list().filter(x=>x.k==='file').map(x=>x.s));assert.ok(a.some(s=>/no-such-picture\.png/.test(s)),'그림 주소가 안 남았어요: '+a);assert.ok(!a.some(s=>/object SVGAnimatedString/.test(s)));
+  await page.evaluate(()=>CTWErr.clear());await ctx.close()});
+
 test('평소에 열 때는 오류 기록이 비어 있어요',async()=>{const {page,ctx}=await open({seed:{},wait:1500});
   await page.evaluate(()=>{openSub('dm');closeSub();openSub('memo');closeSub()});await page.waitForTimeout(300);
   assert.deepStrictEqual(await page.evaluate(()=>CTWErr.list().map(x=>x.m+' @ '+x.s)),[]);await ctx.close()});
@@ -191,7 +197,7 @@ test('⋯ 「의견 보내기」: 적은 의견·안 보낸 오류·기기 정�
   const sent=[];await ctx.route(/docs\.google\.com\/forms\/.*formResponse/,r=>{sent.push(new URLSearchParams(r.request().postData()||''));r.fulfill({status:200,body:'ok'})});
   await page.evaluate(()=>{CTWErr.add('error','테스트 오류','x.js:1:1')});
   await page.click('#ctwRoomFab');await page.click('.ctw-rpop [data-a="의견 보내기"]');await page.waitForSelector('#ctwFb textarea');
-  assert.match(await page.textContent('#ctwFb'),/불편한 점, 아이디어/);assert.match(await page.textContent('#ctwFb .nt'),/오류 기록 1개/);
+  assert.match(await page.textContent('#ctwFb'),/불편한 점, 아이디어/);assert.equal(await page.$('#ctwFb [data-a="cp"]'),null,'복사하기는 없어요');assert.match(await page.textContent('#ctwFb .nt'),/오류 기록 1개/);
   await page.fill('#ctwFb textarea','고양이 스킨 더 주세요');await page.click('#ctwFb [data-a="go"]');
   await page.waitForFunction(()=>!document.getElementById('ctwFb'),null,{timeout:5000});
   assert.equal(sent.length,1,'설문지로 한 번 보내야 해요');const b=sent[0];

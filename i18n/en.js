@@ -1878,4 +1878,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "보냈어요. 고마워요!": "Sent. Thank you!",
  "인터넷이 연결되지 않았어요. 「복사하기」로 보내 주세요": "You're offline. Please use Copy to send it.",
  "보내지 못했어요. 「복사하기」로 보내 주세요": "Couldn't send. Please use Copy to send it.",
+ "인터넷이 연결되지 않았어요. 연결된 뒤에 다시 보내 주세요": "You're offline. Please send it again once you're connected.",
+ "보내지 못했어요. 잠시 뒤에 다시 보내 주세요": "Couldn't send. Please try again in a moment.",
 };
