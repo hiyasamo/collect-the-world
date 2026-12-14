@@ -50,7 +50,7 @@ function open(){if(busy)return;close();pre();const n=count();
   const o=document.createElement('div');o.id='wdS';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',T('걱정인형'));
   o.innerHTML='<div class="wc"><button type="button" class="x" aria-label="'+esc(T('닫기'))+'">✕</button><h3>'+esc(T('걱정인형'))+'</h3><p class="p">'+esc(T('누구에게도 하지 못하는 말, 여기다가 해볼래요?'))+'</p>'+
     '<textarea maxlength="300" aria-label="'+esc(T('하지 못한 말'))+'"></textarea><button type="button" class="go" disabled>'+esc(T('접어 날리기'))+'</button>'+
-    '<p class="nt">'+esc(T('어디에도 남지 않아요'))+'</p>'+(n?'<p class="cn">'+esc(T('지금까지 날려 보낸 걱정 {n}개',{n}))+'</p>':'')+'</div>';
+    '<p class="nt">'+esc(T('어디에도 남지 않고, 다시 볼 수도 없어요.'))+'</p>'+(n?'<p class="cn">'+esc(T('지금까지 날려 보낸 걱정 {n}개',{n}))+'</p>':'')+'</div>';
   document.body.appendChild(o);
   const ta=o.querySelector('textarea'),go=o.querySelector('.go');
   ['keydown','keyup','input','compositionstart','compositionend'].forEach(t=>ta.addEventListener(t,ev=>ev.stopPropagation()));

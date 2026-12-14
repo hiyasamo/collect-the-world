@@ -1824,7 +1824,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "누구에게도 하지 못하는 말, 여기다가 해볼래요?": "Something you can't tell anyone? You can say it here.",
  "하지 못한 말": "What you couldn't say",
  "접어 날리기": "Fold & let it fly",
- "어디에도 남지 않아요": "It isn't kept anywhere",
+ "어디에도 남지 않고, 다시 볼 수도 없어요.": "It isn't kept anywhere, and you can't see it again.",
  "지금까지 날려 보낸 걱정 {n}개": "{n} worries sent flying so far",
  "날려 보낸 걱정 {n}개": "{n} worries sent flying",
  "이 글을 버릴까요?": "Throw this away?",
