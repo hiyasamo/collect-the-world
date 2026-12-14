@@ -1,8 +1,10 @@
 /* 게임기 선택 화면 + 빗길 우편배달 (동생 시안·그림 기반)
    v3 (300판): 10판씩 30장, 장마다 날씨(봄비·소나기·장마·밤비·안개·태풍)와 새 장애물.
    - 판 번호가 씨앗이라 같은 판은 늘 같은 골목이에요. 판을 만들 때 자동 풀이로 '기준 시간'을 재서, 시간 제한은 늘 풀 수 있게 정해요.
-   - 별 3개: 배달 / 안 젖음 / 목표 시간 안. 배달하면 좋은 말 카드(rain-cards.js, 판 번호 = 카드 번호).
-   - 10판을 깨면 방 소품 '카드 상자'(100판 은빛, 200판 반짝, 300판 빛나는 카드).
+   - 별 3개: 배달 / 안 젖음 / 목표 시간 안. 3판마다 친구의 편지 한 통(rain-letters.js, 편지 k = 3k판). 편지 없는 판은 "편지 도착까지 n판".
+   - 받는 사람 이름은 첫 배달 전에 물어봐요(R.game.rpTo, 새 필드). 카드함(편지함)에서 바꿀 수 있어요.
+   - 예전 좋은 말 카드(rain-cards.js, 판 번호 = 카드 번호)는 편지로 바뀌기 전에 모은 것만 「예전 카드」로 보여요(R.game.rpOld = 그때의 별 문자열, 새 필드).
+   - 10판을 깨면 방 소품 '카드 상자'(100판 은빛, 200판 반짝, 300판 빛나는 카드). 누르면 편지함이 열려요.
    - 저장: R.game.rps = 판마다 별 개수 문자열('0'~'3', 300자, 새 필드). 소리 끄기는 R.game.mute, 첫 판 안내 R.game.rpTut. */
 (function(){
 'use strict';
@@ -98,6 +100,13 @@ svP.innerHTML='<header class="record-header rp-hd">'+BACK('게임기')+'<b class
 .rp-card3 .no{position:absolute;left:0;right:0;bottom:6.5%;font-size:calc(var(--fs,19px)*.6);color:#b3a597}
 .rp-card3.shiny::after{content:"";position:absolute;inset:0;background:url(${J}card-sparkle.png) center/100% 100% no-repeat;pointer-events:none}
 .rp-card3.sealed{background-image:url(${J}card-sealed.png)}.rp-card3.sealed q,.rp-card3.sealed small{display:none}
+/* 편지: 왼쪽 위 「○○에게」, 오른쪽 아래 보내는 사람 */
+.rp-let{text-align:left}.rp-let .to{display:block;font-weight:400;font-size:calc(var(--fs,18px)*1.05);margin-bottom:.5em}.rp-let q{display:block;line-height:1.6}.rp-let small{text-align:right;margin-top:.9em;line-height:1.35}.rp-let .no{text-align:center}.rp-let.sealed .to{display:none}
+#svRP .rp-wait{margin:6px 0 6px;font-size:19px}#svRP .rp-wait b{color:#c96f5b;font-weight:400}
+#svRP .rp-dots{display:flex;justify-content:center;gap:6px;margin:0 0 14px}#svRP .rp-dots i{width:28px;height:8px;border-radius:4px;background:#e3dbd2}#svRP .rp-dots i.on{background:#6b94c9}
+#svRP .rp-nm{display:block;margin:10px 0 0}#svRP .rp-nm span{display:block;font-size:16px;color:var(--nm);margin-bottom:4px}
+#svRP .rp-nm input,#rpCards .rn input{width:80%;box-sizing:border-box;font:400 20px "Gamja Flower",sans-serif;text-align:center;border:1.5px solid #e2d3c5;border-radius:12px;padding:7px;background:#fff;color:#4a3b36}
+#svRP .rp-nmh{display:block;font-size:14px;color:#a8958c;margin:4px 0 8px}
 /* 카드함 (방에서도 열 수 있게 body에 붙여요) */
 #rpCards{position:fixed;inset:0;z-index:99970;background:rgba(60,56,48,.4);display:flex;align-items:flex-end;justify-content:center;font-family:"Gamja Flower",sans-serif}
 #rpCards .wc{position:relative;width:100%;max-width:460px;height:min(92dvh,760px);display:flex;flex-direction:column;background:#faf7f0;border-radius:22px 22px 0 0;padding:14px 14px calc(10px + env(safe-area-inset-bottom,0px));box-sizing:border-box;color:#49473e}
@@ -106,7 +115,10 @@ svP.innerHTML='<header class="record-header rp-hd">'+BACK('게임기')+'<b class
 #rpCards .cg{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start;padding:2px 2px 12px}
 #rpCards .cg button{border:0;background:none;padding:0;aspect-ratio:3/4;--fs:10px}
 #rpCards .cg .rp-card3 q{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-#rpCards .cg .rp-card3 small{display:none}
+#rpCards .cg .rp-card3 small,#rpCards .cg .rp-let .to{display:none}
+#rpCards .tb{display:flex;justify-content:center;gap:8px;margin:0 0 8px}#rpCards .tb button{border:1.5px solid #ded5c5;background:#fff;border-radius:12px;padding:3px 12px;font:400 16px "Gamja Flower",sans-serif;color:#7c786d;min-height:36px}#rpCards .tb button.on{background:#526e80;border-color:#526e80;color:#fff}
+#rpCards .nm{display:block;margin:-6px auto 8px;border:0;background:none;color:#526e80;font:400 15px "Gamja Flower",sans-serif;text-decoration:underline;min-height:32px}
+#rpCards .rn{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}#rpCards .rn p{margin:0;font-size:18px}
 #rpCards .big{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(250,247,240,.97);border-radius:22px 22px 0 0;padding:20px}
 #rpCards .big .rp-card3{width:min(78vw,320px);height:auto;aspect-ratio:3/4;--fs:21px}
 #rpCards .big .nv{display:flex;gap:10px}#rpCards .big .nv button{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid #ded5c5;background:#fff;color:#526e80;font:400 18px "Gamja Flower",sans-serif}`;document.head.appendChild(sc)}
@@ -232,6 +244,25 @@ function cardHtml(n,opt){const C=window.CTWRainCards,c=C&&C.list[n-1],l=LN();opt
   const by=(C.by[c[3]]||C.by.me)[l],tx=c[l]||c[0],fs=opt.fs||(tx.length>60?15:tx.length>36?17:19);
   return '<div class="rp-card3'+(opt.shiny?' shiny':'')+'" style="--fs:'+fs+'px"><q>'+esc(tx)+'</q><small>— '+esc(by)+'</small><span class="no">No.'+n+'</span></div>'}
 
+/* ---------- 친구의 편지 (3판마다 한 통, rain-letters.js) ---------- */
+let letP=null;
+function lettersReady(){if(window.CTWRainLetters)return Promise.resolve(window.CTWRainLetters);if(!letP)letP=new Promise(res=>{const s=document.createElement('script');s.src='app-improvements/rain-letters.js?v=1';s.onload=()=>res(window.CTWRainLetters||null);s.onerror=()=>res(null);document.head.appendChild(s)});return letP}
+const LETS=100,letLv=k=>k*3,hasLet=k=>starOf(letLv(k))>0;
+const letHave=()=>{let n=0;for(let k=1;k<=LETS;k++)if(hasLet(k))n++;return n};
+const LK3=()=>['ko','en','ja'][LN()];
+const toDef=()=>{const W=window.CTWRainLetters;return W?W.to[LK3()][1]:'세상수집가'};
+const toName=()=>String(G().rpTo||'').trim()||toDef();
+function letHtml(k,opt){const W=window.CTWRainLetters,c=W&&W.list[k-1],l=LN();opt=opt||{};
+  if(!c||opt.sealed)return '<div class="rp-card3 rp-let sealed"><span class="no">'+k+'</span></div>';
+  const f=W.from[thOf(letLv(k))][(k-1)%2],fr=f[l]||f[0],to=W.to[LK3()][0].replace('{n}',toName()),tx=c[l]||c[0],fs=opt.fs||(tx.length>70?15:tx.length>44?17:18);
+  return '<div class="rp-card3 rp-let'+(opt.shiny?' shiny':'')+'" style="--fs:'+fs+'px"><b class="to">'+esc(to)+'</b><q>'+esc(tx)+'</q><small>'+esc(fr).replace('\n','<br>')+'</small><span class="no">No.'+k+'</span></div>'}
+/* 편지로 바뀌기 전에 모은 좋은 말 카드는 그대로 「예전 카드」로 (처음 한 번 그때의 별을 적어 둬요) */
+function migrate(){const g=G();if(g.rpOld==null){g.rpOld=[...stars()].some(c=>c!=='0')?stars():'';try{saveR()}catch(e){}}}
+const oldCards=()=>{const o=String(G().rpOld||'');return [...o].map((c,i)=>c!=='0'&&c!==''?i+1:0).filter(Boolean)};
+/* 편지를 받을 이름 */
+const nameField=()=>'<label class="rp-nm"><span>'+esc(notice('편지를 받을 이름'))+'</span><input id="rpTo" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="'+esc(toDef())+'" value="'+esc(G().rpTo||'')+'"></label><small class="rp-nmh">'+esc(notice('비워 두면 「{n}」에게 와요',{n:toDef()}))+'</small>';
+function saveName(){const i=$('rpTo');if(!i)return;G().rpTo=String(i.value||'').trim().slice(0,12);try{saveR()}catch(e){}}
+
 /* ---------- 상태 ---------- */
 let eng=null,L=null,cur=1,mapCh=1,timer=0,raf=0,last=0,flash='',flashT=-9,tut=false,tutType='';
 const q=s=>svP.querySelector(s);
@@ -260,12 +291,16 @@ function showMap(ch){st()==='play'&&stopLoop();ch=Math.max(1,Math.min(30,ch||chO
   let g='';for(let k=1;k<=10;k++){const n=(ch-1)*10+k,s=starOf(n),lock=n>open,img=lock?'level-locked':s?'level-clear':'level-open';
     g+='<button type="button" class="rp-lv'+(lock?' locked':'')+(n===open?' cur':'')+(n%10===0?' boss':'')+'" data-lv="'+n+'"'+(lock?' aria-disabled="true"':'')+' aria-label="'+esc(notice('{n}판',{n}))+(lock?' · '+esc(notice('잠김')):' · '+s+'/3')+'"><span class="bg" style="background-image:url('+J+img+'.png)"><span>'+n+'</span></span><i>'+[1,2,3].map(j=>j<=s?ICO.star.replace('<path','<path class="on"'):ICO.star).join('')+'</i></button>'}
   ov('<div class="rp-map"><div class="rp-mh"><button type="button" data-a="ch" data-x="'+(ch-1)+'" aria-label="'+esc(notice('이전 장'))+'"'+(ch<=1?' disabled':'')+'>'+ICO.l+'</button><div class="rp-mt"><img src="'+J+'weather-'+THEMES[th][0]+'.png" alt=""><b>'+esc(notice('{n}장',{n:ch}))+' · '+esc(thName(th))+'</b><small>'+esc(notice('{a}~{b}판',{a:(ch-1)*10+1,b:ch*10}))+'</small></div><button type="button" data-a="ch" data-x="'+(ch+1)+'" aria-label="'+esc(notice('다음 장'))+'"'+(ch>=30||ch*10+1>open?' disabled':'')+'>'+ICO.r+'</button></div>'+
-    '<div class="rp-grid">'+g+'</div><div class="rp-mf"><span>★ '+totalStars()+' / 900</span><button type="button" data-a="cards"><img src="'+J+'mailbox-hud.png" alt="">'+esc(notice('카드함'))+' '+cardsHave()+' / 300</button></div></div>');
+    '<div class="rp-grid">'+g+'</div><div class="rp-mf"><span>★ '+totalStars()+' / 900</span><button type="button" data-a="cards"><img src="'+J+'mailbox-hud.png" alt="">'+esc(notice('편지함'))+' '+letHave()+' / 100</button></div></div>');
   hud()}
-/* 한 판도 안 깬 사람: 지도(★ 0/900·카드함 0/300) 대신 첫 배달부터. 1판을 깨면 그때부터 지도가 나와요 */
+/* 한 판도 안 깬 사람: 지도(★ 0/900·편지함 0/100) 대신 첫 배달부터. 편지 받을 이름도 여기서 물어봐요. 1판을 깨면 그때부터 지도가 나와요 */
 function showFirst(){cur=1;L=level(1);eng=null;
-  ov('<div class="rp-card rp-first"><img class="rp-art" src="'+J+'courier.png" alt=""><h3>'+esc(notice('첫 배달을 떠나요'))+'</h3><p>'+esc(notice('비 오는 골목을 건너'))+'<br>'+esc(notice('우편함에 엽서 한 장을 넣어요.'))+'<small>'+esc(notice('톡 누르면 한 걸음 · 물웅덩이는 얕아질 때 건너요'))+'</small></p>'+
+  ov('<div class="rp-card rp-first"><img class="rp-art" src="'+J+'courier.png" alt=""><h3>'+esc(notice('첫 배달을 떠나요'))+'</h3><p>'+esc(notice('비 오는 골목을 건너'))+'<br>'+esc(notice('우편함에 엽서 한 장을 넣어요.'))+'<small>'+esc(notice('톡 누르면 한 걸음 · 물웅덩이는 얕아질 때 건너요'))+'</small></p>'+nameField()+
     '<div class="rp-row">'+BTN('go','✉ '+notice('첫 배달 시작'),1)+'</div></div>');hud()}
+/* 편지로 바뀌기 전부터 하던 사람: 처음 한 번 이름을 물어봐요 */
+function showName(){const n=letHave();
+  ov('<div class="rp-card rp-first"><img class="rp-art" src="'+J+'courier.png" alt=""><h3>'+esc(notice('이제 친구의 편지가 와요'))+'</h3><p>'+esc(notice('3판마다 편지 한 통이 우편함에 도착해요.'))+(n?'<br>'+esc(notice('이미 배달한 판 몫의 편지 {n}통이 와 있어요.',{n})):'')+'<small>'+esc(notice('예전에 모은 카드는 편지함의 「예전 카드」에 그대로 있어요'))+'</small></p>'+nameField()+
+    '<div class="rp-row">'+BTN('name',notice('확인'),1)+'</div></div>');hud()}
 /* 판 시작 전 */
 function showLevel(n){cur=n;L=level(n);eng=null;const c=chOf(n),intro=INTRO[c]&&(c-1)*10+1===n?INTRO[c]:null,s=starOf(n);
   prepStage();drawIdle();
@@ -276,18 +311,24 @@ function showLevel(n){cur=n;L=level(n);eng=null;const c=chOf(n),intro=INTRO[c]&&
     '<div class="rp-row">'+BTN('go',notice('배달 시작'),1)+BTN('map',notice('지도'))+'</div></div>');hud()}
 function showFail(why){const title=why==='time'?'시간이 다 됐어요':'엽서가 흠뻑 젖었어요';
   ov('<div class="rp-card"><img class="rp-art" src="'+J+(why==='time'?'courier.png':'courier-fall.png')+'" alt=""><h3>'+esc(notice(title))+'</h3>'+(why==='time'?'':'<div class="rp-res">'+envs(WET_MAX)+'</div>')+'<p>'+esc(notice('같은 골목을 처음부터 다시 걸어 봐요.'))+'</p><div class="rp-row">'+BTN('go',notice('다시 하기'),1)+BTN('map',notice('지도'))+'</div></div>')}
-function showWin(){const sec=eng.t,s=1+(eng.wet===0?1:0)+(sec<=L.target?1:0),old=setStar(cur,s),isNew=old===0,shiny=s===3,stg0=boxStageAt(cleared0),stg1=boxStage();
+function showWin(){migrate();const sec=eng.t,s=1+(eng.wet===0?1:0)+(sec<=L.target?1:0),old=setStar(cur,s),isNew=old===0,shiny=s===3,stg0=boxStageAt(cleared0),stg1=boxStage();
   const title=s===3?'완벽한 배달이에요!':eng.wet===0?'뽀송하게 배달했어요!':eng.wet===1?'살짝 젖었지만 배달했어요!':'젖은 엽서를 겨우 배달했어요!';
-  const next=cur<LEVELS;
-  cardsReady().then(()=>{
+  const next=cur<LEVELS,k=cur%3===0?cur/3:0;
+  const res='<p class="rp-next">'+esc(notice('걸린 시간 {s}초',{s:sec.toFixed(1)}))+' · '+esc(notice('목표 {s}초',{s:L.target}))+(eng.wet?' · '+esc(notice('엽서 젖음 {n}칸',{n:eng.wet})):'')+'</p>';
+  const btns=()=>(next?BTN('lv',notice('다음 판'),1,cur+1):'')+BTN('map',notice('지도'),!next);
+  lettersReady().then(()=>{
+    /* 편지가 없는 판: 별과 "편지 도착까지 n판"만 보이고 바로 다음 판으로 */
+    if(!k){const nl=Math.ceil(cur/3)*3,left=nl-cur,got=starOf(nl)>0;winDone=null;
+      ov('<div class="rp-card"><h3>'+esc(notice(title))+'</h3>'+starRow(s)+(got?'':'<p class="rp-wait">✉ '+esc(notice('편지 도착까지'))+' <b>'+esc(LN()?notice(left===1?'1판 뒤':'{n}판 뒤',{n:left}):left+'판')+'</b></p><div class="rp-dots" aria-hidden="true">'+[1,2,3].map(j=>'<i'+(j<=3-left?' class="on"':'')+'></i>').join('')+'</div>')+
+        '<div class="rp-row">'+btns()+'</div>'+res+'</div>');
+      hud(1);if(stg1>stg0)setTimeout(()=>reward(stg1),900);return}
     ov('<div class="rp-card wide"><h3>'+esc(notice(title))+'</h3>'+starRow(s)+
-      '<div class="rp-cardw" id="rpCw">'+(isNew?'<span class="rp-new">'+esc(notice('새 카드!'))+'</span>':(shiny&&old<3?'<span class="rp-new">'+esc(notice('반짝 카드가 됐어요!'))+'</span>':''))+cardHtml(cur,{shiny:s===3||old===3})+'</div>'+
-      '<div class="rp-row" id="rpRow">'+BTN('read','📮 '+notice('다 읽었어요'),1)+'</div>'+
-      '<p class="rp-next">'+esc(notice('걸린 시간 {s}초',{s:sec.toFixed(1)}))+' · '+esc(notice('목표 {s}초',{s:L.target}))+(eng.wet?' · '+esc(notice('엽서 젖음 {n}칸',{n:eng.wet})):'')+'</p></div>');
-    /* 카드는 다 읽을 때까지 그대로 있어요. 「다 읽었어요」를 누르면 우편함으로 쏙 들어가고 다음 판·지도 버튼이 나와요 */
+      '<div class="rp-cardw" id="rpCw">'+(isNew?'<span class="rp-new">'+esc(notice('편지가 왔어요!'))+'</span>':(shiny&&old<3?'<span class="rp-new">'+esc(notice('반짝 편지가 됐어요!'))+'</span>':''))+letHtml(k,{shiny:s===3||old===3})+'</div>'+
+      '<div class="rp-row" id="rpRow">'+BTN('read','📮 '+notice('다 읽었어요'),1)+'</div>'+res+'</div>');
+    /* 편지는 다 읽을 때까지 그대로 있어요. 「다 읽었어요」를 누르면 우편함으로 쏙 들어가고 다음 판·지도 버튼이 나와요 */
     winDone=()=>{winDone=null;const w=$('rpCw'),m=$('rpMail'),row=$('rpRow');
-      const after=()=>{hud(1);if(w&&w.isConnected)w.outerHTML='<p class="rp-next" style="margin:0 0 12px">📮 '+esc(notice('카드를 우편함에 넣었어요 · {n} / 300',{n:cardsHave()}))+' <button type="button" data-a="cards" style="border:0;background:none;color:var(--nb);text-decoration:underline;font:inherit">'+esc(notice('보기'))+'</button></p>';
-        if(row&&row.isConnected){row.innerHTML=(next?BTN('lv',notice('다음 판'),1,cur+1):'')+BTN('map',notice('지도'),!next);const f=row.querySelector('button');if(f)try{f.focus()}catch(x){}}
+      const after=()=>{hud(1);if(w&&w.isConnected)w.outerHTML='<p class="rp-next" style="margin:0 0 12px">📮 '+esc(notice('편지를 우편함에 넣었어요 · {n} / 100',{n:letHave()}))+' <button type="button" data-a="cards" style="border:0;background:none;color:var(--nb);text-decoration:underline;font:inherit">'+esc(notice('보기'))+'</button></p>';
+        if(row&&row.isConnected){row.innerHTML=btns();const f=row.querySelector('button');if(f)try{f.focus()}catch(x){}}
         if(stg1>stg0)setTimeout(()=>reward(stg1),700)};
       if(!w||!m||calm){after();return}
       if(row)row.innerHTML='';const a=w.getBoundingClientRect(),b=m.getBoundingClientRect();w.style.transform='translate('+(b.left+b.width/2-(a.left+a.width/2))+'px,'+(b.top+b.height/2-(a.top+a.height/2))+'px) scale(.12)';w.classList.add('fly');
@@ -295,18 +336,29 @@ function showWin(){const sec=eng.t,s=1+(eng.wet===0?1:0)+(sec<=L.target?1:0),old
 let winDone=null;
 let cleared0=0;const boxStageAt=k=>k>=300?4:k>=200?3:k>=100?2:k>=10?1:0;
 function reward(stg){const names=['','카드 상자를 받았어요!','카드 상자가 은빛이 됐어요!','카드 상자에 반짝이가 붙었어요!','빛나는 카드를 받았어요!'],img=['','cardbox.png','cardbox-silver.png','cardbox-sparkle.png','cardbox-glow.png'];let dir='room4/';try{dir=(window.CTWRoom&&CTWRoom.XK&&CTWRoom.XK.dir)||dir}catch(e){}
-  ov('<div class="rp-card"><img class="rp-art" style="width:150px" src="'+dir+img[stg]+'" alt=""><h3>'+esc(notice(names[stg]))+'</h3><p>'+esc(notice(stg===1?'방 창고 → 기능 칸에서 꺼내 방에 둘 수 있어요. 누르면 모은 카드를 볼 수 있어요.':'방에 둔 카드 상자가 바뀌었어요.'))+'</p><div class="rp-row">'+BTN('map',notice('지도'),1)+'</div></div>');try{applyBox()}catch(e){}}
+  ov('<div class="rp-card"><img class="rp-art" style="width:150px" src="'+dir+img[stg]+'" alt=""><h3>'+esc(notice(names[stg]))+'</h3><p>'+esc(notice(stg===1?'방 창고 → 기능 칸에서 꺼내 방에 둘 수 있어요. 누르면 받은 편지를 볼 수 있어요.':'방에 둔 카드 상자가 바뀌었어요.'))+'</p><div class="rp-row">'+BTN('map',notice('지도'),1)+'</div></div>');try{applyBox()}catch(e){}}
 
-/* ---------- 카드함 (방의 카드 상자에서도 열어요) ---------- */
-async function showCards(focus){await cardsReady();closeCards();const s=stars(),have=cardsHave();
-  const o=document.createElement('div');o.id='rpCards';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',notice('좋은 말 카드'));
-  let g='';for(let n=1;n<=LEVELS;n++){const k=+s[n-1]||0;g+='<button type="button" data-n="'+n+'" aria-label="'+esc(notice('카드 {n}',{n}))+(k?'':' · '+esc(notice('아직 못 받았어요')))+'">'+cardHtml(n,{sealed:!k,shiny:k===3,fs:10})+'</button>'}
-  o.innerHTML='<div class="wc"><button type="button" class="x" aria-label="'+esc(notice('닫기'))+'">✕</button><h3>'+esc(notice('좋은 말 카드'))+'</h3><p class="sub">'+esc(notice('{n} / 300장 모았어요',{n:have}))+' · '+esc(notice('판을 처음 깨면 한 장씩 와요'))+'</p><div class="cg">'+g+'</div></div>';
+/* ---------- 편지함 (방의 카드 상자에서도 열어요). 예전 카드가 있으면 탭으로 ---------- */
+async function showCards(focus,tab){migrate();await lettersReady();const olds=oldCards(),oldS=String(G().rpOld||'');tab=tab==='old'&&olds.length?'old':'let';if(tab==='old')await cardsReady();closeCards();
+  const o=document.createElement('div');o.id='rpCards';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',notice('편지함'));
+  let g='';const ids=[];
+  if(tab==='old')olds.forEach(n=>{ids.push(n);g+='<button type="button" data-n="'+n+'" aria-label="'+esc(notice('카드 {n}',{n}))+'">'+cardHtml(n,{shiny:oldS[n-1]==='3',fs:10})+'</button>'});
+  else for(let k=1;k<=LETS;k++){const st=starOf(letLv(k));if(st)ids.push(k);g+='<button type="button" data-n="'+k+'" aria-label="'+esc(notice('편지 {n}',{n:k}))+(st?'':' · '+esc(notice('{n}판을 깨면 와요',{n:letLv(k)})))+'">'+letHtml(k,{sealed:!st,shiny:st===3,fs:10})+'</button>'}
+  const tabs=olds.length?'<div class="tb" role="tablist"><button type="button" role="tab" data-t="let" aria-selected="'+(tab==='let')+'"'+(tab==='let'?' class="on"':'')+'>'+esc(notice('편지'))+' '+letHave()+'</button><button type="button" role="tab" data-t="old" aria-selected="'+(tab==='old')+'"'+(tab==='old'?' class="on"':'')+'>'+esc(notice('예전 카드'))+' '+olds.length+'</button></div>':'';
+  o.innerHTML='<div class="wc"><button type="button" class="x" aria-label="'+esc(notice('닫기'))+'">✕</button><h3>'+esc(notice('편지함'))+'</h3><p class="sub">'+(tab==='old'?esc(notice('편지로 바뀌기 전에 모은 좋은 말 카드예요')):esc(notice('{n} / 100통',{n:letHave()}))+' · '+esc(notice('3판마다 한 통씩 와요')))+'</p>'+
+    (tab==='let'?'<button type="button" class="nm" data-a="to">'+esc(notice('받는 사람'))+': '+esc(toName())+' ✎</button>':'')+tabs+'<div class="cg">'+g+'</div></div>';
   document.body.appendChild(o);
-  const big=n=>{const old=o.querySelector('.big');if(old)old.remove();const k=+stars()[n-1]||0;if(!k)return;const b=document.createElement('div');b.className='big';
-    b.innerHTML=cardHtml(n,{shiny:k===3,fs:21})+'<div class="nv"><button type="button" data-p="-1">‹</button><button type="button" data-c="1">'+esc(notice('닫기'))+'</button><button type="button" data-p="1">›</button></div>';
-    b.onclick=e=>{e.stopPropagation();const p=e.target.closest('[data-p]');if(p){let m=n;for(let j=0;j<LEVELS;j++){m=((m-1+ +p.dataset.p+LEVELS)%LEVELS)+1;if(+stars()[m-1])break}big(m);return}if(e.target.closest('[data-c]')||e.target===b)b.remove()};o.querySelector('.wc').appendChild(b)};
-  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.x')){closeCards();return}const b=e.target.closest('[data-n]');if(b)big(+b.dataset.n)});
+  const html=(n,fs)=>tab==='old'?cardHtml(n,{shiny:oldS[n-1]==='3',fs}):letHtml(n,{shiny:starOf(letLv(n))===3,fs});
+  const big=n=>{const old=o.querySelector('.big');if(old)old.remove();if(!ids.includes(n))return;const b=document.createElement('div');b.className='big';
+    b.innerHTML=html(n,tab==='old'?21:18)+'<div class="nv"><button type="button" data-p="-1" aria-label="'+esc(notice('이전'))+'">‹</button><button type="button" data-c="1">'+esc(notice('닫기'))+'</button><button type="button" data-p="1" aria-label="'+esc(notice('다음'))+'">›</button></div>';
+    b.onclick=e=>{e.stopPropagation();const p=e.target.closest('[data-p]');if(p){const i=ids.indexOf(n);big(ids[(i+ +p.dataset.p+ids.length)%ids.length]);return}if(e.target.closest('[data-c]')||e.target===b)b.remove()};o.querySelector('.wc').appendChild(b)};
+  /* 받는 사람 이름 바꾸기 */
+  const rename=()=>{const old=o.querySelector('.big');if(old)old.remove();const b=document.createElement('div');b.className='big';
+    b.innerHTML='<div class="rn"><p>'+esc(notice('편지를 받을 이름'))+'</p><input id="rpTo2" maxlength="12" autocomplete="off" placeholder="'+esc(toDef())+'" value="'+esc(G().rpTo||'')+'"><small style="color:#a8958c">'+esc(notice('비워 두면 「{n}」에게 와요',{n:toDef()}))+'</small></div><div class="nv"><button type="button" data-c="1">'+esc(notice('취소'))+'</button><button type="button" data-s="1">'+esc(notice('저장'))+'</button></div>';
+    const inp=b.querySelector('input');['keydown','keyup','input'].forEach(t=>inp.addEventListener(t,ev=>ev.stopPropagation()));
+    b.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-s]')){G().rpTo=String(inp.value||'').trim().slice(0,12);try{saveR()}catch(x){}showCards(null,'let');return}if(e.target.closest('[data-c]')||e.target===b)b.remove()};
+    o.querySelector('.wc').appendChild(b);setTimeout(()=>{try{inp.focus()}catch(x){}},50)};
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.x')){closeCards();return}const t=e.target.closest('[data-t]');if(t){showCards(null,t.dataset.t);return}if(e.target.closest('[data-a="to"]')){rename();return}const b=e.target.closest('[data-n]');if(b)big(+b.dataset.n)});
   if(focus)big(focus)}
 function closeCards(){const o=$('rpCards');if(o)o.remove()}
 
@@ -380,7 +432,7 @@ function draw(){const e=eng;if(!e||!L)return;const t=e.t;let cy=Y[e.idx];
   const [h,c]=hintText(),hp=$('rpHint'),hint=notice(h);if(hp.textContent!==hint)hp.textContent=hint;hp.className='rp-hint'+(c?' '+c:'');
   hud()}
 function hud(pop){const lv=$('rpLv'),tx=L&&!$('rpOv').querySelector('.rp-map')?notice('{n}판',{n:cur})+' · '+thName(L.th):notice('빗길 우편배달');if(lv.textContent!==tx)lv.textContent=tx;
-  const mn=$('rpMailN'),n=String(cardsHave());if(mn.textContent!==n){mn.textContent=n;if(pop){const m=$('rpMail');m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}}
+  const mn=$('rpMailN'),n=String(letHave());if(mn.textContent!==n){mn.textContent=n;if(pop){const m=$('rpMail');m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}}
   const sb=$('rpSnd'),m=muted();if(sb.dataset.m!==String(m)){sb.dataset.m=String(m);sb.innerHTML=m?ICO.off:ICO.on;sb.setAttribute('aria-label',notice(m?'소리 켜기':'소리 끄기'))}
   if(!eng){const tm=$('rpTime');if(L&&!$('rpOv').querySelector('.rp-map')){tm.textContent='⏱ '+L.limit}else tm.textContent=''}}
 function loop(){cancelAnimationFrame(raf);last=0;
@@ -397,12 +449,13 @@ svP.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)
 svP.addEventListener('click',e=>{const b=e.target.closest('[data-a],[data-lv]');
   if(b&&b.dataset.lv){if(b.getAttribute('aria-disabled')==='true'){try{toast(notice('앞 판을 먼저 깨면 열려요'))}catch(x){}return}showLevel(+b.dataset.lv);return}
   if(b){const a=b.dataset.a;
-    if(a==='go')begin();else if(a==='lv')showLevel(+b.dataset.x);else if(a==='map'){eng=null;showMap(chOf(cur))}
+    if(a==='go'){saveName();begin()}else if(a==='name'){saveName();showMap(chOf(cur))}else if(a==='lv')showLevel(+b.dataset.x);else if(a==='map'){eng=null;showMap(chOf(cur))}
     else if(a==='ch')showMap(+b.dataset.x);else if(a==='cards')showCards();else if(a==='menu')closeSub();else if(a==='read'){if(winDone)winDone()}
     return}
   if(e.target.closest('#rpMail')){showCards();return}
   if(e.target.closest('#rpSnd')){const m=!muted();setMute(m);if(m)hush();hud();try{toast(m?'소리를 껐어요':'소리를 켰어요')}catch(x){}}});
 document.addEventListener('keydown',e=>{if(typeof curSub==='undefined'||curSub!=='rain'||svP.hidden||$('rpCards'))return;
+  if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'){e.preventDefault();const p=$('rpOv').querySelector('.pri');if(p)p.click()}return}
   if(e.key===' '||e.key==='Enter'||e.key==='ArrowUp'){
     if(!$('rpOv').hidden){if(e.target.closest&&e.target.closest('button'))return;const p=$('rpOv').querySelector('.pri');if(p){e.preventDefault();p.click()}return}
     if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();step()}});
@@ -412,7 +465,7 @@ svS.addEventListener('click',e=>{const c=e.target.closest('.gs-card');if(!c)retu
 function applyBox(){const A_=window.CTWRoom;if(!A_||!A_.ready)return;const f=A_.L.find(x=>x.k==='cardbox');if(!f)return;const stg=boxStage(),dir=(A_.XK&&A_.XK.dir)||({sage:'room4/',bw:'room2/',cat:'room3/'})[A_.LK]||'room4/';
   const file=['cardbox','cardbox','cardbox-silver','cardbox-sparkle','cardbox-glow'][stg]+'.png',im=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img'));
   if(im&&stg&&!A_.hid(f)&&!String(im.getAttribute('src')||'').endsWith(file)){im.src=dir+file;f.src=dir+file}
-  const h=$('cbx');if(h)h.setAttribute('aria-label',notice('카드 상자 · 좋은 말 카드 {n}장',{n:cardsHave()}))}
+  const h=$('cbx');if(h)h.setAttribute('aria-label',notice('카드 상자 · 편지 {n}통',{n:letHave()}))}
 function bootBox(){if(!window.CTWRoom||!CTWRoom.ready){setTimeout(bootBox,500);return}applyBox();setInterval(()=>{try{if(!document.hidden)applyBox()}catch(e){}},2000);const h=$('cbx');if(h&&!h._rp){h._rp=1;h.addEventListener('click',e=>{e.stopPropagation();showCards()})}}
 bootBox();
 
@@ -426,7 +479,7 @@ openSub=function(k){
   direct=false;
   if(typeof curSub!=='undefined'&&curSub==='rain'&&k!=='rain')stop();
   const r=oo.call(this,k);
-  if(k==='rain'){try{$('sub').style.background='#faf7f0'}catch(e){}wake();eng=null;cur=Math.min(LEVELS,cleared()+1);L=level(cur);prepStage();drawIdle();if(!totalStars())showFirst();else showMap(chOf(cur));cardsReady()}
+  if(k==='rain'){try{$('sub').style.background='#faf7f0'}catch(e){}wake();eng=null;cur=Math.min(LEVELS,cleared()+1);L=level(cur);prepStage();drawIdle();migrate();lettersReady().then(()=>{if(curSub!=='rain'||eng)return;if(!totalStars())showFirst();else if(G().rpTo==null)showName();else showMap(chOf(cur))})}
   return r};
 const oc=closeSub;
 closeSub=function(){
@@ -438,5 +491,5 @@ closeSub=function(){
   return r};
 window.CTWRain={state:()=>eng?{st:eng.st,idx:eng.idx,t:eng.t,mv:!!eng.mv,wet:eng.wet,why:eng.why,lv:cur,limit:L.limit,target:L.target,tut}:{st:'idle',lv:cur},
   _set:o=>{if(!eng)return;if('t' in o)eng.t=o.t;if('idx' in o){eng.idx=o.idx;eng.mv=null}},step,safeNext:()=>!!eng&&eng.safe(),urgent:()=>!!eng&&eng.urgent(),
-  level,gen,solve,course:()=>L,start:n=>{showLevel(n);begin()},map:showMap,cards:showCards,boxStage,cleared,stars,applyBox,_cardsReady:cardsReady};
+  level,gen,solve,course:()=>L,start:n=>{showLevel(n);begin()},map:showMap,cards:showCards,boxStage,cleared,stars,applyBox,_cardsReady:cardsReady,letters:letHave,_lettersReady:lettersReady};
 })();
