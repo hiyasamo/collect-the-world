@@ -1,7 +1,8 @@
 /* 걱정인형 (2026-12 동생 제안, 그림: 동생)
-   - 방의 걱정인형(k worrydoll, 누르는 자리 #wdl)을 누르면 종이 창이 열려요. "마음에 걸리는 말, 여기 두고 가요."
+   - 방의 걱정인형(k worrydoll, 누르는 자리 #wdl)을 누르면 종이 창이 열려요. "누구에게도 하지 못하는 말, 여기다가 해볼래요?" (지희 문구)
    - 「접어 날리기」를 누르면 적은 글은 바로 지우고, 인형이 빈 종이를 받아 → 접고 → 손끝에서 종이비행기로 날려요(약 3초).
-     비행기가 화면 밖으로 나가면 머리 위에 "이제 날려버렸어요!"가 2초쯤 떠요.
+     비행기는 방의 창문 속으로 날아가 작아지며 사라져요(지희 요청). 창문이 창고에 있으면 오른쪽 위 화면 밖으로.
+     그다음 머리 위에 "이제 날려버렸어요!"가 2초쯤 떠요.
    - 글은 어디에도 저장하지 않아요(저장소·백업·서버 모두 아님). 날려 보낸 개수만 R.wdl.n(새 필드)에 남아요.
    - 그림: worrydoll/doll-stand|fold|throw.png (400×520, 발 200,505), paper-1|2|3.png (240×240, 중심 120,120). 흑백 방은 worrydoll/bw/.
      접기 자세 두 손 사이 (195,382), 던지기 손끝 (356,302). 방 소품 그림은 스킨 폴더의 worrydoll.png(서 있는 자세).
@@ -38,7 +39,8 @@ const GF='"Gamja Flower",sans-serif';
 #wdS .ask button{font:400 18px ${GF};min-height:40px;margin:8px 4px 0;padding:2px 16px;border-radius:12px;border:1.5px solid #e6c4c4;background:#fff;color:#8a7d74}
 #wdS .ask button.y{border:0;background:#c96f5b;color:#fff}
 #wdL{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden}
-#wdL img{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
+#wdL img{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform;filter:drop-shadow(0 1px 1.5px rgba(90,60,40,.45)) drop-shadow(0 0 1px rgba(90,60,40,.3))}
+#wdL .tr{position:absolute;font-size:11px;line-height:1;color:#ffe9a8;text-shadow:0 0 4px #fff,0 0 1px #c9a56a;pointer-events:none}
 #wdB{position:fixed;z-index:9001;pointer-events:none;background:#fffaf3;border:2px solid #e6d6cc;border-radius:16px;padding:7px 14px;font:400 18px ${GF};color:#4a3b36;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.12);opacity:0;transition:opacity .3s}
 #wdB.on{opacity:1}
 #wdB:after{content:"";position:absolute;left:var(--ax,50%);bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:#e6d6cc;border-bottom:0}`;document.head.appendChild(st)}
@@ -46,9 +48,9 @@ const GF='"Gamja Flower",sans-serif';
 function close(){const o=$('wdS');if(o)o.remove()}
 function open(){if(busy)return;close();pre();const n=count();
   const o=document.createElement('div');o.id='wdS';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',T('걱정인형'));
-  o.innerHTML='<div class="wc"><button type="button" class="x" aria-label="'+esc(T('닫기'))+'">✕</button><h3>'+esc(T('걱정인형'))+'</h3><p class="p">'+esc(T('마음에 걸리는 말, 여기 두고 가요.'))+'</p>'+
-    '<textarea maxlength="300" aria-label="'+esc(T('마음에 걸리는 말'))+'"></textarea><button type="button" class="go" disabled>'+esc(T('접어 날리기'))+'</button>'+
-    '<p class="nt">'+esc(T('이 글은 저장되지 않아요. 날리면 다시 볼 수 없어요.'))+'</p>'+(n?'<p class="cn">'+esc(T('지금까지 날려 보낸 걱정 {n}개',{n}))+'</p>':'')+'</div>';
+  o.innerHTML='<div class="wc"><button type="button" class="x" aria-label="'+esc(T('닫기'))+'">✕</button><h3>'+esc(T('걱정인형'))+'</h3><p class="p">'+esc(T('누구에게도 하지 못하는 말, 여기다가 해볼래요?'))+'</p>'+
+    '<textarea maxlength="300" aria-label="'+esc(T('하지 못한 말'))+'"></textarea><button type="button" class="go" disabled>'+esc(T('접어 날리기'))+'</button>'+
+    '<p class="nt">'+esc(T('어디에도 남지 않아요'))+'</p>'+(n?'<p class="cn">'+esc(T('지금까지 날려 보낸 걱정 {n}개',{n}))+'</p>':'')+'</div>';
   document.body.appendChild(o);
   const ta=o.querySelector('textarea'),go=o.querySelector('.go');
   ['keydown','keyup','input','compositionstart','compositionend'].forEach(t=>ta.addEventListener(t,ev=>ev.stopPropagation()));
@@ -87,6 +89,8 @@ function bubble(d){const b=document.createElement('div');b.id='wdB';b.setAttribu
 /* 인형 그림 안의 좌표 → 화면 좌표 (확대·축소·좌우 뒤집기 반영) */
 function mirrored(el){try{let e=el;for(let i=0;i<3&&e;i++,e=e.parentElement){const t=getComputedStyle(e).transform;if(t&&t!=='none'){const m=new DOMMatrix(t);if(m.a<0)return true}}}catch(x){}return false}
 function anchor(d,p){const r=d.im.getBoundingClientRect(),mir=mirrored(d.im),x=mir?W0-p[0]:p[0];return {x:r.left+x/W0*r.width,y:r.top+p[1]/H0*r.height,s:r.width/W0,mir}}
+/* 창문 유리 가운데 (창문이 방에 없으면 null) */
+function winPt(){try{const A=window.CTWRoom,f=A&&A.L.find(q=>q.k==='window');if(!f||A.hid(f))return null;const g=$('wdw'),el=(g&&g.getBoundingClientRect().width)?g:f.el;if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;return {x:r.left+r.width/2,y:r.top+r.height*.45,w:r.width}}catch(e){return null}}
 function fly(){busy=true;const d=doll();
   if(!d||reduce()){later(350,()=>bubble(d));return}
   /* 키보드가 내려갈 때까지 잠깐 기다렸다가 시작해요 */
@@ -107,13 +111,25 @@ function fly(){busy=true;const d=doll();
     /* 1.2~1.55초: 던지는 팔을 뻗고, 비행기는 손끝으로 */
     later(1200,()=>{const d3=doll();if(!d3){cleanup();bubble(null);return}d3.im.src=dr+'doll-throw.png';
       const H=anchor(d3,HAND);
-      pp.animate([{transform:at(A0.x,A0.y,1,0,mir)},{transform:at(H.x,H.y,1,mir?8:-8,mir)}],{duration:350,easing:'ease-in-out',fill:'forwards'});
+      pp.animate([{transform:at(A0.x,A0.y,1,0,mir)},{transform:at(H.x,H.y,1.25,mir?8:-8,mir)}],{duration:350,easing:'ease-in-out',fill:'forwards'});
       /* 1.55~2.9초: 오른쪽 위로 곡선을 그리며 화면 밖으로 */
-      later(350,()=>{snd.whoosh();const ex=mir?-PW:innerWidth+PW,ey=-PW,cx=H.x+(ex-H.x)*.45,cy=H.y-30,ks=[];
-        for(let i=0;i<=10;i++){const t=i/10,u=1-t,x=u*u*H.x+2*u*t*cx+t*t*ex,y=u*u*H.y+2*u*t*cy+t*t*ey;ks.push({transform:at(x,y,1-.35*t,(mir?1:-1)*(8+22*t),mir)})}
-        const an=pp.animate(ks,{duration:1350,easing:'cubic-bezier(.45,0,.8,.6)',fill:'forwards'});
+      later(350,()=>{snd.whoosh();const C=winPt(),ks=[];
+        if(C){/* 창문 속으로: 곡선을 그리며 날아가 점점 작아지다 사라져요. 창문이 반대쪽이면 비행기가 몸을 돌려요 */
+          const left=C.x<H.x,cx=(H.x+C.x)/2,cy=Math.min(H.y,C.y)-Math.max(60,Math.abs(C.x-H.x)*.25);
+          for(let i=0;i<=12;i++){const t=i/12,u=1-t,x=u*u*H.x+2*u*t*cx+t*t*C.x,y=u*u*H.y+2*u*t*cy+t*t*C.y,turn=left!==mir?Math.min(1,t*4):0,fx=(mir?-1:1)*(1-2*turn),sc=(1.25+.25*Math.min(1,t*5))*(1-.85*t*t);
+            ks.push({transform:'translate('+(x-PW/2)+'px,'+(y-PW/2)+'px) rotate('+((fx<0?1:-1)*(10+8*Math.sin(t*3.14)))+'deg) scale('+(fx*sc)+','+sc+')',opacity:t>.85?Math.max(0,(1-t)/.15):1})}}
+        else{const ex=mir?-PW:innerWidth+PW,ey=-PW,cx=H.x+(ex-H.x)*.45,cy=H.y-30;
+          for(let i=0;i<=10;i++){const t=i/10,u=1-t,x=u*u*H.x+2*u*t*cx+t*t*ex,y=u*u*H.y+2*u*t*cy+t*t*ey;ks.push({transform:at(x,y,(1.25+.25*Math.min(1,t*5))*(1-.35*t),(mir?1:-1)*(8+22*t),mir)})}}
+        const an=pp.animate(ks,{duration:C?1500:1350,easing:C?'cubic-bezier(.35,0,.6,1)':'cubic-bezier(.45,0,.8,.6)',fill:'forwards'});
+        /* 날아가는 길에 작은 반짝이 꼬리 */
+        const trail=n=>{if(!layer||n>16)return;const r=pp.getBoundingClientRect();if(r.width){const s=document.createElement('span');s.className='tr';s.textContent=n%2?'✦':'·';s.style.left=(r.left+r.width/2-4+(Math.random()*8-4))+'px';s.style.top=(r.top+r.height/2-4+(Math.random()*8-4))+'px';layer.appendChild(s);
+          s.animate([{opacity:.95,transform:'scale(1)'},{opacity:0,transform:'translateY(6px) scale(.4)'}],{duration:650,fill:'forwards'})}later(85,()=>trail(n+1))};
+        later(60,()=>trail(0));
+        /* 창문에 닿으면 작은 반짝임 */
+        if(C)later(1450,()=>{if(!layer)return;const sp=document.createElement('span');sp.textContent='✦';sp.style.cssText='position:absolute;left:'+(C.x-9)+'px;top:'+(C.y-12)+'px;font-size:18px;color:#fff7c2;text-shadow:0 0 8px #fff';layer.appendChild(sp);
+          sp.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.3)',opacity:1,offset:.4},{transform:'scale(.8)',opacity:0}],{duration:600,fill:'forwards'})});
         later(350,()=>{const d4=doll();if(d4)d4.im.src=cur?cur.src:d4.im.src});
-        an.onfinish=()=>{if(layer){layer.remove();layer=null}const d5=doll();if(cur&&cur.im&&cur.src)cur.im.src=cur.src;cur=null;bubble(d5)}})})})}
+        an.onfinish=()=>later(C?450:0,()=>{if(layer){layer.remove();layer=null}const d5=doll();if(cur&&cur.im&&cur.src)cur.im.src=cur.src;cur=null;bubble(d5)})})})})}
 /* 방을 벗어나면(다른 화면·앱 숨김) 정리해요 */
 setInterval(()=>{if(!busy||!layer)return;const sub=$('sub');if(document.hidden||(sub&&!sub.hidden)){cleanup()}},300);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)cleanup()});

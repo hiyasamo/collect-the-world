@@ -450,5 +450,5 @@ test('걱정인형: 적은 글은 어디에도 저장하지 않고, 접어 날�
   assert.match(await page.evaluate(()=>CTWRoom.L.find(q=>q.k==='worrydoll').el.querySelector('img').getAttribute('src')),/room6\/worrydoll\.png/,'날린 뒤엔 서 있는 자세로');
   /* 다시 열면 빈 종이, 날린 개수가 보여요 */
   await page.evaluate(()=>document.getElementById('wdl').click());await page.waitForSelector('#wdS textarea');
-  assert.equal(await page.inputValue('#wdS textarea'),'');assert.match(await page.textContent('#wdS .cn'),/1개/);
+  assert.equal(await page.inputValue('#wdS textarea'),'');assert.match(await page.textContent('#wdS .cn'),/1개/);assert.match(await page.textContent('#wdS .p'),/누구에게도 하지 못하는 말/);assert.match(await page.textContent('#wdS .nt'),/어디에도 남지 않아요/);
   noErr(errors,'걱정인형');await ctx.close()});
