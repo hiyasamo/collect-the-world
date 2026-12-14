@@ -69,11 +69,15 @@ function open(){if(busy)return;close();pre();const n=count();
       const d=D();d.n++;try{saveR()}catch(x){}
       close();snd.init();fly()}})}
 
-/* ---------- 소리 (종이 바스락 · 휙): 파일 없이 만들어요 ---------- */
+/* ---------- 소리 (종이 접는 스윽-톡 · 휙): 파일 없이 만들어요 ---------- */
 const snd={ac:null,init(){try{if(!this.ac){const C=window.AudioContext||window.webkitAudioContext;if(C)this.ac=new C()}if(this.ac&&this.ac.state==='suspended')this.ac.resume()}catch(e){}},
   noise(dur){const a=this.ac,b=a.createBuffer(1,Math.ceil(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;return s},
-  rustle(){try{const a=this.ac;if(!a||a.state!=='running')return;const t=a.currentTime;for(let i=0;i<3;i++){const s=this.noise(.09),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=2600+Math.random()*1400;f.Q.value=.8;
-      const t0=t+i*.07+Math.random()*.02;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.16,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+.08);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t0);s.stop(t0+.1)}}catch(e){}},
+  /* 종이 접는 소리 「스윽-톡」(2026-12-14 지희가 예시 D로 골랐어요): 종이가 0.3초 스윽 미끄러지고, 0.27초에 낮고 둥근 톡 */
+  fold(){try{const a=this.ac;if(!a||a.state!=='running')return;const t=a.currentTime;
+      const s=this.noise(.32),h=a.createBiquadFilter(),l=a.createBiquadFilter(),g=a.createGain();h.type='highpass';h.frequency.value=900;l.type='lowpass';l.frequency.value=5000;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.15);g.gain.linearRampToValueAtTime(0,t+.3);s.connect(h);h.connect(l);l.connect(g);g.connect(a.destination);s.start(t);s.stop(t+.32);
+      const t1=t+.27,o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.value=420;og.gain.setValueAtTime(.2,t1);og.gain.exponentialRampToValueAtTime(.001,t1+.09);o.connect(og);og.connect(a.destination);o.start(t1);o.stop(t1+.1);
+      const n=this.noise(.07),nl=a.createBiquadFilter(),ng=a.createGain();nl.type='lowpass';nl.frequency.value=1800;ng.gain.setValueAtTime(.24,t1);ng.gain.exponentialRampToValueAtTime(.001,t1+.06);n.connect(nl);nl.connect(ng);ng.connect(a.destination);n.start(t1);n.stop(t1+.07)}catch(e){}},
   whoosh(){try{const a=this.ac;if(!a||a.state!=='running')return;const t=a.currentTime,s=this.noise(.75),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(380,t);f.frequency.exponentialRampToValueAtTime(2200,t+.55);
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.12);g.gain.exponentialRampToValueAtTime(.001,t+.7);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);s.stop(t+.75)}catch(e){}}};
 
@@ -106,8 +110,10 @@ function fly(){busy=true;const d=doll();
     pp.animate([{transform:at(sx,sy,1.7,-8),opacity:0},{transform:at(A0.x,A0.y,1,0),opacity:1}],{duration:450,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});
     /* 0.45~1.2초: 빈 종이 → 반쯤 접힘 → 비행기 */
     const pop=src=>{pp.src=src;pp.animate([{transform:at(A0.x,A0.y,1.1,mir?6:-6,mir)},{transform:at(A0.x,A0.y,1,0,mir)}],{duration:180,easing:'ease-out',fill:'forwards'})};
-    later(520,()=>{snd.rustle();pop(dr+'paper-2.png')});
-    later(850,()=>{snd.rustle();pop(dr+'paper-3.png')});
+    /* 「톡」이 종이가 접히는 순간(0.52초·0.85초)에 맞게 0.27초 먼저 소리를 시작해요 */
+    later(250,()=>snd.fold());later(580,()=>snd.fold());
+    later(520,()=>pop(dr+'paper-2.png'));
+    later(850,()=>pop(dr+'paper-3.png'));
     /* 1.2~1.55초: 던지는 팔을 뻗고, 비행기는 손끝으로 */
     later(1200,()=>{const d3=doll();if(!d3){cleanup();bubble(null);return}d3.im.src=dr+'doll-throw.png';
       const H=anchor(d3,HAND);
