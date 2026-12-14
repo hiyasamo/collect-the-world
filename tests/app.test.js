@@ -138,6 +138,18 @@ test('TV 영상: 못 여는 건 거절, 긴 건 TV용으로 바꿔 넣고, 틀�
   assert.strictEqual(await page.evaluate(()=>R.tvv.list.length),2);
   noErr(errors,'TV 영상');await ctx.close()});
 
+test('디지털 액자: 사진 추가는 창 없이 바로 휴대폰 사진 고르기, 크게 보기 ✕는 갈색 동그라미',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1},wait:1200});
+  await page.evaluate(()=>{const A=CTWRoom,df=A.L.find(q=>q.k==='dframe');A.S.dframe=Object.assign(A.S.dframe||{},{hid:0,z:1.7});A.apply(df)});await page.waitForTimeout(300);
+  const [fc]=await Promise.all([page.waitForEvent('filechooser',{timeout:5000}),page.locator('button#dfr.hs').click({force:true})]);
+  assert.strictEqual(await page.locator('#dfO').count(),0,'"어디서 가져올까요?" 창이 뜨면 안 돼요');
+  await fc.setFiles(require('path').join(__dirname,'fixture-drawing.jpg'));
+  await page.waitForFunction(()=>(JSON.parse(localStorage.getItem('geulmoum.room.v1')||'{}').frame||{}).list?.length===1,null,{timeout:8000});
+  await page.waitForTimeout(600);await page.locator('button#dfr.hs').click({force:true});await page.waitForSelector('#gaZ.dfz .gzx svg',{timeout:5000});
+  const x=await page.evaluate(()=>{const b=document.querySelector('#gaZ .gzx'),c=getComputedStyle(b);return {bg:c.backgroundColor,w:b.getBoundingClientRect().width}});
+  assert.match(x.bg,/rgba\(80, 64, 58/,'✕가 아래 바와 같은 갈색이 아니에요');assert.ok(x.w>=44,'✕가 너무 작아요');
+  await page.click('#gaZ .gzx');assert.strictEqual(await page.locator('#gaZ').count(),0,'✕로 안 닫혀요');
+  noErr(errors,'액자 사진 추가');await ctx.close()});
+
 test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="dfr"]');await page.waitForTimeout(400);
   assert.strictEqual(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='dframe'))),false,'액자가 방에 안 나왔어요');

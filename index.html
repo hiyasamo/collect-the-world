@@ -3727,10 +3727,10 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
   const fAdd={},fList={},fPlay={};ref.style.left='62.2%';ref.style.top='53.9%';ref.style.width='14.3%';ref.style.height='9.9%';try{const _rf=window.roomFx;if(_rf)window.roomFx=id=>{if(id!=='hPhoto')_rf(id)}}catch(e){}
   /* 크게 보기 아래 바: ＋ 사진 추가 · 목록 · ⋯ (이 사진 빼기, 두 장 이상이면 슬라이드 멈춤·다시 넘기기). 공용 gaZoom 화면에 액자일 때만 붙여요 */
   const ZI_=p=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
-  const ZIC={add:ZI_('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),list:ZI_('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12h8M8 15h8"/>'),more:ZI_('<circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/>'),
+  const ZIC={x:ZI_('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),add:ZI_('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),list:ZI_('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12h8M8 15h8"/>'),more:ZI_('<circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/>'),
     rm:ZI_('<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 10.5v6M13.5 10.5v6"/>'),pause:ZI_('<path d="M9 6v12M15 6v12"/>'),play:ZI_('<path d="M8 5.5v13l10-6.5z"/>')};
   if(!$('dfzCss')){const c=document.createElement('style');c.id='dfzCss';c.textContent=`#gaZ.dfz{background:#3d3330}
-#gaZ.dfz .gzx{border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.15);top:calc(env(safe-area-inset-top,0px) + 14px)}
+#gaZ.dfz .gzx{width:46px;height:46px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,250,243,.28);background:rgba(80,64,58,.62);color:#fffaf3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);top:calc(env(safe-area-inset-top,0px) + 14px)}
 #gaZ.dfz .gzh{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)}
 #gaZ .dfzb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;align-items:center;max-width:calc(100% - 24px);padding:4px 6px;border-radius:30px;background:rgba(80,64,58,.62);border:1px solid rgba(255,250,243,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:3}
 #gaZ .dfzb button{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 14px;border:0;background:none;color:#fffaf3;font:400 19px ${GF};white-space:nowrap}
@@ -3741,6 +3741,8 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 #gaZ .dfzm button:active{background:#f3ece6}
 @media (max-width:350px){#gaZ .dfzb button{padding:0 10px;font-size:17px}}`;document.head.appendChild(c)}
   function zbar(it0){const z=$('gaZ');if(!z)return;z.classList.add('dfz');const hid=it0&&it0.id;
+    /* 액자 크게 보기의 ✕: 아래 바와 같은 반투명 갈색 동그라미 + 같은 굵기의 선 아이콘 (2026-12-14) */
+    {const zx=z.querySelector('.gzx');if(zx)zx.innerHTML=ZIC.x}
     const b=document.createElement('div');b.className='dfzb';b.innerHTML='<button type="button" data-a="add">'+ZIC.add+'<span>사진 추가</span></button><i></i><button type="button" data-a="list">'+ZIC.list+'<span>목록</span></button><i></i><button type="button" data-a="more" aria-label="더 보기" aria-haspopup="menu" aria-expanded="false">'+ZIC.more+'</button>';
     const m=document.createElement('div');m.className='dfzm';m.setAttribute('role','menu');m.hidden=true;
     const menu=on=>{if(on){const n=live().length;m.innerHTML='<button type="button" role="menuitem" data-a="rm">'+ZIC.rm+'<span>이 사진 빼기</span></button>'+(n>=2?'<button type="button" role="menuitem" data-a="pause">'+(F.paused?ZIC.play:ZIC.pause)+'<span>'+(F.paused?'슬라이드 다시 넘기기':'슬라이드 멈추기')+'</span></button>':'');try{window.CTWI18N&&CTWI18N.translate()}catch(x){}}m.hidden=!on;b.querySelector('[data-a="more"]').setAttribute('aria-expanded',String(on))};
@@ -3773,8 +3775,8 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
     for(const a of G){const u=await urlOf(a.img);const im=o.querySelector('img[data-u="'+a.id+'"]');if(im&&u)im.src=u}
     o.querySelector('.dfg').onclick=e=>{const d=e.target.closest('[data-g]');if(!d)return;const id=d.dataset.g;sel.has(id)?sel.delete(id):sel.add(id);d.classList.toggle('pick')};
     o.querySelector('[data-a="x"]').onclick=close;o.querySelector('[data-a="ok"]').onclick=()=>{let k=0;sel.forEach(id=>{F.list.push({id:uid(),gid:id});k++});saveR();close();if(k){toast('액자에 '+k+'장 넣었어요');show(live().length-1);loop()}}}
-  function addMenu(){const o=sheet('<h3>액자에 사진 넣기</h3><p>어디서 가져올까요?</p><div class="dfb"><button data-a="ph">📱 휴대폰에서</button><button data-a="ga">🖼 Gallery에서</button></div>');
-    o.querySelector('[data-a="ph"]').onclick=()=>{close();addPhone()};o.querySelector('[data-a="ga"]').onclick=()=>{close();addGallery()}}
+  /* 사진 넣기: "어디서 가져올까요?" 창 없이 바로 휴대폰 사진 고르기 (2026-12-14 지희). 예전에 Gallery에서 넣은 액자 사진은 그대로 보여요 */
+  function addMenu(){addPhone()}
   /* 액자에서 사진 하나 빼기 (목록 ✕와 크게 보기 '이 사진 빼기'가 같이 써요). 휴대폰에서 넣은 사진의 액자용 사본만 지우고, Gallery 원본은 그대로 */
   function removeAt(k){const it=F.list[k];if(!it)return;F.list.splice(k,1);if(it.img&&it.img.idb)try{idbDel(it.img.idb)}catch(y){}saveR();idx=Math.min(idx,live().length-1);refresh()}
   function openZoom(){const A=live();if(!A.length){addMenu();return}const it=A[idx<0?0:idx];urlOf(imgOf(it)).then(u=>{if(u&&window.gaZoom){window.gaZoom(u);zbar(it)}})}
