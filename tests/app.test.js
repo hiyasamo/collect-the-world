@@ -150,6 +150,16 @@ test('디지털 액자: 사진 추가는 창 없이 바로 휴대폰 사진 고�
   await page.click('#gaZ .gzx');assert.strictEqual(await page.locator('#gaZ').count(),0,'✕로 안 닫혀요');
   noErr(errors,'액자 사진 추가');await ctx.close()});
 
+test('⋯ 「물건 설명서」: 디지털 액자는 액자 그림, TV는 TV 그림, 스킨마다 그 방 그림',async()=>{
+  for(const [look,bg,dir] of [['cat','b3','guide3/'],['cafe','bx_cafe','room9/g/']]){const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
+    await page.evaluate(()=>{const A=CTWRoom;for(const k of ['dframe','tv']){const f=A.L.find(q=>q.k===k);A.S[k]=Object.assign(A.S[k]||{},{hid:0});A.apply(f)}});await page.waitForTimeout(300);
+    await page.click('#ctwRoomFab');await page.click('.ctw-rpop [data-a="물건 설명서"]');await page.waitForSelector('#rgO .r');await page.waitForTimeout(1500);
+    const r=await page.evaluate(()=>[...document.querySelectorAll('#rgO .r')].map(b=>{const im=b.querySelector('img');return [b.textContent.trim().slice(0,8),im&&im.complete&&im.naturalWidth>0?im.getAttribute('src'):null]}));
+    const by=n=>(r.find(x=>x[0].startsWith(n))||[])[1];
+    assert.strictEqual(by('디지털 액자'),dir+'dfr.png',look+' 디지털 액자 그림');assert.strictEqual(by('TV'),dir+'tvv.png',look+' TV 그림');
+    assert.ok(r.every(x=>x[1]),look+' 그림이 빠진 줄이 있어요: '+r.filter(x=>!x[1]).map(x=>x[0]).join(','));
+    noErr(errors.filter(e=>!/\/g\/w(sp|dl|fd)\.png/.test(e)),look+' 설명서');await ctx.close()}});
+
 test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="dfr"]');await page.waitForTimeout(400);
   assert.strictEqual(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='dframe'))),false,'액자가 방에 안 나왔어요');

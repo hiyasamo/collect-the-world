@@ -1862,4 +1862,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "배경 만드는 법": "How to make a background",
  "소품 만드는 법": "How to make a prop",
  "다 그리면 「내가 그린 배경 넣기」로 넣어요": "When it's done, add it with “My background”",
+ "물건 설명서": "Item guide",
 };
