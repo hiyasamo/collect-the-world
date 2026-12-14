@@ -50,7 +50,10 @@ function toggle(){pop.hidden=!pop.hidden;fab.setAttribute('aria-expanded',String
 function pick(b){close();run(b.dataset.a)}
 fab.addEventListener('pointerup',e=>{e.stopPropagation();lastUp=Date.now();toggle()});
 fab.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-lastUp<600)return;toggle()});
-pop.addEventListener('pointerup',e=>{e.stopPropagation();const b=e.target.closest('[data-a]');if(!b)return;lastUp=Date.now();pick(b)});
+/* 폰에서는 손을 뗀 뒤(pointerup)에 click이 한 번 더 와요. 그 사이 새 창(오류 기록·물건 설명서 등)이 떠 있으면
+   그 click이 창 바깥 배경에 닿아 창이 바로 닫혀 버려요(2026-12-14 지희가 찾음). 그래서 메뉴로 연 뒤 잠깐 오는 click 하나는 삼켜요 */
+function eatClick(){let tm=0;const h=e=>{e.stopPropagation();e.preventDefault();done()},done=()=>{document.removeEventListener('click',h,true);clearTimeout(tm)};document.addEventListener('click',h,true);tm=setTimeout(done,700)}
+pop.addEventListener('pointerup',e=>{e.stopPropagation();const b=e.target.closest('[data-a]');if(!b)return;lastUp=Date.now();eatClick();pick(b)});
 pop.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-a]');if(!b||Date.now()-lastUp<600)return;pick(b)});
 document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==fab&&!fab.contains(e.target))close()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){close();fab.focus()}});

@@ -182,6 +182,11 @@ test('⋯ 「물건 설명서」: 디지털 액자는 액자 그림, TV는 TV �
     assert.ok(r.every(x=>x[1]),look+' 그림이 빠진 줄이 있어요: '+r.filter(x=>!x[1]).map(x=>x[0]).join(','));
     noErr(errors.filter(e=>!/\/g\/w(sp|dl|fd)\.png/.test(e)),look+' 설명서');await ctx.close()}});
 
+test('⋯ 메뉴(폰 터치): 오류 기록 · 물건 설명서 · 언어 창이 누르자마자 닫히지 않아요',async()=>{
+  for(const [a,sel] of [['오류 기록','.ctw-errlog'],['물건 설명서','#rgO'],['언어','#ctwLang']]){const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},touch:true,wait:1200});
+    await page.tap('#ctwRoomFab');await page.waitForTimeout(400);await page.tap('.ctw-rpop [data-a="'+a+'"]');await page.waitForTimeout(900);
+    assert.ok(await page.evaluate(s=>!!document.querySelector(s),sel),a+' 창이 바로 닫혔어요');noErr(errors,a);await ctx.close()}});
+
 test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="dfr"]');await page.waitForTimeout(400);
   assert.strictEqual(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='dframe'))),false,'액자가 방에 안 나왔어요');
