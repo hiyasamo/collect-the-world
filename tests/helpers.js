@@ -23,6 +23,8 @@ async function open(opt={}){const {base,browser}=await start();
   page.on('response',r=>{const u=r.url();if(u.startsWith(base)&&r.status()>=400)errors.push(r.status()+' '+u.slice(base.length))});
   await page.goto(base+'/index.html'+(opt.query||''));
   await page.waitForFunction(()=>window.CTWRoom&&window.CTWRoom.ready,null,{timeout:15000});
+  /* 처음 설치한 폰이면 소개 그림 3장이 먼저 떠요: 점검에서는 「넘기기」로 끝까지 넘기고 시작해요 (opt.intro:true면 그대로 둬요) */
+  if(opt.seed===null&&!opt.intro){for(let k=0;k<5;k++){const b=await page.$('#ctwIntro button');if(!b)break;await b.click();await page.waitForTimeout(250)}}
   await page.waitForTimeout(opt.wait||800);
   return {page,ctx,errors,base}}
 module.exports={start,stop,open,USED};

@@ -4,6 +4,28 @@ const {open,stop}=require('./helpers');
 test.after(stop);
 const noErr=(errors,what)=>assert.deepStrictEqual(errors,[],what+'에서 오류가 났어요');
 
+test('처음 설치: 앱이 열리기 전에 소개 그림 3장, 「넘기기」로 끝까지 → 「시작하기」, 다시 열면 안 떠요',async()=>{const {page,ctx,errors}=await open({seed:null,intro:true,wait:600});
+  await page.waitForSelector('#ctwIntro img');const lab=[];
+  for(let k=0;k<3;k++){await page.waitForFunction(n=>{const im=document.querySelector('#ctwIntro img');return im&&im.complete&&im.naturalWidth>0&&im.getAttribute('src')==='intro/'+n+'.jpg'},k+1,{timeout:5000});
+    const r=await page.evaluate(()=>{const im=document.querySelector('#ctwIntro img').getBoundingClientRect(),b=document.querySelector('#ctwIntro button').getBoundingClientRect();return {t:document.querySelector('#ctwIntro button').textContent,inside:im.top>=0&&im.bottom<=b.top+1&&im.left>=0&&im.right<=innerWidth+1,bh:b.height}});
+    assert.ok(r.inside,'그림이 버튼과 겹치거나 화면 밖으로 나갔어요');assert.ok(r.bh>=44,'버튼이 너무 작아요');lab.push(r.t);
+    await page.click('#ctwIntro button');await page.waitForTimeout(300)}
+  assert.deepStrictEqual(lab,['넘기기','넘기기','시작하기']);
+  assert.strictEqual(await page.locator('#ctwIntro').count(),0,'시작하기 뒤에도 소개가 남아 있어요');
+  await page.waitForFunction(()=>{const r=JSON.parse(localStorage.getItem('geulmoum.room.v1')||'{}');return r.intro1===1},null,{timeout:5000});
+  await page.reload();await page.waitForFunction(()=>window.CTWRoom&&window.CTWRoom.ready);await page.waitForTimeout(500);
+  assert.strictEqual(await page.locator('#ctwIntro').count(),0,'다시 열었는데 또 떠요');
+  noErr(errors,'처음 소개');await ctx.close()});
+
+test('처음 소개: 다 보기 전에 앱을 닫으면 다음에 처음부터 다시 떠요',async()=>{const {page,ctx,errors}=await open({seed:null,intro:true,wait:600});
+  await page.click('#ctwIntro button');await page.waitForFunction(()=>(JSON.parse(localStorage.getItem('geulmoum.room.v1')||'{}')).intro0===1,null,{timeout:6000});
+  await page.reload();await page.waitForSelector('#ctwIntro img');assert.strictEqual(await page.getAttribute('#ctwIntro img','src'),'intro/1.jpg');
+  noErr(errors,'처음 소개 다시');await ctx.close()});
+
+test('처음 소개: 이미 쓰던 사람 · 영어로 쓰는 사람에게는 안 떠요',async()=>{
+  let o=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1},wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'쓰던 사람에게 떴어요');await o.ctx.close();
+  o=await open({seed:null,intro:true,query:'?lang=en',wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'영어인데 한국어 소개가 떴어요');await o.ctx.close()});
+
 test('처음 설치: 천사 인형과 일기장만 있는 방 → 오늘 한 줄 → 칭찬과 잠금 묻기',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1500});
   const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k).sort());
   assert.deepStrictEqual(vis,['diary','doll'],'천사 인형과 일기장만 보여야 해요: '+vis);
