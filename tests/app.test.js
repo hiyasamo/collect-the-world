@@ -82,11 +82,11 @@ for(const lang of ['en','ja'])test('번역 '+lang+': 열리고 글자가 바뀌�
   const r=await page.evaluate(()=>({lang:CTWI18N.lang,t:T('닫기')}));assert.strictEqual(r.lang,lang);assert.notStrictEqual(r.t,'닫기');
   await page.evaluate(()=>openSub('dm'));await page.waitForTimeout(300);noErr(errors,lang);await ctx.close()});
 
-test('오류 기록: 오류를 적어 두고 ⋯ 메뉴에서 보여줘요',async()=>{const {page,ctx}=await open({seed:{}});
+test('오류 기록: 오류를 적어 두고 ⋯ 「의견 보내기」의 「오류 기록 보기」에서 보여줘요',async()=>{const {page,ctx}=await open({seed:{}});
   await page.evaluate(()=>{CTWErr.clear();setTimeout(()=>{throw new Error('점검용 오류')},0)});await page.waitForTimeout(300);
   const a=await page.evaluate(()=>CTWErr.list());assert.ok(a.some(x=>x.m.includes('점검용 오류')),'오류가 기록되지 않았어요');
   assert.ok(!(await page.evaluate(async()=>{const o=await CTWBackup.create();return JSON.stringify(o).includes('점검용 오류')})),'오류 기록이 백업에 들어가면 안 돼요');
-  await page.click('#ctwRoomFab');await page.waitForTimeout(200);await page.click('.ctw-rpop [data-a="오류 기록"]');await page.waitForSelector('.ctw-errlog li');
+  await page.click('#ctwRoomFab');await page.waitForTimeout(200);await page.click('.ctw-rpop [data-a="의견 보내기"]');await page.click('#ctwFb [data-a="log"]');await page.waitForSelector('.ctw-errlog li');
   assert.ok((await page.textContent('.ctw-errlog')).includes('점검용 오류'));
   await page.evaluate(()=>CTWErr.clear());await ctx.close()});
 
@@ -182,10 +182,24 @@ test('⋯ 「물건 설명서」: 디지털 액자는 액자 그림, TV는 TV �
     assert.ok(r.every(x=>x[1]),look+' 그림이 빠진 줄이 있어요: '+r.filter(x=>!x[1]).map(x=>x[0]).join(','));
     noErr(errors.filter(e=>!/\/g\/w(sp|dl|fd)\.png/.test(e)),look+' 설명서');await ctx.close()}});
 
-test('⋯ 메뉴(폰 터치): 오류 기록 · 물건 설명서 · 언어 창이 누르자마자 닫히지 않아요',async()=>{
-  for(const [a,sel] of [['오류 기록','.ctw-errlog'],['물건 설명서','#rgO'],['언어','#ctwLang']]){const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},touch:true,wait:1200});
+test('⋯ 메뉴(폰 터치): 의견 보내기 · 물건 설명서 · 언어 창이 누르자마자 닫히지 않아요',async()=>{
+  for(const [a,sel] of [['의견 보내기','#ctwFb'],['물건 설명서','#rgO'],['언어','#ctwLang']]){const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},touch:true,wait:1200});
     await page.tap('#ctwRoomFab');await page.waitForTimeout(400);await page.tap('.ctw-rpop [data-a="'+a+'"]');await page.waitForTimeout(900);
     assert.ok(await page.evaluate(s=>!!document.querySelector(s),sel),a+' 창이 바로 닫혔어요');noErr(errors,a);await ctx.close()}});
+
+test('⋯ 「의견 보내기」: 적은 의견·안 보낸 오류·기기 정보가 설문지로 가고, 보낸 오류는 다음에 다시 안 가요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1000});
+  const sent=[];await ctx.route(/docs\.google\.com\/forms\/.*formResponse/,r=>{sent.push(new URLSearchParams(r.request().postData()||''));r.fulfill({status:200,body:'ok'})});
+  await page.evaluate(()=>{CTWErr.add('error','테스트 오류','x.js:1:1')});
+  await page.click('#ctwRoomFab');await page.click('.ctw-rpop [data-a="의견 보내기"]');await page.waitForSelector('#ctwFb textarea');
+  assert.match(await page.textContent('#ctwFb'),/불편한 점, 아이디어/);assert.match(await page.textContent('#ctwFb .nt'),/오류 기록 1개/);
+  await page.fill('#ctwFb textarea','고양이 스킨 더 주세요');await page.click('#ctwFb [data-a="go"]');
+  await page.waitForFunction(()=>!document.getElementById('ctwFb'),null,{timeout:5000});
+  assert.equal(sent.length,1,'설문지로 한 번 보내야 해요');const b=sent[0];
+  assert.equal(b.get('entry.1491054132'),'고양이 스킨 더 주세요');assert.match(b.get('entry.642049037'),/테스트 오류/);assert.match(b.get('entry.2046690685'),/390×844/);
+  /* 다시 열면: 이미 보낸 오류는 빼고, 의견이 없으면 보내기가 꺼져 있어요 */
+  await page.click('#ctwRoomFab');await page.click('.ctw-rpop [data-a="의견 보내기"]');await page.waitForSelector('#ctwFb textarea');
+  assert.doesNotMatch(await page.textContent('#ctwFb .nt'),/오류 기록 \d+개/);assert.ok(await page.$eval('#ctwFb .go',b=>b.disabled),'빈 의견은 못 보내요');
+  noErr(errors,'의견 보내기');await ctx.close()});
 
 test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="dfr"]');await page.waitForTimeout(400);
