@@ -155,29 +155,51 @@ test('빗길 우편배달: 300판 모두 같은 골목으로 만들어지고, �
   assert.ok(r.late>r.early+3,'뒤로 갈수록 장애물이 늘어야 해요: '+r.early+' → '+r.late);assert.ok(r.l1>=55&&r.l300<=25,'시간 제한: '+r.l1+' → '+r.l300);
   noErr(errors,'300판 만들기');await ctx.close()});
 
-test('빗길 우편배달: 1판을 힌트대로 깨면 별·카드가 생기고 2판이 열려요',async()=>{const {page,ctx,errors}=await open({seed:{}});
-  await toRain(page);
-  /* 한 판도 안 깼으면 지도(★ 0/900) 대신 첫 배달 카드 하나만 */
-  assert.equal(await page.$('#rpOv .rp-map'),null,'처음엔 지도가 아니에요');assert.match(await page.textContent('#rpOv .rp-first'),/첫 배달 시작/);
-  await page.click('#rpOv [data-a="go"]');
-  const t0=Date.now();let st='';
+const playRain=async page=>{const t0=Date.now();let st='';
   while(Date.now()-t0<60000){const s=await page.evaluate(()=>{const x=CTWRain.state();return {st:x.st,mv:x.mv,h:document.getElementById('rpHint').className}});st=s.st;
     if(st!=='play')break;if(!s.mv&&!/wait/.test(s.h))await page.evaluate(()=>CTWRain.step());await page.waitForTimeout(50)}
-  assert.strictEqual(st,'won','우편함까지 못 갔어요');
-  await page.waitForSelector('#rpOv .rp-card3');
-  const r=await page.evaluate(()=>({s:+R.game.rps[0],card:document.querySelector('#rpOv .rp-card3 q').textContent}));
-  assert.ok(r.s>=1,'별이 저장돼야 해요');assert.ok(r.card.length>5,'좋은 말 카드가 보여야 해요');
-  /* 카드는 다 읽을 때까지 그대로: 다음 판·지도 버튼은 「다 읽었어요」를 누른 뒤에 나와요 */
-  await page.waitForTimeout(2600);assert.ok(await page.$('#rpOv #rpCw .rp-card3'),'카드가 저절로 사라지면 안 돼요');assert.equal(await page.$('#rpOv [data-a="map"]'),null);
-  assert.equal(r.card,await page.evaluate(()=>CTWRainCards.list[0][0]),'1판 카드는 새 문구 목록의 첫 장');
-  await page.click('#rpOv [data-a="read"]');await page.waitForSelector('#rpOv [data-a="map"]');
+  return st};
+test('빗길 우편배달: 이름을 묻고 1판을 깨면 별과 "편지 도착까지 2판", 2판이 열려요',async()=>{const {page,ctx,errors}=await open({seed:{}});
+  await toRain(page);
+  /* 한 판도 안 깼으면 지도(★ 0/900) 대신 첫 배달 카드 하나만, 편지 받을 이름도 여기서 */
+  assert.equal(await page.$('#rpOv .rp-map'),null,'처음엔 지도가 아니에요');assert.match(await page.textContent('#rpOv .rp-first'),/첫 배달 시작/);
+  await page.fill('#rpTo','지희');await page.click('#rpOv [data-a="go"]');
+  assert.equal(await page.evaluate(()=>R.game.rpTo),'지희');
+  assert.strictEqual(await playRain(page),'won','우편함까지 못 갔어요');
+  /* 편지가 없는 판: 별과 남은 판 수만, 바로 다음 판·지도 */
+  await page.waitForSelector('#rpOv .rp-wait');assert.match(await page.textContent('#rpOv .rp-wait'),/편지 도착까지\s*2판/);
+  assert.equal(await page.$('#rpOv .rp-card3'),null,'편지 없는 판엔 카드가 없어요');assert.ok(+(await page.evaluate(()=>R.game.rps[0]))>=1,'별이 저장돼야 해요');
   await page.click('#rpOv [data-a="map"]');assert.ok(!(await page.$('#rpOv [data-lv="2"][aria-disabled="true"]')),'1판을 깨면 2판이 열려야 해요');
-  await page.click('#rpOv [data-a="cards"]');await page.waitForSelector('#rpCards [data-n="1"]');
-  assert.ok(!(await page.$eval('#rpCards [data-n="1"] .rp-card3',e=>e.classList.contains('sealed'))),'1번 카드는 열려 있어야 해요');
-  assert.ok(await page.$eval('#rpCards [data-n="2"] .rp-card3',e=>e.classList.contains('sealed')),'2번 카드는 아직 봉투여야 해요');
   noErr(errors,'1판');await ctx.close()});
 
-test('빗길 우편배달: 깊은 물은 젖기만, 시간이 다 되면 실패',async()=>{const {page,ctx,errors}=await open({seed:{game:{rpTut:1,rps:'1'.padEnd(300,'0')}}});
+test('빗길 우편배달: 3판을 깨면 「지희에게」 편지가 오고, 다 읽을 때까지 그대로예요',async()=>{const {page,ctx,errors}=await open({seed:{game:{rpTut:1,rps:'11'.padEnd(300,'0'),rpTo:'지희',rpOld:''}}});
+  await toRain(page);await page.click('#rpOv [data-lv="3"]');await page.click('#rpOv [data-a="go"]');
+  assert.strictEqual(await playRain(page),'won','우편함까지 못 갔어요');
+  await page.waitForSelector('#rpOv #rpCw .rp-let');
+  const r=await page.evaluate(()=>({to:document.querySelector('#rpCw .to').textContent,q:document.querySelector('#rpCw q').textContent,badge:document.querySelector('#rpCw .rp-new').textContent,first:CTWRainLetters.list[0][0]}));
+  assert.equal(r.to,'지희에게');assert.equal(r.q,r.first,'3판 편지는 1번 편지');assert.match(r.badge,/편지가 왔어요/);
+  await page.waitForTimeout(2600);assert.ok(await page.$('#rpOv #rpCw .rp-let'),'편지가 저절로 사라지면 안 돼요');assert.equal(await page.$('#rpOv [data-a="map"]'),null);
+  await page.click('#rpOv [data-a="read"]');await page.waitForSelector('#rpOv [data-a="map"]');
+  await page.click('#rpOv [data-a="cards"]');await page.waitForSelector('#rpCards [data-n="1"]');
+  assert.ok(!(await page.$eval('#rpCards [data-n="1"] .rp-card3',e=>e.classList.contains('sealed'))),'1번 편지는 열려 있어야 해요');
+  assert.ok(await page.$eval('#rpCards [data-n="2"] .rp-card3',e=>e.classList.contains('sealed')),'2번 편지는 아직 봉투여야 해요');
+  assert.equal(await page.$('#rpCards .tb'),null,'새로 시작한 사람은 「예전 카드」 탭이 없어요');
+  /* 받는 사람 이름 바꾸기 */
+  await page.click('#rpCards [data-a="to"]');await page.fill('#rpTo2','아인');await page.click('#rpCards [data-s]');
+  await page.waitForFunction(()=>R.game.rpTo==='아인');await page.click('#rpCards [data-n="1"]');assert.equal(await page.textContent('#rpCards .big .to'),'아인에게');
+  noErr(errors,'3판 편지');await ctx.close()});
+
+test('빗길 우편배달: 예전부터 하던 사람은 이름을 한 번 묻고, 모은 카드는 「예전 카드」로 남아요',async()=>{const {page,ctx,errors}=await open({seed:{game:{rpTut:1,rps:'3'.repeat(33).padEnd(300,'0')}}});
+  await toRain(page);await page.waitForSelector('#rpOv [data-a="name"]');assert.match(await page.textContent('#rpOv .rp-first'),/11통/);
+  await page.click('#rpOv [data-a="name"]');await page.waitForSelector('#rpOv .rp-map');
+  assert.equal(await page.evaluate(()=>R.game.rpTo),'','비워 두면 기본 이름');assert.match(await page.textContent('#rpOv .rp-mf'),/11 \/ 100/);
+  await page.click('#rpOv [data-a="cards"]');await page.waitForSelector('#rpCards .tb');
+  await page.click('#rpCards [data-t="old"]');await page.waitForSelector('#rpCards [data-t="old"].on');
+  assert.equal(await page.$$eval('#rpCards .cg [data-n]',a=>a.length),33,'예전 카드 33장');
+  await page.click('#rpCards .cg [data-n="7"]');assert.equal(await page.textContent('#rpCards .big q'),await page.evaluate(()=>CTWRainCards.list[6][0]));
+  noErr(errors,'예전 카드');await ctx.close()});
+
+test('빗길 우편배달: 깊은 물은 젖기만, 시간이 다 되면 실패',async()=>{const {page,ctx,errors}=await open({seed:{game:{rpTut:1,rps:'1'.padEnd(300,'0'),rpTo:''}}});
   await toRain(page);await page.click('#rpOv [data-lv="2"]');await page.click('#rpOv [data-a="go"]');await page.waitForTimeout(300);
   const r=await page.evaluate(async()=>{const L=CTWRain.course(),p=L.P[0];L.D.length=0;L.C.length=0;L.W.length=0;p.on=0.001;CTWRain._set({idx:p.i-1});
     for(let n=0;n<40&&CTWRain.state().idx<p.i;n++){CTWRain.step();await new Promise(r=>setTimeout(r,100))}await new Promise(r=>setTimeout(r,300));return CTWRain.state()});
@@ -186,7 +208,7 @@ test('빗길 우편배달: 깊은 물은 젖기만, 시간이 다 되면 실패'
   await page.waitForSelector('#rpOv [data-a="go"]');
   noErr(errors,'젖음·시간');await ctx.close()});
 
-test('빗길 우편배달: 10판을 깨면 방 창고에 카드 상자, 누르면 카드함',async()=>{
+test('빗길 우편배달: 10판을 깨면 방 창고에 카드 상자, 누르면 편지함',async()=>{
   const a=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,game:{rpTut:1,rps:'3'.repeat(9).padEnd(300,'0')}}});
   await a.page.evaluate(()=>CTWRoom.open('fn'));assert.strictEqual(await a.page.$('#fuS button[data-put="cbx"]'),null,'9판까지는 카드 상자가 없어요');await a.ctx.close();
   const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,game:{rpTut:1,rps:'3'.repeat(10).padEnd(300,'0')}}});
