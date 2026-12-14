@@ -434,3 +434,21 @@ test('왼쪽 위 버튼은 갈 곳 이름: 방에서 연 화면은 「방」, �
     assert.equal(await page.evaluate(()=>document.getElementById('sub').hidden?'방':curSub),to,k+'에서 누르면 '+to+'(으)로')}
   assert.equal(await page.$('.ctw-home'),null,'다이어리 안 화면의 오른쪽 「방」 버튼은 뺐어요');
   noErr(errors,'왼쪽 위 버튼');await ctx.close()});
+
+test('걱정인형: 적은 글은 어디에도 저장하지 않고, 접어 날리면 개수만 남아요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,furnBy:{warm:{worrydoll:{hid:0}}}}});
+  await page.waitForFunction(()=>CTWRoom.ready&&!CTWRoom.hid(CTWRoom.L.find(q=>q.k==='worrydoll')));
+  await page.evaluate(()=>document.getElementById('wdl').click());await page.waitForSelector('#wdS textarea');
+  assert.ok(await page.$eval('#wdS .go',b=>b.disabled),'글이 없으면 버튼이 꺼져 있어요');
+  /* 쓰다가 닫으면 한 번 물어봐요 */
+  await page.fill('#wdS textarea','비밀 걱정 하나');await page.click('#wdS .x');await page.waitForSelector('#wdS .ask');
+  await page.click('#wdS [data-k="keep"]');assert.equal(await page.inputValue('#wdS textarea'),'비밀 걱정 하나');
+  await page.click('#wdS .go');await page.waitForSelector('#wdS',{state:'detached'});
+  await page.waitForSelector('#wdB',{timeout:8000});assert.match(await page.textContent('#wdB'),/날려버렸어요/);
+  const r=await page.evaluate(()=>({n:R.wdl.n,inR:JSON.stringify(R).includes('비밀 걱정'),inLS:Object.keys(localStorage).some(k=>(localStorage.getItem(k)||'').includes('비밀 걱정'))}));
+  assert.equal(r.n,1);assert.ok(!r.inR&&!r.inLS,'적은 글이 저장되면 안 돼요');
+  await page.waitForFunction(()=>!document.getElementById('wdB'),null,{timeout:5000});
+  assert.match(await page.evaluate(()=>CTWRoom.L.find(q=>q.k==='worrydoll').el.querySelector('img').getAttribute('src')),/room6\/worrydoll\.png/,'날린 뒤엔 서 있는 자세로');
+  /* 다시 열면 빈 종이, 날린 개수가 보여요 */
+  await page.evaluate(()=>document.getElementById('wdl').click());await page.waitForSelector('#wdS textarea');
+  assert.equal(await page.inputValue('#wdS textarea'),'');assert.match(await page.textContent('#wdS .cn'),/1개/);
+  noErr(errors,'걱정인형');await ctx.close()});
