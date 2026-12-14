@@ -207,6 +207,9 @@ test('빗길 우편배달: 이름을 묻고 1판을 깨면 별과 "편지 도착
   await toRain(page);
   /* 한 판도 안 깼으면 지도(★ 0/900) 대신 첫 배달 카드 하나만, 편지 받을 이름도 여기서 */
   assert.equal(await page.$('#rpOv .rp-map'),null,'처음엔 지도가 아니에요');assert.match(await page.textContent('#rpOv .rp-first'),/첫 배달 시작/);
+  /* 이름 칸: 이미 적힌 이름처럼 보이지 않게, 연하게 '여기를 누르세요' */
+  assert.equal(await page.getAttribute('#rpTo','placeholder'),'여기를 누르세요');assert.match(await page.textContent('#rpOv .rp-nm'),/이름을 넣고 편지를 받아 보세요/);
+  assert.equal(await page.inputValue('#rpTo'),'','처음엔 칸이 비어 있어요');
   await page.fill('#rpTo','지희');await page.click('#rpOv [data-a="go"]');
   assert.equal(await page.evaluate(()=>R.game.rpTo),'지희');
   assert.strictEqual(await playRain(page),'won','우편함까지 못 갔어요');
