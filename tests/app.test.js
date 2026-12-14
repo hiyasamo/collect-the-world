@@ -452,3 +452,10 @@ test('걱정인형: 적은 글은 어디에도 저장하지 않고, 접어 날�
   await page.evaluate(()=>document.getElementById('wdl').click());await page.waitForSelector('#wdS textarea');
   assert.equal(await page.inputValue('#wdS textarea'),'');assert.match(await page.textContent('#wdS .cn'),/1개/);assert.match(await page.textContent('#wdS .p'),/누구에게도 하지 못하는 말/);assert.match(await page.textContent('#wdS .nt'),/어디에도 남지 않고, 다시 볼 수도 없어요/);
   noErr(errors,'걱정인형');await ctx.close()});
+
+test('창고 장식 칸: 「? 이렇게 써요」를 누르면 내 그림으로 소품 만드는 법이 떠요',async()=>{const {page,ctx,errors}=await open({seed:{look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1}});
+  await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS');await page.click('#fuS [data-t="dc"]');
+  await page.click('#fuS [data-addh]');await page.waitForSelector('#upH');
+  assert.match(await page.textContent('#upH'),/누르면 일기장이 열리는 소품도 만들 수 있어요/);
+  await page.click('#upH [data-u="x"]');assert.equal(await page.$('#upH'),null);assert.ok(await page.$('#fuS'),'창고는 그대로 열려 있어요');
+  noErr(errors,'이렇게 써요');await ctx.close()});

@@ -1831,4 +1831,12 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "이제 날려버렸어요!": "It's flown away now!",
  "걱정을 적어 종이비행기로 날려요": "Write a worry and send it off as a paper plane",
  "누구에게도 하지 못하는 말을 적으면 인형이 종이비행기로 접어 창문 밖으로 날려 보내요. 적은 글은 어디에도 남지 않고, 날려 보낸 개수만 남아요.": "Write something you can't tell anyone, and the doll folds it into a paper plane and sends it out the window. Nothing you write is kept anywhere—only the number of worries you've let go.",
+ "? 이렇게 써요": "? How to use",
+ "내 그림으로 소품 만들기": "Make props from your own pictures",
+ "내가 만든 그림이나 사진을 방 소품으로 쓸 수 있어요!": "You can use your own drawings or photos as room props!",
+ "그림을 골라요": "Pick a picture",
+ "(배경이 투명하면 더 예뻐요)": "(looks best with a transparent background)",
+ "방에 놓고 마음대로 옮겨요": "Place it in your room and move it anywhere",
+ "누르면 일기장이 열리는 소품도 만들 수 있어요!": "You can even make a prop that opens your diary when tapped!",
+ "그림 고르기": "Pick a picture",
 };
