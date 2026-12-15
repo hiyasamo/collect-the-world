@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><script src="app-improvements/i18n.js?v=47"></script><script src="app-improvements/errlog.js?v=3"></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.5"><link rel="stylesheet" href="app-improvements/ui.css?v=2.3"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=2"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=5"><link rel="stylesheet" href="app-improvements/record-header.css?v=3"><link rel="stylesheet" href="app-improvements/music-player.css?v=5"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=8"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=6"><link rel="stylesheet" href="app-improvements/rain-post.css?v=3"><link rel="stylesheet" href="app-improvements/room-tools.css?v=11"><link rel="stylesheet" href="app-improvements/onboarding.css?v=4"><link rel="stylesheet" href="app-improvements/lock.css?v=2"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=3"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=2"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
+<!doctype html><html><head><meta charset=utf8><script src="app-improvements/i18n.js?v=48"></script><script src="app-improvements/errlog.js?v=3"></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="48x48" href="icons/star-48.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/star-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/star-apple-180.png"><meta name="theme-color" content="#faf7f0"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="세상수집가"><meta name="application-name" content="세상수집가"><meta name="description" content="세상수집가 · Collect the World"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="stylesheet" href="diary-design/diary-design.css?v=1.5"><link rel="stylesheet" href="app-improvements/ui.css?v=2.3"><link rel="stylesheet" href="app-improvements/daily.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-moods.css?v=2"><link rel="stylesheet" href="app-improvements/monthly-recap.css?v=1"><link rel="stylesheet" href="app-improvements/write-mode.css?v=5"><link rel="stylesheet" href="app-improvements/record-header.css?v=3"><link rel="stylesheet" href="app-improvements/music-player.css?v=5"><link rel="stylesheet" href="app-improvements/memo-v2.css?v=8"><link rel="stylesheet" href="app-improvements/nyanggogo.css?v=6"><link rel="stylesheet" href="app-improvements/rain-post.css?v=3"><link rel="stylesheet" href="app-improvements/room-tools.css?v=11"><link rel="stylesheet" href="app-improvements/onboarding.css?v=4"><link rel="stylesheet" href="app-improvements/lock.css?v=2"><link rel="stylesheet" href="app-improvements/window-weather.css?v=1"><link rel="stylesheet" href="app-improvements/room-catalog.css?v=3"><link rel="stylesheet" href="app-improvements/layout-fix.css?v=1"><link rel="stylesheet" href="app-improvements/calendar-layout.css?v=2"></head><body><script>/* standalone shim: Claude 밖에서 실행할 때 claude.use() 대신 쓰는 최소 대체 코드 */
 if(!window.claude){window.claude={use:async function(n){
  if(n==='downloads')return{save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data]);var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=o.filename||'download';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000)}};
  return null;}}}</script>
@@ -690,6 +690,20 @@ main{padding:0 0 24px!important;max-width:none!important}
 .wkm{display:flex;align-items:center;justify-content:center;gap:16px;margin:0 0 12px;font-size:22px}
 .wkm button{font-size:26px;border:0;background:transparent;color:#d96b74;cursor:pointer;padding:0 8px}
 .wkfee{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1.5px dashed #c9d8ee;font-size:18px}
+.stl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stc{display:block;width:100%;background:#fffdf8;border:2px solid #6b94c9;border-radius:16px;padding:10px 6px;text-align:center;color:#4a3b36;cursor:pointer;font-family:inherit}
+.stc b{font-size:20px;display:block;font-weight:400}.stc small{display:block;font-size:14px;color:#9a8374;line-height:1.3}
+.sta{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;overflow:hidden;position:relative}
+.sta img{width:100%;height:100%;object-fit:cover}
+.sta.big{width:120px;height:120px;font-size:46px;overflow:visible}.sta.big img{border-radius:50%}
+.sta.big i{position:absolute;right:2px;bottom:2px;width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #6b94c9;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}
+.stv{background:#fffdf8;border:2px solid #6b94c9;border-radius:18px;padding:16px;color:#4a3b36}
+.stph{display:block;margin:0 auto 6px;border:0;background:none;padding:0;cursor:pointer}
+.stv h3{text-align:center;font-size:28px;margin:2px 0;font-weight:400}.stcl{text-align:center;font-size:15px;color:#9a8374;margin-bottom:12px}
+.strw{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1.5px dashed #c9d8ee;font-size:19px}.strw>span{width:62px;flex:none;color:#9a8374;font-size:16px}
+.strw small{color:#9a8374;font-size:14px}.strw em{color:#b9a89f;font-style:normal;font-size:16px}.strw.col{display:block}.strw.col>span{display:block;width:auto}
+.sttel{margin-left:auto;border:2px solid #7fb98a;color:#3f8a52;background:#f3fbf4;border-radius:14px;padding:3px 12px;font-size:16px;text-decoration:none;white-space:nowrap}
+.stnt{font-size:17px;line-height:1.5;padding-top:4px;white-space:pre-wrap;word-break:keep-all}
 .wkfee button{font-size:16px;border:2px solid #c9b9b4;border-radius:12px;padding:3px 12px;background:#fff;color:#9a8374;cursor:pointer;min-width:84px}
 .wkfee button.on{border-color:#4f9b6e;background:#e3f3e8;color:#3f7d58}
 .wkph .tx{white-space:pre-wrap;word-break:break-word;font-size:17px;line-height:1.45;margin:4px 0 8px}
@@ -891,7 +905,7 @@ main{padding:0 0 24px!important;max-width:none!important}
 <div class="sw" id="svDC" hidden><div class="dpw" id="dcw"><img loading="lazy" alt="" src="assets/i/751a5ff7c54b.jpg"></div></div>
 <div class="sw" id="svDK" hidden><div class="dpw" id="dkw"><img loading="lazy" alt="" src="assets/i/6e6dee8c07b4.jpg"></div></div>
 <div class="sw" id="svDS" hidden><div class="dpw" id="dsw"><img loading="lazy" alt="" src="assets/i/5a9173152b9e.jpg"></div></div>
-<div class="sw" id="svWK" hidden><header class="record-header"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> 방</button><b class="record-title">Class</b></header><div class="wkt" id="wkt"><button data-t="c">Classes</button><button data-t="r">Review</button><button data-t="f">Tuition</button><button data-t="p">Phrases</button></div><div id="wkb"></div></div>
+<div class="sw" id="svWK" hidden><header class="record-header"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> 방</button><b class="record-title">Class</b></header><div class="wkt" id="wkt"><button data-t="c">Classes</button><button data-t="s">Students</button><button data-t="r">Review</button><button data-t="f">Tuition</button><button data-t="p">Phrases</button></div><div id="wkb"></div></div>
 <div class="sw" id="svMV" hidden><div id="mvb"></div></div>
 <div class="sw" id="svBK" hidden><div id="bkb"></div></div>
 <div class="sw" id="svLK" hidden><div id="lkb"></div></div>
@@ -1657,8 +1671,8 @@ function bindPaste(after){B.querySelectorAll('.wkpa').forEach(b=>b.onclick=async
 const arm=(b,fn,lab)=>{if(b.classList.contains('arm')){fn();return}const o=b.innerHTML;b.classList.add('arm');b.innerHTML=lab||'한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.innerHTML=o}},3000)};
 const clsName=(d,p)=>{const D=ALLD.find(x=>x[0]===d);return (D?D[2]:d)+' · Part '+(p+1)};
 const dLab=k=>{const [y,m,d]=k.split('-').map(Number),dt=new Date(y,m-1,d);return y+'.'+P2(m)+'.'+P2(d)+' ('+WD.substr(dt.getDay()*3,3)+')'};
-function render(){$('wkt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));({c:rC,r:rR,f:rF,p:rP})[tab]();fillIm()}
-$('wkt').querySelectorAll('button').forEach(b=>b.onclick=()=>{window.wkFlush();tab=b.dataset.t;rvMode='list';phEd=null;render();$('wkb').scrollIntoView({block:'nearest'})});
+function render(){$('wkt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));({c:rC,s:rS,r:rR,f:rF,p:rP})[tab]();fillIm()}
+$('wkt').querySelectorAll('button').forEach(b=>b.onclick=()=>{window.wkFlush();tab=b.dataset.t;rvMode='list';phEd=null;stId=null;stEd=false;render();$('wkb').scrollIntoView({block:'nearest'})});
 /* Classes */
 function rC(){const w=W(),on=DAYS();let h='<div class="wkdays" role="group" aria-label="수업 요일">'+ALLD.map(([d,n,,k])=>'<button type="button" class="wkday'+(w.days.indexOf(d)>=0?' on':'')+'" data-day="'+d+'" aria-pressed="'+(w.days.indexOf(d)>=0)+'" aria-label="'+n+'">'+k+'</button>').join('')+'</div>';
   if(!on.length)h+='<p class="wkn wkc0">수업하는 요일을 골라 주세요</p><p class="wkn wkc0 s">고른 요일마다 반(Part)을 만들고 아이 이름을 넣어요</p>';
@@ -1697,6 +1711,46 @@ function rF(){const w=W(),ym=fm.getFullYear()+'-'+P2(fm.getMonth()+1),F=w.fee[ym
   B.innerHTML=h+'<p class="wkn" style="text-align:center">Paid '+paid+' / '+tot+'</p>'+body;
   $('wkmp').onclick=()=>{fm=new Date(fm.getFullYear(),fm.getMonth()-1,1);rF()};$('wkmn').onclick=()=>{fm=new Date(fm.getFullYear(),fm.getMonth()+1,1);rF()};
   B.querySelectorAll('.wkfee button').forEach(b=>b.onclick=()=>{const f=w.fee[ym]=w.fee[ym]||{},n=b.dataset.n;if(f[n])delete f[n];else f[n]=Date.now();if(!Object.keys(f).length)delete w.fee[ym];saveR();rF()})}
+/* Students: 수강생 카드 (2026-12-15 지희) — 기록 R.work.st[이름] = {tel, reg:'YYYY-MM-DD', age, ageY, note, ph}
+   카드는 Classes에 넣은 아이 이름으로 저절로 생겨요(여러 반이어도 한 장). 이름을 반에서 빼도 카드는 남고, 같은 이름을 다시 넣으면 이어져요.
+   나이는 넣은 해(ageY)를 기억해서 해가 바뀌면 저절로 +1. 사진은 폰 갤러리에서 바로 골라 이 폰 안(IndexedDB wk_…)에만 둬요 */
+let stId=null,stEd=false;
+const ST=()=>{const w=W();if(!w.st||typeof w.st!=='object')w.st={};return w.st};
+const stCls=nm=>{const w=W(),o=[];ALLD.forEach(([d,,,k])=>{if(w.days.indexOf(d)<0)return;(w.cls[d]||[]).forEach((a,pi)=>{if(a.indexOf(nm)>=0)o.push(k+' Part '+(pi+1))})});return o};
+const stNames=()=>{const w=W(),seen=[];ALLD.forEach(([d])=>{if(w.days.indexOf(d)<0)return;(w.cls[d]||[]).forEach(a=>a.forEach(n=>{if(n&&seen.indexOf(n)<0)seen.push(n)}))});return seen};
+const stAge=c=>{if(!c||c.age==null||c.age==='')return '';const a=+c.age+(new Date().getFullYear()-(+c.ageY||new Date().getFullYear()));return a>0?a+'살':''};
+const stMon=c=>{if(!c||!c.reg)return '';const [y,m,d]=c.reg.split('-').map(Number),t=new Date();let n=(t.getFullYear()-y)*12+(t.getMonth()+1-m)+(t.getDate()>=d?1:0);return n>0?n+'개월째':''};
+const stCol=nm=>{const P=['#f2b8b0','#a9c6e8','#c3dcb0','#e9cf8f','#d5b8e3','#f3c9a0','#a8d8d0','#e8b4c8'];let h=0;for(const ch of nm)h=(h*31+ch.charCodeAt(0))>>>0;return P[h%P.length]};
+const stTel=t=>String(t||'').replace(/[^\d+]/g,'');
+const stAv=(nm,c,big)=>'<div class="sta'+(big?' big':'')+'" style="background:'+stCol(nm)+'">'+(c&&c.ph?'<img alt="" data-im="'+c.ph+'">':esc([...nm][0]||'?'))+(big?'<i aria-hidden="true">📷</i>':'')+'</div>';
+function rS(){const S0=ST();if(stId!=null)return stEd?rSE():rSV();
+  const now=stNames(),old=Object.keys(S0).filter(n=>now.indexOf(n)<0);
+  const card=nm=>{const c=S0[nm],cl=stCls(nm),ag=stAge(c);return '<button class="stc" data-n="'+esc(nm)+'">'+stAv(nm,c)+'<b>'+esc(nm)+'</b><small>'+esc([ag].concat(cl).filter(Boolean).join(' · ')||'카드를 눌러 적어요')+'</small></button>'};
+  let h='';if(!now.length&&!old.length)h='<p class="wkn wkc0">Classes에 아이 이름을 넣으면 카드가 생겨요</p>';
+  else h='<p class="wkn">카드를 누르면 사진·연락처·특이사항을 볼 수 있어요</p><div class="stl">'+now.map(card).join('')+'</div>'+(old.length?'<p class="wkn" style="margin-top:14px">반에서 뺀 친구</p><div class="stl">'+old.map(card).join('')+'</div>':'');
+  B.innerHTML=h;B.querySelectorAll('.stc').forEach(b=>b.onclick=()=>{stId=b.dataset.n;stEd=false;rS();fillIm();B.scrollIntoView({block:'nearest'})})}
+function stPhoto(nm){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.appendChild(f);
+  f.onchange=async()=>{const fl=f.files&&f.files[0];f.remove();if(!fl)return;try{const bl=await shrink(fl,700,.85),u=await blobUrl(bl),id='st'+uid();await idbSet('wk_'+id,u);IM[id]=u;const S0=ST(),c=S0[nm]=S0[nm]||{};if(c.ph)idbDel('wk_'+c.ph).catch(()=>{});c.ph=id;saveR();rS();fillIm()}catch(e){toast('사진을 불러오지 못했어요')}};f.click()}
+function rSV(){const nm=stId,c=ST()[nm]||{},cl=stCls(nm),tel=stTel(c.tel),ag=stAge(c),mo=stMon(c);
+  const [y,m,d]=(c.reg||'').split('-');
+  B.innerHTML='<div class="stv">'+'<button class="stph" id="stph" aria-label="사진 고르기">'+stAv(nm,c,1)+'</button><h3>'+esc(nm)+'</h3><div class="stcl">'+esc(cl.join(' · ')||'지금은 반에 없어요')+'</div>'
+    +'<div class="strw"><span>전화</span>'+(c.tel?esc(c.tel)+(tel?'<a class="sttel" href="tel:'+esc(tel)+'">📞 걸기</a>':''):'<em>고치기로 넣어요</em>')+'</div>'
+    +'<div class="strw"><span>등록일</span>'+(c.reg?y+'.'+m+'.'+d+(mo?' <small>('+mo+')</small>':''):'<em>고치기로 넣어요</em>')+'</div>'
+    +'<div class="strw"><span>나이</span>'+(ag?ag+' <small>해가 바뀌면 저절로 +1</small>':'<em>고치기로 넣어요</em>')+'</div>'
+    +'<div class="strw col"><span>특이사항</span><div class="stnt">'+(c.note?esc(c.note):'<em>고치기로 넣어요</em>')+'</div></div>'
+    +'<div class="wkrow" style="justify-content:center"><button class="wkbt" id="stbk">‹ 목록</button><button class="wkbt pri" id="sted">고치기</button></div></div>';
+  $('stph').onclick=()=>stPhoto(nm);$('stbk').onclick=()=>{stId=null;rS();fillIm()};$('sted').onclick=()=>{stEd=true;rS();fillIm()}}
+function rSE(){const nm=stId,S0=ST(),c=S0[nm]||{},t=new Date(),td=t.getFullYear()+'-'+P2(t.getMonth()+1)+'-'+P2(t.getDate()),ag=stAge(c);
+  B.innerHTML='<div class="stv"><button class="stph" id="stph" aria-label="사진 고르기">'+stAv(nm,c,1)+'</button><h3>'+esc(nm)+'</h3>'
+    +'<label class="wkf"><span>전화</span><input id="sttl" type="tel" inputmode="tel" maxlength="20" value="'+esc(c.tel||'')+'" placeholder="010-0000-0000"></label>'
+    +'<label class="wkf"><span>등록일</span><input id="strg" type="date" value="'+esc(c.reg||td)+'"></label>'
+    +'<label class="wkf"><span>나이 (올해 몇 살)</span><input id="stag" type="number" inputmode="numeric" min="1" max="99" value="'+(ag?parseInt(ag,10):'')+'" placeholder="예: 9"></label>'
+    +'<label class="wkf"><span>특이사항</span><textarea id="stnt" maxlength="1000" placeholder="알레르기, 데리러 오는 시간 같은 것">'+esc(c.note||'')+'</textarea></label>'
+    +'<div class="wkrow">'+(S0[nm]?'<button class="wkbt red" id="stdl">카드 비우기</button>':'')+'<span class="sp"></span><button class="wkbt" id="stcn">취소</button><button class="wkbt pri" id="stsv">저장</button></div></div>';
+  $('stph').onclick=()=>stPhoto(nm);
+  $('stcn').onclick=()=>{stEd=false;rS();fillIm()};
+  $('stsv').onclick=()=>{const o=S0[nm]=S0[nm]||{},a=$('stag').value.trim();o.tel=$('sttl').value.trim();o.reg=$('strg').value||td;if(a&&+a>0){o.age=Math.round(+a);o.ageY=new Date().getFullYear()}else{delete o.age;delete o.ageY}o.note=$('stnt').value.replace(/\s+$/,'');saveR();stEd=false;rS();fillIm();toast('저장했어요')};
+  if($('stdl'))$('stdl').onclick=e=>arm(e.currentTarget,()=>{const o=S0[nm];if(o&&o.ph)idbDel('wk_'+o.ph).catch(()=>{});delete S0[nm];saveR();stEd=false;rS();fillIm()},'한 번 더 누르면 비워요')}
 /* Phrases */
 function rP(){const w=W();B.innerHTML='<button class="wkbt big" id="wkpn">+ New Phrase</button>'+w.ph.map(p=>phEd===p.id?'<div class="wkc"><label class="wkf"><span>Title</span><input id="wkpt" maxlength="40" value="'+esc(p.t)+'"></label><div class="wkf"><span>Text <button type="button" class="wkpa" data-for="wkpx">Paste</button></span><textarea id="wkpx">'+esc(p.x)+'</textarea></div><div class="wkrow"><button class="wkbt red" id="wkpd">Delete</button><span class="sp"></span><button class="wkbt pri" id="wkps">Save</button></div></div>':'<div class="wkc wkph"><h3>'+esc(p.t||'(제목 없음)')+'</h3><div class="tx'+(p.x?'':' empty')+'">'+(p.x?esc(p.x):'Edit을 눌러 문구를 적어 주세요')+'</div><div class="wkrow"><span class="sp"></span><button class="wkbt" data-e="'+p.id+'">Edit</button><button class="wkbt pri" data-c="'+p.id+'">Copy</button></div></div>').join('');
   $('wkpn').onclick=()=>{window.wkFlush();const p={id:uid(),t:'',x:''};w.ph.push(p);phEd=p.id;saveR();rP();const t=$('wkpt');t&&t.focus()};

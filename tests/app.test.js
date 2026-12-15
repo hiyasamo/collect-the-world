@@ -285,6 +285,21 @@ test('My Work 나누기: 필통 컵 → 수업, 영화 슬레이트 → 필름�
   assert.equal(f[2],false,'고양이 액자가 아직 기능 소품이에요');await page.mouse.click(f[0],f[1]);await page.waitForTimeout(800);
   assert.equal(await page.evaluate(()=>['svWK','svNV','svWH'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null})),false,'고양이 액자가 Work를 열어요');
   noErr(errors,'고양이 액자 장식');await ctx.close()});
+test('Class 수강생 카드: 반 이름으로 카드가 생기고, 전화·등록일·나이·특이사항·사진을 넣어요(나이는 해가 바뀌면 +1)',async()=>{
+  const y=new Date().getFullYear();
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,work:{days:['tue','thu'],cls:{tue:[['하늘','서준']],thu:[['하늘']]},rv:[],fee:{},ph:[],st:{'옛친구':{age:7,ageY:y-1,note:'이사'}}}},DONE),wait:1200});
+  await page.evaluate(()=>document.getElementById('hClass').click());await page.waitForTimeout(800);
+  await page.click('#wkt [data-t="s"]');await page.waitForTimeout(300);
+  const names=await page.evaluate(()=>[...document.querySelectorAll('.stc b')].map(b=>b.textContent));assert.deepEqual(names,['하늘','서준','옛친구'],'카드 목록이 이상해요: '+names);
+  assert.ok(await page.evaluate(()=>document.querySelector('.stc[data-n="옛친구"] small').textContent.indexOf('8살')>=0),'해가 바뀌었는데 나이가 그대로예요');
+  await page.click('.stc[data-n="하늘"]');await page.waitForTimeout(200);assert.ok(await page.evaluate(()=>document.querySelector('.stcl').textContent.indexOf('Part')>=0));
+  await page.click('#sted');await page.fill('#sttl','010-1234-5678');await page.fill('#strg','2026-03-04');await page.fill('#stag','9');await page.fill('#stnt','물감 알레르기');await page.click('#stsv');await page.waitForTimeout(300);
+  const st=await page.evaluate(()=>R.work.st['하늘']);assert.equal(st.tel,'010-1234-5678');assert.equal(st.reg,'2026-03-04');assert.equal(st.age,9);assert.equal(st.ageY,y);assert.equal(st.note,'물감 알레르기');
+  assert.equal(await page.evaluate(()=>document.querySelector('.sttel').getAttribute('href')),'tel:01012345678','걸기가 전화로 안 이어져요');
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
+  const fc=page.waitForEvent('filechooser');await page.click('#stph');const ch=await fc;await ch.setFiles({name:'a.png',mimeType:'image/png',buffer:png});await page.waitForTimeout(1200);
+  assert.ok(await page.evaluate(()=>!!R.work.st['하늘'].ph),'사진이 안 들어갔어요');assert.ok(await page.evaluate(()=>{const i=document.querySelector('.sta.big img');return i&&i.src.startsWith('data:')}),'사진이 안 보여요');
+  noErr(errors,'수강생 카드');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
