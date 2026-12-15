@@ -63,3 +63,41 @@
 #svTV .tvchk{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 0 4px}
 #svTV .tvst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
 #svTV .tvst .tvsv:empty{aspect-ratio:6/5}
+/* 2단계: 예약 정보 · 여행 일기 · 가계부 · 지도 · 결산 엽서 */
+#svTV .tvcard{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px;border:1.5px solid #e2d6ca;border-radius:16px;background:#fffdf9;color:inherit;cursor:pointer}
+#svTV .tvcard small{font-size:14px;color:#7e6a5c;letter-spacing:.04em}
+#svTV .tvcard b{font-weight:400;font-size:22px}
+#svTV .tvcard span{font-size:16px;color:#6f5f54}
+#svTV .tvcard span.m{font-size:15px;color:#9a8b80}
+#svTV .tvln{display:flex;align-items:baseline;gap:10px;padding:12px 2px;border-bottom:1px solid #ece4da;font-size:17px}
+#svTV .tvln span{flex:1;min-width:0}
+#svTV .tvln em{font-style:normal;color:#587873;text-align:right}
+#svTV .tvtr span{color:#a5765a}
+#svTV .tvh3{font-weight:400;font-size:19px;margin:22px 2px 6px;color:#6f5f54}
+#svTV .tvbud{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 12px;margin:4px 0 8px;border-radius:18px;background:#dfe9e1;text-align:center}
+#svTV .tvbud b{font-weight:400;font-size:28px}
+#svTV .tvbud b.ov{color:#a9705f}
+#svTV .tvbud small{font-size:15px;color:#5c6f6a}
+#svTV .tvbud .tvcn{margin-top:6px}
+#svTV .tvbud .tvadd{width:100%}
+#svTV .tvex em{display:flex;flex-direction:column;align-items:flex-end}
+#svTV .tvex em small{font-size:13px;color:#9a8b80}
+#svTV select{font-size:17px;border:1.5px solid #d9c9bb;border-radius:12px;padding:8px 10px;background:#fffdf9;color:#4a3b36;max-width:100%}
+#svTV .tvf select{width:100%;box-sizing:border-box}
+#svTV textarea.tvlined{width:100%;box-sizing:border-box;font-size:18px;line-height:38px;padding:0 10px;border:1.5px solid #d9c9bb;border-radius:12px;resize:vertical;color:#4a3b36;background:#fffdf9 repeating-linear-gradient(transparent 0 37px,#ece4da 37px 38px);-webkit-user-select:text!important;user-select:text!important}
+#svTV .tvone input{background:#f5ece1;border-color:#eadccd}
+#svTV .tvtabs{display:flex;gap:6px;margin:0 0 10px}
+#svTV .tvtabs button{flex:1;border:1.5px solid #d9c9bb;background:#fff;border-radius:14px;padding:8px 10px;font-size:17px;color:#7e6a5c;cursor:pointer}
+#svTV .tvtabs button.on{background:#587873;border-color:#587873;color:#fff}
+#svTV .tvmap{border-radius:16px;background:#f7f1e8;padding:8px;overflow:auto;-webkit-overflow-scrolling:touch}
+#svTV .tvmap svg{display:block;width:100%;height:auto}
+#svTV .tvmap:not(.w) svg{max-width:340px;margin:0 auto}
+#svTV .tvmap.w.z svg{width:260%}
+#svTV .tvmap path{cursor:pointer;transition:fill .2s}
+#svTV .tvmap path.v{fill:#587873}
+#svTV .tvmap path.w{fill:#e7bd84}
+#svTV .tvmap path.sel{stroke:#a5765a;stroke-width:3}
+#svTV .tvmk button:disabled{opacity:.4}
+#svTV .tvpc{margin:4px 0 6px}
+#svTV .tvpc .tvsv:empty,#svTV .tvpcs .tvsv:empty{aspect-ratio:440/260}
+#svTV .tvpcs{grid-template-columns:repeat(2,1fr);margin:0 0 8px}
