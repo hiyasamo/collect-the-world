@@ -3958,9 +3958,9 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
 #room .fu.hs{pointer-events:none!important}
 #hDoll.fudrop{transform:scale(1.2)!important;filter:drop-shadow(0 0 10px #ffb6d5) drop-shadow(0 0 4px #fff)}
 #hPot svg.wps{left:19.5%!important;width:61%!important;top:-65%!important;height:100%!important}
-.fedit .fu{animation:fuwig .3s ease-in-out infinite alternate;transform-origin:50% 90%}
+
 .fedit .fu.drag{animation:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25))}
-@keyframes fuwig{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+
 #fuOv{position:absolute;inset:0;z-index:9000;touch-action:none}
 #fuOv .fx{position:absolute;width:28px;height:28px;margin:-6px 0 0 -22px;border-radius:50%;background:#fff;border:2px solid #5a4444;color:#5a4444;font:700 14px/24px sans-serif;text-align:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 #fuBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;background:#fffaf3;border:2px solid #5a4444;border-radius:22px;padding:5px 6px 5px 16px;display:flex;gap:12px;align-items:center;font:400 19px ${GF};color:#4a3b36;box-shadow:0 3px 10px rgba(0,0,0,.15);white-space:nowrap}
@@ -4060,7 +4060,7 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
   const boxOf=f=>{const s=S[f.k]||{};const z=s.z||1;let x=s.x!=null?s.x:f.x;/* 넓은 방에서 옆자리에 둔 소품: 넓은 방을 끄면 화면 가장자리에 걸쳐 보여요(기록은 그대로) */if(!(window.CTWWide&&CTWWide.on())){const w=f.w*z;if(x<-w*.4)x=-w*.4;else if(x>100-w*.6)x=100-w*.6}return [x,s.y!=null?s.y:f.y,f.w*z,f.h*z]};
   const hid=f=>!!(S[f.k]&&S[f.k].hid);
   function flip(f,b){const r=b[0]+b[2]/2>XK.cx,T=r?XK.sr2:XK.sr;(f.subs||[]).forEach(s=>{const t=T[s[0].id];if(t)s[1]=t});if(f.k==='window'){const v=$('wxv');if(v){v.style.clipPath=T.wxc||'';v.style.webkitClipPath=T.wxc||''}}if(f.side===r)return;f.side=r;f.src=XK.dir+f.k+(r?'_r':'')+'.png';const im=f.el&&f.el.querySelector('.fuimg');if(im)im.src=f.src;try{delete AM[f.k];amask(f)}catch(x){}}
-  function apply(f){const b=boxOf(f),h=hid(f);if(f.lr&&XK)flip(f,b);pos(f.el,b);const rr=(S[f.k]||{}).r||0;f.el.style.rotate=rr?rr+'deg':'';/* 돌린 물건은 꾸미기 중에도 가운데를 축으로(꾸미기 흔들림 축 50% 90% 때문에 완료하면 자리가 튀던 것, 2026-12-15 지희) */f.el.style.transformOrigin=rr?'50% 50%':'';f.el.style.display=h?'none':'';if(!h)try{amask(f)}catch(x){}if(f===sel)showSel();
+  function apply(f){const b=boxOf(f),h=hid(f);if(f.lr&&XK)flip(f,b);pos(f.el,b);const rr=(S[f.k]||{}).r||0;f.el.style.rotate=rr?rr+'deg':'';/* 돌린 물건은 언제나 가운데를 축으로(예전 꾸미기 흔들림 축 50% 90% 때문에 완료하면 자리가 튀었어요, 2026-12-15 지희) */f.el.style.transformOrigin=rr?'50% 50%':'';f.el.style.display=h?'none':'';if(!h)try{amask(f)}catch(x){}if(f===sel)showSel();
     (f.subs||[]).forEach(([el,r])=>{const q=[b[0]+r[0]*b[2],b[1]+r[1]*b[3],r[2]*b[2],r[3]*b[3]];pos(el,q);el.style.rotate=rr?rr+'deg':'';el.style.transformOrigin=rr&&q[2]&&q[3]?((b[0]+b[2]/2-q[0])/q[2]*100)+'% '+((b[1]+b[3]/2-q[1])/q[3]*100)+'%':'';el.style.display=h?'none':''})}
   const oOf=f=>+((S[f.k]||{}).o||0);
   function vorder(){const A=L.filter(f=>!oOf(f)).sort((a,b)=>{const A=boxOf(a),B=boxOf(b);return (A[1]+A[3]+(a.zb||0))-(B[1]+B[3]+(b.zb||0))}),T=L.filter(f=>oOf(f)).sort((a,b)=>oOf(a)-oOf(b));return A.concat(T)}
