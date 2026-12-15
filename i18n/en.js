@@ -1918,4 +1918,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "카드 상자에 반짝이가 붙었어요": "Your card box got sparkles",
  "빛나는 카드를 받았어요": "You got a shining card",
  "바람꽃을 다 피웠어요": "Your wish flower fully bloomed",
+ "끌어서 옮기고 －/＋로 크기를 바꿔요": "Drag to move, －/＋ to resize",
+ "톡 골라 끌어서 옮겨요 · －/＋ 크기 · ↺↻ 돌리기": "Tap to pick, drag to move · －/＋ size · ↺↻ rotate",
 };

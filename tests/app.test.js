@@ -314,6 +314,7 @@ test('게임으로 생긴 소품: 받으면 방에 바로 놓이고, 게임을 �
   assert.ok(await page.evaluate(()=>!!document.querySelector('.ctwNewSp')),'반짝이가 없어요');
   await page.click('#ctwNewB button');await page.waitForTimeout(500);
   assert.equal(await page.evaluate(()=>CTWRoom.edit),true,'꾸미기가 안 켜졌어요');
+  assert.equal(await page.evaluate(()=>{const t=document.getElementById('toast');return t.classList.contains('show')?t.textContent:''}),'끌어서 옮기고 －/＋로 크기를 바꿔요','바로 꾸미기 안내가 짧지 않아요');
   assert.ok((await page.evaluate(()=>{const t=document.getElementById('fuTag');return t&&t.textContent||''})).indexOf('스탬프북')>=0,'스탬프북이 골라져 있지 않아요');
   assert.equal(await page.evaluate(()=>R.newP.stampbook),1);
   await page.evaluate(()=>document.querySelector('#fuBar .ok').click());await page.waitForTimeout(1800);
@@ -324,6 +325,11 @@ test('게임으로 생긴 소품: 업데이트 전에 이미 받아서 창고에
   await page.evaluate(()=>{CTWStamp.count=()=>1});await page.waitForTimeout(2200);
   assert.equal(await page.evaluate(()=>!!document.getElementById('ctwNewB')),false);
   noErr(errors,'새 소품 처음');await ctx.close()});
+test('꾸미기 안내는 짧게, 처음 세 번만 떠요',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
+  const seen=[];for(let i=0;i<4;i++){await page.evaluate(()=>{document.getElementById('toast').classList.remove('show');CTWRoom.enter()});await page.waitForTimeout(250);
+    seen.push(await page.evaluate(()=>{const t=document.getElementById('toast');return t.classList.contains('show')?t.textContent:''}));await page.evaluate(()=>document.querySelector('#fuBar .ok').click());await page.waitForTimeout(300)}
+  assert.deepEqual(seen.map(x=>!!x),[true,true,true,false],'안내가 뜬 횟수가 이상해요: '+JSON.stringify(seen));assert.ok(seen[0].length<40,'안내가 너무 길어요: '+seen[0]);
+  noErr(errors,'꾸미기 안내');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
