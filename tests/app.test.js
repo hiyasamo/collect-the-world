@@ -358,6 +358,32 @@ test('바디노트 1단계: 체중계를 누르면 열리고, 체중·식단·�
   await page.click('.hlt [data-t="graph"]');const g=await page.evaluate(()=>({pts:document.querySelectorAll('.hlgph .hlhit').length,avg:!!document.querySelector('.hlgph polyline[stroke="#8aa37c"]')}));assert.equal(g.pts,3,'그래프 점 수가 이상해요(오늘·어제·사흘 전)');assert.ok(g.avg,'7일 평균 선이 없어요');
   assert.equal(await page.evaluate(()=>!!document.querySelector('#svHL [stroke="#d9534f"],#svHL .red')),false);
   noErr(errors,'바디노트');await ctx.close()});
+test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면 다시 가림), 월간 통계, 백업할 때 사진 고르기',async()=>{
+  const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const days={[K(0)]:{fastingG:62400,meals:[],workouts:[{id:'w1',name:'산책',minutes:30},{id:'w2',name:'산책',minutes:10}]},[K(1)]:{fastingG:62700,meals:[{id:'m1',slot:'lunch',memo:'국수'}],workouts:[{id:'w3',name:'요가',minutes:20}]}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,health:{version:1,days}},DONE),wait:1000});
+  await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64'),file={name:'a.png',mimeType:'image/png',buffer:png};
+  /* 끼니: 사진만으로도 저장 */
+  await page.click('[data-add="meal"]');let fc=page.waitForEvent('filechooser');await page.click('#hlmp');await (await fc).setFiles(file);await page.waitForTimeout(800);await page.click('#hlms');await page.waitForTimeout(300);
+  const mp=await page.evaluate(k=>R.health.days[k].meals[0].photoIds,K(0));assert.equal(mp.length,1,'끼니 사진이 안 들어갔어요');
+  assert.ok(await page.evaluate(id=>idbGet('hl_'+id).then(v=>typeof v==='string'&&v.startsWith('data:image/jpeg')),mp[0]),'사진이 IndexedDB에 없어요');
+  /* 눈바디 */
+  await page.click('.hlt [data-t="body"]');for(const n of [1,0]){await page.click('#hlbm').catch(()=>{});if(!(await page.$('#hlbdk')))await page.click('#hlbm');await page.fill('#hlbdk',K(n));await page.dispatchEvent('#hlbdk','change');fc=page.waitForEvent('filechooser');await page.click('#hlbadd');await (await fc).setFiles(file);await page.waitForTimeout(800);await page.click('#hlbcn')}
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.hlbp img').length),0,'눈바디 사진이 처음부터 보여요');
+  await page.click('[data-bp="a"]');await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.querySelectorAll('.hlbp img').length),2,'눌렀는데 안 보여요');
+  assert.match(await page.textContent('.hldf'),/−0\.3 kg/,'두 날짜 차이가 이상해요');
+  await page.evaluate(()=>closeSub());await page.waitForTimeout(200);await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.hlbp img').length),0,'나갔다 와도 사진이 보여요');
+  /* 월간 통계: 같은 날 운동 두 번은 하루로 */
+  await page.click('.hlt [data-t="stat"]');const st=await page.textContent('#hlb');
+  if(K(1).slice(0,7)===K(0).slice(0,7)){assert.match(st,/2일 동안 체중을 기록했어요/);assert.match(st,/운동은 총 60분/);assert.match(st,/운동 일수\s*2일/,'같은 날 운동 두 번이 이틀로 세어졌어요')}
+  /* 백업: 사진을 뺄지 물어보고, 빼면 hl_ 사진이 파일에 없어요 */
+  await page.evaluate(()=>{closeSub();openBackup()});await page.waitForTimeout(300);
+  await page.evaluate(()=>doExport());await page.waitForTimeout(300);assert.match(await page.textContent('#bmsg'),/바디노트 사진/,'사진을 넣을지 안 물어봐요');
+  const dl=page.waitForEvent('download',{timeout:20000});await page.click('#bbar button.pri');const d=await dl;const txt=require('fs').readFileSync(await d.path(),'utf8');
+  assert.ok(d.suggestedFilename().indexOf('no-body-photos')>=0,'파일 이름에 표시가 없어요');assert.equal(txt.indexOf('"hl_'),-1,'뺐는데 사진이 들어갔어요');assert.ok(JSON.parse(txt).noBody,'noBody 표시가 없어요');
+  noErr(errors,'바디노트 2단계');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
