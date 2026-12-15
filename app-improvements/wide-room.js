@@ -97,7 +97,9 @@ window.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const
 function end(e){if(!g||(e&&e.pointerId!==g.id))return;const gg=g;g=null;if(gg.pan)eat=Date.now()}
 window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
 /* 밀고 나서 손을 뗀 자리의 물건이 열리지 않게 */
-window.addEventListener('click',e=>{if(eat&&Date.now()-eat<500&&e.target&&vp.contains(e.target)){eat=0;e.stopPropagation();e.preventDefault()}},true);/* 방 안 클릭만 삼켜요(꾸미기 버튼·창고는 그대로) */
+window.addEventListener('click',e=>{if(eat&&Date.now()-eat<500&&e.target&&vp.contains(e.target)){eat=0;e.stopPropagation();e.preventDefault()}},true);
+/* 넓은 방 옆자리(방 틀 밖)에 둔 물건: 누르면 방 틀까지 안 가요 → 같은 자리로 방에 넘겨 열어요 (2026-12-16 지희: 왼쪽 끝 어항) */
+vp.addEventListener('click',e=>{if(!on()||!window.CTWRoom||CTWRoom.edit||!CTWRoom.tapAt)return;const t=e.target;if(t&&t.closest&&t.closest('#room'))return;if(CTWRoom.tapAt(e.clientX,e.clientY)){e.stopPropagation();e.preventDefault()}});/* 방 안 클릭만 삼켜요(꾸미기 버튼·창고는 그대로) */
 /* 꾸미기에서 소품을 화면 끝으로 끌면 방이 같이 넘어가요 */
 let ae=null,lp=null;
 window.addEventListener('pointermove',e=>{if(!on()||!isEdit()||!dragging()){ae=null;return}lp={x:e.clientX,y:e.clientY,id:e.pointerId};const W=innerWidth,E=36;

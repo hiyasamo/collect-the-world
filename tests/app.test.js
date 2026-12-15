@@ -384,6 +384,13 @@ test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면
   const dl=page.waitForEvent('download',{timeout:20000});await page.click('#bbar button.pri');const d=await dl;const txt=require('fs').readFileSync(await d.path(),'utf8');
   assert.ok(d.suggestedFilename().indexOf('no-body-photos')>=0,'파일 이름에 표시가 없어요');assert.equal(txt.indexOf('"hl_'),-1,'뺐는데 사진이 들어갔어요');assert.ok(JSON.parse(txt).noBody,'noBody 표시가 없어요');
   noErr(errors,'바디노트 2단계');await ctx.close()});
+test('넓은 방: 옆자리(방 틀 밖)에 둔 기능 소품도 누르면 열려요',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,wide:1,furnBy:{bear:{fish:{x:-30,y:40}}}},DONE),wait:1200});
+  await page.evaluate(()=>{document.getElementById('hFish').addEventListener('click',()=>{window.__fish=(window.__fish||0)+1});CTWWide.setZ(.5,0)});await page.waitForTimeout(400);
+  const p=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='fish'),r=f.el.getBoundingClientRect(),rr=CTWRoom.room.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.right<rr.left]});
+  assert.ok(p[2],'어항이 방 틀 밖에 있지 않아요(점검 준비가 이상해요)');
+  await page.mouse.click(p[0],p[1]);await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(()=>window.__fish||0),1,'옆자리 어항이 안 열려요');
+  noErr(errors,'넓은 방 옆자리 누르기');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
