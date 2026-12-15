@@ -1880,4 +1880,8 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "보내지 못했어요. 「복사하기」로 보내 주세요": "Couldn't send. Please use Copy to send it.",
  "인터넷이 연결되지 않았어요. 연결된 뒤에 다시 보내 주세요": "You're offline. Please send it again once you're connected.",
  "보내지 못했어요. 잠시 뒤에 다시 보내 주세요": "Couldn't send. Please try again in a moment.",
+ "넓은 방": "Wide room",
+ "배경이 양옆으로 넓어져요. 옆으로 밀어서 봐요": "The background extends on both sides. Swipe sideways to look around.",
+ "이 배경은 아직 넓힐 수 없어요": "This background can't be widened yet.",
+ "빈 곳을 옆으로 밀어 보세요": "Swipe sideways on an empty spot",
 };
