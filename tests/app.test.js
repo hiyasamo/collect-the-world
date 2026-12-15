@@ -212,6 +212,14 @@ async function touchDrag(ctx,page,x0,y0,x1,y1,hold){const c=await ctx.newCDPSess
   for(let i=1;i<=12;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*i/12,y:y0+(y1-y0)*i/12}]});await page.waitForTimeout(16)}
   if(hold){for(let i=0;i<hold;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x1+(i%2),y:y1}]});await page.waitForTimeout(40)}}
   await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(200)}
+test('하늘색 곰 방: 새 장식 소품 10종은 창고에만 있고, 꺼내면 각자 따로 놓여요(기존 배치 그대로)',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,furnBy:{bear:{chair:{x:50,y:55}}}},DONE),wait:1200});
+  const K=['xbed','xdesk','xlrug','xivy','xpothos','xball','xdumbbell','xfcush','xscush','xmcush'];
+  const r=await page.evaluate(K=>{const C=CTWRoom;const a=K.map(k=>{const f=C.L.find(q=>q.k===k);return f?{k,hid:C.hid(f),img:f.el.querySelector('img')&&f.el.querySelector('img').naturalWidth||0}:{k,none:1}});return {a,chair:JSON.stringify(C.S.chair)}},K);
+  r.a.forEach(o=>{assert.ok(!o.none,o.k+' 가 없어요');assert.ok(o.hid,o.k+' 가 처음부터 방에 나와요')});assert.equal(r.chair,'{"x":50,"y":55}','기존 배치가 바뀌었어요');
+  const s=await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:5+i*8,y:50}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});return K.map(k=>{const b=C.L.find(q=>q.k===k).el.getBoundingClientRect();return b.width>5&&b.height>5})},K);
+  assert.ok(s.every(Boolean),'꺼낸 소품이 안 보여요');
+  await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return !i||i.complete&&i.naturalWidth>0}),K,{timeout:5000});
+  noErr(errors,'곰 방 새 소품');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
