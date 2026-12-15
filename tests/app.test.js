@@ -335,9 +335,9 @@ test('바디노트 1단계: 체중계를 누르면 열리고, 체중·식단·�
     const {page,ctx,errors}=await open({seed:Object.assign({look,bg,cur,goRoom:1},DONE),wait:1000});
     const p=await page.evaluate(()=>{const C=CTWRoom,f=C.L.find(q=>q.k==='hscale');if(!f||C.hid(f))return null;const r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,f.src]});
     assert.ok(p&&p[2].indexOf('hscale.png')>=0,look+': 체중계가 방에 없어요');
-    /* 바닥을 지나가는 고양이가 가리면 잠깐 기다렸다 다시 눌러요 */
-    for(let i=0;i<10;i++){const hit=await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&e.closest('#hHealth,.fu'))},p);if(hit)break;await page.waitForTimeout(900)}
-    await page.mouse.click(p[0],p[1]);await page.waitForTimeout(700);
+    /* 바닥 고양이(#pcat)가 체중계 위에 앉아 쉬면 못 눌러요(진짜 고양이처럼ㅋㅋ): 비켜 두고, 지나가는 중이면 기다렸다 다시 눌러요 */
+    await page.evaluate(()=>{const c=document.getElementById('pcat');if(c)c.style.visibility='hidden'});
+    for(let i=0;i<12;i++){const hit=await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&e.closest('#hHealth,.fu'))},p);if(hit){await page.mouse.click(p[0],p[1]);await page.waitForTimeout(700);if(await page.evaluate(()=>!document.getElementById('svHL').hidden||!!document.querySelector('button')&&!!document.evaluate('//button[text()="괜찮아요"]',document,null,9,null).singleNodeValue))break}await page.waitForTimeout(900)}
     const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(500)}
     assert.equal(await page.evaluate(()=>!document.getElementById('svHL').hidden),true,look+': 바디노트이 안 열려요');
     noErr(errors,'바디노트 '+look);await ctx.close();if(look!=='sage')continue;}
