@@ -1,0 +1,82 @@
+/* 바디노트 (health.js) — 종이색·손글씨·가는 구분선. 숫자는 늘어도 줄어도 같은 차분한 색 */
+#svHL{color:#4a3b36;font-family:"Gamja Flower",sans-serif;padding-bottom:76px}
+#svHL *{font-family:inherit}
+#svHL input,#svHL textarea{-webkit-user-select:text!important;user-select:text!important}
+#svHL .hln{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 10px;border-bottom:1.5px solid #e7ded3;margin-bottom:4px}
+#svHL .hln b{font-weight:400;font-size:19px}
+#svHL .hln button{border:0;background:none;color:#a5765a;font-size:17px;padding:6px 4px;cursor:pointer;min-width:44px}
+#svHL .hln button.hlx{text-align:right}
+#svHL .hlr{border-radius:0;display:flex;align-items:center;gap:10px;justify-content:space-between;width:100%;padding:12px 2px;border:0;border-bottom:1px solid #ece4da;background:none;color:inherit;font-size:18px;text-align:left}
+#svHL .hlr>span:first-child{flex:1}
+#svHL .hlr em,#svHL .hle{color:#b2a194;font-style:normal;font-size:16px}
+#svHL .hle{margin:8px 2px 4px}
+#svHL .hlbig{font-weight:400;font-size:27px;letter-spacing:.5px}
+#svHL .hlsm{font-size:16px;color:#7e6a5c}
+#svHL .hll{border:0;background:none;color:#a5765a;font-size:17px;padding:6px 2px;cursor:pointer;white-space:nowrap}
+#svHL .hlin{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#svHL .hlin input,#svHL .hlf input{font-size:18px;border:1.5px solid #d9c9bb;border-radius:10px;padding:6px 8px;background:#fffdf9;color:#4a3b36;width:6.2em}
+#svHL .hlok,#svHL .hlcn,#svHL .hldel{font-size:16px;border-radius:12px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+#svHL .hlok{border:0;background:#5d6f80;color:#fff}
+#svHL .hlcn{border:1.5px solid #d9c9bb;background:#fff;color:#7e6a5c}
+#svHL .hldel{border:1.5px solid #e5c4b8;background:#fff;color:#a9705f}
+#svHL .arm{background:#a9705f!important;color:#fff!important}
+#svHL .hlcard{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 6px;padding:12px 14px;border:1.5px solid #e2d6ca;border-radius:16px;background:#fffdf9;color:inherit;font-size:17px;text-align:left;cursor:pointer}
+#svHL .hlcard>span:first-child{flex:none}
+#svHL .hlsk{flex:1;height:30px}
+#svHL .hlsk0{flex:1;font-size:14px;color:#b2a194}
+#svHL .hlh{display:flex;align-items:center;gap:8px;padding:16px 2px 6px;border-bottom:1px solid #ece4da}
+#svHL .hlh b{font-weight:400;font-size:19px;flex:1}
+#svHL .hlh small{color:#7e6a5c;font-size:15px}
+#svHL .hladd{width:44px;height:36px;border:0;background:none;color:#a5765a;font-size:24px;cursor:pointer}
+#svHL .hli{cursor:pointer}
+#svHL .hls{flex:none!important;width:3em;color:#7e6a5c;font-size:16px}
+#svHL .hlm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#svHL .hlt2{color:#7e6a5c;font-size:16px}
+#svHL .hlwo{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+#svHL .hli2{border-radius:0;display:flex;justify-content:space-between;padding:12px 2px;border:0;border-bottom:1px solid #ece4da;background:none;color:inherit;font-size:18px;cursor:pointer}
+#svHL .hli2 b{font-weight:400}
+#svHL .hlf{margin:10px 0;padding:12px;border:1.5px solid #e2d6ca;border-radius:16px;background:#fffdf9}
+#svHL .hlslots{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#svHL .hlslots button{border:1.5px solid #d9c9bb;background:#fff;border-radius:14px;padding:5px 12px;font-size:16px;color:#7e6a5c;cursor:pointer}
+#svHL .hlslots button.on{background:#5d6f80;border-color:#5d6f80;color:#fff}
+#svHL .hlfr{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#svHL .hlfr input:not([type=time]):not([type=number]){flex:1;width:auto;min-width:0}
+#svHL .hlfr input[type=time]{width:7.2em}
+#svHL .hlfr input[type=number]{width:4.4em}
+#svHL .hlfb{display:flex;gap:8px;align-items:center}
+#svHL .hlfb>span{flex:1}
+#svHL .hlnote{display:block;margin:18px 0 6px;padding:12px 14px;border-radius:16px;background:#f5ece1}
+#svHL .hlnote span{display:block;font-size:16px;color:#7e6a5c;margin-bottom:4px}
+#svHL .hlnote textarea{width:100%;box-sizing:border-box;border:0;background:transparent;font-size:18px;color:#4a3b36;resize:vertical;outline:none;min-height:2.6em}
+/* 달력 */
+#svHL .hlwd,#svHL .hlgrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+#svHL .hlwd span{font-size:15px;color:#9a8374;padding:8px 0}
+#svHL .hlgrid button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:58px;padding:5px 0;border:1.5px solid transparent;border-radius:12px;background:none;color:inherit;cursor:pointer}
+#svHL .hlgrid button b{font-weight:400;font-size:18px}
+#svHL .hlgrid button small{font-size:12.5px;color:#5b7a96}
+#svHL .hlgrid button.td b{text-decoration:underline;text-underline-offset:3px}
+#svHL .hlgrid button.sel{border-color:#c79b85;background:#fff8f2}
+#svHL .hlgrid i{display:flex;gap:3px}
+#svHL em.m,#svHL em.w{display:inline-block;width:6px;height:6px;border-radius:50%;vertical-align:middle}
+#svHL em.m{background:#d8a77f}#svHL em.w{background:#8aa37c}
+#svHL .hlsum{margin:12px 0;padding:4px 14px;border:1.5px solid #e2d6ca;border-radius:16px;background:#fffdf9}
+#svHL .hlsum .hlr:last-child{border-bottom:0}
+#svHL .hlsum b{font-weight:400}
+/* 그래프 */
+#svHL .hlrg{display:flex;gap:4px;justify-content:space-between;margin:4px 0 10px}
+#svHL .hlrg button{flex:1;border:0;background:none;border-radius:12px;padding:7px 0;font-size:16px;color:#7e6a5c;cursor:pointer}
+#svHL .hlrg button.on{background:#e8eef3;color:#3f5568}
+#svHL .hlgph{display:block;width:100%;height:auto;border:1.5px solid #e2d6ca;border-radius:16px;background:#fffdf9;font-size:11px;fill:#9a8374}
+#svHL .hlg0{padding:60px 10px;text-align:center;font-size:16px;color:#b2a194}
+#svHL .hlhit{cursor:pointer}
+#svHL .hllg{text-align:center;font-size:15px;color:#7e6a5c;margin:8px 0 4px}
+#svHL .hllg span{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin:0 3px 0 8px}
+#svHL .hllg .a{border-color:#5b7a96}#svHL .hllg .b{border-color:#8aa37c}#svHL .hllg .c{border-top:2px dashed #b8a48f}
+#svHL .hlr b{font-weight:400}
+#svHL .hlgoal{display:block;cursor:default;background:#f5ece1;border-color:#f5ece1}
+/* 아래 탭 */
+#svHL .hlt{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:0;background:#f8f3ec;border-top:1.5px solid #e7ded3;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
+#svHL .hlt button{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:#8a7a6e;font-size:15px;padding:4px 0;cursor:pointer;min-height:44px}
+#svHL .hlt button svg{width:24px;height:24px}
+#svHL .hlt button.on{color:#3f5568}
+#svHL .hlt button.on span{border-bottom:2px solid #3f5568}
