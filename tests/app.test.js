@@ -330,17 +330,17 @@ test('꾸미기 안내는 짧게, 처음 세 번만 떠요',async()=>{const {pag
     seen.push(await page.evaluate(()=>{const t=document.getElementById('toast');return t.classList.contains('show')?t.textContent:''}));await page.evaluate(()=>document.querySelector('#fuBar .ok').click());await page.waitForTimeout(300)}
   assert.deepEqual(seen.map(x=>!!x),[true,true,true,false],'안내가 뜬 횟수가 이상해요: '+JSON.stringify(seen));assert.ok(seen[0].length<40,'안내가 너무 길어요: '+seen[0]);
   noErr(errors,'꾸미기 안내');await ctx.close()});
-test('건강 수첩 1단계: 체중계를 누르면 열리고, 체중·식단·운동·한 줄을 적고, 달력·그래프로 봐요(여섯 방)',async()=>{
+test('바디노트 1단계: 체중계를 누르면 열리고, 체중·식단·운동·한 줄을 적고, 달력·그래프로 봐요(여섯 방)',async()=>{
   for(const [look,bg,cur] of [['sage','b4','s_sage'],['cat','b2','s_cat'],['bw','b5','s_bw'],['warm','bx_warm','s_warm'],['bear','bx_bear','s_bear'],['cafe','bx_cafe','s_cafe']]){
     const {page,ctx,errors}=await open({seed:Object.assign({look,bg,cur,goRoom:1},DONE),wait:1000});
     const p=await page.evaluate(()=>{const C=CTWRoom,f=C.L.find(q=>q.k==='hscale');if(!f||C.hid(f))return null;const r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,f.src]});
     assert.ok(p&&p[2].indexOf('hscale.png')>=0,look+': 체중계가 방에 없어요');
     /* 바닥을 지나가는 고양이가 가리면 잠깐 기다렸다 다시 눌러요 */
-    for(let i=0;i<4;i++){const hit=await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&e.closest('#hHealth,.fu'))},p);if(hit)break;await page.waitForTimeout(900)}
+    for(let i=0;i<10;i++){const hit=await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&e.closest('#hHealth,.fu'))},p);if(hit)break;await page.waitForTimeout(900)}
     await page.mouse.click(p[0],p[1]);await page.waitForTimeout(700);
     const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(500)}
-    assert.equal(await page.evaluate(()=>!document.getElementById('svHL').hidden),true,look+': 건강 수첩이 안 열려요');
-    noErr(errors,'건강 수첩 '+look);await ctx.close();if(look!=='sage')continue;}
+    assert.equal(await page.evaluate(()=>!document.getElementById('svHL').hidden),true,look+': 바디노트이 안 열려요');
+    noErr(errors,'바디노트 '+look);await ctx.close();if(look!=='sage')continue;}
   const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,health:{version:1,days:{[K(1)]:{fastingG:62700,meals:[],workouts:[]},[K(3)]:{fastingG:63000,meals:[],workouts:[]}}}},DONE),wait:1000});
   await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}
@@ -357,7 +357,7 @@ test('건강 수첩 1단계: 체중계를 누르면 열리고, 체중·식단·�
   await page.click('.hlgrid [data-k="'+K(5)+'"]');await page.click('#hldd');await page.click('#hldd');assert.equal(await page.evaluate(k=>!!R.health.days[k],K(5)),false,'이 날 기록 지우기가 안 돼요');
   await page.click('.hlt [data-t="graph"]');const g=await page.evaluate(()=>({pts:document.querySelectorAll('.hlgph .hlhit').length,avg:!!document.querySelector('.hlgph polyline[stroke="#8aa37c"]')}));assert.equal(g.pts,3,'그래프 점 수가 이상해요(오늘·어제·사흘 전)');assert.ok(g.avg,'7일 평균 선이 없어요');
   assert.equal(await page.evaluate(()=>!!document.querySelector('#svHL [stroke="#d9534f"],#svHL .red')),false);
-  noErr(errors,'건강 수첩');await ctx.close()});
+  noErr(errors,'바디노트');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');

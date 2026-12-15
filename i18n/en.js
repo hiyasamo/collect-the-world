@@ -1920,7 +1920,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "바람꽃을 다 피웠어요": "Your wish flower fully bloomed",
  "끌어서 옮기고 －/＋로 크기를 바꿔요": "Drag to move, －/＋ to resize",
  "톡 골라 끌어서 옮겨요 · －/＋ 크기 · ↺↻ 돌리기": "Tap to pick, drag to move · －/＋ size · ↺↻ rotate",
- "건강 수첩": "Health Notes",
+ "바디노트": "Body Note",
  "오늘": "Today",
  "그래프": "Graph",
  "아침 공복 몸무게": "Morning weight (fasting)",
@@ -1976,5 +1976,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "몇 분 했는지 적어 주세요": "How many minutes?",
  "이 날 기록을 지웠어요": "Deleted this day",
  "체중계": "Scale",
- "건강 수첩이에요. 아침 공복 체중·식단·운동을 적고 달력과 그래프로 봐요. 방에는 숫자가 안 보여요.": "Health notes: log morning weight, meals and exercise, and see them on a calendar and graph. No numbers show in the room.",
+ "바디노트예요. 아침 공복 체중·식단·운동을 적고 달력과 그래프로 봐요. 방에는 숫자가 안 보여요.": "Body Note: log morning weight, meals and exercise, and see them on a calendar and graph. No numbers show in the room.",
 };

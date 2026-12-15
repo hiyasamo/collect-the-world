@@ -1,4 +1,4 @@
-/* 건강 수첩 (health.js) — 종이색·손글씨·가는 구분선. 숫자는 늘어도 줄어도 같은 차분한 색 */
+/* 바디노트 (health.js) — 종이색·손글씨·가는 구분선. 숫자는 늘어도 줄어도 같은 차분한 색 */
 #svHL{color:#4a3b36;font-family:"Gamja Flower",sans-serif;padding-bottom:76px}
 #svHL *{font-family:inherit}
 #svHL input,#svHL textarea{-webkit-user-select:text!important;user-select:text!important}
