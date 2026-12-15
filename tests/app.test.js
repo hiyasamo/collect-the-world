@@ -358,6 +358,47 @@ test('바디노트 1단계: 체중계를 누르면 열리고, 체중·식단·�
   await page.click('.hlt [data-t="graph"]');const g=await page.evaluate(()=>({pts:document.querySelectorAll('.hlgph .hlhit').length,avg:!!document.querySelector('.hlgph polyline[stroke="#8aa37c"]')}));assert.equal(g.pts,3,'그래프 점 수가 이상해요(오늘·어제·사흘 전)');assert.ok(g.avg,'7일 평균 선이 없어요');
   assert.equal(await page.evaluate(()=>!!document.querySelector('#svHL [stroke="#d9534f"],#svHL .red')),false);
   noErr(errors,'바디노트');await ctx.close()});
+test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 여행 만들기·짐 꾸리기·날짜별 일정·여행 마치기 → 여권 도장',async()=>{
+  for(const [look,bg,cur] of [['sage','b4','s_sage'],['cat','b2','s_cat'],['bw','b5','s_bw'],['warm','bx_warm','s_warm'],['bear','bx_bear','s_bear'],['cafe','bx_cafe','s_cafe']]){
+    const {page,ctx,errors}=await open({seed:Object.assign({look,bg,cur,goRoom:1},DONE),wait:1000});
+    assert.equal(await page.evaluate(()=>{const C=CTWRoom,f=C.L.find(q=>q.k==='tcase');return !!f&&C.hid(f)}),true,look+': 캐리어가 처음부터 방에 나와 있어요');
+    await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="hTravel"]');await page.evaluate(()=>CTWRoom.closeS());await page.waitForTimeout(500);
+    const p=await page.evaluate(()=>{const C=CTWRoom,f=C.L.find(q=>q.k==='tcase');if(!f||C.hid(f))return null;const b=document.getElementById('hTravel').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,f.src,b.width]});
+    assert.ok(p&&p[2].indexOf('tcase.png')>=0&&p[3]>10,look+': 꺼낸 캐리어가 방에 없어요');
+    /* 「놓았어요」 알림 띠가 사라지길 기다리고, 바닥을 지나가는 고양이가 가리면 잠깐 기다렸다 다시 눌러요 */
+    await page.waitForFunction(()=>!document.querySelector('#ctwCatSnack.on'),null,{timeout:8000});
+    /* 바닥 고양이(#pcat)가 캐리어 위에 앉아 쉬면 비켜 두고 눌러요 */
+    await page.evaluate(()=>{const c=document.getElementById('pcat');if(c)c.style.visibility='hidden'});
+    for(let i=0;i<12;i++){const hit=await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&e.closest('#hTravel,.fu'))},p);if(hit){await page.mouse.click(p[0],p[1]);await page.waitForTimeout(700);if(await page.evaluate(()=>!document.getElementById('svTV').hidden))break}await page.waitForTimeout(900)}
+    assert.equal(await page.evaluate(()=>!document.getElementById('svTV').hidden),true,look+': 여행자 수첩이 안 열려요');
+    noErr(errors,'여행자 수첩 '+look);await ctx.close()}
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
+  await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(300);
+  await page.click('#tvb [data-go*="form"]');await page.fill('#tvti','오사카의 봄');await page.fill('#tvco','일본');await page.fill('#tvci','오사카, 교토');
+  await page.fill('#tvst','2027-04-03');await page.fill('#tven','2027-04-01');await page.click('#tvsv');assert.equal(await page.evaluate(()=>(R.travel.trips||[]).length),0,'도착일이 더 빠른데 저장됐어요');
+  await page.fill('#tven','2027-04-05');await page.click('[data-cov="cover3"]');await page.click('#tvsv');await page.waitForTimeout(400);
+  const tr=await page.evaluate(()=>R.travel.trips[0]);assert.equal(tr.title,'오사카의 봄');assert.equal(tr.cover,'cover3');assert.equal(tr.end,'2027-04-05');
+  assert.match(await page.textContent('#tvb'),/2박 3일/);assert.ok(await page.waitForFunction(()=>!!document.querySelector('#tvb .tvcover svg [data-field="title"]')&&document.querySelector('#tvb .tvcover svg [data-field="title"]').textContent==='오사카의 봄',null,{timeout:5000}),'표지에 제목이 안 들어가요');
+  /* 짐 꾸리기 */
+  await page.click('#tvb [data-go*="pack"]');await page.click('#tvpb');await page.fill('#tvpi','우산, 선크림');await page.click('#tvpa');
+  assert.equal(await page.evaluate(()=>R.travel.trips[0].pack.length),9);await page.click('[data-ck]');assert.match(await page.textContent('#tvb'),/1 \/ 9 준비 완료/);
+  await page.click('[data-rm]');assert.equal(await page.evaluate(()=>R.travel.trips[0].pack.length),8);
+  /* 일정: 둘째 날, https 아닌 지도 링크는 막아요 */
+  await page.evaluate(()=>closeSub());await page.click('#tvb [data-go*="plan"]');await page.click('#tvdn');assert.match(await page.textContent('.tvn'),/2일차 \/ 3일/);
+  await page.click('#tvpn');await page.fill('#tvpt','10:00');await page.fill('#tvpx','도톤보리 산책');await page.fill('#tvpu','javascript:alert(1)');await page.click('#tvps');
+  assert.equal(await page.evaluate(()=>Object.keys(R.travel.trips[0].plan).length),0,'https 아닌 링크가 저장됐어요');
+  await page.fill('#tvpu','https://maps.app.goo.gl/x');await page.click('#tvps');await page.click('#tvpn');await page.fill('#tvpt','08:30');await page.fill('#tvpx','호텔 조식');await page.click('[data-kind="eat"]');await page.click('#tvps');
+  const pl=await page.evaluate(()=>R.travel.trips[0].plan['2027-04-04']);assert.deepEqual(pl.map(x=>x.t),['호텔 조식','도톤보리 산책'],'시간순이 아니에요');assert.equal(pl[0].kind,'eat');
+  /* 여행 마치기 → 여권에 도시마다 도장 */
+  await page.evaluate(()=>closeSub());assert.equal(await page.evaluate(()=>!document.getElementById('svTV').hidden&&!!document.getElementById('tvfin')),true,'‹ 방 이 한 칸씩 안 돌아가요');
+  await page.click('#tvfin');await page.click('#tvfin');await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(()=>R.travel.trips[0].done),true);assert.equal(await page.evaluate(()=>document.querySelectorAll('#tvb .tvst>div').length),2,'도시 두 곳 도장이 아니에요');
+  await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvst [data-field="city"]')].map(x=>x.textContent).join()==='오사카,교토',null,{timeout:5000});
+  await page.click('#tvpe2');await page.fill('#tvnk','지희');await page.click('[data-pp="passport2"]');await page.waitForTimeout(300);assert.deepEqual(await page.evaluate(()=>R.travel.passport),{nick:'지희',design:'passport2'});
+  /* 이전 목록 불러오기: 체크는 비워요 */
+  await page.evaluate(()=>{R.travel.trips[0].pack.forEach(x=>x.ok=true);CTWTravel.go({v:'form'})});await page.fill('#tvti','제주');await page.fill('#tvst','2027-06-01');await page.fill('#tven','2027-06-02');await page.click('#tvsv');
+  await page.click('#tvb [data-go*="pack"]');await page.click('#tvpp');const p2=await page.evaluate(()=>R.travel.trips[1].pack);assert.equal(p2.length,8);assert.equal(p2.some(x=>x.ok),false,'불러온 목록에 체크가 남아 있어요');
+  noErr(errors,'여행자 수첩');await ctx.close()});
 test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면 다시 가림), 월간 통계, 백업할 때 사진 고르기',async()=>{
   const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const days={[K(0)]:{fastingG:62400,meals:[],workouts:[{id:'w1',name:'산책',minutes:30},{id:'w2',name:'산책',minutes:10}]},[K(1)]:{fastingG:62700,meals:[{id:'m1',slot:'lunch',memo:'국수'}],workouts:[{id:'w3',name:'요가',minutes:20}]}};
