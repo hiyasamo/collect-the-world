@@ -399,6 +399,38 @@ test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 
   await page.evaluate(()=>{R.travel.trips[0].pack.forEach(x=>x.ok=true);CTWTravel.go({v:'form'})});await page.fill('#tvti','제주');await page.fill('#tvst','2027-06-01');await page.fill('#tven','2027-06-02');await page.click('#tvsv');
   await page.click('#tvb [data-go*="pack"]');await page.click('#tvpp');const p2=await page.evaluate(()=>R.travel.trips[1].pack);assert.equal(p2.length,8);assert.equal(p2.some(x=>x.ok),false,'불러온 목록에 체크가 남아 있어요');
   noErr(errors,'여행자 수첩');await ctx.close()});
+test('여행자 수첩 2단계: 예약 정보 · 여행 일기 · 가계부(환율·정산) · 결산 엽서 · 국내/세계 지도',async()=>{
+  const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카, 교토',start:'2027-04-12',end:'2027-04-15',people:'용자, 아인',cover:'cover3',done:false,pack:[],plan:{'2027-04-12':[{id:'a',time:'10:00',t:'도톤보리 산책',kind:'see',ok:true}]}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[trip,{id:'tB',title:'제주',country:'',cities:'서귀포',start:'2026-07-20',end:'2026-07-21',done:true,pack:[],plan:{}}],wishes:[],passport:{}}},DONE),wait:1000});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'trip',id:'tA'})});await page.waitForTimeout(300);
+  /* 예약 정보: 숙소는 체크인·체크아웃으로 몇 박인지 */
+  await page.click('#tvb [data-go*="book"]');await page.click('#tvbadd');await page.fill('#tvbn','KE723');await page.fill('#tvbf','인천 ICN');await page.fill('#tvbt','간사이 KIX');await page.fill('#tvbd','2027-04-12');await page.fill('#tvb1','08:00');await page.click('#tvbs');
+  await page.click('#tvbadd');await page.click('[data-bk="stay"]');await page.fill('#tvbn','난바의 작은 숙소');await page.fill('#tvbd','2027-04-12');await page.fill('#tvbd2','2027-04-15');await page.click('#tvbs');
+  assert.equal(await page.evaluate(()=>R.travel.trips[0].book.length),2);const bt=await page.textContent('#tvb');assert.match(bt,/인천 ICN → 간사이 KIX/);assert.match(bt,/3박/);
+  /* 여행 일기: 적는 대로 저장, 다른 날로 넘겨도 남아요 */
+  await page.evaluate(()=>closeSub());await page.click('#tvb [data-go*="diary"]');await page.click('[data-wx="sun"]');await page.fill('#tvds','골목 안 작은 식당에서 첫 끼를 먹었다.');await page.fill('#tvdl1','길을 잃어도 좋았던 날');await page.click('#tvdn');await page.click('#tvdp');
+  assert.equal(await page.inputValue('#tvds'),'골목 안 작은 식당에서 첫 끼를 먹었다.');assert.deepEqual(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12']),{w:'sun',scene:'골목 안 작은 식당에서 첫 끼를 먹었다.',line:'길을 잃어도 좋았던 날'});
+  /* 가계부: 원화 · 엔화(100엔 = 900원) · 나눠 내기 */
+  await page.evaluate(()=>closeSub());await page.click('#tvb [data-go*="money"]');await page.click('#tvbg');await page.fill('#tvbgi','800000');await page.click('#tvbgs');
+  const add=async(cat,amt,cur,rate,payer)=>{await page.click('#tvxn');await page.click('[data-cat="'+cat+'"]');await page.fill('#tvxa',String(amt));await page.selectOption('#tvxc',cur);if(rate)await page.fill('#tvxr',String(rate));if(payer)await page.click('[data-py="'+payer+'"]');await page.click('#tvxs');await page.waitForTimeout(150)};
+  await add('air',320000,'KRW',0,'');await add('stay',210000,'KRW',0,'용자');await add('food',6000,'JPY',900,'아인');
+  await page.click('#tvxn');await page.selectOption('#tvxc','JPY');assert.equal(await page.inputValue('#tvxr'),'900','엔화 환율을 기억 못 해요');await page.click('[data-cat="move"]');await page.fill('#tvxa','4000');await page.click('#tvxs');
+  const ex=await page.evaluate(()=>R.travel.trips[0].money.ex);assert.deepEqual(ex.map(e=>e.krw),[320000,210000,54000,36000]);assert.equal(ex[2].rate,9);
+  assert.match(await page.textContent('.tvbud'),/180,000원/,'남은 예산이 틀려요');
+  const st=await page.evaluate(()=>CTWTravel.settle(R.travel.trips[0]));const sh=Object.values(st.share).reduce((a,b)=>a+b,0);assert.equal(sh,620000,'몫을 다 더하면 총지출이어야 해요');
+  const bal={};st.P.forEach(p=>bal[p]=st.paid[p]-st.share[p]);st.tr.forEach(([a,b,n])=>{bal[a]+=n;bal[b]-=n});assert.ok(Object.values(bal).every(v=>v===0),'정산하고 나면 다 0이어야 해요');
+  /* 따로 쓴 돈: 아인만 */
+  await page.click('#tvxn');assert.equal(await page.inputValue('#tvxc'),'JPY','마지막에 쓴 통화가 먼저 골라져 있어야 해요');await page.selectOption('#tvxc','KRW');await page.fill('#tvxa','10000');await page.click('[data-sp="@me"]');await page.click('[data-sp="용자"]');await page.click('#tvxs');assert.deepEqual(await page.evaluate(()=>R.travel.trips[0].money.ex[4].split),['아인']);
+  /* 결산 엽서 */
+  await page.click('#tvb [data-go*="sum"]');await page.fill('#tvbest','강물에 비친 저녁 불빛');await page.waitForTimeout(700);
+  const sm=await page.textContent('#tvb');assert.match(sm,/630,000원/);assert.match(sm,/157,500원/,'하루 평균은 총지출 ÷ 4일');assert.match(sm,/남긴 일기\s*1편/);assert.equal(await page.evaluate(()=>R.travel.trips[0].best),'강물에 비친 저녁 불빛');
+  await page.waitForFunction(()=>{const x=document.querySelector('#tvb .tvpc [data-field="memo"]');return x&&x.textContent==='강물에 비친 저녁 불빛'},null,{timeout:5000});
+  /* 지도: 마친 여행(서귀포 → 제주)은 저절로, 가고 싶은 곳은 직접 */
+  await page.evaluate(()=>CTWTravel.go({v:'map'}));await page.waitForSelector('#tvmap path[data-name="제주"].v',{timeout:5000});
+  await page.click('#tvmap path[data-name="강원"]',{force:true});await page.click('[data-mk="2"]');assert.equal(await page.evaluate(()=>R.travel.marks.kr['강원']),2);assert.ok(await page.$('#tvmap path[data-name="강원"].w'));
+  await page.click('[data-mp="w"]');await page.waitForSelector('#tvmap path[data-name="대한민국"].v',{timeout:8000,state:'attached'});await page.selectOption('#tvmsel','일본');await page.click('[data-mk="1"]');
+  assert.ok(await page.$('#tvmap path[data-name="일본"].v'));assert.match(await page.textContent('#tvmct'),/다녀온 곳 2/);
+  noErr(errors,'여행자 수첩 2단계');await ctx.close()});
 test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면 다시 가림), 월간 통계, 백업할 때 사진 고르기',async()=>{
   const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const days={[K(0)]:{fastingG:62400,meals:[],workouts:[{id:'w1',name:'산책',minutes:30},{id:'w2',name:'산책',minutes:10}]},[K(1)]:{fastingG:62700,meals:[{id:'m1',slot:'lunch',memo:'국수'}],workouts:[{id:'w3',name:'요가',minutes:20}]}};
