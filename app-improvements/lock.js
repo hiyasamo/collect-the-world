@@ -1,4 +1,4 @@
-/* 잠금: 다이어리 · 메모 · 소설 · 시나리오 · Work · 타임캡슐(time-capsule.js가 CTWLock.gate로 물어봐요)
+/* 잠금: 다이어리 · 메모 · 소설 · 시나리오 · Work · 건강 수첩 · 타임캡슐(time-capsule.js가 CTWLock.gate로 물어봐요)
    - 비밀번호 하나(4자리)로 고른 곳만 잠가요. 한 번 풀면 앱을 다시 열 때까지(또는 3분 넘게 다른 앱에 있다 돌아올 때까지) 다 열려요.
    - 처음 열 때 한 번씩 "비밀번호를 걸까요?" 물어봐요. 안 걸면 지금처럼 바로 열려요.
    - 화면 위 자물쇠: 여기 잠그기 / 지금 바로 잠그기 / 잠금 풀기 / 잠금 설정. ⋯ 메뉴 「잠금」에서도 설정해요.
@@ -9,8 +9,8 @@
 const $=id=>document.getElementById(id);
 const T=(s,v)=>(window.T?window.T(s,v):s);
 const save=()=>{try{saveR()}catch(e){}};
-const SEC={diary:'다이어리',memo:'메모',novel:'소설',scen:'시나리오',work:'Work',capsule:'타임캡슐'};
-const ORDER=['diary','memo','novel','scen','work','capsule'];
+const SEC={diary:'다이어리',memo:'메모',novel:'소설',scen:'시나리오',work:'Work',health:'건강 수첩',capsule:'타임캡슐'};
+const ORDER=['diary','memo','novel','scen','work','health','capsule'];
 /* curSub는 앱 본문 스크립트의 let 변수라 window에 없어요 */
 const CUR=()=>{try{return curSub}catch(e){return null}};
 const DIARY=['dm','dk','dt','dw','dc','ds','diary'];
@@ -19,7 +19,7 @@ let open=false;        // 이번에 비밀번호를 풀었는지
 let hiddenAt=0;
 const L=()=>{if(!R.lock||typeof R.lock!=='object')R.lock={};const l=R.lock;if(!l.on||typeof l.on!=='object')l.on={};if(!l.ask||typeof l.ask!=='object')l.ask={};return l};
 const hasPin=()=>!!(R.lock&&R.lock.h);
-const secOf=(k,m)=>DIARY.indexOf(k)>=0?'diary':k==='memo'?'memo':k==='wk'?'work':k==='nv'?((m||nvM)==='sc'?'scen':(m||nvM)==='fm'?'work':'novel'):null;
+const secOf=(k,m)=>DIARY.indexOf(k)>=0?'diary':k==='memo'?'memo':k==='wk'?'work':k==='hl'?'health':k==='nv'?((m||nvM)==='sc'?'scen':(m||nvM)==='fm'?'work':'novel'):null;
 const isLocked=sec=>!!(sec&&hasPin()&&L().on[sec]);
 const anyLocked=()=>hasPin()&&ORDER.some(s=>L().on[s]);
 const needPin=sec=>isLocked(sec)&&!open;
@@ -34,7 +34,7 @@ async function setPin(pin){const l=L();l.s=Math.random().toString(36).slice(2,10
 /* ---------- 숫자판 ---------- */
 const LK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg>';
 const UL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 6.6-1.6"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg>';
-function picOf(sec){try{const A=window.CTWRoom,p={diary:'hDiary',memo:'hNote',novel:'hNovel',scen:'hEssay',work:'hClass'}[sec];/* Work 그림: 고양이 액자 대신 필통 컵 (2026-12-15) */const f=A&&A.L&&A.L.find(q=>q.p===p||q.px===p);if(f){const s=f.src||(f.el&&f.el.querySelector('img')||{}).src;if(s)return s}}catch(e){}return ''}
+function picOf(sec){try{const A=window.CTWRoom,p={diary:'hDiary',memo:'hNote',novel:'hNovel',scen:'hEssay',work:'hClass',health:'hHealth'}[sec];/* Work 그림: 고양이 액자 대신 필통 컵 (2026-12-15) */const f=A&&A.L&&A.L.find(q=>q.p===p||q.px===p);if(f){const s=f.src||(f.el&&f.el.querySelector('img')||{}).src;if(s)return s}}catch(e){}return ''}
 let padEl=null;
 function closePad(){if(padEl){padEl.remove();padEl=null}document.documentElement.classList.remove('ctw-lk-on')}
 /* mode: 'enter'(풀기) | 'set'(새로 정하기) | 'old'(지금 비밀번호 확인 후 바꾸기) */
