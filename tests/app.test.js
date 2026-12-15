@@ -268,6 +268,23 @@ test('아기 고양이는 하늘색 곰 방에만 있어요',async()=>{const {pa
 test('넓은 방: 다시 들어와도 옆자리 소품은 그 자리 그대로(가장자리로 안 밀려요)',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,wide:1,furnBy:{bear:{xbed:{x:110,y:45},xdesk:{x:80,y:52}}}},DONE),wait:1500});
   const r=await page.evaluate(()=>{const C=CTWRoom,R0=C.room.getBoundingClientRect();return ['xbed','xdesk'].map(k=>{const b=C.L.find(q=>q.k===k).el.getBoundingClientRect();return +((b.left-R0.left)/R0.width*100).toFixed(1)})});
   assert.deepEqual(r,[110,80],'다시 들어오니 소품이 밀려 있어요: '+r);noErr(errors,'넓은 방 다시 들어오기');await ctx.close()});
+test('My Work 나누기: 필통 컵 → 수업, 영화 슬레이트 → 필름노트, 고양이 액자는 장식(여섯 방 모두)',async()=>{
+  for(const [look,bg,cur] of [['sage','b4','s_sage'],['cat','b2','s_cat'],['bw','b5','s_bw'],['warm','bx_warm','s_warm'],['bear','bx_bear','s_bear'],['cafe','bx_cafe','s_cafe']]){
+    const {page,ctx,errors}=await open({seed:Object.assign({look,bg,cur,goRoom:1},DONE),wait:1200});
+    const vis=()=>page.evaluate(()=>['svWK','svNV','svWH'].filter(id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null}).join(','));
+    const at=k=>page.evaluate(k=>{const C=CTWRoom,f=C.L.find(q=>q.k===k);if(!f||C.hid(f))return null;const r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,(f.src||'')]},k);
+    let p=await at('pcup');assert.ok(p,look+': 필통 컵이 방에 없어요');assert.ok(p[2].indexOf('pcup.png')>=0,look+': 필통 컵 그림이 이상해요 '+p[2]);
+    await page.mouse.click(p[0],p[1]);await page.waitForTimeout(800);assert.equal(await vis(),'svWK',look+': 필통 컵이 수업을 안 열어요');
+    await page.evaluate(()=>{const b=document.querySelector('#svWK [data-record-back]');if(b)b.click()});await page.waitForTimeout(500);
+    p=await at('slate');assert.ok(p,look+': 슬레이트가 방에 없어요');await page.mouse.click(p[0],p[1]);await page.waitForTimeout(800);
+    assert.equal(await vis(),'svNV',look+': 슬레이트가 필름노트를 안 열어요');assert.equal(await page.evaluate(()=>document.querySelectorAll('.whsw').length),0,look+': 카드 바꾸기 단추가 남아 있어요');
+    noErr(errors,'My Work 나누기 '+look);await ctx.close()}
+  /* 고양이 액자는 눌러도 아무것도 안 열려요 */
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1200});
+  const f=await page.evaluate(()=>{const C=CTWRoom,f=C.L.find(q=>q.k==='catframe');const r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,C.isFn(f)]});
+  assert.equal(f[2],false,'고양이 액자가 아직 기능 소품이에요');await page.mouse.click(f[0],f[1]);await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(()=>['svWK','svNV','svWH'].some(id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.offsetParent!==null})),false,'고양이 액자가 Work를 열어요');
+  noErr(errors,'고양이 액자 장식');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
