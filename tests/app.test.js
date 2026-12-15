@@ -245,18 +245,22 @@ test('넓은 방: 꾸미기에서 소품을 화면 끝으로 끌면 방이 넘�
   assert.equal(q.wide,false);assert.ok(q.left<390&&q.right>390-5,'가장자리에 안 보여요');assert.ok(q.x>100,'기록이 바뀌었어요');
   noErr(errors,'넓은 방 꾸미기');await ctx.close()});
 
-test('넓은 방: 두 손가락으로 모으면 양옆까지 한 화면에, 톡 누르면 그 자리로 원래 크기 (물건은 안 열려요)',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,wide:1},touch:true,wait:1500});
+test('넓은 방: 두 손가락으로 모으면 양옆까지 한 화면에, 톡은 크기를 안 바꾸고 「원래 크기」로 돌아와요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,wide:1},touch:true,wait:1500});
   const c=await ctx.newCDPSession(page);const T=(type,pts)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
-  await T('touchStart',[{x:120,y:300,id:1},{x:270,y:300,id:2}]);await page.waitForTimeout(60);
-  for(let i=1;i<=12;i++){await T('touchMove',[{x:120+60*i/12,y:300,id:1},{x:270-60*i/12,y:300,id:2}]);await page.waitForTimeout(20)}
-  await T('touchEnd',[]);await page.waitForTimeout(400);
-  const a=await page.evaluate(()=>{const r=document.getElementById('rwide').getBoundingClientRect();return {z:CTWWide.zoom(),l:r.left,rt:r.right,edit:CTWRoom.edit}});
-  assert.equal(a.z,.5,'방이 작아지지 않았어요: '+a.z);assert.ok(Math.abs(a.l)<2&&Math.abs(a.rt-390)<2,'양옆이 한 화면에 안 보여요 '+a.l+' '+a.rt);assert.equal(a.edit,false,'꾸미기로 들어갔어요');
+  const pinch=async(a0,b0,a1,b1,y)=>{await T('touchStart',[{x:a0,y,id:1},{x:b0,y,id:2}]);await page.waitForTimeout(60);for(let i=1;i<=12;i++){await T('touchMove',[{x:a0+(a1-a0)*i/12,y,id:1},{x:b0+(b1-b0)*i/12,y,id:2}]);await page.waitForTimeout(20)}await T('touchEnd',[]);await page.waitForTimeout(400)};
+  await pinch(120,270,180,210,300);
+  const a=await page.evaluate(()=>{const r=document.getElementById('rwide').getBoundingClientRect();return {z:CTWWide.zoom(),l:r.left,rt:r.right,edit:CTWRoom.edit,rb:getComputedStyle(document.getElementById('ctwWideReset')).display}});
+  assert.equal(a.z,.5,'방이 작아지지 않았어요: '+a.z);assert.ok(Math.abs(a.l)<2&&Math.abs(a.rt-390)<2,'양옆이 한 화면에 안 보여요 '+a.l+' '+a.rt);assert.equal(a.edit,false,'꾸미기로 들어갔어요');assert.equal(a.rb,'flex','「원래 크기」 버튼이 안 보여요');
   await page.waitForTimeout(900);assert.equal(await page.evaluate(()=>CTWRoom.edit),false,'두 손가락 뒤에 꾸미기로 들어갔어요');
+  /* 작게 볼 때 톡: 크기는 그대로, 물건은 원래대로 열려요 */
   const dq=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll'),r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
-  await page.touchscreen.tap(dq[0],dq[1]);await page.waitForTimeout(500);
-  const b=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll'),r=f.el.getBoundingClientRect();return {z:CTWWide.zoom(),x:r.left+r.width/2}});
-  assert.equal(b.z,1,'원래 크기로 안 돌아왔어요');assert.ok(Math.abs(b.x-dq[0])<20,'누른 자리가 손가락 아래에 없어요');assert.equal(await page.$('#fuS'),null,'작게 볼 때 누른 물건이 열렸어요');
+  await page.touchscreen.tap(dq[0],dq[1]);await page.waitForSelector('#fuS',{timeout:3000});assert.equal(await page.evaluate(()=>CTWWide.zoom()),.5,'톡에 크기가 바뀌었어요');
+  await page.evaluate(()=>CTWRoom.closeS());await page.waitForTimeout(300);
+  /* 작은 채로 꾸미기: 크기 그대로, 두 손가락은 방 크기 */
+  await page.evaluate(()=>CTWRoom.enter());await page.waitForSelector('#fuOv');await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>CTWWide.zoom()),.5,'꾸미기에 들어가며 커졌어요');
+  await pinch(150,240,110,280,250);const z2=await page.evaluate(()=>CTWWide.zoom());assert.ok(z2>.6,'꾸미기에서 두 손가락으로 방이 안 커졌어요: '+z2);
+  await page.evaluate(()=>{document.querySelector('#fuBar .ok').click()});await page.waitForTimeout(200);
+  await page.click('#ctwWideReset');await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>CTWWide.zoom()),1,'「원래 크기」로 안 돌아왔어요');
   noErr(errors,'넓은 방 모으기');await ctx.close()});
 
 test('넓은 방: 흑백 방처럼 넓힐 수 없는 배경은 켜져 있어도 좁게, 스위치는 꺼져 보여요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bw',bg:'b2',cur:'s_bw',goRoom:1,wide:1},wait:1000});
