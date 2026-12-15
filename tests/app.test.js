@@ -45,7 +45,7 @@ test('처음 설치: 천사 인형과 일기장만 있는 방 → 오늘 한 줄
   await page.evaluate(()=>document.getElementById('hDiary').click());await page.waitForFunction(()=>curSub==='dm');
   noErr(errors,'처음 설치');await ctx.close()});
 
-const SKINS=[['sage','b4'],['bw','b2'],['cat','b3'],['bear','bx_bear'],['cafe','bx_cafe'],['warm','bx_warm'],['sageT','bx_sageT'],['warmT','bx_warmT']];
+const SKINS=[['sage','b4'],['bw','b2'],['cat','b3'],['bear','bx_bear'],['cafe','bx_cafe'],['warm','bx_warm']];
 for(const [look,bg] of SKINS)test('스킨 '+look+': 방이 뜨고 그림이 다 보여요',async()=>{const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
   const r=await page.evaluate(()=>{const A=CTWRoom,v=A.L.filter(f=>!A.hid(f));const broken=v.filter(f=>{const i=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img'));return i&&i.getAttribute('src')&&(!i.complete||!i.naturalWidth)}).map(f=>f.k);return {look:R.look,n:v.length,broken}});
   assert.strictEqual(r.look,look);assert.ok(r.n>=3,'보이는 물건이 너무 적어요 ('+r.n+')');assert.deepStrictEqual(r.broken,[],'그림이 안 뜬 물건');
@@ -250,6 +250,12 @@ test('넓은 방: 흑백 방처럼 넓힐 수 없는 배경은 켜져 있어도 
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
   assert.ok(await page.$eval('#fuS [data-wide]',b=>b.disabled));assert.match(await page.textContent('#fuS .wrow'),/아직 넓힐 수 없어요/);
   noErr(errors,'넓은 방 흑백');await ctx.close()});
+
+test('탑뷰 방은 없어졌어요: 쓰던 사람은 정면 방으로 옮겨 가고, 탑뷰 그림은 안 받아요',async()=>{
+  for(const [look,bg,to,tbg] of [['sageT','bx_sageT','sage','b4'],['warmT','bx_warmT','warm','bx_warm']]){const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1,ufu:[{id:'t1',sk:look,n:'내 그림'}]},wait:1200});
+    const r=await page.evaluate(()=>{const R0=JSON.parse(localStorage.getItem('geulmoum.room.v1'));return {look:R0.look,bg:R0.bg,cur:R0.cur,noTop:R0.noTop,sk:(R0.ufu||[])[0]&&R0.ufu[0].sk,LK:CTWRoom.LK,bad:performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/room4t|room6t/.test(n))}});
+    assert.equal(r.look,to);assert.equal(r.bg,tbg);assert.equal(r.cur,'s_'+to);assert.equal(r.noTop,1);assert.equal(r.LK,to);assert.equal(r.sk,to,'내 그림이 정면 방으로 안 옮겨졌어요');assert.deepEqual(r.bad,[],'탑뷰 그림을 받았어요');
+    noErr(errors,look);await ctx.close()}});
 
 test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="dfr"]');await page.waitForTimeout(400);
