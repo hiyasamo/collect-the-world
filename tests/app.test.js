@@ -259,7 +259,10 @@ test('넓은 방: 두 손가락으로 모으면 양옆까지 한 화면에, 톡�
   /* 작은 채로 꾸미기: 크기 그대로, 두 손가락은 방 크기 */
   await page.evaluate(()=>CTWRoom.enter());await page.waitForSelector('#fuOv');await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>CTWWide.zoom()),.5,'꾸미기에 들어가며 커졌어요');
   await pinch(150,240,110,280,250);const z2=await page.evaluate(()=>CTWWide.zoom());assert.ok(z2>.6,'꾸미기에서 두 손가락으로 방이 안 커졌어요: '+z2);
+  /* 꾸미기 중엔 「원래 크기」가 방 위가 아니라 단추줄 안(창고 앞)에 있어요 */
+  assert.ok(await page.evaluate(()=>{const b=document.getElementById('ctwWideReset');return b.parentNode.id==='fuBar'&&b.nextElementSibling.classList.contains('st')&&getComputedStyle(b).display!=='none'}),'꾸미기 중 「원래 크기」가 단추줄 안에 없어요');
   await page.evaluate(()=>{document.querySelector('#fuBar .ok').click()});await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(()=>document.getElementById('ctwWideReset').parentNode===document.body),true,'꾸미기를 끝냈는데 「원래 크기」가 제자리로 안 왔어요');
   await page.click('#ctwWideReset');await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>CTWWide.zoom()),1,'「원래 크기」로 안 돌아왔어요');
   noErr(errors,'넓은 방 모으기');await ctx.close()});
 

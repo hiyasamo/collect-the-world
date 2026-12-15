@@ -36,7 +36,8 @@ const css=document.createElement('style');css.textContent=
 +'html.ctw-wide-z #rwv{background:#efe7df}'
 +'#ctwWideReset{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:9400;display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #d9c9bd;background:rgba(255,250,243,.94);color:#4a3b36;font:400 18px "Gamja Flower",sans-serif;box-shadow:0 2px 8px rgba(74,59,54,.15)}'
 +'html.ctw-wide-z #ctwWideReset{display:flex}'
-+'html:has(#fuBar) #ctwWideReset{top:auto;bottom:50%}';/* 꾸미기 줄(위·아래로 옮겨 다녀요)과 안 겹치게 꾸미기 중엔 왼쪽 가운데 */
++'#fuBar #ctwWideReset{position:static;z-index:auto;min-height:0;gap:4px;padding:4px 14px;border-radius:16px;border:1.5px solid #5a4444;background:#fff;color:#4a3b36;font-size:19px;box-shadow:none}'
++'#fuBar #ctwWideReset svg{width:16px;height:16px}';/* 꾸미기 중엔 방 위에 떠서 물건을 가리지 않게 꾸미기 단추줄 안(창고 왼쪽)에 들어가요 (2026-12-15 지희) */
 document.head.appendChild(css);
 const rimg=document.getElementById('rimg');
 let off=0,z=1;/* off: 방이 옆으로 옮겨진 만큼(px). 0 = 가운데, +면 왼쪽 자리가 보여요. z: 방 크기(1 = 원래, 0.5 = 양옆까지 다 보임) */
@@ -46,11 +47,14 @@ const on=()=>{try{return !!R.wide&&can()}catch(e){return false}};
 const fl=()=>document.getElementById('ctwFloor');
 /* 가운데 기준으로 z배 했을 때 넓은 배경이 화면을 다 덮는 범위 안에서만 움직여요 */
 function lim(){const W=room.offsetWidth;return [W/2-z*W,z*W-W/2]}
-function setOff(x){if(!on())z=1;if(rb.parentNode!==document.body&&document.body)document.body.appendChild(rb);const L=lim();off=Math.max(L[0],Math.min(L[1],x));const v=on()?off.toFixed(1)+'px':'';room.style.left=v;room.style.scale=on()&&z<.999?z.toFixed(4):'';document.documentElement.classList.toggle('ctw-wide-z',on()&&z<.999);const f=fl();if(f)f.style.left=v}
+function setOff(x){if(!on())z=1;place();const L=lim();off=Math.max(L[0],Math.min(L[1],x));const v=on()?off.toFixed(1)+'px':'';room.style.left=v;room.style.scale=on()&&z<.999?z.toFixed(4):'';document.documentElement.classList.toggle('ctw-wide-z',on()&&z<.999);const f=fl();if(f)f.style.left=v}
 function setZ(nz,x){z=Math.max(.5,Math.min(1,nz));setOff(x)}
 /* 「원래 크기」: 화면 가운데에 보이던 자리를 그대로 두고 커져요 */
 const rb=document.createElement('button');rb.type='button';rb.id='ctwWideReset';
 rb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span></span>';
+/* 단추 자리: 꾸미기 단추줄이 있으면 그 안 「창고」 앞, 없으면 화면 왼쪽 위 */
+function place(){const b=document.getElementById('fuBar'),st=b&&b.querySelector('.st');if(st){if(rb.nextSibling!==st)b.insertBefore(rb,st)}else if(rb.parentNode!==document.body&&document.body)document.body.appendChild(rb)}
+if(window.MutationObserver)new MutationObserver(place).observe(document.body||document.documentElement,{childList:true});
 function rbLabel(){const t=window.T?T('원래 크기'):'원래 크기';rb.querySelector('span').textContent=t;rb.setAttribute('aria-label',t)}
 rb.addEventListener('pointerdown',e=>e.stopPropagation(),true);
 rb.onclick=e=>{e.stopPropagation();e.preventDefault();const W=room.offsetWidth,cx=innerWidth/2,u=uAt(cx);z=1;anim(260);setOff(vx(cx)-u)};
