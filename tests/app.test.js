@@ -300,6 +300,30 @@ test('Class 수강생 카드: 반 이름으로 카드가 생기고, 전화·등�
   const fc=page.waitForEvent('filechooser');await page.click('#stph');const ch=await fc;await ch.setFiles({name:'a.png',mimeType:'image/png',buffer:png});await page.waitForTimeout(1200);
   assert.ok(await page.evaluate(()=>!!R.work.st['하늘'].ph),'사진이 안 들어갔어요');assert.ok(await page.evaluate(()=>{const i=document.querySelector('.sta.big img');return i&&i.src.startsWith('data:')}),'사진이 안 보여요');
   noErr(errors,'수강생 카드');await ctx.close()});
+test('게임으로 생긴 소품: 받으면 방에 바로 놓이고, 게임을 닫고 오면 반짝 + 「바로 꾸미기」로 그 소품이 골라진 채 꾸미기',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1500});
+  await page.waitForFunction(()=>window.CTWNewProp&&R.newP,{timeout:5000});
+  assert.equal(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='stampbook'))),true,'처음엔 스탬프북이 없어야 해요');
+  /* 게임 창이 덮고 있는 동안 스탬프를 받아요 */
+  await page.evaluate(()=>{const o=document.createElement('div');o.id='fakeGame';o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000';document.body.appendChild(o);CTWStamp.count=()=>1});
+  await page.waitForTimeout(1200);
+  assert.equal(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='stampbook'))),false,'받았는데 방에 안 놓였어요');
+  assert.equal(await page.evaluate(()=>!!document.getElementById('ctwNewB')),false,'게임 중인데 말풍선이 떴어요');
+  await page.evaluate(()=>document.getElementById('fakeGame').remove());await page.waitForSelector('#ctwNewB',{timeout:4000});
+  assert.ok((await page.textContent('#ctwNewB b')).indexOf('스탬프북')>=0);
+  assert.ok(await page.evaluate(()=>!!document.querySelector('.ctwNewSp')),'반짝이가 없어요');
+  await page.click('#ctwNewB button');await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(()=>CTWRoom.edit),true,'꾸미기가 안 켜졌어요');
+  assert.ok((await page.evaluate(()=>{const t=document.getElementById('fuTag');return t&&t.textContent||''})).indexOf('스탬프북')>=0,'스탬프북이 골라져 있지 않아요');
+  assert.equal(await page.evaluate(()=>R.newP.stampbook),1);
+  await page.evaluate(()=>document.querySelector('#fuBar .ok').click());await page.waitForTimeout(1800);
+  assert.equal(await page.evaluate(()=>!!document.getElementById('ctwNewB')),false,'말풍선이 또 떠요');
+  noErr(errors,'새 소품');await ctx.close()});
+test('게임으로 생긴 소품: 업데이트 전에 이미 받아서 창고에 넣어 둔 건 다시 꺼내지 않아요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{stampbook:{hid:1}}}},DONE),wait:300});
+  await page.evaluate(()=>{CTWStamp.count=()=>1});await page.waitForTimeout(2200);
+  assert.equal(await page.evaluate(()=>!!document.getElementById('ctwNewB')),false);
+  noErr(errors,'새 소품 처음');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
@@ -563,12 +587,12 @@ test('냥고고: 이기면 새 승리 노래가 나오고, 다시 듣기로 또 
   noErr(errors);await ctx.close()});
 
 const toGame=async page=>{await page.evaluate(()=>openSub('game'));await page.click('#svGS .gs-card[data-g="game"]');await page.waitForSelector('#svG .ng-foot')};
-test('냥고고: 5연승하면 도장이 쾅, 스탬프북에 날짜와 함께 남고 창고에 스탬프북이 생겨요',async()=>{const {page,ctx,errors}=await open({seed:{game:{streak:4,stMig:1,stamps:[]}}});
+test('냥고고: 5연승하면 도장이 쾅, 스탬프북에 날짜와 함께 남고 방에 스탬프북이 놓여요',async()=>{const {page,ctx,errors}=await open({seed:{game:{streak:4,stMig:1,stamps:[]}}});
   assert.equal(await page.evaluate(()=>CTWStamp.count()),0);
   await toGame(page);assert.equal(await page.evaluate(()=>window._gq.state().lv),2,'도장 걸린 판은 진지한 고양이');
   await page.evaluate(()=>window._gq.finish(true));await page.waitForSelector('#ngO .ng-stc');
   const r=await page.evaluate(()=>({n:R.game.stamps.length,k:R.game.stamps[0].k,streak:R.game.streak,tk:'tickets' in R.game?1:0,txt:document.querySelector('#ngO .ng-stc').textContent}));
-  assert.equal(r.n,1);assert.ok(['o','p'].includes(r.k));assert.equal(r.streak,0);assert.equal(r.tk,0,'소원권은 새로 안 만들어요');assert.match(r.txt,/1번째 도장/);assert.match(r.txt,/스탬프북이 생겼어요/);
+  assert.equal(r.n,1);assert.ok(['o','p'].includes(r.k));assert.equal(r.streak,0);assert.equal(r.tk,0,'소원권은 새로 안 만들어요');assert.match(r.txt,/1번째 도장/);assert.match(r.txt,/스탬프북을 놓아 뒀어요/);
   await page.click('#ngO [data-a="book"]');await page.waitForSelector('#nsbOv .sl[data-i="0"]');
   assert.match(await page.textContent('#nsbOv .sl[data-i="0"] .dt'),/^\d{4}\.\d{2}\.\d{2}$/);
   await page.click('#nsbOv .x');assert.equal(await page.$('#nsbOv'),null);

@@ -344,7 +344,7 @@ function showWin(){migrate();const sec=eng.t,s=1+(eng.wet===0?1:0)+(sec<=L.targe
 let winDone=null;
 let cleared0=0;const boxStageAt=k=>k>=300?4:k>=200?3:k>=100?2:k>=10?1:0;
 function reward(stg){const names=['','카드 상자를 받았어요!','카드 상자가 은빛이 됐어요!','카드 상자에 반짝이가 붙었어요!','빛나는 카드를 받았어요!'],img=['','cardbox.png','cardbox-silver.png','cardbox-sparkle.png','cardbox-glow.png'];let dir='room4/';try{dir=(window.CTWRoom&&CTWRoom.XK&&CTWRoom.XK.dir)||dir}catch(e){}
-  ov('<div class="rp-card"><img class="rp-art" style="width:150px" src="'+dir+img[stg]+'" alt=""><h3>'+esc(notice(names[stg]))+'</h3><p>'+esc(notice(stg===1?'방 창고 → 기능 칸에서 꺼내 방에 둘 수 있어요. 누르면 받은 편지를 볼 수 있어요.':'방에 둔 카드 상자가 바뀌었어요.'))+'</p><div class="rp-row">'+BTN('map',notice('지도'),1)+'</div></div>');try{applyBox()}catch(e){}}
+  ov('<div class="rp-card"><img class="rp-art" style="width:150px" src="'+dir+img[stg]+'" alt=""><h3>'+esc(notice(names[stg]))+'</h3><p>'+esc(notice(stg===1?'방에 놓아 뒀어요. 누르면 받은 편지를 볼 수 있어요.':'방에 둔 카드 상자가 바뀌었어요.'))+'</p><div class="rp-row">'+BTN('map',notice('지도'),1)+'</div></div>');try{applyBox()}catch(e){}}
 
 /* ---------- 편지함 (방의 카드 상자에서도 열어요). 예전 카드가 있으면 탭으로 ---------- */
 async function showCards(focus,tab){migrate();await lettersReady();const olds=oldCards(),oldS=String(G().rpOld||'');tab=tab==='old'&&olds.length?'old':'let';if(tab==='old')await cardsReady();closeCards();
