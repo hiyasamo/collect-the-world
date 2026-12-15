@@ -229,6 +229,27 @@ test('돌린 러그: 꾸미기에서 놓은 자리 그대로 완료되고, 옮�
   const o=await page.evaluate(()=>{const C=CTWRoom,k=[...C.room.children].map(e=>e.dataset&&e.dataset.k);return {o:C.S.xprug.o,rug:[...C.room.children].indexOf(C.L.find(q=>q.k==='xprug').el),sofa:[...C.room.children].indexOf(C.L.find(q=>q.k==='xpsofa').el)}});
   assert.equal(o.o,undefined,'러그가 맨 앞 순서를 받았어요');assert.ok(o.rug<o.sofa,'러그가 소파 위로 올라왔어요');
   noErr(errors,'돌린 러그');await ctx.close()});
+test('하늘색 곰 방 아기 고양이: 톡은 반기기, 문지르면 하트, 꾹 들었다 놓으면 바닥에 착지, 꾸미기 중엔 숨어요',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},DONE),touch:true,wait:1500});
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
+  await page.evaluate(()=>CTWKitten.set(55,86));await page.waitForTimeout(200);
+  const box=()=>page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+  let b=await box();await page.touchscreen.tap(b[0],b[1]);await page.waitForTimeout(500);
+  let s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^rise/.test(s.m),'톡에 두 발로 안 섰어요: '+s.m);assert.equal(await page.evaluate(()=>!!document.getElementById('fuS')||CTWRoom.edit),false,'고양이를 눌렀는데 다른 게 열렸어요');
+  await page.waitForTimeout(2600);await page.evaluate(()=>CTWKitten.set(55,86));await page.waitForTimeout(150);b=await box();
+  const c=await ctx.newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});
+  for(let i=0;i<30;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0]+Math.sin(i/2)*25,y:b[1]}]});await page.waitForTimeout(40)}
+  s=await page.evaluate(()=>CTWKitten.state);assert.equal(s.g,'rub');assert.ok(/^sleep/.test(s.m),'문질러도 눈을 안 감아요: '+s.m);assert.ok(await page.evaluate(()=>document.querySelectorAll('.ctwKitHeart').length)>0,'하트가 안 나와요');
+  await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
+  await page.evaluate(()=>CTWKitten.set(55,86));await page.waitForTimeout(150);b=await box();
+  await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await page.waitForTimeout(500);
+  for(let i=1;i<=8;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0]-i*6,y:b[1]-i*30}]});await page.waitForTimeout(30)}
+  s=await page.evaluate(()=>CTWKitten.state);assert.equal(s.m,'held','꾹 눌러 끌었는데 안 들려요');assert.ok(s.ky<70,'들어올렸는데 바닥에 있어요 '+s.ky);
+  await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
+  s=await page.evaluate(()=>CTWKitten.state);assert.ok(!s.fall&&s.ky>=70&&s.ky<=95,'바닥에 착지 안 했어요 '+JSON.stringify(s));
+  await page.evaluate(()=>CTWRoom.enter());await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.getElementById('ctwKit').style.display),'none','꾸미기 중에 고양이가 보여요');
+  noErr(errors,'아기 고양이');await ctx.close()});
+test('아기 고양이는 하늘색 곰 방에만 있어요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1500});
+  assert.equal(await page.evaluate(()=>!!document.getElementById('ctwKit')),false);noErr(errors,'다른 방 고양이');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
