@@ -1,0 +1,76 @@
+/* 넓은 방 (2026-12-15 지희, 테스터 의견 "방이 답답해요")
+   - 창고 배경 칸의 「넓은 방」을 켜면, 배경이 양옆으로 반씩 넓어져 2배가 돼요. 소품 크기는 그대로예요.
+   - 손가락으로 옆으로 밀면 민 만큼만 방이 움직이고, 손을 떼면 그 자리에 멈춰요(미끄러지거나 되돌아가지 않아요).
+   - 지금 놓인 소품 자리는 그대로 가운데예요. 꾸미기에서 소품을 화면 끝으로 끌면 방이 같이 넘어가요.
+   - 넓은 배경은 스킨 배경을 양옆으로 거울처럼 이어 붙인 그림(각 room 폴더의 bg-wide.jpg)이에요. 원래 배경 그림은 그대로예요.
+   - 벽이 평평한 배경만 넓힐 수 있어요(흑백 방·모서리 방·내가 그린 배경은 아직 안 돼요).
+   - 기록: R.wide(1=켬). 소품이 옆자리에 있으면 S의 x가 0보다 작거나 100보다 커요(방 가운데 기준 %).
+     넓은 방을 끄면 그런 소품은 화면 가장자리에 걸쳐 보여요(기록은 그대로). */
+(function(){
+'use strict';
+const SUP={b3:'room3',b4:'room4',bx_bear:'room7',bx_cafe:'room9',bx_warm:'room6'};
+const room=document.getElementById('room');if(!room)return;
+/* 방을 감싸는 틀: 넓은 방일 때 화면 밖으로 나간 배경을 잘라요. 좁은 방일 땐 아무 일도 안 해요 */
+let vp=document.getElementById('rwv');
+if(!vp){vp=document.createElement('div');vp.id='rwv';room.parentNode.insertBefore(vp,room);vp.appendChild(room);
+  const p2=vp.parentNode;if(p2&&p2.style.height){p2.style.height='';p2.style.overflow=''}}
+const wb=document.createElement('img');wb.id='rwide';wb.alt='';wb.setAttribute('aria-hidden','true');wb.decoding='async';
+room.insertBefore(wb,room.firstChild);
+const css=document.createElement('style');css.textContent=
+ '#rwv{position:relative}'
++'html.ctw-wide #rwv{overflow:hidden;overflow:clip;touch-action:pan-y}'
++'#rwide{display:none}'
++'html.ctw-wide #rwide{display:block;position:absolute;left:-50%;top:0;width:200%;height:100%;max-width:none;z-index:0;pointer-events:none;user-select:none;-webkit-user-drag:none}'
++'html.ctw-wide #room{overflow:visible;background:transparent}'
++'html.ctw-wide #rimg{visibility:hidden}'
++'html.ctw-wide #fuOv{left:-50%;right:-50%}'
++'html.ctw-wide #ctwFloor{width:200%;margin-left:-50%;background-size:50% auto;background-repeat:repeat}'
++'html.ctw-wide #ctwFloorSeam{left:-50%;right:-50%;background-size:50% auto;background-repeat:repeat}'
++'#ctwWideHint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:9500;background:rgba(74,59,54,.86);color:#fffaf3;font:400 19px "Gamja Flower",sans-serif;padding:10px 18px;border-radius:22px;pointer-events:none;white-space:nowrap;transition:opacity .4s}'
++'#ctwWideHint.out{opacity:0}';
+document.head.appendChild(css);
+const rimg=document.getElementById('rimg');
+let off=0;/* 방이 옆으로 옮겨진 만큼(px). 0 = 가운데, +면 왼쪽 자리가 보여요 */
+const bgKey=()=>{try{return R.bg||'b2'}catch(e){return 'b2'}};
+const can=()=>!!SUP[bgKey()];
+const on=()=>{try{return !!R.wide&&can()}catch(e){return false}};
+const maxOff=()=>room.offsetWidth/2;
+const fl=()=>document.getElementById('ctwFloor');
+function setOff(x){const m=maxOff();off=Math.max(-m,Math.min(m,x));const v=on()?off.toFixed(1)+'px':'';room.style.left=v;const f=fl();if(f)f.style.left=v}
+function sync(){const w=on();document.documentElement.classList.toggle('ctw-wide',w);
+  if(w){const src=SUP[bgKey()]+'/bg-wide.jpg';if(wb.getAttribute('src')!==src)wb.setAttribute('src',src)}
+  setOff(w?off:0);
+  try{if(window.CTWRoom&&CTWRoom.ready&&CTWRoom.L)CTWRoom.L.forEach(f=>{try{CTWRoom.apply(f)}catch(e){}})}catch(e){}
+  try{window.CTWRoomFit&&CTWRoomFit.fit()}catch(e){}}
+function hint(){let h=document.getElementById('ctwWideHint');if(h)h.remove();h=document.createElement('div');h.id='ctwWideHint';h.textContent=(window.T?T('빈 곳을 옆으로 밀어 보세요'):'빈 곳을 옆으로 밀어 보세요');document.body.appendChild(h);
+  setTimeout(()=>h.classList.add('out'),2600);setTimeout(()=>h.remove(),3100);
+  /* 살짝 밀었다 돌아와서 옆에 자리가 있다는 걸 보여줘요 */
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){room.style.transition='left .45s ease';const f=fl();if(f)f.style.transition='left .45s ease';setOff(-room.offsetWidth*.18);setTimeout(()=>{setOff(0);setTimeout(()=>{room.style.transition='';if(f)f.style.transition=''},500)},650)}}
+function toggle(){try{R.wide=R.wide?0:1;saveR()}catch(e){return}off=0;sync();if(R.wide){/* 창고를 닫고 방이 보일 때 알려줘요 */let n=0;const w=()=>{if(!on())return;if(document.getElementById('fuS')){if(++n<200)setTimeout(w,300);return}setTimeout(hint,250)};setTimeout(w,300)}}
+/* 옆으로 밀기: 누른 채 옆으로 8px 넘게 움직이면 방을 끌어요. 세로로 움직이면 원래대로 화면이 스크롤돼요 */
+let g=null,eat=0;
+function isEdit(){try{return !!(window.CTWRoom&&CTWRoom.edit)}catch(e){return false}}
+function dragging(){return !!room.querySelector('.drag')}
+vp.addEventListener('pointerdown',e=>{if(!on()||e.button>0)return;if(g&&g.id!==e.pointerId){g=null;return}/* 두 손가락이면 밀지 않아요 */
+  g={id:e.pointerId,x:e.clientX,y:e.clientY,o:off,pan:false}},true);
+window.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.pan){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.1)return;if(isEdit()&&dragging()){g=null;return}g.pan=true;g.x=e.clientX;g.o=off;return}
+  setOff(g.o+(e.clientX-g.x));if(isEdit())e.stopPropagation()},true);
+function end(e){if(!g||(e&&e.pointerId!==g.id))return;if(g.pan)eat=Date.now();g=null}
+window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
+/* 밀고 나서 손을 뗀 자리의 물건이 열리지 않게 */
+window.addEventListener('click',e=>{if(eat&&Date.now()-eat<500){eat=0;e.stopPropagation();e.preventDefault()}},true);
+/* 꾸미기에서 소품을 화면 끝으로 끌면 방이 같이 넘어가요 */
+let ae=null,lp=null;
+window.addEventListener('pointermove',e=>{if(!on()||!isEdit()||!dragging()){ae=null;return}lp={x:e.clientX,y:e.clientY,id:e.pointerId};const W=innerWidth,E=36;
+  const dir=e.clientX<E?1:e.clientX>W-E?-1:0;if(!dir){ae=null;return}if(ae)return;
+  ae=setInterval(()=>{if(!on()||!isEdit()||!dragging()||!lp){clearInterval(ae);ae=null;return}const d=lp.x<E?1:lp.x>innerWidth-E?-1:0;if(!d){clearInterval(ae);ae=null;return}
+    const b=off;setOff(off+d*9);if(off===b)return;
+    const ov=document.getElementById('fuOv');if(ov)try{ov.dispatchEvent(new PointerEvent('pointermove',{clientX:lp.x,clientY:lp.y,pointerId:lp.id,bubbles:true,cancelable:true}))}catch(x){}},30)},true);
+['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,()=>{if(ae){clearInterval(ae);ae=null}lp=null},true));
+/* 배경이 바뀌면(스킨·배경 고르기) 넓은 그림도 바꾸고, 넓힐 수 없는 배경이면 좁게 */
+if(rimg)new MutationObserver(()=>setTimeout(sync,30)).observe(rimg,{attributes:true,attributeFilter:['src']});
+window.addEventListener('resize',()=>setOff(off));
+let tries=0;(function boot(){if(window.CTWRoom&&CTWRoom.ready){sync();return}if(++tries<80)setTimeout(boot,150)})();
+window.CTWWide={can,on,toggle,sync,off:()=>off,set:setOff,SUP};
+})();

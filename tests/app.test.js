@@ -207,6 +207,50 @@ test('⋯ 「의견 보내기」: 적은 의견·안 보낸 오류·기기 정�
   assert.doesNotMatch(await page.textContent('#ctwFb .nt'),/오류 기록 \d+개/);assert.ok(await page.$eval('#ctwFb .go',b=>b.disabled),'빈 의견은 못 보내요');
   noErr(errors,'의견 보내기');await ctx.close()});
 
+/* 넓은 방: 폰 터치로 옆으로 밀기 (CDP 터치) */
+async function touchDrag(ctx,page,x0,y0,x1,y1,hold){const c=await ctx.newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});await page.waitForTimeout(60);
+  for(let i=1;i<=12;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*i/12,y:y0+(y1-y0)*i/12}]});await page.waitForTimeout(16)}
+  if(hold){for(let i=0;i<hold;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x1+(i%2),y:y1}]});await page.waitForTimeout(40)}}
+  await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(200)}
+test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
+  const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
+  await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
+  assert.match(await page.textContent('#fuS .wrow'),/넓은 방/);await page.tap('#fuS [data-wide]');
+  assert.equal(await page.getAttribute('#fuS [data-wide]','aria-checked'),'true');
+  await page.evaluate(()=>CTWRoom.closeS());await page.waitForFunction(()=>{const i=document.getElementById('rwide');return document.documentElement.classList.contains('ctw-wide')&&i.complete&&i.naturalWidth>0},null,{timeout:5000});
+  const a=await page.evaluate(()=>{const r=document.getElementById('room'),i=document.getElementById('rwide'),f=CTWRoom.L.find(q=>q.k==='doll');return {rw:r.offsetWidth,iw:i.getBoundingClientRect().width,fw:f.el.getBoundingClientRect().width,saved:JSON.parse(localStorage.getItem('geulmoum.room.v1')).wide,docW:document.documentElement.scrollWidth}});
+  assert.equal(a.saved,1);assert.ok(Math.abs(a.iw-a.rw*2)<2,'배경이 2배가 아니에요');assert.ok(Math.abs(a.fw-w0)<1,'소품 크기가 바뀌었어요');assert.ok(a.docW<=391,'화면이 옆으로 넘쳐요');
+  await page.waitForTimeout(1600);
+  /* 민 만큼만 */
+  await touchDrag(ctx,page,60,200,210,204);const o1=await page.evaluate(()=>CTWWide.off());assert.ok(o1>120&&o1<160,'민 만큼 안 움직였어요: '+o1);
+  await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>CTWWide.off()),o1,'손을 뗀 뒤 저절로 움직였어요');
+  await touchDrag(ctx,page,40,200,380,200);assert.equal(await page.evaluate(()=>CTWWide.off()),195,'끝을 넘어갔어요');
+  /* 밀고 난 자리의 물건은 안 열리고, 그냥 누르면 열려요 */
+  await page.evaluate(()=>CTWWide.set(0));const dp=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll'),r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+  await touchDrag(ctx,page,dp[0],dp[1],dp[0]-90,dp[1]);await page.waitForTimeout(400);assert.equal(await page.$('#fuS'),null,'밀었는데 창고가 열렸어요');
+  const dq=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll'),r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+  await page.touchscreen.tap(dq[0],dq[1]);await page.waitForSelector('#fuS',{timeout:3000});
+  noErr(errors,'넓은 방');await ctx.close()});
+
+test('넓은 방: 꾸미기에서 소품을 화면 끝으로 끌면 방이 넘어가 옆자리에 놓이고, 끄면 가장자리에 보여요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,wide:1},touch:true,wait:1500});
+  await page.evaluate(()=>CTWRoom.enter());await page.waitForSelector('#fuOv');
+  const it=await page.evaluate(()=>{const f=CTWRoom.L.filter(q=>q.s&&!CTWRoom.hid(q)&&q.k!=='doll').map(q=>({q,r:q.el.getBoundingClientRect()})).filter(o=>o.r.width>30&&o.r.top>120&&o.r.bottom<700).sort((a,b)=>b.r.width*b.r.height-a.r.width*a.r.height)[0];return {k:f.q.k,x:f.r.left+f.r.width/2,y:f.r.top+f.r.height/2}});
+  await touchDrag(ctx,page,it.x,it.y,385,it.y,40);
+  const r=await page.evaluate(k=>({off:CTWWide.off(),x:CTWRoom.S[k].x,saved:(JSON.parse(localStorage.getItem('geulmoum.room.v1')).fu||{})}),it.k);
+  assert.ok(r.off<-20,'방이 같이 안 넘어갔어요: '+r.off);assert.ok(r.x>100,'소품이 옆자리로 안 갔어요: '+r.x);
+  await page.evaluate(()=>{document.querySelector('#fuBar .ok').click()});await page.waitForTimeout(200);
+  /* 넓은 방 끄기 → 화면 가장자리에 걸쳐 보이고, 기록(x)은 그대로 */
+  await page.evaluate(()=>CTWWide.toggle());await page.waitForTimeout(300);
+  const q=await page.evaluate(k=>{const f=CTWRoom.L.find(z=>z.k===k),b=f.el.getBoundingClientRect();return {left:b.left,right:b.right,x:CTWRoom.S[k].x,wide:document.documentElement.classList.contains('ctw-wide')}},it.k);
+  assert.equal(q.wide,false);assert.ok(q.left<390&&q.right>390-5,'가장자리에 안 보여요');assert.ok(q.x>100,'기록이 바뀌었어요');
+  noErr(errors,'넓은 방 꾸미기');await ctx.close()});
+
+test('넓은 방: 흑백 방처럼 넓힐 수 없는 배경은 켜져 있어도 좁게, 스위치는 꺼져 보여요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bw',bg:'b2',cur:'s_bw',goRoom:1,wide:1},wait:1000});
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('ctw-wide')),false);
+  await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
+  assert.ok(await page.$eval('#fuS [data-wide]',b=>b.disabled));assert.match(await page.textContent('#fuS .wrow'),/아직 넓힐 수 없어요/);
+  noErr(errors,'넓은 방 흑백');await ctx.close()});
+
 test('창고 기능 칸에서 디지털 액자를 꺼내요',async()=>{const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="dfr"]');await page.waitForTimeout(400);
   assert.strictEqual(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='dframe'))),false,'액자가 방에 안 나왔어요');
