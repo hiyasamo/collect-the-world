@@ -109,6 +109,7 @@ window.addEventListener('pointermove',e=>{if(!on()||!isEdit()||!dragging()){ae=n
 /* 배경이 바뀌면(스킨·배경 고르기) 넓은 그림도 바꾸고, 넓힐 수 없는 배경이면 좁게 */
 if(rimg)new MutationObserver(()=>setTimeout(sync,30)).observe(rimg,{attributes:true,attributeFilter:['src']});
 window.addEventListener('resize',()=>setOff(off));rbLabel();
-let tries=0;(function boot(){if(window.CTWRoom&&CTWRoom.ready){sync();return}if(++tries<80)setTimeout(boot,150)})();
+/* 처음 맞추기는 window.CTWWide를 만든 뒤에: 그 전에 맞추면 boxOf가 넓은 방을 모르고 옆자리 소품을 화면 가장자리로 당겨 그렸어요(다시 들어오면 물건이 밀려 보이던 것, 2026-12-15 지희) */
+let tries=0;function boot(){if(window.CTWRoom&&CTWRoom.ready){sync();return}if(++tries<80)setTimeout(boot,150)}setTimeout(boot,0);
 window.CTWWide={can,on,toggle,sync,off:()=>off,set:setOff,zoom:()=>z,setZ,SUP,touches:()=>P.size};
 })();

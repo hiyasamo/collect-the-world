@@ -6,12 +6,13 @@
    - 꾸미기 중엔 숨어요. 넓은 방에선 양옆까지 다녀요
    - 앞뒤 순서: 고양이 발보다 앞쪽 바닥에 놓인 가구는 고양이를 가리고, 뒤쪽 가구 앞으로는 지나가요. 러그(zb ≤ -50)는 늘 밑에(지희)
    - 가구에 가려진 자리에선 자거나 기지개를 안 켜요. 쉬는 고양이 곁을 건드리면 "냐" 하고 일어나 딴 데로 가요(지희)
-   그림: room7/kitten/*.webp (동작마다 한 줄로 이은 그림, 한 칸 225×183 = 원본 480×480에서 (15,90)~(465,456)을 반으로)
+   그림: room7/kitten/*.webp (동작마다 18칸씩 줄지어 이은 그림, 한 칸 225×183 = 원본 480×480에서 (15,90)~(465,456)을 반으로)
    원본 기준점(발) (240,448) → 칸 안 (225,358)/2, 목덜미 잡는 점 (254,218) → (239,128)/2 (오른쪽을 보면 좌우 반전)
    기록은 안 남겨요(고양이 자리는 매번 새로) */
 (function(){
 'use strict';
-const DIR='room7/kitten/',V='?v=1';
+const DIR='room7/kitten/',V='?v=2';
+const COLS=18;/* 그림 한 장 너비를 4050px 안으로(폰 그래픽 한도 4096): 18칸마다 다음 줄 */
 const N={idle:1,walk:20,sleep:18,sleep_loop:48,wake:18,stretch:15,stretch_loop:18,stretch_end:15,rise:14,rise_loop:24,rise_end:14,held:16,land:12};
 const CW=450,CH=366,AX=225,AY=358,GX=239,GY=128;/* 원본 화소 기준(자른 칸) */
 const SIZE=.287;/* 원본 480칸이 방 너비에서 차지하는 비율 */
@@ -19,7 +20,7 @@ const WALK=122.7*SIZE/480*100;/* 걷기 한 주기(1초)에 방 너비의 몇 %�
 const FL=[70,95];/* 발이 닿는 바닥 높이 범위(방 높이 %) — 곰 방 바닥은 62%부터 */
 let room,el,sp,hit,st=null,kx=50,ky=84,dir=-1,seq=[],last=0,acc=0,raf=0,on=false;
 let G=null,oT=0,fy=84,eatClick=0,purrAt=0,heartAt=0,fall=null;
-const A={};
+const A={},IM={};/* 그림을 미리 받아 풀어 두고 붙잡아 둬요(동작이 바뀔 때 깜빡이지 않게) */
 function snd(n){try{let a=A[n];if(!a){a=A[n]=new Audio(DIR+n+'.mp3'+V);a.preload='auto';a.volume=.8}a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function xr(){const w=window.CTWWide&&CTWWide.on&&CTWWide.on();return w?[-44,144]:[10,90]}
@@ -32,10 +33,11 @@ function idle(ms){play('idle',{hold:ms!=null?ms:rnd(1200,3200)})}
 function kb(x,y){const c=scale(),W=room.offsetWidth||1,H=room.offsetHeight||1,w=CW*c/W*100,h=CH*c/H*100,l=x-AX*c/W*100,t=y-AY*c/H*100;return [l+w*.14,t+h*.34,w*.74,h*.66]}
 function items(){const C=window.CTWRoom;if(!C||!C.L)return [];return C.L.filter(f=>f.el&&f.el.parentNode===room&&!C.hid(f)&&f.el.style.display!=='none')}
 function ov(a,b){return Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]))}
-function fronts(x,y){const k=kb(x,y),C=CTWRoom;return items().filter(f=>{if((f.zb||0)<=-50)return false;const b=C.boxOf(f);return b[1]+b[3]>y+.3&&ov(k,b)>0})}
+const FR=new Set();/* 지금 고양이를 가리는 물건: 발이 물건 아래 끝 근처를 오갈 때 깜빡이지 않게 0.8% 여유 */
+function fronts(x,y,keep){const k=kb(x,y),C=CTWRoom;return items().filter(f=>{if((f.zb||0)<=-50)return false;const b=C.boxOf(f),bt=b[1]+b[3];return (keep&&FR.has(f)?bt>y-.8:bt>y+.8)&&ov(k,b)>0})}
 function occluded(x,y){const k=kb(x,y),A=k[2]*k[3]||1,C=CTWRoom;return fronts(x,y).some(f=>ov(k,C.boxOf(f))/A>.25)}
 function order(){if(!el)return;if(st&&(st.m==='held'||fall&&!fall.hit)){el.style.zIndex='30';return}el.style.zIndex='';
-  const F=fronts(kx,ky);let node=null;F.forEach(f=>{if(!node||(f.el.compareDocumentPosition(node)&Node.DOCUMENT_POSITION_PRECEDING))node=f.el});
+  const F=fronts(kx,ky,1);FR.clear();F.forEach(f=>FR.add(f));let node=null;F.forEach(f=>{if(!node||(node.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_PRECEDING))node=f.el});/* 앞에 있는 물건 중 DOM에서 제일 먼저 오는 것 바로 앞에 */
   if(node){if(el.nextSibling!==node)room.insertBefore(el,node);return}
   const k=kb(kx,ky),C=CTWRoom,B=items().filter(f=>ov(k,C.boxOf(f))>0);if(B.some(f=>el.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING))room.appendChild(el)}
 /* 빈 자리(가구에 안 가려지는 곳) 찾기. far면 지금 자리에서 멀리 */
@@ -58,8 +60,11 @@ function step(dt){if(!st)return;
 /* ---- 그리기 ---- */
 function scale(){return room.offsetWidth*SIZE/480}
 function draw(){if(!st||!el)return;const c=scale(),m=st.m,n=N[m];
-  if(sp.dataset.m!==m){sp.dataset.m=m;sp.style.backgroundImage='url('+DIR+m+'.webp'+V+')';sp.style.backgroundSize=(n*100)+'% 100%'}
-  const f=Math.min(st.f,n-1);sp.style.backgroundPosition=(n>1?f/(n-1)*100:0)+'% 0';
+  /* 다음 동작 그림이 아직 안 풀렸으면 하던 그림의 마지막 칸을 잠깐 더 보여 줘요 */
+  const ready=!IM[m]||IM[m].complete&&IM[m].naturalWidth>0;
+  const cols=Math.min(n,COLS),rows=Math.ceil(n/cols);
+  if(sp.dataset.m!==m&&ready){sp.dataset.m=m;sp.style.backgroundImage='url('+DIR+m+'.webp'+V+')';sp.style.backgroundSize=(cols*100)+'% '+(rows*100)+'%'}
+  if(sp.dataset.m===m){const f=Math.min(st.f,n-1),cx=f%cols,cy=Math.floor(f/cols);sp.style.backgroundPosition=(cols>1?cx/(cols-1)*100:0)+'% '+(rows>1?cy/(rows-1)*100:0)+'%'}
   el.style.width=CW*c+'px';el.style.height=CH*c+'px';
   const W=room.offsetWidth,H=room.offsetHeight;
   el.style.left=(kx/100*W-AX*c)+'px';el.style.top=(ky/100*H-AY*c)+'px';
@@ -120,12 +125,12 @@ function css(){if(document.getElementById('ctwKitCss'))return;const s=document.c
   document.head.appendChild(s)}
 function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;if(C.LK!=='bear')return;on=true;room=C.room;css();
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
-  Object.keys(N).forEach(m=>{const i=new Image();i.src=DIR+m+'.webp'+V});
+  Object.keys(N).forEach(m=>{const i=new Image();i.src=DIR+m+'.webp'+V;IM[m]=i;try{i.decode&&i.decode().catch(()=>{})}catch(e){}});
   const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(80,88);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
   window.addEventListener('pointerdown',down,true);window.addEventListener('pointermove',move,true);window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
   window.addEventListener('click',e=>{if(Date.now()<eatClick){e.stopPropagation();e.preventDefault()}},true);
   ['touchstart','touchmove','contextmenu'].forEach(t=>el.addEventListener(t,e=>{e.stopPropagation();if(t!=='touchstart')e.preventDefault()},{passive:false}));
   raf=requestAnimationFrame(tick)}
 let n=0;(function wait(){if(window.CTWRoom&&CTWRoom.ready){start();return}if(++n<120)setTimeout(wait,250)})();
-window.CTWKitten={get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode}},el:()=>el,set(x,y,m){kx=x;ky=y;if(m)play(m,{loop:99});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
+window.CTWKitten={get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode}},el:()=>el,set(x,y,m){kx=x;ky=y;if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
 })();
