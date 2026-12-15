@@ -253,6 +253,10 @@ test('아기 고양이 앞뒤: 탁자 뒤에선 탁자에 가려지고 앞에선
   const tb=await page.evaluate(()=>{const C=CTWRoom,f=C.L.find(q=>q.k==='xtable');return C.hid(f)?null:C.boxOf(f)});assert.ok(tb,'파란 테이블이 안 보여요');
   const ord=()=>page.evaluate(()=>{const k=document.getElementById('ctwKit'),f=CTWRoom.L.find(q=>q.k==='xtable');return (k.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING)?'behind':'front'});
   const cx=tb[0]+tb[2]/2;
+  /* 앞에 있는 물건이 둘 이상이고 그중 하나가 맨 앞 순서(o)여도 둘 다에 가려져요 (2026-12-15 지희: 탁자 위를 걸어요) */
+  await page.evaluate(([x,y])=>{const C=CTWRoom;C.S.game={x:x+3,y:y-2,o:999};C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.reorder()},[cx,tb[1]+tb[3]-3]);
+  await page.evaluate(([x,y])=>CTWKitten.set(x,y),[cx,tb[1]+tb[3]-3]);await page.waitForTimeout(400);
+  assert.ok(await page.evaluate(()=>{const k=document.getElementById('ctwKit');return ['xtable','game'].every(n=>k.compareDocumentPosition(CTWRoom.L.find(q=>q.k===n).el)&Node.DOCUMENT_POSITION_FOLLOWING)}),'탁자·게임기 뒤인데 고양이가 위에 그려져요');
   await page.evaluate(([x,y])=>CTWKitten.set(x,y),[cx,tb[1]+tb[3]-3]);await page.waitForTimeout(300);assert.equal(await ord(),'behind','탁자 뒤인데 탁자 위에 그려져요');
   await page.evaluate(([x,y])=>CTWKitten.set(x,y),[cx,tb[1]+tb[3]+2]);await page.waitForTimeout(300);assert.equal(await ord(),'front','탁자 앞인데 탁자에 가려져요');
   await page.evaluate(()=>CTWKitten.set(80,92,'sleep_loop'));await page.waitForTimeout(300);
@@ -261,6 +265,9 @@ test('아기 고양이 앞뒤: 탁자 뒤에선 탁자에 가려지고 앞에선
   noErr(errors,'고양이 앞뒤');await ctx.close()});
 test('아기 고양이는 하늘색 곰 방에만 있어요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1500});
   assert.equal(await page.evaluate(()=>!!document.getElementById('ctwKit')),false);noErr(errors,'다른 방 고양이');await ctx.close()});
+test('넓은 방: 다시 들어와도 옆자리 소품은 그 자리 그대로(가장자리로 안 밀려요)',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,wide:1,furnBy:{bear:{xbed:{x:110,y:45},xdesk:{x:80,y:52}}}},DONE),wait:1500});
+  const r=await page.evaluate(()=>{const C=CTWRoom,R0=C.room.getBoundingClientRect();return ['xbed','xdesk'].map(k=>{const b=C.L.find(q=>q.k===k).el.getBoundingClientRect();return +((b.left-R0.left)/R0.width*100).toFixed(1)})});
+  assert.deepEqual(r,[110,80],'다시 들어오니 소품이 밀려 있어요: '+r);noErr(errors,'넓은 방 다시 들어오기');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
