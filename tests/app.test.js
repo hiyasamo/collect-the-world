@@ -248,6 +248,17 @@ test('하늘색 곰 방 아기 고양이: 톡은 반기기, 문지르면 하트,
   s=await page.evaluate(()=>CTWKitten.state);assert.ok(!s.fall&&s.ky>=70&&s.ky<=95,'바닥에 착지 안 했어요 '+JSON.stringify(s));
   await page.evaluate(()=>CTWRoom.enter());await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.getElementById('ctwKit').style.display),'none','꾸미기 중에 고양이가 보여요');
   noErr(errors,'아기 고양이');await ctx.close()});
+test('아기 고양이 앞뒤: 탁자 뒤에선 탁자에 가려지고 앞에선 지나가요, 자는 고양이를 건드리면 일어나 딴 데로 가요',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},DONE),touch:true,wait:1500});
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
+  const tb=await page.evaluate(()=>{const C=CTWRoom,f=C.L.find(q=>q.k==='xtable');return C.hid(f)?null:C.boxOf(f)});assert.ok(tb,'파란 테이블이 안 보여요');
+  const ord=()=>page.evaluate(()=>{const k=document.getElementById('ctwKit'),f=CTWRoom.L.find(q=>q.k==='xtable');return (k.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING)?'behind':'front'});
+  const cx=tb[0]+tb[2]/2;
+  await page.evaluate(([x,y])=>CTWKitten.set(x,y),[cx,tb[1]+tb[3]-3]);await page.waitForTimeout(300);assert.equal(await ord(),'behind','탁자 뒤인데 탁자 위에 그려져요');
+  await page.evaluate(([x,y])=>CTWKitten.set(x,y),[cx,tb[1]+tb[3]+2]);await page.waitForTimeout(300);assert.equal(await ord(),'front','탁자 앞인데 탁자에 가려져요');
+  await page.evaluate(()=>CTWKitten.set(80,92,'sleep_loop'));await page.waitForTimeout(300);
+  const p=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.7]});
+  await page.touchscreen.tap(p[0],p[1]);await page.waitForTimeout(1200);const s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^(wake|walk)$/.test(s.m),'자는 고양이를 건드렸는데 그대로예요: '+s.m);
+  noErr(errors,'고양이 앞뒤');await ctx.close()});
 test('아기 고양이는 하늘색 곰 방에만 있어요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1500});
   assert.equal(await page.evaluate(()=>!!document.getElementById('ctwKit')),false);noErr(errors,'다른 방 고양이');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
