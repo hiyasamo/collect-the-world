@@ -220,6 +220,15 @@ test('하늘색 곰 방: 새 장식 소품 10종은 창고에만 있고, 꺼내�
   assert.ok(s.every(Boolean),'꺼낸 소품이 안 보여요');
   await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return !i||i.complete&&i.naturalWidth>0}),K,{timeout:5000});
   noErr(errors,'곰 방 새 소품');await ctx.close()});
+test('돌린 러그: 꾸미기에서 놓은 자리 그대로 완료되고, 옮겨도 다른 물건 밑에 깔려요',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,furnBy:{bear:{xprug:{x:10,y:30,r:-174,z:1.3},xpsofa:{x:20,y:60}}}},DONE),touch:true,wait:1200});
+  await page.evaluate(()=>CTWRoom.enter());await page.waitForSelector('#fuOv');await page.waitForTimeout(400);
+  const g=()=>page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='xprug'),r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+  const a=await g();await touchDrag(ctx,page,a[0],a[1],a[0],a[1]+120,0);await page.waitForTimeout(300);
+  const b=await g();await page.evaluate(()=>document.querySelector('#fuBar .ok').click());await page.waitForTimeout(400);const c=await g();
+  assert.ok(Math.abs(b[1]-c[1])<3&&Math.abs(b[0]-c[0])<3,'완료하니 러그가 튀었어요 '+b+' → '+c);
+  const o=await page.evaluate(()=>{const C=CTWRoom,k=[...C.room.children].map(e=>e.dataset&&e.dataset.k);return {o:C.S.xprug.o,rug:[...C.room.children].indexOf(C.L.find(q=>q.k==='xprug').el),sofa:[...C.room.children].indexOf(C.L.find(q=>q.k==='xpsofa').el)}});
+  assert.equal(o.o,undefined,'러그가 맨 앞 순서를 받았어요');assert.ok(o.rug<o.sofa,'러그가 소파 위로 올라왔어요');
+  noErr(errors,'돌린 러그');await ctx.close()});
 test('넓은 방: 창고 배경 칸에서 켜면 배경만 2배, 소품 크기는 그대로, 민 만큼만 움직이고 멈춰요',async()=>{const {page,ctx,errors}=await open({seed:{look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1},touch:true,wait:1200});
   const w0=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll');return f.el.getBoundingClientRect().width});
   await page.evaluate(()=>CTWRoom.open('bg'));await page.waitForSelector('#fuS [data-wide]');
