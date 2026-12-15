@@ -6,8 +6,10 @@
    - 벽이 평평한 배경만 넓힐 수 있어요(흑백 방·모서리 방·내가 그린 배경은 아직 안 돼요).
    - 기록: R.wide(1=켬). 소품이 옆자리에 있으면 S의 x가 0보다 작거나 100보다 커요(방 가운데 기준 %).
      넓은 방을 끄면 그런 소품은 화면 가장자리에 걸쳐 보여요(기록은 그대로).
-   - 두 손가락으로 모으면 방이 작아져 양옆까지 한 화면에 보여요(최대 1/2). 벌리면 다시 커지고, 작을 때 톡 누르면 그 자리로 커져요.
-     꾸미기 중엔 두 손가락이 소품 크기 바꾸기라서 방 전체 보기는 안 해요. 크기는 #room의 CSS scale(가운데 기준)로 바꿔요. */
+   - 두 손가락 = 언제나 방 크기·이동(꾸미기 중에도). 모으면 작아져 양옆까지 한 화면에 보여요(최대 1/2). 크기는 #room의 CSS scale(가운데 기준).
+   - 톡은 크기를 바꾸지 않아요(보기: 물건 열기, 꾸미기: 물건 고르기). 작게 볼 때만 왼쪽 위에 「원래 크기」 버튼이 떠요.
+   - 두 손가락을 뗀 직후 0.3초 동안 누른 건 무시해요(늦게 떨어진 손가락이 물건을 누르지 않게).
+   - 넓은 방에서 물건 크기는 꾸미기의 －/＋ 버튼으로 바꿔요(두 손가락으로 물건 크기 바꾸기는 좁은 방에서만). */
 (function(){
 'use strict';
 const SUP={b3:'room3',b4:'room4',bx_bear:'room7',bx_cafe:'room9',bx_warm:'room6'};
@@ -31,7 +33,10 @@ const css=document.createElement('style');css.textContent=
 +'#ctwWideHint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:9500;background:rgba(74,59,54,.86);color:#fffaf3;font:400 19px "Gamja Flower",sans-serif;padding:10px 18px;border-radius:22px;pointer-events:none;white-space:nowrap;transition:opacity .4s}'
 +'#ctwWideHint.out{opacity:0}'
 +'html.ctw-wide-z #ctwFloor,html.ctw-wide-z #ctwFloorSeam{visibility:hidden}'
-+'html.ctw-wide-z #rwv{background:#efe7df}';
++'html.ctw-wide-z #rwv{background:#efe7df}'
++'#ctwWideReset{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:9400;display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #d9c9bd;background:rgba(255,250,243,.94);color:#4a3b36;font:400 18px "Gamja Flower",sans-serif;box-shadow:0 2px 8px rgba(74,59,54,.15)}'
++'html.ctw-wide-z #ctwWideReset{display:flex}'
++'html:has(#fuBar) #ctwWideReset{top:auto;bottom:50%}';/* 꾸미기 줄(위·아래로 옮겨 다녀요)과 안 겹치게 꾸미기 중엔 왼쪽 가운데 */
 document.head.appendChild(css);
 const rimg=document.getElementById('rimg');
 let off=0,z=1;/* off: 방이 옆으로 옮겨진 만큼(px). 0 = 가운데, +면 왼쪽 자리가 보여요. z: 방 크기(1 = 원래, 0.5 = 양옆까지 다 보임) */
@@ -41,8 +46,14 @@ const on=()=>{try{return !!R.wide&&can()}catch(e){return false}};
 const fl=()=>document.getElementById('ctwFloor');
 /* 가운데 기준으로 z배 했을 때 넓은 배경이 화면을 다 덮는 범위 안에서만 움직여요 */
 function lim(){const W=room.offsetWidth;return [W/2-z*W,z*W-W/2]}
-function setOff(x){if(!on())z=1;const L=lim();off=Math.max(L[0],Math.min(L[1],x));const v=on()?off.toFixed(1)+'px':'';room.style.left=v;room.style.scale=on()&&z<.999?z.toFixed(4):'';document.documentElement.classList.toggle('ctw-wide-z',on()&&z<.999);const f=fl();if(f)f.style.left=v}
+function setOff(x){if(!on())z=1;if(rb.parentNode!==document.body&&document.body)document.body.appendChild(rb);const L=lim();off=Math.max(L[0],Math.min(L[1],x));const v=on()?off.toFixed(1)+'px':'';room.style.left=v;room.style.scale=on()&&z<.999?z.toFixed(4):'';document.documentElement.classList.toggle('ctw-wide-z',on()&&z<.999);const f=fl();if(f)f.style.left=v}
 function setZ(nz,x){z=Math.max(.5,Math.min(1,nz));setOff(x)}
+/* 「원래 크기」: 화면 가운데에 보이던 자리를 그대로 두고 커져요 */
+const rb=document.createElement('button');rb.type='button';rb.id='ctwWideReset';
+rb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span></span>';
+function rbLabel(){const t=window.T?T('원래 크기'):'원래 크기';rb.querySelector('span').textContent=t;rb.setAttribute('aria-label',t)}
+rb.addEventListener('pointerdown',e=>e.stopPropagation(),true);
+rb.onclick=e=>{e.stopPropagation();e.preventDefault();const W=room.offsetWidth,cx=innerWidth/2,u=uAt(cx);z=1;anim(260);setOff(vx(cx)-u)};
 function anim(ms){const f=fl();room.style.transition='scale '+ms+'ms ease,left '+ms+'ms ease';if(f)f.style.transition='left '+ms+'ms ease';setTimeout(()=>{room.style.transition='';if(f)f.style.transition=''},ms+60)}
 function sync(){const w=on();document.documentElement.classList.toggle('ctw-wide',w);
   if(w){const src=SUP[bgKey()]+'/bg-wide.jpg';if(wb.getAttribute('src')!==src)wb.setAttribute('src',src)}
@@ -63,7 +74,10 @@ const P=new Map();let pz=null;
 const vx=x=>x-vp.getBoundingClientRect().left;
 const uAt=x=>{const W=room.offsetWidth;return W/2+(vx(x)-off-W/2)/z};/* 화면 x → 방(가운데 칸) 기준 x(px) */
 function noLong(){try{room.dispatchEvent(new PointerEvent('pointercancel'))}catch(e){}}/* 꾹 누르기(꾸미기)가 시작되지 않게 */
-vp.addEventListener('pointerdown',e=>{if(!on()||e.button>0)return;if(isEdit()){if(z<.999){z=1;setOff(off)}return}
+let pzEnd=0;
+vp.addEventListener('pointerdown',e=>{if(!on()||e.button>0)return;
+  /* 두 손가락을 뗀 바로 뒤에 다시 닿은 손가락은 무시(물건이 눌리지 않게) */
+  if(!P.size&&Date.now()-pzEnd<300){e.stopPropagation();e.preventDefault();return}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(P.size===2){const [a,b]=[...P.values()];const mx=(a.x+b.x)/2;pz={d0:Math.max(30,Math.hypot(a.x-b.x,a.y-b.y)),z0:z,u0:uAt(mx)};g=null;noLong();return}
   if(P.size>2)return;
@@ -71,17 +85,15 @@ vp.addEventListener('pointerdown',e=>{if(!on()||e.button>0)return;if(isEdit()){i
 window.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!pz||P.size<2)return;
   const [a,b]=[...P.values()],W=room.offsetWidth,mx=(a.x+b.x)/2;z=Math.max(.5,Math.min(1,pz.z0*Math.hypot(a.x-b.x,a.y-b.y)/pz.d0));
   setOff(vx(mx)-W/2-(pz.u0-W/2)*z);e.stopPropagation();e.preventDefault()},true);
-function pend(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(pz&&P.size<2){pz=null;eat=Date.now();g=null;if(z>.97)z=1;else if(z<.53)z=.5;anim(160);setOff(off)}}
+function pend(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(pz&&P.size<2){pz=null;eat=Date.now();pzEnd=Date.now();g=null;if(z>.97)z=1;else if(z<.53)z=.5;anim(160);setOff(off)}}
 window.addEventListener('pointerup',pend,true);window.addEventListener('pointercancel',pend,true);
 window.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(!g.pan){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.1)return;if(isEdit()&&dragging()){g=null;return}g.pan=true;g.x=e.clientX;g.o=off;return}
   setOff(g.o+(e.clientX-g.x));if(isEdit())e.stopPropagation()},true);
-function end(e){if(!g||(e&&e.pointerId!==g.id))return;const gg=g;g=null;if(gg.pan){eat=Date.now();return}
-  /* 작게 본 방에서 톡 누르면: 물건을 열지 않고 그 자리를 손가락 아래에 두고 원래 크기로 */
-  if(e&&e.type==='pointerup'&&on()&&z<.999&&Math.hypot(e.clientX-gg.sx,e.clientY-gg.sy)<10&&Date.now()-gg.t<600){const u=uAt(e.clientX),W=room.offsetWidth;z=1;anim(300);setOff(vx(e.clientX)-u);eat=Date.now();e.stopPropagation();noLong()}}
+function end(e){if(!g||(e&&e.pointerId!==g.id))return;const gg=g;g=null;if(gg.pan)eat=Date.now()}
 window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
 /* 밀고 나서 손을 뗀 자리의 물건이 열리지 않게 */
-window.addEventListener('click',e=>{if(eat&&Date.now()-eat<500){eat=0;e.stopPropagation();e.preventDefault()}},true);
+window.addEventListener('click',e=>{if(eat&&Date.now()-eat<500&&e.target&&vp.contains(e.target)){eat=0;e.stopPropagation();e.preventDefault()}},true);/* 방 안 클릭만 삼켜요(꾸미기 버튼·창고는 그대로) */
 /* 꾸미기에서 소품을 화면 끝으로 끌면 방이 같이 넘어가요 */
 let ae=null,lp=null;
 window.addEventListener('pointermove',e=>{if(!on()||!isEdit()||!dragging()){ae=null;return}lp={x:e.clientX,y:e.clientY,id:e.pointerId};const W=innerWidth,E=36;
@@ -92,9 +104,7 @@ window.addEventListener('pointermove',e=>{if(!on()||!isEdit()||!dragging()){ae=n
 ['pointerup','pointercancel'].forEach(t=>window.addEventListener(t,()=>{if(ae){clearInterval(ae);ae=null}lp=null},true));
 /* 배경이 바뀌면(스킨·배경 고르기) 넓은 그림도 바꾸고, 넓힐 수 없는 배경이면 좁게 */
 if(rimg)new MutationObserver(()=>setTimeout(sync,30)).observe(rimg,{attributes:true,attributeFilter:['src']});
-window.addEventListener('resize',()=>setOff(off));
-/* 꾸미기에 들어가면 원래 크기로 */
-setInterval(()=>{if(z<.999&&isEdit()){z=1;setOff(off)}},400);
+window.addEventListener('resize',()=>setOff(off));rbLabel();
 let tries=0;(function boot(){if(window.CTWRoom&&CTWRoom.ready){sync();return}if(++tries<80)setTimeout(boot,150)})();
-window.CTWWide={can,on,toggle,sync,off:()=>off,set:setOff,zoom:()=>z,setZ,SUP};
+window.CTWWide={can,on,toggle,sync,off:()=>off,set:setOff,zoom:()=>z,setZ,SUP,touches:()=>P.size};
 })();
