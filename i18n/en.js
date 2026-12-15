@@ -1884,4 +1884,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "배경이 양옆으로 넓어져요. 옆으로 밀어서 봐요": "The background extends on both sides. Swipe sideways to look around.",
  "이 배경은 아직 넓힐 수 없어요": "This background can't be widened yet.",
  "빈 곳을 옆으로 밀어 보세요": "Swipe sideways on an empty spot",
+ "옆으로 밀거나, 두 손가락으로 모아 보세요": "Swipe sideways, or pinch to see the whole room",
 };

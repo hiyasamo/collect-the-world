@@ -18,7 +18,7 @@ const PER=10,DAY=3,TOTAL=FL.length*PER;
 /* 씨앗 개수(0~10) → 그림 단계(1~7)와 그 단계 안에서의 크기 */
 const STG=[0,1,2,3,3,4,4,5,5,6,7],SUB=[0,1,1,.9,1,.92,1,.92,1,1,1];
 /* 동생 README의 흙 자리(원본 픽셀): 이 구간 안쪽에 다섯 꽃을 같은 간격으로 심어요 */
-const SOIL={room2:{y:138,left:30,right:308},room3:{y:136,left:19,right:320},room4:{y:137,left:19,right:320},room4t:{y:123,left:19,right:320},room6:{y:111,left:19,right:320},room6t:{y:128,left:24,right:317},room7:{y:113,left:48,right:294},room9:{y:138,left:19,right:320}};
+const SOIL={room2:{y:138,left:30,right:308},room3:{y:136,left:19,right:320},room4:{y:137,left:19,right:320},room6:{y:111,left:19,right:320},room7:{y:113,left:48,right:294},room9:{y:138,left:19,right:320}};
 const CW=340,CH=528,HEAD=288,SC=.72,DY=[0,3,-1,3,1],DRAW=[0,4,1,3,2];
 const KO=()=>!window.CTWI18N||!CTWI18N.lang||CTWI18N.lang==='ko';
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b)};
