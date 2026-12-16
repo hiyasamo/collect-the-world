@@ -506,6 +506,28 @@ test('스티커 고르기 창: 가운데 ^ 를 위로 끌면 커지고, 톡 누�
   await page.click(TR+' .ctw-tray-grip');await page.waitForTimeout(200);assert.ok(await H()>h0+100,'톡 누르면 크게');
   await page.click(TR+' .grid button');await page.waitForTimeout(200);assert.ok(await page.evaluate(()=>document.querySelectorAll('#dtw .dol .dob').length>0),'큰 창에서도 스티커가 붙어야 해요');
   noErr(errors,'스티커 창 손잡이');await ctx.close()});
+test('달력 꾸미기: 스티커를 아래로 끌어도 방으로 안 나가요(화면 밀기·당겨서 새로고침 막기), 스티커는 그대로 옮겨져요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000,touch:true});
+  await page.evaluate(()=>openSub('dk'));await page.waitForTimeout(500);await page.evaluate(()=>document.querySelector('#dkw .kst').click());await page.waitForTimeout(300);
+  await page.evaluate(()=>{const t=document.querySelector('.dtray:not([hidden])');t.querySelector('.tabs button:nth-child(5)').click()});await page.waitForTimeout(150);
+  await page.evaluate(()=>{const t=document.querySelector('.dtray:not([hidden])');t.querySelector('.grid button[data-k="f-food10"]').click()});await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('ctw-decoing')),true,'꾸미기 중 표시가 없어요');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).overscrollBehaviorY),'none','꾸미기 중엔 당겨서 새로고침을 막아야 해요');
+  await page.evaluate(()=>{window.__mv=[];document.addEventListener('touchmove',e=>window.__mv.push(e.defaultPrevented),{passive:true})});
+  const r=await page.$eval('#dkw .dol .dob',e=>{const b=e.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]}),y0=await page.evaluate(()=>R.dpg.ko[Object.keys(R.dpg.ko)[0]][0].y);
+  const cdp=await ctx.newCDPSession(page),T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  /* 아래로 끌면서 오른쪽으로 많이 밀어도(예전엔 화면 밀기로 닫혔을 길) */
+  await T('touchStart',r[0],r[1]);for(let i=1;i<=10;i++){await T('touchMove',r[0]+i*14,r[1]+i*20);await page.waitForTimeout(16)}await T('touchEnd');await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(()=>document.getElementById('sub').hidden),false,'스티커를 끌었더니 달력이 닫혔어요');
+  assert.ok(await page.evaluate(()=>window.__mv.length>0&&window.__mv.every(Boolean)),'스티커를 끄는 동안 화면 움직임을 안 막아요');
+  assert.ok(await page.evaluate(()=>R.dpg.ko[Object.keys(R.dpg.ko)[0]][0].y)>y0+10,'스티커가 아래로 안 옮겨졌어요');
+  /* 꾸미기 중엔 빈 곳을 밀어도 안 닫혀요 */
+  await T('touchStart',40,600);for(let i=1;i<=8;i++){await T('touchMove',40+i*30,600+i*3);await page.waitForTimeout(16)}await T('touchEnd');await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(()=>document.getElementById('sub').hidden),false,'꾸미기 중에 밀었더니 닫혔어요');
+  /* 꾸미기를 마치면 예전처럼 밀어서 닫기 */
+  await page.evaluate(()=>document.querySelector('#dkw .kdone').click());await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('ctw-decoing')),false);
+  noErr(errors,'달력 스티커 끌기');await ctx.close()});
 test('바디노트 오늘 화면 장식: 줄자·접시·운동화·연필 그림, 맨 위는 목표·현재·차이 한 줄',async()=>{
   const P2=n=>String(n).padStart(2,'0'),d=new Date(),k=o=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-o);return x.getFullYear()+'-'+P2(x.getMonth()+1)+'-'+P2(x.getDate())};
   const health={version:1,goalG:60000,days:{[k(10)]:{fastingG:64000,meals:[],workouts:[]},[k(0)]:{fastingG:62500,meals:[],workouts:[]}}};
