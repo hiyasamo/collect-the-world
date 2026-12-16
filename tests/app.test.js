@@ -263,8 +263,33 @@ test('아기 고양이 앞뒤: 탁자 뒤에선 탁자에 가려지고 앞에선
   const p=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.7]});
   await page.touchscreen.tap(p[0],p[1]);await page.waitForTimeout(1200);const s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^(wake|walk)$/.test(s.m),'자는 고양이를 건드렸는데 그대로예요: '+s.m);
   noErr(errors,'고양이 앞뒤');await ctx.close()});
-test('아기 고양이는 하늘색 곰 방·흑백 방에만 있어요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},wait:1500});
+test('아기 고양이는 곰·흑백·따뜻한 방에만 있어요(카페 방엔 없어요)',async()=>{const {page,ctx,errors}=await open({seed:{look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1},wait:1500});
   assert.equal(await page.evaluate(()=>!!document.getElementById('ctwKit')),false);noErr(errors,'다른 방 고양이');await ctx.close()});
+test('따뜻한 방 최종본(동생): 살구 소파(옮겨 둔 자리는 오른쪽 아래 끝 그대로), 새 소품 20종은 창고에만, 러그 2장은 바닥에, 치즈 고양이',async()=>{
+  const K=['warmbasket','warmbed','warmbookcase','warmbooks','warmbunting','warmcake','warmcushion','warmdaisies','warmdeskchair','warmhanging','warmlamp','warmnightstand','warmorangetree','warmovalrug','warmplateblue','warmplateorange','warmrubbertree','warmrug','warmseat','warmshelf'];
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,furnBy:{warm:{chair:{x:20,y:60},xtable:{x:30,y:74}}}},DONE),touch:true,wait:1500});
+  const r=await page.evaluate(K=>{const C=CTWRoom,f=C.L.find(q=>q.k==='chair');return {src:f.src,n:f.n,w:f.w,S:C.S.chair,tb:JSON.stringify(C.S.xtable),flag:R.warmSofa,a:K.map(k=>{const g=C.L.find(q=>q.k===k);return g?{k,hid:C.hid(g),zb:g.zb||0}:{k,none:1}})}},K);
+  assert.match(r.src,/room6\/chair\.png\?v=2/,'소파 그림이 새 그림이 아니에요');assert.equal(r.n,'살구 소파');assert.equal(r.w,52);
+  assert.deepEqual([r.S.x,r.S.y],[3.41,65.98],'옮겨 둔 소파 자리(오른쪽 아래 끝)가 안 맞아요 '+JSON.stringify(r.S));assert.equal(r.tb,'{"x":30,"y":74}','테이블 자리가 바뀌었어요');assert.equal(r.flag,1);
+  r.a.forEach(o=>{assert.ok(!o.none,o.k+' 가 없어요');assert.ok(o.hid,o.k+' 가 처음부터 방에 나와요')});
+  assert.deepEqual(r.a.filter(o=>o.zb===-60).map(o=>o.k),['warmovalrug','warmrug'],'러그 2장만 바닥에 깔려야 해요');
+  /* 다시 열어도 한 번만 옮겨요 */
+  await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(800);
+  assert.deepEqual(await page.evaluate(()=>[CTWRoom.S.chair.x,CTWRoom.S.chair.y]),[3.41,65.98],'다시 여니 소파가 또 옮겨졌어요');
+  /* 꺼내면 그림이 떠요 */
+  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector('img');if(i)i.loading='eager'})},K);
+  await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return i&&i.complete&&i.naturalWidth>0}),K,{timeout:8000});
+  /* 치즈 고양이: 원래 고양이 대신, 바닥에 착지 */
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});assert.equal(await page.evaluate(()=>CTWKitten.skin()),'warm');
+  assert.equal(await page.evaluate(()=>{const c=document.getElementById('pcat');return !c||getComputedStyle(c).display==='none'}),true,'원래 고양이도 같이 다녀요');
+  await page.waitForFunction(()=>/room6\/kitten\/idle\.webp/.test(document.querySelector('#ctwKit .sp').style.backgroundImage),{timeout:4000});
+  await page.evaluate(()=>CTWKitten.set(50,88));await page.waitForTimeout(200);
+  const b=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+  const c=await ctx.newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await page.waitForTimeout(500);
+  for(let i=1;i<=8;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0],y:b[1]-i*30}]});await page.waitForTimeout(30)}
+  assert.equal((await page.evaluate(()=>CTWKitten.state)).m,'held');await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
+  const st=await page.evaluate(()=>CTWKitten.state);assert.ok(!st.fall&&st.ky>=76&&st.ky<=97,'따뜻한 방 바닥에 착지 안 했어요 '+JSON.stringify(st));
+  noErr(errors,'따뜻한 방 최종본');await ctx.close()});
 test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, 톡·들었다 놓기는 곰 방처럼, 넓은 방 양끝에서도 안 잘리고 바닥에 발',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),touch:true,wait:1500});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
   assert.equal(await page.evaluate(()=>CTWKitten.skin()),'bw');
