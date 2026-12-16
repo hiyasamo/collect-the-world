@@ -2282,4 +2282,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "방 넓이": "Room width",
  "넓은 방으로 바꿨어요. 옆으로 밀어서 봐요": "Wide room on. Swipe sideways to look around",
  "기본 방으로 바꿨어요": "Back to the standard room",
+ "빈 방으로 시작": "Start with an empty room",
+ "한 번 더 누르면 소품이 모두 창고로 가요": "Tap again to put everything in storage",
+ "빈 방으로 바꾸는 중이에요…": "Clearing the room…",
 };
