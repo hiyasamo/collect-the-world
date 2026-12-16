@@ -491,6 +491,21 @@ test('여행 스티커를 다이어리(TODAY·주간)와 바디노트 끼니에�
   await page.click('#hlb [data-meal]');assert.ok(await page.$('#hlb [data-fd="food07"].on'));await page.click('#hlb [data-fd="food07"]');await page.fill('#hlmm','라멘');await page.click('#hlms');
   assert.equal(await page.evaluate(()=>Object.values(R.health.days).flatMap(d=>d.meals)[0].st),undefined,'그림을 다시 눌러 빼도 남아 있어요');
   noErr(errors,'여행 스티커 다이어리·바디노트');await ctx.close()});
+test('스티커 고르기 창: 가운데 ^ 를 위로 끌면 커지고, 톡 누르면 원래대로, 스티커 칸은 한 줄에 7개(2026-12-16 지희)',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000,w:390});
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);await page.click('.wm-bar:not([hidden]) [aria-label="스티커로 꾸미기"]');await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');
+  const TR='.dtray:not([hidden])';await page.waitForSelector(TR);await page.waitForTimeout(300);
+  assert.equal(await page.$eval(TR+' .grid',e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),7,'스티커가 한 줄에 7개가 아니에요');
+  const H=()=>page.$eval(TR,e=>Math.round(e.getBoundingClientRect().height)),h0=await H();
+  const g=await page.$eval(TR+' .ctw-tray-grip',e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+  await page.mouse.move(g[0],g[1]);await page.mouse.down();await page.mouse.move(g[0],g[1]-200,{steps:8});await page.mouse.up();await page.waitForTimeout(200);
+  const h1=await H();assert.ok(h1>=h0+180,'위로 끌어도 창이 안 커져요 '+h0+'→'+h1);
+  assert.ok(await page.$eval(TR,e=>e.getBoundingClientRect().top>60),'창이 화면 위를 다 덮어요');
+  assert.ok(await page.evaluate(()=>+localStorage.getItem('ctw.trayH')>0),'창 크기를 기억 안 해요');
+  await page.click(TR+' .ctw-tray-grip');await page.waitForTimeout(200);assert.equal(await H(),h0,'톡 누르면 원래 크기로');
+  await page.click(TR+' .ctw-tray-grip');await page.waitForTimeout(200);assert.ok(await H()>h0+100,'톡 누르면 크게');
+  await page.click(TR+' .grid button');await page.waitForTimeout(200);assert.ok(await page.evaluate(()=>document.querySelectorAll('#dtw .dol .dob').length>0),'큰 창에서도 스티커가 붙어야 해요');
+  noErr(errors,'스티커 창 손잡이');await ctx.close()});
 test('바디노트 오늘 화면 장식: 줄자·접시·운동화·연필 그림, 맨 위는 목표·현재·차이 한 줄',async()=>{
   const P2=n=>String(n).padStart(2,'0'),d=new Date(),k=o=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-o);return x.getFullYear()+'-'+P2(x.getMonth()+1)+'-'+P2(x.getDate())};
   const health={version:1,goalG:60000,days:{[k(10)]:{fastingG:64000,meals:[],workouts:[]},[k(0)]:{fastingG:62500,meals:[],workouts:[]}}};
