@@ -535,6 +535,7 @@ test('바디노트 오늘 화면 장식: 줄자·접시·운동화·연필 그�
   await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}
   await page.click('.hlt [data-t="today"]');
   const ics=await page.$$eval('#hlb .bn-art img',x=>x.map(i=>i.getAttribute('src').replace(/^.*\/|\.svg.*$/g,'')));assert.deepEqual(ics,['meal','shoe','pencil']);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#hlb .bn-art img')].every(i=>i.complete),null,{timeout:5000}).catch(()=>{});
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#hlb .bn-art img')].every(i=>i.alt===''&&i.complete&&i.naturalWidth>0)),'장식 그림이 안 불러와져요');
   /* 하트 진행바·체중 변화 카드는 지희 스케치 최종안으로 빠지고, 목표·현재·차이 한 줄 */
   assert.equal(await page.$('#hlb .bn-track,#hlb .hlcard'),null);assert.deepEqual(await page.evaluate(()=>[hlb.querySelector('#hlgi').value,hlb.querySelector('#hlwi').value,hlb.querySelector('#hldf').textContent]),['60','62.5','+2.5kg']);
