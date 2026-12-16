@@ -133,3 +133,5 @@
 #svTV .tvfrs{grid-template-columns:repeat(5,1fr);margin:8px 0 0}
 #svTV .tvfrs button{aspect-ratio:1;border:1.5px solid #ece4da;background:#fffdf9;padding:4px}
 #svTV .tvh3 small{font-size:14px;color:#9a8b80}
+#svTV .tvrc{margin:2px 0 8px}
+#svTV .tvrc small{font-size:14px;color:#7e6a5c}
