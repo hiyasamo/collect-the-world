@@ -1,0 +1,56 @@
+{
+  "filters": [
+    "all",
+    "meal",
+    "exercise"
+  ],
+  "base": [
+    "walk",
+    "run",
+    "treadmill",
+    "stairs",
+    "bike",
+    "swim",
+    "yoga",
+    "pilates",
+    "home",
+    "hike",
+    "strength"
+  ],
+  "custom": [
+    "timer",
+    "shirt",
+    "bottle",
+    "racket",
+    "ball",
+    "rope",
+    "ballet",
+    "yoga",
+    "strength",
+    "boot",
+    "walk",
+    "bike"
+  ],
+  "labels": {
+    "walk": "걷기",
+    "run": "러닝",
+    "treadmill": "러닝머신",
+    "stairs": "계단",
+    "bike": "자전거",
+    "swim": "수영",
+    "yoga": "요가",
+    "pilates": "필라테스",
+    "home": "홈트",
+    "hike": "등산",
+    "strength": "근력운동",
+    "timer": "스톱워치",
+    "shirt": "운동복",
+    "bottle": "스포츠 물병",
+    "racket": "라켓",
+    "ball": "공",
+    "rope": "줄넘기",
+    "ballet": "발레슈즈",
+    "boot": "등산화"
+  },
+  "default": "timer"
+}

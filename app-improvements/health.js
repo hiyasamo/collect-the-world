@@ -85,7 +85,7 @@ function rToday(){const k=key(cur),d=day(k)||{meals:[],workouts:[],note:''},h=H(
   const tot=woTot(d);
   s+='<div class="hlh"><b>'+ART('shoe','bn-sport',T('오늘의 운동'))+'<button type="button" class="hladd" data-add="wo" aria-label="'+T('운동 더하기')+'">+</button></b>'+(tot?'<small>'+T('총 {n}분',{n:tot})+'</small>':'')+'</div>';
   if(edit&&edit.t==='wo')s+=woForm(d);
-  s+=d.workouts.length?'<div class="hlwo2">'+d.workouts.map(w=>edit&&edit.t==='wo'&&edit.id===w.id?'':'<button type="button" class="hli2" data-wo="'+w.id+'">'+esc(w.name)+' '+(+w.minutes||0)+'분'+'</button>').join('<i aria-hidden="true">·</i>')+'</div>':(edit&&edit.t==='wo'?'':'<p class="hle">'+T('+를 눌러 운동을 적어요')+'</p>');
+  s+=d.workouts.length?'<div class="hlwo2">'+d.workouts.map(w=>edit&&edit.t==='wo'&&edit.id===w.id?'':'<button type="button" class="hli2" data-wo="'+w.id+'">'+woImg(woIcon(w),'hlwi3')+esc(w.name)+' '+(+w.minutes||0)+'분'+'</button>').join('<i aria-hidden="true">·</i>')+'</div>':(edit&&edit.t==='wo'?'':'<p class="hle">'+T('+를 눌러 운동을 적어요')+'</p>');
   /* 오늘의 하루 */
   s+='<label class="hlnote bn-note"><span class="bn-art bn-pen"><img alt="" src="health/icons/pencil.svg?v=1"><span>'+T('오늘의 하루')+'</span></span><textarea id="hlnt" maxlength="300" rows="3" placeholder="'+T('오늘은 어땠나요?')+'">'+esc(d.note||'')+'</textarea></label>';
   /* 달력 자리를 모아보기로 바꾸며 「이 날 기록 지우기」는 여기로 */
@@ -100,9 +100,22 @@ function mealForm(d){const m=edit.id?d.meals.find(x=>x.id===edit.id)||{}:{slot:d
     +'<div class="hlfoods" role="group" aria-label="'+T('음식 그림')+'">'+FOODS.map(f=>'<button type="button" data-fd="'+f+'" class="'+((edit.st!==undefined?edit.st:m.st)===f?'on':'')+'" aria-pressed="'+((edit.st!==undefined?edit.st:m.st)===f)+'"><img alt="" src="deco/'+f+'.svg?v=1"></button>').join('')+'</div>'
     +'<div class="hlphs">'+edit.ph.map((id,i)=>'<span><img alt="" data-ph="'+id+'"><button type="button" class="x" data-px="'+i+'" aria-label="'+T('사진 빼기')+'">✕</button></span>').join('')+(edit.ph.length<6?'<button type="button" class="hlpadd" id="hlmp">+ '+T('사진')+'</button>':'')+'</div>'
     +'<div class="hlfb">'+(edit.id?'<button type="button" class="hldel" id="hlmd">'+T('지우기')+'</button>':'')+'<span></span><button type="button" class="hlcn" id="hlmc">'+T('취소')+'</button><button type="button" class="hlok" id="hlms">'+T('저장')+'</button></div></div>'}
-function woForm(d){const w=edit.id?d.workouts.find(x=>x.id===edit.id)||{}:{name:'',minutes:''};
-  return '<div class="hlf"><div class="hlfr"><input id="hlwn" maxlength="30" value="'+esc(w.name||'')+'" placeholder="'+T('산책, 홈트 같은 것')+'" list="hlwl"><span class="hlin"><input id="hlwm" type="number" inputmode="numeric" min="1" max="600" value="'+esc(w.minutes||'')+'" placeholder="30">'+'분'+'</span></div>'
-    +'<datalist id="hlwl">'+[...new Set(Object.values(H().days).flatMap(x=>(x.workouts||[]).map(y=>y.name)).filter(Boolean))].slice(-12).map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>'
+/* 운동 그림 (2026-12-16 동생 body-feed-art, health/icons/feed): 기본 11종 + 나만의 운동(이름 · 시간 · 소품 12개 중 하나).
+   기록엔 당시 이름과 iconId를 같이 남기고, 아이콘은 이 목록에 있는 것만 써요(모르면 스톱워치). */
+const WB=[['walk','걷기'],['run','러닝'],['treadmill','러닝머신'],['stairs','계단'],['bike','자전거'],['swim','수영'],['yoga','요가'],['pilates','필라테스'],['home','홈트'],['hike','등산'],['strength','근력운동']];
+const WC=[['timer','스톱워치'],['shirt','운동복'],['bottle','스포츠 물병'],['racket','라켓'],['ball','공 운동'],['rope','줄넘기'],['ballet','발레슈즈'],['yoga','요가'],['strength','근력운동'],['boot','등산화'],['walk','걷기'],['bike','자전거']];
+const WOK=new Set([...WB,...WC].map(x=>x[0]));
+const ALIAS={'산책':'walk','조깅':'run','달리기':'run','계단 오르기':'stairs','홈 트레이닝':'home','헬스':'strength','웨이트':'strength','스트레칭':'yoga'};
+const customs=()=>{const h=H();if(!Array.isArray(h.customWo))h.customWo=[];h.customWo=h.customWo.filter(c=>c&&typeof c.name==='string'&&c.name.trim());return h.customWo};
+function woIcon(w){if(w&&WOK.has(w.icon))return w.icon;const n=String(w&&w.name||'').trim(),b=WB.find(x=>x[1]===n);if(b)return b[0];const c=(H().customWo||[]).find(x=>x&&x.name===n&&WOK.has(x.icon));if(c)return c.icon;return ALIAS[n]||'timer'}
+const woImg=(id,cls)=>'<img class="'+(cls||'hlwi2')+'" alt="" src="health/icons/feed/'+(WOK.has(id)?id:'timer')+'.svg?v=1">';
+function woForm(d){const w=edit.id?d.workouts.find(x=>x.id===edit.id)||{}:{name:'',minutes:''};if(edit.icon===undefined)edit.icon=w.name?woIcon(w):'';
+  const cs=customs(),cur=edit.name!=null?edit.name:w.name||'';
+  return '<div class="hlf"><div class="hlwopk" role="group" aria-label="'+T('운동 고르기')+'">'+WB.map(([id,n])=>'<button type="button" data-wb="'+id+'" data-wn="'+esc(n)+'" class="'+(cur===n?'on':'')+'">'+woImg(id)+'<span>'+T(n)+'</span></button>').join('')
+    +cs.map((c,i)=>'<button type="button" data-wc="'+i+'" data-wn="'+esc(c.name)+'" class="'+(cur===c.name?'on':'')+'">'+woImg(c.icon)+'<span>'+esc(c.name)+'</span></button>').join('')
+    +'<button type="button" class="hlwmine'+(edit.mine?' on':'')+'" id="hlwmine">+ '+T('나만의 운동')+'</button></div>'
+    +'<div class="hlfr"><input id="hlwn" maxlength="30" value="'+esc(cur)+'" placeholder="'+T('운동 이름')+'"><span class="hlin"><input id="hlwm" type="number" inputmode="numeric" min="1" max="600" value="'+esc(edit.min!=null?edit.min:w.minutes||'')+'" placeholder="30">'+'분'+'</span></div>'
+    +(edit.mine?'<div class="hlwics" role="group" aria-label="'+T('소품 고르기')+'">'+WC.map(([id,n])=>'<button type="button" data-wi="'+id+'" class="'+((edit.icon||'timer')===id?'on':'')+'" aria-pressed="'+((edit.icon||'timer')===id)+'">'+woImg(id)+'<span>'+T(n)+'</span></button>').join('')+'</div>':'')
     +'<div class="hlfb">'+(edit.id?'<button type="button" class="hldel" id="hlwd">'+T('지우기')+'</button>':'')+'<span></span><button type="button" class="hlcn" id="hlwc">'+T('취소')+'</button><button type="button" class="hlok" id="hlwo">'+T('저장')+'</button></div></div>'}
 function defSlot(){const h=new Date().getHours();return h<10?'breakfast':h<15?'lunch':h<21?'dinner':'late'}
 /* ---------- 모아보기 (달력 자리) ----------
@@ -111,17 +124,28 @@ function defSlot(){const h=new Date().getHours();return h<10?'breakfast':h<15?'l
 let allR='m',allD=new Date();
 function allRange(){const d=allD;if(allR==='w'){const o=(d.getDay()+6)%7,a=addD(d,-o);return [a,addD(a,6)]}if(allR==='y')return [new Date(d.getFullYear(),0,1),new Date(d.getFullYear(),11,31)];return [new Date(d.getFullYear(),d.getMonth(),1),new Date(d.getFullYear(),d.getMonth()+1,0)]}
 function allLab(){const [a,b]=allRange();if(allR==='y')return a.getFullYear()+'년';if(allR==='m')return a.getFullYear()+'년'+' '+(a.getMonth()+1)+'월';return (a.getMonth()+1)+'월'+' '+a.getDate()+'일'+' – '+(b.getMonth()+1)+'월'+' '+b.getDate()+'일'}
+let allF='all';
+const FIL=[['all','전체'],['meal','식단'],['ex','운동']];
+const md2=k=>P2(dOf(k).getMonth()+1)+'.'+P2(dOf(k).getDate());
 function rAll(){const [a,b]=allRange(),ka=key(a),kb=key(b),h=H(),ks=Object.keys(h.days).filter(k=>k>=ka&&k<=kb&&!empty(day(k))).sort().reverse();
-  let s='<h2 class="hlttl"><span>My Body Diary</span></h2><div class="hlper"><div class="hlmon"><button type="button" class="hlp" aria-label="'+T('이전')+'">‹</button><b>'+esc(allLab())+'</b><button type="button" class="hlx" aria-label="'+T('다음')+'">›</button></div>'
-    +'<div class="hlseg2" role="group">'+[['w','주','일주일'],['m','달','한 달'],['y','년','일 년']].map(([q,n,l])=>'<button type="button" data-ar="'+q+'" class="'+(allR===q?'on':'')+'" aria-pressed="'+(allR===q)+'" aria-label="'+T(l)+'">'+(window.CTWI18N&&CTWI18N.lang&&CTWI18N.lang!=='ko'?T(l):n)+'</button>').join('')+'</div></div>';
+  let s='<div class="hlper"><div class="hlmon"><button type="button" class="hlp" aria-label="'+T('이전')+'">‹</button><b>'+esc(allLab())+'</b><button type="button" class="hlx" aria-label="'+T('다음')+'">›</button></div>'
+    +'<div class="hlseg2" role="group">'+[['w','주','일주일'],['m','달','한 달'],['y','년','일 년']].map(([q,n,l])=>'<button type="button" data-ar="'+q+'" class="'+(allR===q?'on':'')+'" aria-pressed="'+(allR===q)+'" aria-label="'+T(l)+'">'+(window.CTWI18N&&CTWI18N.lang&&CTWI18N.lang!=='ko'?T(l):n)+'</button>').join('')+'</div></div>'
+    +'<div class="hlfil" role="group">'+FIL.map(([q,n])=>'<button type="button" data-af="'+q+'" class="'+(allF===q?'on':'')+'" aria-pressed="'+(allF===q)+'" aria-label="'+T(n)+'"><i class="hlfi" style="-webkit-mask-image:url(health/icons/feed/'+(q==='ex'?'exercise':q)+'.svg?v=1);mask-image:url(health/icons/feed/'+(q==='ex'?'exercise':q)+'.svg?v=1)"></i></button>').join('')+'</div>';
+  if(allF==='meal'){const L=[];ks.forEach(k=>mealsSorted(day(k)).slice().reverse().forEach(m=>L.push([k,m])));
+    if(!L.length)return s+'<div class="hlgph hlg0">'+T('이 기간에는 식단 기록이 없어요')+'</div>';
+    return s+'<div class="hlgrid3">'+L.map(([k,m])=>{const ph=(m.photoIds||[])[0],lab='<i class="hlov">'+md2(k)+(m.time?' '+esc(m.time):'')+'</i>';
+      return ph?'<button type="button" class="hlsq" data-big="'+ph+'" aria-label="'+T('사진 크게 보기')+'"><img alt="" data-ph="'+ph+'">'+lab+'</button>':'<button type="button" class="hlsq hlsq0" data-open="'+k+'">'+(m.st&&FOODS.indexOf(m.st)>=0?'<img class="hlfd2" alt="" src="deco/'+m.st+'.svg?v=1">':'')+'<span>'+esc(m.memo||T(slotN(m.slot)))+'</span>'+lab+'</button>'}).join('')+'</div>'}
+  if(allF==='ex'){const L=[];ks.forEach(k=>(day(k).workouts||[]).forEach(w=>L.push([k,w])));
+    s+=L.length?'<div class="hlgrid3">'+L.map(([k,w])=>'<button type="button" class="hlexc" data-open="'+k+'"><i>'+md2(k)+'</i>'+woImg(woIcon(w),'hlexi')+'<span>'+esc(w.name)+' '+(+w.minutes||0)+'분'+'</span></button>').join('')+'</div>':'<div class="hlgph hlg0">'+T('이 기간에는 운동 기록이 없어요')+'</div>';
+    return s+'<div class="hlrow0"><button type="button" class="hlmine2" id="hlmine2">+ '+T('나만의 운동')+'</button></div>'}
   if(!ks.length)return s+'<div class="hlgph hlg0">'+T('이 기간에는 기록이 없어요')+'</div>';
   let lastM='';
   ks.forEach(k=>{const d=day(k),dd=dOf(k),ms=mealsSorted(d),tot=woTot(d);
     if(allR==='y'&&k.slice(0,7)!==lastM){lastM=k.slice(0,7);s+='<div class="hlmsep">'+(dd.getMonth()+1)+'월'+'</div>'}
-    s+='<section class="hlday"><div class="hldh"><b>'+(dd.getMonth()+1)+'월'+' '+dd.getDate()+'일'+' '+WD[dd.getDay()]+'요일'+'</b><button type="button" class="hlcont" data-open="'+k+'">✎ '+T('이어쓰기')+'</button><span>'+(d.fastingG!=null?kg(d.fastingG)+' kg':'')+'</span></div>'
-      +(ms.length?'<div class="hlmeals">'+ms.map(m=>(m.photoIds||[]).length?'<button type="button" class="hlmb" data-big="'+m.photoIds[0]+'" aria-label="'+T('사진 크게 보기')+'">'+mealTile(m)+'</button>':'<button type="button" class="hlmb" data-open="'+k+'">'+mealTile(m)+'</button>').join('')+'</div>':'')
-      +(d.workouts.length?'<div class="hlwol">'+ART('shoe','',woLine(d))+'<small>'+T('총 {n}분',{n:tot})+'</small></div>':'')
-      +((d.note||'').trim()?'<p class="hldn">'+esc(d.note.trim())+'</p>':'')+'</section>'});
+    s+='<section class="hlday"><div class="hldh"><b>'+(dd.getMonth()+1)+'월'+' '+dd.getDate()+'일'+' '+WD[dd.getDay()]+'요일'+'</b><span>'+(d.fastingG!=null?kg(d.fastingG)+' kg':'')+'</span><button type="button" class="hlcont" data-open="'+k+'" aria-label="'+T('이어쓰기')+'" title="'+T('이어쓰기')+'"><img alt="" src="health/icons/pencil.svg?v=1"></button></div>'
+      +(ms.length?'<div class="hlrw"><small>'+T('식단')+'</small><div class="hlmeals">'+ms.map(m=>(m.photoIds||[]).length?'<button type="button" class="hlmb" data-big="'+m.photoIds[0]+'" aria-label="'+T('사진 크게 보기')+'">'+mealTile(m)+'</button>':'<button type="button" class="hlmb" data-open="'+k+'">'+mealTile(m)+'</button>').join('')+'</div></div>':'')
+      +(d.workouts.length?'<div class="hlrw"><small>'+T('운동')+'</small><div class="hlwol"><span>'+woLine(d)+'</span><small>'+T('총 {n}분',{n:tot})+'</small></div></div>':'')
+      +((d.note||'').trim()?'<div class="hlrw"><small>'+T('메모')+'</small><p class="hldn"><mark>'+esc(d.note.trim())+'</mark></p></div>':'')+'</section>'});
   return s}
 /* ---------- 그래프 ---------- */
 const RANGES=[[7,'7일'],[30,'30일'],[91,'3개월'],[182,'6개월'],[365,'1년'],[0,'전체']];
@@ -215,14 +239,21 @@ function bind(){const b=B();
       $('hlmc').onclick=()=>{(edit.added||[]).forEach(delPh);edit=null;render()};
       $('hlms').onclick=()=>{const sl=(b.querySelector('.hlslots .on')||{}).dataset;const memo=$('hlmm').value.trim(),time=$('hlmt').value;const fdo=b.querySelector('.hlfoods .on'),fd=fdo?fdo.dataset.fd:'';if(!memo&&!time&&!edit.ph.length&&!fd){toast(T('무엇을 먹었는지 적거나 사진을 넣어 주세요'));return}const d=day(k,1);let m=edit.id&&d.meals.find(x=>x.id===edit.id);if(!m){m={id:uid()};d.meals.push(m)}(m.photoIds||[]).filter(id=>edit.ph.indexOf(id)<0).forEach(delPh);m.slot=sl?sl.slot:defSlot();m.time=time;m.memo=memo;m.photoIds=edit.ph.slice();if(!m.photoIds.length)delete m.photoIds;if(fd)m.st=fd;else delete m.st;save();edit=null;render()};
       if($('hlmd'))$('hlmd').onclick=e=>arm(e.currentTarget,()=>{const d=day(k,1),m=d.meals.find(x=>x.id===edit.id);(m&&m.photoIds||[]).forEach(delPh);(edit.added||[]).forEach(delPh);d.meals=d.meals.filter(x=>x.id!==edit.id);tidy(k);save();edit=null;render()})}
-    if($('hlwo')){$('hlwc').onclick=()=>{edit=null;render()};$('hlwo').onclick=()=>{const n=$('hlwn').value.trim(),mi=parseInt($('hlwm').value,10);if(!n){toast(T('운동 이름을 적어 주세요'));return}if(!(mi>0)){toast(T('몇 분 했는지 적어 주세요'));return}const d=day(k,1);let w=edit.id&&d.workouts.find(x=>x.id===edit.id);if(!w){w={id:uid()};d.workouts.push(w)}w.name=n;w.minutes=Math.min(600,mi);save();edit=null;render()};
+    if($('hlwo')){$('hlwc').onclick=()=>{edit=null;render()};$('hlwo').onclick=()=>{const n=$('hlwn').value.trim(),mi=parseInt($('hlwm').value,10);if(!n){toast(T('운동 이름을 적어 주세요'));return}if(!(mi>0)){toast(T('몇 분 했는지 적어 주세요'));return}const d=day(k,1);let w=edit.id&&d.workouts.find(x=>x.id===edit.id);if(!w){w={id:uid()};d.workouts.push(w)}w.name=n;w.minutes=Math.min(600,mi);const ic=edit.mine?(WOK.has(edit.icon)?edit.icon:'timer'):woIcon({name:n,icon:WB.some(x=>x[1]===n)?null:edit.icon});w.icon=ic;
+        if(edit.mine&&!WB.some(x=>x[1]===n)){const cs=customs(),c=cs.find(x=>x.name===n);if(c)c.icon=ic;else cs.push({id:uid(),name:n,icon:ic})}save();edit=null;render()};
+      const keepW=()=>{edit.name=$('hlwn').value;edit.min=$('hlwm').value};
+      b.querySelectorAll('[data-wn]').forEach(x=>x.onclick=()=>{keepW();edit.name=x.dataset.wn;edit.mine=false;edit.icon=x.dataset.wb||((customs()[+x.dataset.wc]||{}).icon)||'timer';render();const m=$('hlwm');if(m&&!m.value)m.focus()});
+      $('hlwmine').onclick=()=>{keepW();edit.mine=!edit.mine;if(edit.mine){if(WB.some(x=>x[1]===edit.name))edit.name='';if(!WOK.has(edit.icon))edit.icon='timer'}render();const i=$('hlwn');if(i&&edit.mine)i.focus()};
+      b.querySelectorAll('[data-wi]').forEach(x=>x.onclick=()=>{edit.icon=x.dataset.wi;b.querySelectorAll('[data-wi]').forEach(y=>{y.classList.toggle('on',y===x);y.setAttribute('aria-pressed',y===x)})});
       if($('hlwd'))$('hlwd').onclick=e=>arm(e.currentTarget,()=>{const d=day(k,1);d.workouts=d.workouts.filter(x=>x.id!==edit.id);tidy(k);save();edit=null;render()})}
     const nt=$('hlnt');if(nt){let tm=0;nt.oninput=()=>{clearTimeout(tm);tm=setTimeout(flush,600)}}}
   if(tab==='all'){const mv=n=>{allD=allR==='w'?addD(allD,7*n):allR==='y'?new Date(allD.getFullYear()+n,0,1):new Date(allD.getFullYear(),allD.getMonth()+n,1);render()};
     if(pv)pv.onclick=()=>mv(-1);if(nx)nx.onclick=()=>mv(1);
     b.querySelectorAll('[data-ar]').forEach(x=>x.onclick=()=>{allR=x.dataset.ar;allD=new Date();render()});
     b.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openDay(x.dataset.open));
-    b.querySelectorAll('[data-big]').forEach(x=>x.onclick=()=>bigPh(x.dataset.big))}
+    b.querySelectorAll('[data-big]').forEach(x=>x.onclick=()=>bigPh(x.dataset.big));
+    b.querySelectorAll('[data-af]').forEach(x=>x.onclick=()=>{allF=x.dataset.af;render()});
+    if($('hlmine2'))$('hlmine2').onclick=()=>{cur=dOf(key(new Date()));tab='today';edit={t:'wo',mine:true,icon:'timer'};render();const i=$('hlwn');if(i){i.scrollIntoView({block:'center'});i.focus()}}}
   if(tab==='body'){
     b.querySelectorAll('[data-dir]').forEach(x=>x.onclick=()=>{bdDir=x.dataset.dir;bdA=bdB=null;bdPick=null;render()});
     b.querySelectorAll('[data-bp]').forEach(x=>x.onclick=()=>{const k=x.dataset.bp==='a'?bdA:bdB,d=k&&H().days[k],id=d&&d.body&&d.body[bdDir];if(!id){bdPick=x.dataset.bp;render();return}if(!reveal){reveal=true;render();return}bigPh(id)});

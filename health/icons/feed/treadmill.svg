@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48"><title>러닝머신</title><g fill="none" stroke="#79675f" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#78655d" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 40v3h6v-3m34 0v3h6v-3" fill="#ead9c7"/>
+<path fill="#cae4ef" d="M8 33l46-2q6 0 7 6 0 3-4 3H8a3.5 3.5 0 0 1 0-7Z"/>
+<path fill="#fff6e6" d="M42 32l9-20 4 1-8 22Z"/>
+<path fill="#b6d9e8" d="M51 14 43 7q-2-3 1-4h3l10 8q2 3-1 4Z"/>
+<path fill="#f7d0c1" d="M50 14H33q-4 0-4 4v3q2 2 4 0v-3h15Z"/>
+<path d="M12 36.5l23-1" stroke="#839ba6" stroke-width="1.3"/>
+<circle cx="54" cy="36" r="1.6" fill="#fffaf0" stroke-width="1.2"/>
+</g></g></svg>
