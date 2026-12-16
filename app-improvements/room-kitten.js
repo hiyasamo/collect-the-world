@@ -8,22 +8,28 @@
    - 가구에 가려진 자리에선 자거나 기지개를 안 켜요. 쉬는 고양이 곁을 건드리면 "냐" 하고 일어나 딴 데로 가요(지희)
    그림: room7/kitten/*.webp (동작마다 18칸씩 줄지어 이은 그림, 한 칸 225×183 = 원본 480×480에서 (15,90)~(465,456)을 반으로)
    원본 기준점(발) (240,448) → 칸 안 (225,358)/2, 목덜미 잡는 점 (254,218) → (239,128)/2 (오른쪽을 보면 좌우 반전)
-   기록은 안 남겨요(고양이 자리는 매번 새로) */
+   기록은 안 남겨요(고양이 자리는 매번 새로)
+   흑백 방 고양이(2026-12-16 동생 bw-cat, 지희 OK): 같은 동작·같은 기준점의 흑백 그림 room2/kitten/*.webp, 소리는 곰 방 것을 같이 써요.
+   흑백 방에선 원래 돌아다니던 고양이(#pcat)는 숨기고 이 고양이가 다녀요. 흑백 방 바닥은 82%부터 */
 (function(){
 'use strict';
-const DIR='room7/kitten/',V='?v=2';
+const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,93]},
+  bw:{dir:'room2/kitten/',v:1,size:.32,fl:[86,97],y0:[88,94],ys:[86,96]}};
+const SND='room7/kitten/',SV='?v=2';
+let DIR='room7/kitten/',V='?v=2',CF=CFG.bear;
 const COLS=18;/* 그림 한 장 너비를 4050px 안으로(폰 그래픽 한도 4096): 18칸마다 다음 줄 */
 const N={idle:1,walk:20,sleep:18,sleep_loop:48,wake:18,stretch:15,stretch_loop:18,stretch_end:15,rise:14,rise_loop:24,rise_end:14,held:16,land:12};
 const CW=450,CH=366,AX=225,AY=358,GX=239,GY=128;/* 원본 화소 기준(자른 칸) */
-const SIZE=.287;/* 원본 480칸이 방 너비에서 차지하는 비율 */
-const WALK=122.7*SIZE/480*100;/* 걷기 한 주기(1초)에 방 너비의 몇 %를 가나: 발이 안 미끄러지게(동생 기준) */
-const FL=[70,95];/* 발이 닿는 바닥 높이 범위(방 높이 %) — 곰 방 바닥은 62%부터 */
+let SIZE=.287;/* 원본 480칸이 방 너비에서 차지하는 비율 */
+let WALK=122.7*SIZE/480*100;/* 걷기 한 주기(1초)에 방 너비의 몇 %를 가나: 발이 안 미끄러지게(동생 기준) */
+let FL=[70,95];/* 발이 닿는 바닥 높이 범위(방 높이 %) — 곰 방 바닥은 62%부터 */
 let room,el,sp,hit,st=null,kx=50,ky=84,dir=-1,seq=[],last=0,acc=0,raf=0,on=false;
 let G=null,oT=0,fy=84,eatClick=0,purrAt=0,heartAt=0,fall=null;
 const A={},IM={};/* 그림을 미리 받아 풀어 두고 붙잡아 둬요(동작이 바뀔 때 깜빡이지 않게) */
-function snd(n){try{let a=A[n];if(!a){a=A[n]=new Audio(DIR+n+'.mp3'+V);a.preload='auto';a.volume=.8}a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function snd(n){try{let a=A[n];if(!a){a=A[n]=new Audio(SND+n+'.mp3'+SV);a.preload='auto';a.volume=.8}a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function xr(){const w=window.CTWWide&&CTWWide.on&&CTWWide.on();return w?[-44,144]:[10,90]}
+/* 다닐 수 있는 가로 범위: 몸 반쪽만큼 안쪽이라 양쪽 끝에서 안 잘려요(넓은 방은 -50~150%) */
+function xr(){const w=window.CTWWide&&CTWWide.on&&CTWWide.on(),m=Math.round(205*SIZE/480*100);return w?[-50+m,150-m]:[m,100-m]}
 /* ---- 동작 ---- */
 function play(m,opt){st=Object.assign({m,f:0,n:N[m],loop:0},opt||{});acc=0;draw()}
 function then(list){seq=list.slice();nextSeq()}
@@ -41,7 +47,7 @@ function order(){if(!el)return;if(st&&(st.m==='held'||fall&&!fall.hit)){el.style
   if(node){if(el.nextSibling!==node)room.insertBefore(el,node);return}
   const k=kb(kx,ky),C=CTWRoom,B=items().filter(f=>ov(k,C.boxOf(f))>0);if(B.some(f=>el.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING))room.appendChild(el)}
 /* 빈 자리(가구에 안 가려지는 곳) 찾기. far면 지금 자리에서 멀리 */
-function spot(far){const R=xr();let best=null;for(let i=0;i<14;i++){const x=rnd(R[0],R[1]),y=Math.random()<.5?ky:rnd(76,93),d=Math.abs(x-kx);if(far&&d<22)continue;if(!far&&d<10)continue;const ok=!occluded(x,y);if(ok)return [x,y];if(!best)best=[x,y]}return best||[Math.max(R[0],Math.min(R[1],kx+(kx<50?30:-30))),ky]}
+function spot(far){const R=xr();let best=null;for(let i=0;i<14;i++){const x=rnd(R[0],R[1]),y=Math.random()<.5?ky:rnd(CF.ys[0],CF.ys[1]),d=Math.abs(x-kx);if(far&&d<22)continue;if(!far&&d<10)continue;const ok=!occluded(x,y);if(ok)return [x,y];if(!best)best=[x,y]}return best||[Math.max(R[0],Math.min(R[1],kx+(kx<50?30:-30))),ky]}
 function walkTo(p){if(!p){idle();return}dir=p[0]>kx?1:-1;play('walk',{tx:p[0],ty:p[1]})}
 function choose(){const r=Math.random();
   if(r<.55||(r<.9&&occluded(kx,ky))){walkTo(spot(false));return}
@@ -123,14 +129,15 @@ function css(){if(document.getElementById('ctwKitCss'))return;const s=document.c
   +'.ctwKitHeart{position:absolute;z-index:31;pointer-events:none;line-height:1;text-shadow:0 1px 0 #fff;animation:ctwKitH 1.2s ease-out forwards}'
   +'@keyframes ctwKitH{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1;transform:translate(0,-8px) scale(1)}100%{transform:translate(var(--dx),-70px) scale(1.1);opacity:0}}';
   document.head.appendChild(s)}
-function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;if(C.LK!=='bear')return;on=true;room=C.room;css();
+function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=122.7*SIZE/480*100;FL=cf.fl;room=C.room;css();
+  if(C.LK==='bw'){document.documentElement.classList.add('ctw-kit-bw');const ps=document.createElement('style');ps.textContent='html.ctw-kit-bw #pcat{display:none!important}';document.head.appendChild(ps)}
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
   Object.keys(N).forEach(m=>{const i=new Image();i.src=DIR+m+'.webp'+V;IM[m]=i;try{i.decode&&i.decode().catch(()=>{})}catch(e){}});
-  const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(80,88);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
+  const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(CF.y0[0],CF.y0[1]);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
   window.addEventListener('pointerdown',down,true);window.addEventListener('pointermove',move,true);window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
   window.addEventListener('click',e=>{if(Date.now()<eatClick){e.stopPropagation();e.preventDefault()}},true);
   ['touchstart','touchmove','contextmenu'].forEach(t=>el.addEventListener(t,e=>{e.stopPropagation();if(t!=='touchstart')e.preventDefault()},{passive:false}));
   raf=requestAnimationFrame(tick)}
 let n=0;(function wait(){if(window.CTWRoom&&CTWRoom.ready){start();return}if(++n<120)setTimeout(wait,250)})();
-window.CTWKitten={get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode}},el:()=>el,set(x,y,m){kx=x;ky=y;if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
+window.CTWKitten={range:()=>xr(),skin:()=>on?Object.keys(CFG).find(k=>CFG[k]===CF):null,get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode}},el:()=>el,set(x,y,m){kx=x;ky=y;if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
 })();
