@@ -49,6 +49,36 @@ document.addEventListener('pointerdown',e=>{const sticker=e.target.closest('.ctw
 document.addEventListener('pointermove',e=>{if(stickerDrag?.id===e.pointerId&&Math.hypot(e.clientX-stickerDrag.x,e.clientY-stickerDrag.y)>4)panelLayer.classList.add('ctw-sticker-dragging')},true);
 const finishSticker=e=>{if(stickerDrag?.id!==e.pointerId)return;stickerDrag=null;panelLayer.classList.remove('ctw-sticker-dragging');positionPanels()};
 document.addEventListener('pointerup',finishSticker,true);document.addEventListener('pointercancel',finishSticker,true);
+// Some Android browsers hit the calendar cell underneath a sticker even while
+// calendar decorating is active. Bridge that real pointer stream to the sticker
+// so the original select/drag/save handler remains the single source of truth.
+let calendarStickerBridge=null,calendarStickerForwarding=false;
+function calendarStickerAtPoint(e){
+ const calendar=$('dkw');
+ if(curSub!=='dk'||!calendar.classList.contains('kedit'))return null;
+ const stickers=[...calendar.querySelectorAll('.dol .dob')];
+ for(let i=stickers.length-1;i>=0;i--){const r=stickers[i].getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return stickers[i]}
+ return null;
+}
+function forwardCalendarStickerPointer(type,e,sticker){
+ calendarStickerForwarding=true;
+ try{sticker.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType||'touch',isPrimary:e.isPrimary,button:e.button,buttons:e.buttons,clientX:e.clientX,clientY:e.clientY,pressure:e.pressure}))}finally{calendarStickerForwarding=false}
+}
+document.addEventListener('pointerdown',e=>{
+ if(calendarStickerForwarding||e.button>0||e.target.closest('#dkw .dol .dob'))return;
+ const sticker=calendarStickerAtPoint(e);if(!sticker)return;
+ calendarStickerBridge={pointerId:e.pointerId,sticker};e.preventDefault();e.stopImmediatePropagation();forwardCalendarStickerPointer('pointerdown',e,sticker);
+},true);
+document.addEventListener('pointermove',e=>{
+ const drag=calendarStickerBridge;if(calendarStickerForwarding||!drag||drag.pointerId!==e.pointerId)return;
+ e.preventDefault();e.stopImmediatePropagation();forwardCalendarStickerPointer('pointermove',e,drag.sticker);
+},true);
+function finishCalendarStickerBridge(e,type){
+ const drag=calendarStickerBridge;if(calendarStickerForwarding||!drag||drag.pointerId!==e.pointerId)return;
+ e.preventDefault();e.stopImmediatePropagation();forwardCalendarStickerPointer(type,e,drag.sticker);calendarStickerBridge=null;positionPanels();
+}
+document.addEventListener('pointerup',e=>finishCalendarStickerBridge(e,'pointerup'),true);
+document.addEventListener('pointercancel',e=>finishCalendarStickerBridge(e,'pointercancel'),true);
 // Calendar memo is a real viewport dialog, unaffected by the long sheet's layout.
 const kw=$('dkw'),pop=kw.querySelector('.dkp'),backdrop=kw.querySelector('.dkx');pop.classList.add('ctw-calendar-popup');backdrop.classList.add('ctw-calendar-backdrop');document.body.append(backdrop,pop);pop.setAttribute('role','dialog');pop.setAttribute('aria-label','일정과 메모');pop.querySelector('textarea').setAttribute('aria-label','일정과 메모');pop.querySelector('.ctw-autosave-note').textContent='입력하면 이 기기에 자동 저장돼요.';pop.querySelector('.ok').textContent='저장하고 닫기';
 new MutationObserver(()=>{const open=!pop.hidden;dock.classList.toggle('ctw-covered',open);positionPanels();if(open)pop.querySelector('.ctw-autosave-note').textContent='입력하면 이 기기에 자동 저장돼요.'}).observe(pop,{attributes:true,attributeFilter:['hidden']});
