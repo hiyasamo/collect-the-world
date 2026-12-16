@@ -32,7 +32,7 @@ const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 function stamps(){const o=[];TV().trips.filter(t=>t.done).sort((a,b)=>(a.end||a.start).localeCompare(b.end||b.start)).forEach(t=>{const cs=cities(t);(cs.length?cs:[t.country||t.title]).forEach(c=>o.push({trip:t.id,country:t.country||'',city:c,date:(t.end||t.start).replace(/-/g,'.'),design:'stamp'+P2(1+hash(t.id+'|'+c)%12)}))});return o}
 /* SVG 그림: 동생 원본을 한 번 받아 두고, 글자 칸(data-field)에 textContent로 넣어요 */
 const SV={};
-function svgText(name){if(!SV[name])SV[name]=fetch('travel/'+name+'.svg?v=2').then(r=>r.ok?r.text():'').catch(()=>'');return SV[name]}
+function svgText(name){if(!SV[name])SV[name]=fetch((/^deco\//.test(name)?'':'travel/')+name+'.svg?v=2').then(r=>r.ok?r.text():'').catch(()=>'');return SV[name]}
 function fillSvg(host){host.querySelectorAll('[data-svg]').forEach(el=>{const name=el.dataset.svg;let f={};try{f=JSON.parse(el.dataset.f||'{}')}catch(e){}
   svgText(name).then(txt=>{if(!txt||!el.isConnected)return;const doc=new DOMParser().parseFromString(txt,'image/svg+xml'),sv=doc.documentElement;if(!sv||sv.nodeName!=='svg')return;
     sv.querySelectorAll('script,foreignObject').forEach(x=>x.remove());sv.querySelectorAll('[data-field]').forEach(t=>{const k=t.getAttribute('data-field');if(k&&f[k]!=null){t.textContent=String(f[k]);}});
@@ -46,13 +46,14 @@ const coverF=t=>({title:t.title||T('나의 여행'),date:(t.start||'').slice(0,7
 let V={v:'home'},edit=null,dayI=0;
 const B=()=>$('tvb');
 const bk=(lab,to)=>'<div class="tvbk"><button type="button" data-go="'+esc(JSON.stringify(to))+'">‹ '+esc(lab)+'</button></div>';
-function render(){const b=B();if(!b)return;b.innerHTML=({home:rHome,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,sum:rSum,map:rMap})[V.v]();bind();fillSvg(b);if(V.v==='map')paintMap()}
-function go(v){diaryFlush();V=v;edit=null;if(v.v==='plan')dayI=v.d||0;if(v.v==='diary'){const t=trip(v.id);dayI=v.d!=null?v.d:t?todayI(t):0}if(v.v==='map')mSel='';render();const s=$('sub')&&$('sub').querySelector('.sbody');if(s)s.scrollTop=0}
+function render(){const b=B();if(!b)return;b.innerHTML=({home:rHome,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,sum:rSum,map:rMap,deco:rDeco})[V.v]();bind();fillSvg(b);framePhotos(b);if(V.v==='map')paintMap()}
+function go(v){diaryFlush();V=v;edit=null;BD.sel=null;if(v.v==='plan')dayI=v.d||0;if(v.v==='diary'){const t=trip(v.id);dayI=v.d!=null?v.d:t?todayI(t):0}if(v.v==='map')mSel='';render();const s=$('sub')&&$('sub').querySelector('.sbody');if(s)s.scrollTop=0}
 function rHome(){const t=TV(),done=t.trips.filter(x=>x.done),cs=new Set(),ct=new Set();done.forEach(x=>{if(x.country)ct.add(x.country.trim());cities(x).forEach(c=>cs.add(c))});
   const L=t.trips.slice().sort((a,b)=>(b.start||'').localeCompare(a.start||''));
   return '<div class="tvhero"><img alt="" src="'+esc(caseSrc())+'"><b>'+T('나의 여행 수첩')+'</b><small>'+T('{a}번의 여행 · {b}개국 · {c}개 도시',{a:done.length,b:ct.size,c:cs.size})+'</small></div>'
     +'<button type="button" class="tvr" data-go=\'{"v":"form"}\'><span>+ '+T('새 여행 만들기')+'</span><i>›</i></button>'
     +L.map(x=>'<button type="button" class="tvr" data-go=\''+esc(JSON.stringify({v:'trip',id:x.id}))+'\'><span>'+esc(x.title||T('나의 여행'))+' <small>· '+esc(fmtD(x.start))+(x.end&&x.end!==x.start?' – '+esc(fmtD(x.end)):'')+'</small></span><em>'+status(x)+'</em><i>›</i></button>').join('')
+    +'<button type="button" class="tvr" data-go=\'{"v":"deco"}\'><span>'+T('캐리어 꾸미기')+' <small>· '+T('스티커 · 키링')+'</small></span><i>›</i></button>'
     +'<button type="button" class="tvr" data-go=\'{"v":"map"}\'><span>'+T('여행 지도')+' <small>· '+T('국내 · 세계')+'</small></span><i>›</i></button>'
     +'<button type="button" class="tvr" data-go=\'{"v":"pass"}\'><span>'+T('나의 여권')+' <small>· '+T('도장 {n}개',{n:stamps().length})+'</small></span><i>›</i></button>'
     +'<p class="tvnote">'+T('여행이 끝나면 「여행 마치기」를 눌러 여권에 도장을 받아요.')+'</p>'}
@@ -123,7 +124,7 @@ function settle(t){const P=people(t),bal={},paid={},share={};P.forEach(p=>{bal[p
   return {P,paid,share,tr}}
 const BK=[['flight','항공'],['stay','숙소'],['move','교통'],['etc','기타']];
 const WX=[['sun','☀️ 맑음'],['cloud','☁️ 흐림'],['rain','☔ 비 옴'],['snow','❄️ 눈 옴']];
-const diaryN=t=>Object.values(t.diary||{}).filter(d=>d&&((d.scene||'').trim()||(d.line||'').trim())).length;
+const diaryN=t=>Object.values(t.diary||{}).filter(d=>d&&((d.scene||'').trim()||(d.line||'').trim()||(d.deco||[]).length)).length;
 const visitedN=t=>Object.values(t.plan||{}).reduce((a,L)=>a+L.filter(x=>x.ok).length,0);
 const md=k=>{const d=dOf(k);return P2(d.getMonth()+1)+'.'+P2(d.getDate())};
 const todayI=t=>{const i=days(t).indexOf(key(new Date()));return i<0?0:i};
@@ -156,10 +157,10 @@ function rDiary(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds
     +(pl.length?'<p class="tvsub l">'+T('이 날 일정')+' · '+esc(pl.join(' · '))+'</p>':'')
     +'<label class="tvf"><span>'+T('오늘 기억할 장면')+'</span><textarea id="tvds" class="tvlined" rows="7" maxlength="2000" placeholder="'+T('골목 안 작은 식당에서 첫 끼를 먹었다.')+'">'+esc(d.scene||'')+'</textarea></label>'
     +'<label class="tvf tvone"><span>'+T('오늘 한 줄')+'</span><input id="tvdl1" maxlength="60" value="'+esc(d.line||'')+'" placeholder="'+T('길을 잃어도 좋았던 날')+'"></label>'
-    +'<p class="tvsub l">'+T('적는 대로 저장돼요.')+'</p>'}
+    +'<p class="tvsub l">'+T('적는 대로 저장돼요.')+'</p>'+diaryDeco(t,k)}
 let dT=0;
 function diaryFlush(){clearTimeout(dT);if(V.v!=='diary')return;const s=$('tvds'),l=$('tvdl1');if(!s||!l)return;const t=trip(V.id);if(!t)return;const k=days(t)[dayI];
-  if(!t.diary||typeof t.diary!=='object')t.diary={};const o=t.diary[k]||{};o.scene=s.value;o.line=l.value.trim();if(!o.scene.trim()&&!o.line&&!o.w)delete t.diary[k];else t.diary[k]=o;save()}
+  if(!t.diary||typeof t.diary!=='object')t.diary={};const o=t.diary[k]||{};o.scene=s.value;o.line=l.value.trim();if(Array.isArray(o.deco)&&!o.deco.length)delete o.deco;if(!o.scene.trim()&&!o.line&&!o.w&&!(o.deco||[]).length)delete t.diary[k];else t.diary[k]=o;save()}
 /* 가계부 */
 function exForm(t){const x=edit.d,P=people(t),m=M(t),cur=x.cur||m.lastCur||'KRW',u=UNIT(cur),r=x.rate||m.rates[cur]||0,ds=days(t);
   return '<div class="tvform"><div class="tvkinds">'+CATS.map(([q,n])=>'<button type="button" data-cat="'+q+'" class="'+((x.cat||'food')===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div>'
@@ -225,6 +226,85 @@ function paintMap(){const mp=V.m==='w'?'w':'kr',host=$('tvmap');if(!host)return;
   if(MAPC[mp])return go2();
   svgText(mp==='w'?'world':'korea').then(txt=>{if(!txt)return;const doc=new DOMParser().parseFromString(txt,'image/svg+xml'),sv=doc.documentElement;if(!sv||sv.nodeName!=='svg')return;sv.querySelectorAll('script,foreignObject').forEach(x=>x.remove());sv.removeAttribute('width');sv.removeAttribute('height');
     sv.querySelectorAll('path[id]').forEach(p=>p.removeAttribute('id'));const el=document.importNode(sv,true);MAPC[mp]={el,names:[...el.querySelectorAll('path[data-name]')].map(p=>p.getAttribute('data-name'))};go2()})}
+/* ---------- 3단계 (2026-12-16): 꾸미기 — 캐리어 스티커·키링/네임택, 여행 일기 사진 프레임·스티커 ----------
+   동생 원본 그대로: 여행 스티커 50종(travel/st), 공용 음식·식기·사진 프레임(deco/ — 일기·바디노트도 같이 쓸 수 있게), 키링 8·네임택 5(travel/).
+   저장은 원본 파일 이름 · 글자 칸 · 좌표 · 회전 · 크기만. 캐리어 좌표는 도안(168×164)의 스티커 자리 safe 안 비율이라 방을 바꿔도 그대로예요. */
+const CW=168,CH=164,SAFE=[43,61,76,60],CASE={W:CW,H:CH,area:SAFE};
+const STK=[['move','탈것',8],['gear','여행 소지품',8],['nature','자연',8],['place','장소',6],['route','길·표지',5],['mail','우편',5],['form','기록 양식',10],['food','음식',20],['table','식기',10]];
+const stIds=c=>{const g=STK.find(x=>x[0]===c)||STK[0];return Array.from({length:g[2]},(_,i)=>c+(c==='form'?String(i+1):P2(i+1)))};
+const stName=s=>/^(food|table|frame)/.test(s)?'deco/'+s:'st/'+s;
+const stFile=s=>(/^(food|table|frame)/.test(s)?'deco/':'travel/st/')+s+'.svg?v=1';
+const CHARMS=['charm1','charm2','charm3','charm4','charm5','charm6','charm7','charm8','tag1','tag2','tag3','tag4','tag5'];
+const DECO=()=>{const t=TV();if(!t.deco||typeof t.deco!=='object')t.deco={};if(!Array.isArray(t.deco.st))t.deco.st=[];return t.deco};
+const MAXC=12,MAXD=10;
+const BD={sel:null,pc:'move'};
+function pos(it,o){const a=o.area;return {l:(a[0]+it.x*a[2])/o.W*100,t:(a[1]+it.y*a[3])/o.H*100,w:it.w*a[2]/o.W*100}}
+const skStyle=(it,o)=>{const p=pos(it,o);return 'left:'+p.l.toFixed(2)+'%;top:'+p.t.toFixed(2)+'%;width:'+p.w.toFixed(2)+'%;transform:translate(-50%,-50%) rotate('+(+it.r||0)+'deg)'};
+const itemHtml=(it,o)=>'<div class="tvsk'+(BD.sel===it.id?' on':'')+'" data-sk="'+esc(it.id)+'" style="'+skStyle(it,o)+'">'+(it.ph?'<span class="tvph" data-ph="'+esc(it.ph)+'" data-fr="'+esc(it.fr||'frame5')+'"></span>':svg(stName(it.s),it.f||{},'tvsv'))+'</div>';
+/* 키링·네임택: 위 고리 가운데를 손잡이 오른쪽(116,18)에, 폭 40 (동생 가이드 35~45) */
+const charmHtml=d=>d.charm&&CHARMS.indexOf(d.charm)>=0?'<div class="tvcharm" style="left:'+(96/CW*100).toFixed(2)+'%;top:'+(16/CH*100).toFixed(2)+'%;width:'+(40/CW*100).toFixed(2)+'%">'+svg(d.charm,{name:d.tag||TV().passport.nick||T('나의 가방')},'tvsv')+'</div>':'';
+const caseImg=on=>{const s=caseSrc()||'room2/tcase.png';return s.replace(/tcase0?\.png/,on?'tcase0.png':'tcase.png')};
+/* 방의 캐리어에도 꾸민 그대로 (스티커 층은 누르는 걸 막지 않아요) */
+function caseDeco(){try{const A=window.CTWRoom;if(!A||!A.L||typeof R==='undefined'||!R)return;const f=A.L.find(q=>q.k==='tcase');if(!f||!f.el)return;const tv=R.travel||{},d=tv.deco||{},st=Array.isArray(d.st)?d.st:[];
+  const im=f.el.querySelector('img.fuimg')||(f.el.tagName==='IMG'?f.el:null),want=d.charm?'tcase0.png':'tcase.png';if(im&&im.getAttribute('src')&&im.getAttribute('src').indexOf(want)<0&&/tcase0?\.png/.test(im.getAttribute('src')))im.src=im.getAttribute('src').replace(/tcase0?\.png/,want);
+  if(f.el.tagName==='IMG')return;const sig=JSON.stringify([st,d.charm||'',d.tag||'',(tv.passport||{}).nick||'']);let ly=f.el.querySelector(':scope>.tvroomdeco');if(f.el.dataset.tvd===sig&&(ly||(!st.length&&!d.charm)))return;
+  f.el.dataset.tvd=sig;if(ly)ly.remove();if(!st.length&&!d.charm)return;ly=document.createElement('div');ly.className='tvroomdeco';ly.setAttribute('aria-hidden','true');
+  const keep=BD.sel;BD.sel=null;ly.innerHTML=st.map(it=>itemHtml(it,CASE)).join('')+charmHtml(d);BD.sel=keep;f.el.appendChild(ly);fillSvg(ly)}catch(e){}}
+setInterval(caseDeco,1500);setTimeout(caseDeco,800);
+/* 사진(여행 일기): 폰 사진을 한 번 다시 그려(1280px JPEG, 사진 정보 빼고) IndexedDB `tv_…`에, 기록엔 id만 */
+const PHC={};const getTvPh=id=>PHC[id]?Promise.resolve(PHC[id]):(window.idbGet?idbGet('tv_'+id):Promise.resolve(null)).then(v=>{if(v)PHC[id]=v;return v}).catch(()=>null);
+async function shrinkImg(file,max,q){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}finally{URL.revokeObjectURL(url)}}
+async function addTvPh(file){const u=await shrinkImg(file,1280,.85),id='p'+uid();await idbSet('tv_'+id,u);PHC[id]=u;return id}
+const delTvPh=id=>{if(!id)return;delete PHC[id];try{idbDel('tv_'+id).catch(()=>{})}catch(e){}};
+const tripPhs=t=>Object.values(t.diary||{}).flatMap(d=>(d&&d.deco||[]).filter(x=>x.ph).map(x=>x.ph));
+function pick(cb){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.appendChild(f);f.onchange=()=>{const x=f.files&&f.files[0];f.remove();if(x)cb(x)};f.click()}
+/* 프레임: data-photo=mask 경로를 고유한 clipPath로 복사 → 사진을 slice로 채우고 → 그 위에 테두리 */
+function framePhotos(host){host.querySelectorAll('.tvph[data-ph]').forEach(el=>{const id=el.dataset.ph,fr=el.dataset.fr||'frame5';
+  Promise.all([getTvPh(id),svgText('deco/'+fr)]).then(([u,txt])=>{if(!txt||!el.isConnected)return;const doc=new DOMParser().parseFromString(txt,'image/svg+xml'),s0=doc.documentElement;if(!s0||s0.nodeName!=='svg')return;s0.querySelectorAll('script,foreignObject').forEach(x=>x.remove());
+    const sv=document.importNode(s0,true);sv.removeAttribute('width');sv.removeAttribute('height');sv.setAttribute('aria-hidden','true');const m=sv.querySelector('[data-photo="mask"]');el.replaceChildren(sv);if(!m)return;
+    const NS='http://www.w3.org/2000/svg',cid='tvc'+uid(),defs=document.createElementNS(NS,'defs'),cp=document.createElementNS(NS,'clipPath'),p=document.createElementNS(NS,'path');cp.setAttribute('id',cid);p.setAttribute('d',m.getAttribute('d')||'');cp.appendChild(p);defs.appendChild(cp);
+    let bb={x:0,y:0,width:120,height:120};try{const b=m.getBBox();if(b.width&&b.height)bb=b}catch(e){}
+    let im;if(u){im=document.createElementNS(NS,'image');im.setAttribute('href',u);im.setAttribute('preserveAspectRatio','xMidYMid slice')}else{im=document.createElementNS(NS,'rect');im.setAttribute('fill','#e7ded3')}
+    ['x','y','width','height'].forEach(k=>im.setAttribute(k,bb[k]));im.setAttribute('clip-path','url(#'+cid+')');sv.insertBefore(im,sv.firstChild);sv.insertBefore(defs,sv.firstChild)})})}
+/* 꾸미기 판 */
+function boardHtml(o,bg,items,cls){return '<div class="tvstage '+(cls||'')+'" style="aspect-ratio:'+o.W+'/'+o.H+'">'+bg+'<div class="tvlay">'+items.map(it=>itemHtml(it,o)).join('')+'</div></div>'}
+function palette(){const c=BD.pc;return '<div class="tvtabs tvpct">'+STK.map(([q,n])=>'<button type="button" data-pc="'+q+'" class="'+(c===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div><div class="tvpal">'+stIds(c).map(s=>'<button type="button" data-add="'+s+'" aria-label="'+T('스티커 붙이기')+'"><img alt="" loading="lazy" src="'+stFile(s)+'"></button>').join('')+'</div>'}
+function bindBoard(o){const b=B(),st=b.querySelector('.tvstage'),tool=$('tvtool');if(!st)return;
+  const find=()=>o.items().find(x=>x.id===BD.sel),elOf=id=>st.querySelector('.tvsk[data-sk="'+id+'"]');
+  const mark=()=>st.querySelectorAll('.tvsk').forEach(x=>x.classList.toggle('on',x.dataset.sk===BD.sel));
+  const restyle=it=>{const e=elOf(it.id);if(e)e.setAttribute('style',skStyle(it,o))};
+  let lt=0;
+  const tl=()=>{const it=find();if(!tool)return;if(!it){tool.innerHTML='<p class="tvsub l">'+T(o.hint)+'</p>';return}
+    const isF=it.s&&/^form/.test(it.s);
+    tool.innerHTML='<div class="tvtl"><button type="button" data-tl="l" aria-label="'+T('왼쪽으로 돌리기')+'">↺</button><button type="button" data-tl="r" aria-label="'+T('오른쪽으로 돌리기')+'">↻</button><button type="button" data-tl="m" aria-label="'+T('작게')+'">－</button><button type="button" data-tl="p" aria-label="'+T('크게')+'">＋</button><button type="button" data-tl="f">'+T('맨 앞으로')+'</button><span></span><button type="button" class="tvdel" data-tl="x">'+T('떼기')+'</button></div>'
+      +(isF?'<div class="tvform">'+[1,2,3].map(i=>'<label class="tvf"><span>'+T('{n}번째 줄',{n:i})+'</span><input data-ln="line'+i+'" maxlength="24" value="'+esc((it.f||{})['line'+i]||'')+'" placeholder="'+T('비워 두면 예시 글자')+'"></label>').join('')+'</div>':'')
+      +(it.ph?'<div class="tvcov tvfrs">'+[1,2,3,4,5].map(i=>'<button type="button" data-fr="frame'+i+'" class="'+((it.fr||'frame5')==='frame'+i?'on':'')+'"><img alt="" src="deco/frame'+i+'.svg?v=1"></button>').join('')+'</div><div class="tvrow"><span></span><button type="button" class="tvcn" data-tl="ph">'+T('사진 바꾸기')+'</button></div>':'');
+    tool.querySelectorAll('[data-tl]').forEach(x=>x.onclick=()=>{const it=find();if(!it)return;const k=x.dataset.tl;
+      if(k==='l'||k==='r'){it.r=((+it.r||0)+(k==='l'?-15:15)+540)%360-180;restyle(it);o.save()}
+      else if(k==='m'||k==='p'){it.w=Math.max(.1,Math.min(1.3,+(it.w*(k==='p'?1.15:1/1.15)).toFixed(3)));restyle(it);o.save()}
+      else if(k==='f'){const L=o.items(),i=L.indexOf(it);L.splice(i,1);L.push(it);o.save();o.redraw()}
+      else if(k==='x'){const go2=()=>{const L=o.items(),i=L.indexOf(it);if(i>=0)L.splice(i,1);if(it.ph)delTvPh(it.ph);BD.sel=null;o.save();o.redraw()};/* 사진은 한 번 더 눌러야 떼요(폰에 다시 안 남아서) */if(it.ph)arm(x,go2,T('한 번 더 누르면 사진을 떼요'));else go2()}
+      else if(k==='ph')pick(async fl=>{try{const id=await addTvPh(fl),old=it.ph;it.ph=id;delTvPh(old);o.save();o.redraw()}catch(e){toast(T('사진을 못 읽었어요'))}})});
+    tool.querySelectorAll('[data-ln]').forEach(x=>x.addEventListener('input',()=>{const it=find();if(!it)return;it.f=it.f||{};const v=x.value.trim();if(v)it.f[x.dataset.ln]=v;else delete it.f[x.dataset.ln];if(!Object.keys(it.f).length)delete it.f;
+      const e=elOf(it.id),tx=e&&e.querySelector('[data-field="'+x.dataset.ln+'"]');if(tx&&v)tx.textContent=v;clearTimeout(lt);lt=setTimeout(()=>{o.save();if(!v){const sp=e&&e.querySelector('.tvsv');if(sp){sp.dataset.f=JSON.stringify(it.f||{});sp.innerHTML='';fillSvg(e)}}},500)}));
+    tool.querySelectorAll('[data-fr]').forEach(x=>x.onclick=()=>{const it=find();if(!it)return;it.fr=x.dataset.fr;o.save();o.redraw()})};
+  st.onpointerdown=e=>{const el=e.target.closest('.tvsk');if(!el){if(BD.sel){BD.sel=null;mark();tl()}return}const it=o.items().find(x=>x.id===el.dataset.sk);if(!it)return;e.preventDefault();if(BD.sel!==it.id){BD.sel=it.id;mark();tl()}
+    const r=st.getBoundingClientRect(),a=o.area,sx=e.clientX,sy=e.clientY,x0=it.x,y0=it.y;let mv=false;try{st.setPointerCapture(e.pointerId)}catch(_){}
+    st.onpointermove=ev=>{if(!mv&&Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)<4)return;mv=true;it.x=+Math.max(0,Math.min(1,x0+(ev.clientX-sx)/(r.width*a[2]/o.W))).toFixed(4);it.y=+Math.max(0,Math.min(1,y0+(ev.clientY-sy)/(r.height*a[3]/o.H))).toFixed(4);restyle(it)};
+    st.onpointerup=st.onpointercancel=()=>{st.onpointermove=st.onpointerup=st.onpointercancel=null;if(mv)o.save()}};
+  b.querySelectorAll('[data-pc]').forEach(x=>x.onclick=()=>{BD.pc=x.dataset.pc;const p=b.querySelector('.tvpwrap');if(p){p.innerHTML=palette();bindPal()}});
+  const bindPal=()=>{b.querySelectorAll('[data-pc]').forEach(x=>x.onclick=()=>{BD.pc=x.dataset.pc;const p=b.querySelector('.tvpwrap');if(p){p.innerHTML=palette();bindPal()}});
+    b.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{const L=o.items();if(L.length>=o.max){toast(T('스티커는 {n}개까지 붙일 수 있어요',{n:o.max}));return}const s=x.dataset.add,it={id:uid(),s,x:+(.3+Math.random()*.4).toFixed(3),y:+(.3+Math.random()*.4).toFixed(3),w:/^form/.test(s)?o.wf:o.ws,r:0};L.push(it);BD.sel=it.id;o.save();o.redraw()})};
+  bindPal();tl()}
+function rDeco(){const d=DECO(),bg='<img class="tvcase" alt="" src="'+esc(caseImg(!!d.charm))+'"><div class="tvsafe" style="left:'+(SAFE[0]/CW*100).toFixed(2)+'%;top:'+(SAFE[1]/CH*100).toFixed(2)+'%;width:'+(SAFE[2]/CW*100).toFixed(2)+'%;height:'+(SAFE[3]/CH*100).toFixed(2)+'%"></div>'+charmHtml(d);
+  return bk(T('수첩'),{v:'home'})+'<h2 class="tvh">'+T('캐리어 꾸미기')+'</h2>'+boardHtml(CASE,bg,d.st,'case')+'<div id="tvtool"></div>'
+    +'<h3 class="tvh3">'+T('스티커')+' <small>'+d.st.length+' / '+MAXC+'</small></h3><div class="tvpwrap">'+palette()+'</div>'
+    +'<h3 class="tvh3">'+T('키링 · 네임택')+'</h3><div class="tvcharms"><button type="button" data-ch="" class="'+(d.charm?'':'on')+'">'+T('처음 그대로')+'</button>'+CHARMS.map(c=>'<button type="button" data-ch="'+c+'" class="'+(d.charm===c?'on':'')+'"><img alt="" src="travel/'+c+'.svg?v=1"></button>').join('')+'</div>'
+    +(/^tag/.test(d.charm||'')?'<label class="tvf"><span>'+T('네임택에 적을 별명')+'</span><input id="tvtg" maxlength="10" value="'+esc(d.tag||'')+'" placeholder="'+esc(TV().passport.nick||T('나의 가방'))+'"></label>':'')
+    +'<p class="tvnote">'+T('꾸민 캐리어는 방에서도 그대로 보여요. 네임택엔 별명만 적어요(주소·전화번호는 적지 않아요).')+'</p>'}
+const pageO={W:300,H:220,area:[0,0,300,220]};
+function diaryDeco(t,k){const d=(t.diary&&t.diary[k])||{},L=d.deco||[];return '<h3 class="tvh3">'+T('오늘의 페이지')+' <small>'+L.length+' / '+MAXD+'</small></h3>'+boardHtml(pageO,'<div class="tvpaper"></div>',L,'page')+'<div id="tvtool"></div>'
+  +'<div class="tvrow"><button type="button" class="tvcn" id="tvaddph">+ '+T('사진')+'</button><button type="button" class="tvcn" id="tvpalt">'+(V.pal?T('스티커 닫기'):'+ '+T('스티커'))+'</button></div>'+(V.pal?'<div class="tvpwrap">'+palette()+'</div>':'')}
 /* ---------- 묶기 ---------- */
 function arm(btn,fn,lab){if(btn.classList.contains('arm')){fn();return}const o=btn.innerHTML;btn.classList.add('arm');btn.textContent=lab||T('한 번 더 누르면 지워요');setTimeout(()=>{if(btn.isConnected){btn.classList.remove('arm');btn.innerHTML=o}},3000)}
 function bind(){const b=B();
@@ -238,7 +318,7 @@ function bind(){const b=B();
   if(V.v==='trip'){const t=trip(V.id);
     if($('tvfin'))$('tvfin').onclick=e=>arm(e.currentTarget,()=>{t.done=true;t.doneAt=Date.now();save();toast(T('여권에 도장이 찍혔어요'));go({v:'pass'})},T('한 번 더 누르면 여행을 마쳐요'));
     if($('tvun'))$('tvun').onclick=()=>{t.done=false;delete t.doneAt;save();render()};
-    $('tvdl').onclick=e=>arm(e.currentTarget,()=>{const tv=TV();tv.trips=tv.trips.filter(x=>x.id!==t.id);save();go({v:'home'})})}
+    $('tvdl').onclick=e=>arm(e.currentTarget,()=>{const tv=TV();tripPhs(t).forEach(delTvPh);tv.trips=tv.trips.filter(x=>x.id!==t.id);save();go({v:'home'})})}
   if(V.v==='pack'){const t=trip(V.id),pk=t.pack;
     b.querySelectorAll('[data-ck]').forEach(x=>x.onclick=()=>{const it=pk.find(y=>y.id===x.dataset.ck);if(it){it.ok=!it.ok;save();render()}});
     b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{t.pack=pk.filter(y=>y.id!==x.dataset.rm);save();render()});
@@ -303,10 +383,23 @@ function bind(){const b=B();
     $('tvmap').onclick=e=>{const p=e.target.closest&&e.target.closest('path[data-name]');if(p){mSel=p.getAttribute('data-name');paintMap()}};
     $('tvmsel').onchange=()=>{mSel=$('tvmsel').value;paintMap()};
     b.querySelectorAll('[data-mk]').forEach(x=>x.onclick=()=>{if(!mSel)return;const mk=MK()[V.m==='w'?'w':'kr'],v=+x.dataset.mk;if(v)mk[mSel]=v;else delete mk[mSel];save();paintMap()})}
+  if(V.v==='deco'){const d=DECO();let tgT=0;
+    bindBoard({W:CW,H:CH,area:SAFE,max:MAXC,ws:.3,wf:.62,hint:'스티커를 눌러 고르고, 끌어서 옮겨요.',items:()=>DECO().st,save:()=>{save();caseDeco()},redraw:()=>render()});
+    b.querySelectorAll('[data-ch]').forEach(x=>x.onclick=()=>{const c=x.dataset.ch;if(c)d.charm=c;else delete d.charm;save();caseDeco();render()});
+    if($('tvtg'))$('tvtg').addEventListener('input',()=>{clearTimeout(tgT);tgT=setTimeout(()=>{const v=$('tvtg').value.trim();if(v)d.tag=v;else delete d.tag;save();caseDeco();const tx=b.querySelector('.tvcharm [data-field="name"]');if(tx)tx.textContent=v||TV().passport.nick||T('나의 가방')},400)})}
+  if(V.v==='diary'){const t=trip(V.id),k=days(t)[dayI];let tmp=null;
+    /* 보기만 해서는 빈 칸을 만들지 않아요: 처음 붙일 때 그 날 기록에 달아요 */
+    const items=()=>{const o=t.diary&&t.diary[k];return o&&Array.isArray(o.deco)?o.deco:(tmp||(tmp=[]))};
+    const keep=()=>{const L=items();if(!L.length)return;if(!t.diary||typeof t.diary!=='object')t.diary={};const o=t.diary[k]=t.diary[k]||{};o.deco=L};
+    const rr=()=>{keep();diaryFlush();render()};
+    bindBoard({W:300,H:220,area:[0,0,300,220],max:MAXD,ws:.22,wf:.5,hint:'사진이나 스티커를 붙이고, 눌러 고른 뒤 끌어 옮겨요.',items,save:()=>{keep();diaryFlush()},redraw:rr});
+    $('tvaddph').onclick=()=>{const L=items();if(L.filter(x=>x.ph).length>=2){toast(T('사진은 하루에 두 장까지예요'));return}if(L.length>=MAXD){toast(T('스티커는 {n}개까지 붙일 수 있어요',{n:MAXD}));return}
+      pick(async fl=>{try{const id=await addTvPh(fl),it={id:uid(),ph:id,fr:'frame3',x:.5,y:.47,w:.42,r:0};items().push(it);BD.sel=it.id;rr()}catch(e){toast(T('사진을 못 읽었어요'))}})};
+    $('tvpalt').onclick=()=>{V.pal=!V.pal;rr()}}
 }
 /* 방 화면 위 「‹ 방」: 수첩 안쪽 화면이면 한 칸씩 돌아가요 */
-window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id;go(V.v==='trip'||V.v==='pass'||V.v==='map'||(V.v==='form'&&!t)?{v:'home'}:{v:'trip',id:t});return true};
+window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id;go(V.v==='trip'||V.v==='pass'||V.v==='map'||V.v==='deco'||(V.v==='form'&&!t)?{v:'home'}:{v:'trip',id:t});return true};
 window.addEventListener('pagehide',diaryFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)diaryFlush()});
 window.tvOpen=()=>{TV();V={v:'home'};edit=null;render()};
-window.CTWTravel={data:TV,stamps,go,settle,people,autoVisited};
+window.CTWTravel={data:TV,stamps,go,settle,people,autoVisited,caseDeco};
 })();
