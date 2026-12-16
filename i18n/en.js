@@ -2212,4 +2212,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "식기": "Tableware",
  "스티커를 눌러 고르고, 끌어서 옮겨요.": "Tap a sticker to select it, drag to move.",
  "사진이나 스티커를 붙이고, 눌러 고른 뒤 끌어 옮겨요.": "Add photos or stickers, tap to select, drag to move.",
+ "음식 그림": "Food picture",
+ "여행": "Travel",
 };

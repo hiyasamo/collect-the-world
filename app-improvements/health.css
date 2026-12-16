@@ -105,3 +105,10 @@
 #hlBig{position:fixed;inset:0;z-index:99990;background:rgba(30,26,22,.92);display:flex;align-items:center;justify-content:center}
 #hlBig img{max-width:96vw;max-height:88vh;border-radius:12px}
 #hlBig button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+/* 끼니 음식 그림 (deco/food01–20, 여행자 수첩과 같은 그림) */
+#svHL .hlfoods{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 8px;margin:0 0 6px;scrollbar-width:none}
+#svHL .hlfoods::-webkit-scrollbar{display:none}
+#svHL .hlfoods button{flex:0 0 46px;height:46px;border:1.5px solid #ece2dc;border-radius:12px;background:#fffdf9;padding:4px;cursor:pointer}
+#svHL .hlfoods button.on{border-color:#8a7570;border-width:2.5px;background:#f6efe8}
+#svHL .hlfoods img{width:100%;height:100%;object-fit:contain;display:block}
+#svHL .hlm .hlfd{width:26px;height:26px;vertical-align:middle;margin:-4px 6px -2px 0}
