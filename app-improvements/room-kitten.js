@@ -14,7 +14,9 @@
 (function(){
 'use strict';
 const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,93]},
-  bw:{dir:'room2/kitten/',v:1,size:.32,fl:[86,97],y0:[88,94],ys:[86,96]}};
+  bw:{dir:'room2/kitten/',v:1,size:.32,fl:[86,97],y0:[88,94],ys:[86,96],
+    wide:{fl:[70,95],y0:[80,88],ys:[76,93]}}};/* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
+const CFn=()=>CF.wide&&window.CTWWide&&CTWWide.on&&CTWWide.on()?Object.assign({},CF,CF.wide):CF;
 const SND='room7/kitten/',SV='?v=2';
 let DIR='room7/kitten/',V='?v=2',CF=CFG.bear;
 const COLS=18;/* 그림 한 장 너비를 4050px 안으로(폰 그래픽 한도 4096): 18칸마다 다음 줄 */
@@ -47,7 +49,7 @@ function order(){if(!el)return;if(st&&(st.m==='held'||fall&&!fall.hit)){el.style
   if(node){if(el.nextSibling!==node)room.insertBefore(el,node);return}
   const k=kb(kx,ky),C=CTWRoom,B=items().filter(f=>ov(k,C.boxOf(f))>0);if(B.some(f=>el.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING))room.appendChild(el)}
 /* 빈 자리(가구에 안 가려지는 곳) 찾기. far면 지금 자리에서 멀리 */
-function spot(far){const R=xr();let best=null;for(let i=0;i<14;i++){const x=rnd(R[0],R[1]),y=Math.random()<.5?ky:rnd(CF.ys[0],CF.ys[1]),d=Math.abs(x-kx);if(far&&d<22)continue;if(!far&&d<10)continue;const ok=!occluded(x,y);if(ok)return [x,y];if(!best)best=[x,y]}return best||[Math.max(R[0],Math.min(R[1],kx+(kx<50?30:-30))),ky]}
+function spot(far){const R=xr();let best=null;for(let i=0;i<14;i++){const x=rnd(R[0],R[1]),y=Math.random()<.5?ky:rnd(CFn().ys[0],CFn().ys[1]),d=Math.abs(x-kx);if(far&&d<22)continue;if(!far&&d<10)continue;const ok=!occluded(x,y);if(ok)return [x,y];if(!best)best=[x,y]}return best||[Math.max(R[0],Math.min(R[1],kx+(kx<50?30:-30))),ky]}
 function walkTo(p){if(!p){idle();return}dir=p[0]>kx?1:-1;play('walk',{tx:p[0],ty:p[1]})}
 function choose(){const r=Math.random();
   if(r<.55||(r<.9&&occluded(kx,ky))){walkTo(spot(false));return}
@@ -82,6 +84,7 @@ function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(100,t-(last||
   if(room.offsetParent===null)return;
   oT+=dt;if(oT>200){oT=0;order()}
   if(fall){fallStep(dt);draw();return}
+  if(st&&st.m!=='held'){const f=CFn().fl;if(ky<f[0]-.5||ky>f[1]+.5)ky=Math.max(f[0],Math.min(f[1],ky))}/* 넓은 방을 켜고 끄면 바닥 높이가 달라져요 */
   step(dt);draw()}
 /* ---- 하트 ---- */
 function heart(){const c=scale(),W=room.offsetWidth,H=room.offsetHeight,h=document.createElement('span');h.className='ctwKitHeart';h.textContent='♥';
@@ -112,7 +115,7 @@ function up(e){if(!G||e.pointerId!==G.id)return;e.stopPropagation();e.preventDef
   if(st&&/^sleep/.test(st.m)&&!st.purr){shoo();return}
   snd('meow_greet');then([['rise'],['rise_loop'],['rise_end']])}
 function endRub(){then([['wake'],()=>idle(rnd(900,1800))])}
-function drop(){snd('meow_drop');const R=xr();kx=Math.max(R[0],Math.min(R[1],kx));
+function drop(){snd('meow_drop');const R=xr();FL=CFn().fl;kx=Math.max(R[0],Math.min(R[1],kx));
   const to=ky<FL[0]?Math.max(FL[0],Math.min(FL[1],fy)):Math.min(FL[1],ky);
   fall={y0:ky,y:to,v:0,t:0,hit:false};play('land');st.f=0}
 /* 낙하: 방 높이 %로 중력. 닿기 0.2초 전부터 land 01~04, 닿으면 05 + "톡", 그 뒤 06~11 → 가만히 */
@@ -133,7 +136,7 @@ function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;cons
   if(C.LK==='bw'){document.documentElement.classList.add('ctw-kit-bw');const ps=document.createElement('style');ps.textContent='html.ctw-kit-bw #pcat{display:none!important}';document.head.appendChild(ps)}
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
   Object.keys(N).forEach(m=>{const i=new Image();i.src=DIR+m+'.webp'+V;IM[m]=i;try{i.decode&&i.decode().catch(()=>{})}catch(e){}});
-  const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(CF.y0[0],CF.y0[1]);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
+  const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(CFn().y0[0],CFn().y0[1]);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
   window.addEventListener('pointerdown',down,true);window.addEventListener('pointermove',move,true);window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
   window.addEventListener('click',e=>{if(Date.now()<eatClick){e.stopPropagation();e.preventDefault()}},true);
   ['touchstart','touchmove','contextmenu'].forEach(t=>el.addEventListener(t,e=>{e.stopPropagation();if(t!=='touchstart')e.preventDefault()},{passive:false}));

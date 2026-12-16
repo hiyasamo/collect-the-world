@@ -288,9 +288,17 @@ test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, �
     /* 끝에서 들어 바깥으로 끌어 놓아도 다닐 수 있는 범위 안으로 */
     b=await box();await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await page.waitForTimeout(500);await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0]+side*60,y:b[1]-40}]});await page.waitForTimeout(60);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
     const r=await page.evaluate(()=>{const v=document.getElementById('rwv').getBoundingClientRect(),k=document.querySelector('#ctwKit').getBoundingClientRect(),w=document.getElementById('rwide').getBoundingClientRect();return {kl:k.left+k.width*.1,kr:k.right-k.width*.1,wl:w.left,wr:w.right,s:CTWKitten.state}});
-    assert.ok(r.kl>=r.wl-1&&r.kr<=r.wr+1,'넓은 방 끝에서 고양이가 잘려요 '+JSON.stringify(r));assert.ok(r.s.ky>=86&&r.s.ky<=97,'넓은 방에서 바닥에 발이 안 닿아요 '+r.s.ky)}
+    assert.ok(r.kl>=r.wl-1&&r.kr<=r.wr+1,'넓은 방 끝에서 고양이가 잘려요 '+JSON.stringify(r));assert.ok(r.s.ky>=70&&r.s.ky<=95,'넓은 방(바닥 61%)에서 바닥에 발이 안 닿아요 '+r.s.ky)}
   await page.evaluate(()=>{CTWWide.setZ(1,0);CTWRoom.enter()});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.getElementById('ctwKit').style.display),'none','꾸미기 중에 고양이가 보여요');
   noErr(errors,'흑백 고양이');await ctx.close()});
+test('흑백 넓은 방: 화면 아래 이어 까는 바닥에 나무 무늬가 없어요(지희 "바닥무늬 다 없애줘"), 다른 방·좁은 방은 그대로',async()=>{
+  const fl=page=>page.evaluate(()=>{const f=document.getElementById('ctwFloor'),s=document.getElementById('ctwFloorSeam');return {show:f&&f.style.display==='block',f:f&&getComputedStyle(f).backgroundImage,s:s&&getComputedStyle(s).backgroundImage}});
+  let {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1,wide:1},DONE),wait:1500,h:900});
+  let r=await fl(page);assert.ok(r.show,'바닥 이어 깔기가 안 보여요(화면이 더 길어야 해요)');assert.equal(r.f,'none','흑백 넓은 방 아래 바닥에 무늬가 있어요');assert.equal(r.s,'none');
+  await page.evaluate(()=>{R.wide=0;saveR();CTWWide.sync()});await page.waitForTimeout(300);r=await fl(page);assert.notEqual(r.f,'none','좁은 흑백 방 바닥은 그대로여야 해요');
+  noErr(errors,'흑백 바닥');await ctx.close();
+  ({page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,wide:1},DONE),wait:1500,h:900}));
+  r=await fl(page);if(r.show)assert.notEqual(r.f,'none','곰 방 바닥 무늬가 없어졌어요');noErr(errors,'곰 바닥');await ctx.close()});
 test('흑백 방: 넓은 방(동생 bg-wide) + 새 소품 12종은 창고에만, 꺼내면 각자 따로, 러그는 바닥에, 옆자리 소품은 다시 열어도 그대로',async()=>{
   const K=['bwgarland','bwmoon','bwshelf','bwbooks','bwrug','bwbed','bwcushion','bwplant','bwtable','bwlamp','bwdeskchair','bwseat'];
   let {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1,furnBy:{bw:{chair:{x:50,y:55}}}},DONE),wait:1200});
