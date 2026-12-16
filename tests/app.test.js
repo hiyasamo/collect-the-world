@@ -288,7 +288,7 @@ test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, �
     /* 끝에서 들어 바깥으로 끌어 놓아도 다닐 수 있는 범위 안으로 */
     b=await box();await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await page.waitForTimeout(500);await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0]+side*60,y:b[1]-40}]});await page.waitForTimeout(60);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
     const r=await page.evaluate(()=>{const v=document.getElementById('rwv').getBoundingClientRect(),k=document.querySelector('#ctwKit').getBoundingClientRect(),w=document.getElementById('rwide').getBoundingClientRect();return {kl:k.left+k.width*.1,kr:k.right-k.width*.1,wl:w.left,wr:w.right,s:CTWKitten.state}});
-    assert.ok(r.kl>=r.wl-1&&r.kr<=r.wr+1,'넓은 방 끝에서 고양이가 잘려요 '+JSON.stringify(r));assert.ok(r.s.ky>=86&&r.s.ky<=97,'넓은 방에서 바닥에 발이 안 닿아요 '+r.s.ky)}
+    assert.ok(r.kl>=r.wl-1&&r.kr<=r.wr+1,'넓은 방 끝에서 고양이가 잘려요 '+JSON.stringify(r));assert.ok(r.s.ky>=70&&r.s.ky<=95,'넓은 방(바닥 61%)에서 바닥에 발이 안 닿아요 '+r.s.ky)}
   await page.evaluate(()=>{CTWWide.setZ(1,0);CTWRoom.enter()});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.getElementById('ctwKit').style.display),'none','꾸미기 중에 고양이가 보여요');
   noErr(errors,'흑백 고양이');await ctx.close()});
 test('흑백 넓은 방: 화면 아래 이어 까는 바닥에 나무 무늬가 없어요(지희 "바닥무늬 다 없애줘"), 다른 방·좁은 방은 그대로',async()=>{
