@@ -7,7 +7,7 @@
    - 2단계: 끼니 사진(여러 장, 사진만으로도 저장) · 눈바디(정면·측면·뒷면, 같은 방향 두 날짜 비교, 처음엔 가림, 화면을 나가면 다시 가림) · 월간 통계
    - 사진은 줄여서 다시 그려 저장(위치 같은 사진 정보가 빠져요), 이 폰의 IndexedDB(geulbodeum, 키 hl_…)에만. 기록에는 참조(id)만. 방·달력·사진첩에는 안 보여요
    - 백업할 때 사진을 넣을지 고르게 해요(backup.js)
-   기록: R.health = {version:1, goalG, days:{'YYYY-MM-DD':{fastingG, meals:[{id,slot,time,memo,photoIds}], workouts:[{id,name,minutes}], body:{front,side,back}, note}}} (체중은 정수 g, 날짜는 이 폰의 현지 날짜). 다른 기록과 따로예요. */
+   기록: R.health = {version:1, goalG, days:{'YYYY-MM-DD':{fastingG, meals:[{id,slot,time,memo,photoIds,st}], workouts:[{id,name,minutes}], body:{front,side,back}, note}}} (체중은 정수 g, 날짜는 이 폰의 현지 날짜). 다른 기록과 따로예요. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
@@ -32,6 +32,8 @@ const PH={};const getPh=id=>PH[id]?Promise.resolve(PH[id]):(window.idbGet?idbGet
 async function shrinkImg(file,max,q){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}finally{URL.revokeObjectURL(url)}}
 async function addPh(file){const u=await shrinkImg(file,1280,.85),id='h'+uid();await idbSet('hl_'+id,u);PH[id]=u;return id}
 const delPh=id=>{if(!id)return;delete PH[id];try{idbDel('hl_'+id).catch(()=>{})}catch(e){}};
+/* 끼니 음식 그림(2026-12-16, 지희): 여행자 수첩과 같은 동생 그림 deco/food01–20. 기록엔 m.st='food05'처럼 이름만 */
+const FOODS=Array.from({length:20},(_,i)=>'food'+P2(i+1));
 const dayPhotos=d=>d?[...(d.meals||[]).flatMap(m=>m.photoIds||[]),...Object.values(d.body||{}).filter(Boolean)]:[];
 function pick(multi,cb){const f=document.createElement('input');f.type='file';f.accept='image/*';if(multi)f.multiple=true;f.style.display='none';document.body.appendChild(f);f.onchange=()=>{const fs=[...(f.files||[])];f.remove();if(fs.length)cb(fs)};f.click()}
 const fillPh=()=>{const b=B();if(b)b.querySelectorAll('img[data-ph]').forEach(im=>getPh(im.dataset.ph).then(v=>{if(v)im.src=v;else im.classList.add('miss')}))};
@@ -64,7 +66,7 @@ function rToday(){const k=key(cur),d=day(k)||{meals:[],workouts:[],note:''},h=H(
   /* 식단 */
   s+='<div class="hlh"><b>'+T('오늘의 식단')+'</b><button type="button" class="hladd" data-add="meal" aria-label="'+T('식단 더하기')+'">+</button></div>';
   if(edit&&edit.t==='meal')s+=mealForm(d);
-  s+=d.meals.length?d.meals.slice().sort((a,b)=>SLOTS.findIndex(x=>x[0]===a.slot)-SLOTS.findIndex(x=>x[0]===b.slot)||(a.time||'').localeCompare(b.time||'')).map(m=>edit&&edit.t==='meal'&&edit.id===m.id?'':'<button type="button" class="hlr hli" data-meal="'+m.id+'"><span class="hls">'+T(slotN(m.slot))+'</span><span class="hlm">'+esc(m.memo||'')+'</span><span class="hlt2">'+((m.photoIds||[]).length?'<i class="hlpc">'+T('사진 {n}장',{n:m.photoIds.length})+'</i> ':'')+esc(m.time||'')+'</span></button>').join(''):(edit&&edit.t==='meal'?'':'<p class="hle">'+T('+를 눌러 끼니를 적어요')+'</p>');
+  s+=d.meals.length?d.meals.slice().sort((a,b)=>SLOTS.findIndex(x=>x[0]===a.slot)-SLOTS.findIndex(x=>x[0]===b.slot)||(a.time||'').localeCompare(b.time||'')).map(m=>edit&&edit.t==='meal'&&edit.id===m.id?'':'<button type="button" class="hlr hli" data-meal="'+m.id+'"><span class="hls">'+T(slotN(m.slot))+'</span><span class="hlm">'+(m.st&&FOODS.indexOf(m.st)>=0?'<img class="hlfd" alt="" src="deco/'+m.st+'.svg?v=1">':'')+esc(m.memo||'')+'</span><span class="hlt2">'+((m.photoIds||[]).length?'<i class="hlpc">'+T('사진 {n}장',{n:m.photoIds.length})+'</i> ':'')+esc(m.time||'')+'</span></button>').join(''):(edit&&edit.t==='meal'?'':'<p class="hle">'+T('+를 눌러 끼니를 적어요')+'</p>');
   /* 운동 */
   const tot=d.workouts.reduce((a,w)=>a+(+w.minutes||0),0);
   s+='<div class="hlh"><b>'+T('오늘의 운동')+'</b>'+(tot?'<small>'+T('모두 {n}분',{n:tot})+'</small>':'')+'<button type="button" class="hladd" data-add="wo" aria-label="'+T('운동 더하기')+'">+</button></div>';
@@ -76,6 +78,7 @@ function rToday(){const k=key(cur),d=day(k)||{meals:[],workouts:[],note:''},h=H(
 function mealForm(d){const m=edit.id?d.meals.find(x=>x.id===edit.id)||{}:{slot:defSlot(),time:''};if(!edit.ph){edit.ph=(m.photoIds||[]).slice();edit.added=[]}
   return '<div class="hlf"><div class="hlslots" role="group">'+SLOTS.map(([k,n])=>'<button type="button" data-slot="'+k+'" class="'+(m.slot===k?'on':'')+'">'+T(n)+'</button>').join('')+'</div>'
     +'<div class="hlfr"><input id="hlmt" type="time" value="'+esc(edit.time!=null?edit.time:m.time||'')+'" aria-label="'+T('시각')+'"><input id="hlmm" maxlength="80" value="'+esc(edit.memo!=null?edit.memo:m.memo||'')+'" placeholder="'+T('무엇을 먹었나요')+'"></div>'
+    +'<div class="hlfoods" role="group" aria-label="'+T('음식 그림')+'">'+FOODS.map(f=>'<button type="button" data-fd="'+f+'" class="'+((edit.st!==undefined?edit.st:m.st)===f?'on':'')+'" aria-pressed="'+((edit.st!==undefined?edit.st:m.st)===f)+'"><img alt="" src="deco/'+f+'.svg?v=1"></button>').join('')+'</div>'
     +'<div class="hlphs">'+edit.ph.map((id,i)=>'<span><img alt="" data-ph="'+id+'"><button type="button" class="x" data-px="'+i+'" aria-label="'+T('사진 빼기')+'">✕</button></span>').join('')+(edit.ph.length<6?'<button type="button" class="hlpadd" id="hlmp">+ '+T('사진')+'</button>':'')+'</div>'
     +'<div class="hlfb">'+(edit.id?'<button type="button" class="hldel" id="hlmd">'+T('지우기')+'</button>':'')+'<span></span><button type="button" class="hlcn" id="hlmc">'+T('취소')+'</button><button type="button" class="hlok" id="hlms">'+T('저장')+'</button></div></div>'}
 function woForm(d){const w=edit.id?d.workouts.find(x=>x.id===edit.id)||{}:{name:'',minutes:''};
@@ -170,12 +173,13 @@ function bind(){const b=B();
     b.querySelectorAll('[data-meal]').forEach(x=>x.onclick=()=>{flush();edit={t:'meal',id:x.dataset.meal};render()});
     b.querySelectorAll('[data-wo]').forEach(x=>x.onclick=()=>{flush();edit={t:'wo',id:x.dataset.wo};render()});
     b.querySelectorAll('.hlslots button').forEach(x=>x.onclick=()=>{b.querySelectorAll('.hlslots button').forEach(y=>y.classList.toggle('on',y===x))});
-    if($('hlms')){const keep=()=>{edit.memo=$('hlmm').value;edit.time=$('hlmt').value;const o=b.querySelector('.hlslots .on');edit.slot=o?o.dataset.slot:null};
+    if($('hlms')){const keep=()=>{edit.memo=$('hlmm').value;edit.time=$('hlmt').value;const fd=b.querySelector('.hlfoods .on');edit.st=fd?fd.dataset.fd:'';const o=b.querySelector('.hlslots .on');edit.slot=o?o.dataset.slot:null};
       if(edit.slot)b.querySelectorAll('.hlslots button').forEach(y=>y.classList.toggle('on',y.dataset.slot===edit.slot));
       if($('hlmp'))$('hlmp').onclick=()=>{keep();pick(true,async fs=>{for(const f of fs.slice(0,6-edit.ph.length)){try{const id=await addPh(f);edit.ph.push(id);edit.added.push(id)}catch(x){toast(T('사진을 불러오지 못했어요'))}}render()})};
       b.querySelectorAll('.hlphs .x').forEach(x=>x.onclick=()=>{keep();const id=edit.ph.splice(+x.dataset.px,1)[0];if(edit.added.indexOf(id)>=0){edit.added=edit.added.filter(y=>y!==id);delPh(id)}render()});
+      b.querySelectorAll('[data-fd]').forEach(x=>x.onclick=()=>{const on=!x.classList.contains('on');b.querySelectorAll('[data-fd]').forEach(y=>{const v=y===x&&on;y.classList.toggle('on',v);y.setAttribute('aria-pressed',v)})});
       $('hlmc').onclick=()=>{(edit.added||[]).forEach(delPh);edit=null;render()};
-      $('hlms').onclick=()=>{const sl=(b.querySelector('.hlslots .on')||{}).dataset;const memo=$('hlmm').value.trim(),time=$('hlmt').value;if(!memo&&!time&&!edit.ph.length){toast(T('무엇을 먹었는지 적거나 사진을 넣어 주세요'));return}const d=day(k,1);let m=edit.id&&d.meals.find(x=>x.id===edit.id);if(!m){m={id:uid()};d.meals.push(m)}(m.photoIds||[]).filter(id=>edit.ph.indexOf(id)<0).forEach(delPh);m.slot=sl?sl.slot:defSlot();m.time=time;m.memo=memo;m.photoIds=edit.ph.slice();if(!m.photoIds.length)delete m.photoIds;save();edit=null;render()};
+      $('hlms').onclick=()=>{const sl=(b.querySelector('.hlslots .on')||{}).dataset;const memo=$('hlmm').value.trim(),time=$('hlmt').value;const fdo=b.querySelector('.hlfoods .on'),fd=fdo?fdo.dataset.fd:'';if(!memo&&!time&&!edit.ph.length&&!fd){toast(T('무엇을 먹었는지 적거나 사진을 넣어 주세요'));return}const d=day(k,1);let m=edit.id&&d.meals.find(x=>x.id===edit.id);if(!m){m={id:uid()};d.meals.push(m)}(m.photoIds||[]).filter(id=>edit.ph.indexOf(id)<0).forEach(delPh);m.slot=sl?sl.slot:defSlot();m.time=time;m.memo=memo;m.photoIds=edit.ph.slice();if(!m.photoIds.length)delete m.photoIds;if(fd)m.st=fd;else delete m.st;save();edit=null;render()};
       if($('hlmd'))$('hlmd').onclick=e=>arm(e.currentTarget,()=>{const d=day(k,1),m=d.meals.find(x=>x.id===edit.id);(m&&m.photoIds||[]).forEach(delPh);(edit.added||[]).forEach(delPh);d.meals=d.meals.filter(x=>x.id!==edit.id);tidy(k);save();edit=null;render()})}
     if($('hlwo')){$('hlwc').onclick=()=>{edit=null;render()};$('hlwo').onclick=()=>{const n=$('hlwn').value.trim(),mi=parseInt($('hlwm').value,10);if(!n){toast(T('운동 이름을 적어 주세요'));return}if(!(mi>0)){toast(T('몇 분 했는지 적어 주세요'));return}const d=day(k,1);let w=edit.id&&d.workouts.find(x=>x.id===edit.id);if(!w){w={id:uid()};d.workouts.push(w)}w.name=n;w.minutes=Math.min(600,mi);save();edit=null;render()};
       if($('hlwd'))$('hlwd').onclick=e=>arm(e.currentTarget,()=>{const d=day(k,1);d.workouts=d.workouts.filter(x=>x.id!==edit.id);tidy(k);save();edit=null;render()})}

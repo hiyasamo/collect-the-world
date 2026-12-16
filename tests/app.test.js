@@ -463,6 +463,25 @@ test('여행자 수첩 3단계: 캐리어 꾸미기(스티커·키링/네임택,
   /* 여행을 지우면 사진도 같이 지워요 */
   await page.click('#tvdl');await page.click('#tvdl');await page.waitForTimeout(400);assert.equal(await page.evaluate(k=>idbGet('tv_'+k).then(v=>v==null),ph),true,'여행을 지웠는데 사진이 남아요');
   noErr(errors,'여행자 수첩 3단계');await ctx.close()});
+test('여행 스티커를 다이어리(TODAY·주간)와 바디노트 끼니에서도: 「여행」「음식」 칸, 글자 스티커는 빼요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);await page.click('.wm-bar:not([hidden]) [aria-label="스티커로 꾸미기"]');await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');
+  const TR='.dtray:not([hidden])';await page.waitForSelector(TR);
+  const tabs=await page.$$eval(TR+' .tabs button',b=>b.map(x=>x.textContent));assert.deepEqual(tabs,['스티커','소품','핀','여행','음식']);
+  await page.click(TR+' .tabs button:nth-child(4)');const ks=await page.$$eval(TR+' .grid button',b=>b.map(x=>x.dataset.k));
+  assert.equal(ks.length,40,'여행 스티커는 40종(글자 스티커 10종 빼고)');assert.ok(ks.every(k=>/^v-(move|gear|nature|place|route|mail)\d\d$/.test(k)),'글자 스티커가 들어갔어요');
+  await page.click(TR+' .grid button[data-k="v-move01"]');await page.waitForTimeout(300);
+  const ob=await page.evaluate(()=>Object.values(R.dpg.t).flatMap(e=>e.ob||[]));assert.equal(ob[ob.length-1].k,'v-move01');
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#svDT .dob img')].some(i=>/travel\/st\/move01\.svg/.test(i.src)&&i.naturalWidth>0)),'다이어리에 여행 스티커 그림이 안 보여요');
+  await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');await page.waitForSelector(TR);await page.click(TR+' .tabs button:nth-child(5)');assert.equal(await page.$$eval(TR+' .grid button',b=>b.length),30);
+  await page.evaluate(()=>closeSub());
+  /* 바디노트: 끼니에 음식 그림 하나 (그림만 골라도 저장) */
+  await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}await page.click('#hlb [data-add="meal"]');
+  assert.equal(await page.$$eval('#hlb .hlfoods button',b=>b.length),20);await page.click('#hlb [data-fd="food05"]');await page.click('#hlb [data-fd="food07"]');await page.click('#hlms');
+  const ms=await page.evaluate(()=>Object.values(R.health.days).flatMap(d=>d.meals));assert.equal(ms.length,1);assert.equal(ms[0].st,'food07');assert.ok(await page.$('#hlb .hlm img.hlfd[src*="deco/food07.svg"]'),'끼니 목록에 음식 그림이 없어요');
+  await page.click('#hlb [data-meal]');assert.ok(await page.$('#hlb [data-fd="food07"].on'));await page.click('#hlb [data-fd="food07"]');await page.fill('#hlmm','라멘');await page.click('#hlms');
+  assert.equal(await page.evaluate(()=>Object.values(R.health.days).flatMap(d=>d.meals)[0].st),undefined,'그림을 다시 눌러 빼도 남아 있어요');
+  noErr(errors,'여행 스티커 다이어리·바디노트');await ctx.close()});
 test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면 다시 가림), 월간 통계, 백업할 때 사진 고르기',async()=>{
   const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const days={[K(0)]:{fastingG:62400,meals:[],workouts:[{id:'w1',name:'산책',minutes:30},{id:'w2',name:'산책',minutes:10}]},[K(1)]:{fastingG:62700,meals:[{id:'m1',slot:'lunch',memo:'국수'}],workouts:[{id:'w3',name:'요가',minutes:20}]}};
