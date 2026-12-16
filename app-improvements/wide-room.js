@@ -36,6 +36,7 @@ const css=document.createElement('style');css.textContent=
 +'html.ctw-wide-z #rwv{background:#efe7df}'
 +'#ctwWideReset{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:9400;display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #d9c9bd;background:rgba(255,250,243,.94);color:#4a3b36;font:400 18px "Gamja Flower",sans-serif;box-shadow:0 2px 8px rgba(74,59,54,.15)}'
 +'html.ctw-wide-z #ctwWideReset{display:flex}'
++'html.ctw-sub-open body>#ctwWideReset{display:none!important}'/* 수첩·일기 같은 화면을 열면 방 위 단추는 숨겨요 (2026-12-16 지희) */
 +'#fuBar #ctwWideReset{position:static;z-index:auto;min-height:0;gap:4px;padding:4px 14px;border-radius:16px;border:1.5px solid #5a4444;background:#fff;color:#4a3b36;font-size:19px;box-shadow:none}'
 +'#fuBar #ctwWideReset svg{width:16px;height:16px}';/* 꾸미기 중엔 방 위에 떠서 물건을 가리지 않게 꾸미기 단추줄 안(창고 왼쪽)에 들어가요 (2026-12-15 지희) */
 document.head.appendChild(css);
@@ -55,6 +56,9 @@ rb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke
 /* 단추 자리: 꾸미기 단추줄이 있으면 그 안 「창고」 앞, 없으면 화면 왼쪽 위 */
 function place(){const b=document.getElementById('fuBar'),st=b&&b.querySelector('.st');if(st){if(rb.nextSibling!==st)b.insertBefore(rb,st)}else if(rb.parentNode!==document.body&&document.body)document.body.appendChild(rb)}
 if(window.MutationObserver)new MutationObserver(place).observe(document.body||document.documentElement,{childList:true});
+/* 방 위 화면(#sub)이 열려 있는지: 열리면 「원래 크기」를 숨기고, 닫으면 다시 보여요 */
+const subEl=document.getElementById('sub');const syncSub=()=>document.documentElement.classList.toggle('ctw-sub-open',!!subEl&&!subEl.hidden);
+if(subEl&&window.MutationObserver)new MutationObserver(syncSub).observe(subEl,{attributes:true,attributeFilter:['hidden']});syncSub();
 function rbLabel(){const t=window.T?T('원래 크기'):'원래 크기';rb.querySelector('span').textContent=t;rb.setAttribute('aria-label',t)}
 rb.addEventListener('pointerdown',e=>e.stopPropagation(),true);
 rb.onclick=e=>{e.stopPropagation();e.preventDefault();const W=room.offsetWidth,cx=innerWidth/2,u=uAt(cx);z=1;anim(260);setOff(vx(cx)-u)};
