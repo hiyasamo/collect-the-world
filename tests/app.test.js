@@ -554,6 +554,9 @@ test('넓은 방: 두 손가락으로 모으면 양옆까지 한 화면에, 톡�
   await pinch(120,270,180,210,300);
   const a=await page.evaluate(()=>{const r=document.getElementById('rwide').getBoundingClientRect();return {z:CTWWide.zoom(),l:r.left,rt:r.right,edit:CTWRoom.edit,rb:getComputedStyle(document.getElementById('ctwWideReset')).display}});
   assert.equal(a.z,.5,'방이 작아지지 않았어요: '+a.z);assert.ok(Math.abs(a.l)<2&&Math.abs(a.rt-390)<2,'양옆이 한 화면에 안 보여요 '+a.l+' '+a.rt);assert.equal(a.edit,false,'꾸미기로 들어갔어요');assert.equal(a.rb,'flex','「원래 크기」 버튼이 안 보여요');
+  /* 수첩 같은 화면을 열면 방 위 「원래 크기」는 숨고, 닫으면 다시 (2026-12-16 지희: 여행자 수첩 위에 계속 따라다녀요) */
+  await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('ctwWideReset')).display),'none','수첩 위에 「원래 크기」가 떠 있어요');
+  await page.evaluate(()=>closeSub());await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('ctwWideReset')).display),'flex','방으로 돌아왔는데 「원래 크기」가 안 보여요');
   await page.waitForTimeout(900);assert.equal(await page.evaluate(()=>CTWRoom.edit),false,'두 손가락 뒤에 꾸미기로 들어갔어요');
   /* 작게 볼 때 톡: 크기는 그대로, 물건은 원래대로 열려요 */
   const dq=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='doll'),r=f.el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
