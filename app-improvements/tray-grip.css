@@ -1,0 +1,9 @@
+/* 스티커 고르기 창: 가운데 손잡이 + 더 작은 스티커 칸 (2026-12-16 지희) */
+.ctw-sticker-panel.dtray .ctw-panel-header{position:relative}
+.ctw-sticker-panel.dtray .ctw-tray-grip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:40px;border:0;background:none;color:#5f7f9e;padding:0;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.ctw-sticker-panel.dtray .ctw-tray-grip svg{width:34px;height:14px;transition:transform .2s}
+.ctw-sticker-panel.dtray.ctw-tray-big .ctw-tray-grip svg{transform:scaleY(-1)}
+.ctw-sticker-panel.dtray .ctw-tray-grip:focus-visible{outline:2px solid #6b94c9;border-radius:10px}
+.ctw-sticker-panel.dtray .grid{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;gap:6px!important}
+.ctw-sticker-panel.dtray .grid{grid-auto-rows:minmax(44px,auto)}
+.ctw-sticker-panel.dtray .grid button{min-height:44px!important;padding:2px!important}

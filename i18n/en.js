@@ -2268,4 +2268,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "줄넘기": "Jump rope",
  "발레슈즈": "Ballet shoes",
  "등산화": "Hiking boots",
+ "스티커 창 크기": "Sticker panel size",
 };
