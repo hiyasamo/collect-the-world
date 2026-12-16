@@ -337,7 +337,10 @@ test('창고 새 옷(지희가 고른 시안): 같은 너비 둥근 칸, 고른 
     const t=await page.$$eval('#fuS .tb button',b=>b.map(x=>{const r=x.getBoundingClientRect(),cs=getComputedStyle(x);return {t:x.textContent,w:Math.round(r.width),on:x.classList.contains('on'),bg:cs.backgroundColor,bd:cs.borderTopColor,cut:x.scrollWidth>x.clientWidth+1,bdg:(x.querySelector('.bdg')||{}).textContent||null}}));
     assert.equal(new Set(t.map(x=>x.w)).size,1,w+': 칸 너비가 달라요 '+t.map(x=>x.w));assert.ok(t.every(x=>!x.cut),w+': 칸 글자가 잘려요');
     assert.deepEqual([t[0].on,t[0].bg,t[0].bd],[true,'rgb(255, 229, 238)','rgb(243, 166, 191)'],'고른 칸이 연분홍이 아니에요');assert.equal(t[1].bg,'rgb(255, 255, 255)');
-    const n=await page.evaluate(()=>[CTWRoom.L.filter(f=>!CTWRoom.hid(f)).length]);assert.match(t[0].bdg,/^\d+$/,'기능 개수 배지가 없어요');assert.match(t[1].bdg,/^\d+$/,'장식 개수 배지가 없어요');assert.equal(t[2].bdg,null);
+    assert.match(t[0].bdg,/^\d+$/,'기능 개수 배지가 없어요');
+    /* 기능 배지는 처음 열 때와 기능 칸을 그린 뒤가 같은 수(창고에 든 개수) */
+    const nIn=await page.evaluate(()=>CTWRoom.L.filter(f=>CTWRoom.hid(f)&&window.CTWCatalog.isCat(f)).length);assert.equal(t[0].bdg,String(nIn),'기능 배지가 창고 개수가 아니에요');
+    await page.click('#fuS [data-t="dc"]');await page.waitForTimeout(150);assert.equal(await page.textContent('#fuS [data-t="fn"] .bdg'),String(nIn),'칸을 바꾸니 기능 개수가 달라져요');assert.match(t[1].bdg,/^\d+$/,'장식 개수 배지가 없어요');assert.equal(t[2].bdg,null);
     await page.click('#fuS [data-t="set"]');await page.waitForSelector('#fuS .skb');
     assert.equal(await page.textContent('#fuS .wc > p'),'마음에 드는 스킨을 골라보세요 ♡');
     let k=await page.$$eval('#fuS .skb .del',b=>b.map(x=>[x.textContent,!!x.querySelector('svg'),x.scrollWidth<=x.clientWidth+1]));assert.deepEqual(k,[['빈 방으로 시작',true,true]],'이전 배치가 없으면 「빈 방으로 시작」만');
