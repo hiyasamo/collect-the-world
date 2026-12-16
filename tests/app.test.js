@@ -493,6 +493,33 @@ test('바디노트 오늘 화면 장식: 줄자·체중계·접시·운동화·�
   assert.match(await page.textContent('#hlb'),/목표 60\.0 kg/,'목표 수치가 글자로 안 보여요');
   await page.evaluate(()=>{R.health.goalG=null;hlOpen()});await page.waitForTimeout(200);assert.equal(await page.$eval('#hlb .bn-track',e=>e.style.getPropertyValue('--progress')+'|'+e.getAttribute('aria-hidden')),'0%|true','목표가 없으면 빈 상태여야 해요');
   noErr(errors,'바디노트 장식');await ctx.close()});
+test('남은 것: 영수증 스티커는 가계부 숫자로 · TODAY 사진에도 동생 프레임 5종',async()=>{
+  const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카',start:'2027-04-12',end:'2027-04-13',cover:'cover3',done:false,pack:[],plan:{},
+    money:{rates:{},ex:[{id:'x1',date:'2027-04-12',cat:'food',memo:'라멘',amt:54000,cur:'KRW',rate:1,krw:54000},{id:'x2',date:'2027-04-13',cat:'move',amt:6000,cur:'KRW',rate:1,krw:6000}]}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{tcase:{hid:0}}},travel:{trips:[trip],wishes:[],passport:{}}},DONE),wait:1000});
+  /* 여행 일기 페이지: 그 날 가계부 */
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:0})});await page.click('#tvpalt');await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');
+  const it=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0]);assert.deepEqual(it.link,{t:'tA',d:'2027-04-12'},'영수증이 그 날 가계부에 안 이어졌어요');
+  const l3=()=>page.waitForFunction(v=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent===v),'',{timeout:1}).catch(()=>null);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent==='합계 54,000원'),null,{timeout:5000});
+  /* 가계부가 바뀌면 영수증도 */
+  await page.evaluate(()=>{R.travel.trips[0].money.ex.push({id:'x3',date:'2027-04-12',cat:'shop',amt:6000,cur:'KRW',rate:1,krw:6000});CTWTravel.go({v:'diary',id:'tA',d:0})});
+  await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent==='합계 60,000원'),null,{timeout:5000});
+  /* 끊으면 그때 숫자 그대로 남고 직접 고칠 수 있어요 */
+  await page.locator('#tvb .tvsk').first().dispatchEvent('pointerdown',{bubbles:true,pointerId:1,clientX:0,clientY:0});await page.locator('#tvb .tvstage').dispatchEvent('pointerup',{pointerId:1});
+  await page.click('[data-tl="rc"]');const f=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0]);assert.equal(f.link,undefined);assert.equal(f.f.line3,'합계 60,000원');assert.ok(await page.$('[data-ln="line1"]'),'끊었는데 직접 고칠 칸이 없어요');
+  /* 캐리어: 지금 여행(가장 최근)의 합계, 방에도 */
+  await page.evaluate(()=>CTWTravel.go({v:'deco'}));await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');assert.deepEqual(await page.evaluate(()=>R.travel.deco.st[0].link),{t:'tA'});
+  await page.evaluate(()=>CTWTravel.caseDeco());await page.waitForFunction(()=>{const e=CTWRoom.L.find(q=>q.k==='tcase').el.querySelector('.tvroomdeco [data-field="line3"]');return e&&e.textContent==='합계 66,000원'},null,{timeout:5000});
+  await page.evaluate(()=>closeSub());await page.evaluate(()=>closeSub());
+  /* TODAY 사진 프레임 */
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);
+  const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('.wm-bar:not([hidden]) [aria-label="사진 붙이기"]')]);await fc.setFiles(require('path').join(__dirname,'fixture-drawing.jpg'));
+  await page.waitForFunction(()=>Object.values(R.dpg.t).some(e=>(e.ob||[]).some(o=>o.t==='p')),null,{timeout:8000});
+  await page.click('.dsel #dfr');await page.click('.dsel #dfr');assert.equal(await page.evaluate(()=>Object.values(R.dpg.t).flatMap(e=>e.ob||[]).find(o=>o.t==='p').fr),2);
+  await page.waitForSelector('#svDT .dpf2 svg.dff2 image[clip-path]',{state:'attached',timeout:5000});assert.ok(await page.$eval('#svDT .dpf2 svg.dff2 image',i=>/^data:image/.test(i.getAttribute('href'))),'프레임 안에 사진이 없어요');
+  for(let i=0;i<5;i++)await page.click('.dsel #dfr');assert.equal(await page.evaluate(()=>Object.values(R.dpg.t).flatMap(e=>e.ob||[]).find(o=>o.t==='p').fr),0,'한 바퀴 돌면 프레임 없음');
+  noErr(errors,'영수증·TODAY 프레임');await ctx.close()});
 test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면 다시 가림), 월간 통계, 백업할 때 사진 고르기',async()=>{
   const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const days={[K(0)]:{fastingG:62400,meals:[],workouts:[{id:'w1',name:'산책',minutes:30},{id:'w2',name:'산책',minutes:10}]},[K(1)]:{fastingG:62700,meals:[{id:'m1',slot:'lunch',memo:'국수'}],workouts:[{id:'w3',name:'요가',minutes:20}]}};
