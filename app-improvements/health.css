@@ -132,3 +132,48 @@
 #svHL .hlnote .bn-art img{height:1.4em}
 #svHL .hlnote.bn-note textarea{padding-right:34px}
 @media(max-width:360px){#svHL .bn-art{gap:.2em}#svHL .bn-art img{height:1.2em}}
+/* 2026-12-16 지희 스케치 최종안: 맨 위 목표·현재·차이 한 줄, 식단 사진 3칸, 운동 한 줄, 모아보기 */
+#svHL .hltop{display:flex;align-items:center;gap:8px;padding:12px 2px;border-bottom:1px solid #ece4da;flex-wrap:nowrap}
+#svHL .hltop label{display:flex;align-items:center;gap:6px;font-size:17px;color:#4a3b36;flex:none}
+#svHL .hltop input{width:3.6em;box-sizing:border-box;text-align:center;font-size:18px;padding:6px 4px;border:1.5px solid #d9c9bb;border-radius:12px;background:#fffdf9;color:#4a3b36;-moz-appearance:textfield}
+#svHL .hltop input::-webkit-outer-spin-button,#svHL .hltop input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#svHL .hltop input:focus{outline:none;border-color:#9fbad0;box-shadow:0 0 0 3px #dbe8f2}
+#svHL .hltop #hldf{flex:1;text-align:center;min-width:3.2em}
+#svHL .hldf{font-weight:400;font-size:19px;color:#9a8b80;white-space:nowrap}
+#svHL .hldf.dfup{color:#c73845}#svHL .hldf.dfdn{color:#2367b8}#svHL .hldf.dfeq{color:#000}
+#svHL .hltop .hll{flex:none;white-space:nowrap}
+#svHL .hlh b{display:flex;align-items:center;gap:4px}
+#svHL .hlh b .hladd{width:40px;height:34px;font-size:24px}
+#svHL .hlmeals{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 16px)/3);gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 0 6px;scrollbar-width:none}
+#svHL .hlmeals::-webkit-scrollbar{display:none}
+#svHL .hlmb{border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:center;min-width:0}
+#svHL .hlmt{display:flex;flex-direction:column;align-items:center;gap:4px}
+#svHL .hlmf{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#f5ece1}
+#svHL .hlmf img[data-ph]{width:100%;height:100%;object-fit:cover;display:block}
+#svHL .hlmf img.miss{visibility:hidden}
+#svHL .hln2{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:13px;color:#fff;background:rgba(74,59,54,.55);border-radius:10px;padding:1px 6px}
+#svHL .hlfd2{width:52%;height:auto}
+#svHL .hlmn{font-size:15px;color:#6f5f54;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#svHL .hlmn.only{white-space:normal;font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#svHL .hlmt small{font-size:14px;color:#7e6a5c}
+#svHL .hlwo2{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:10px 2px 4px}
+#svHL .hlwo2 .hli2{border:0;padding:6px 2px;font-size:18px;display:inline}
+#svHL .hlwo2 i{font-style:normal;color:#b2a194}
+#svHL .hlnote.bn-note textarea{min-height:5.4em;background:repeating-linear-gradient(transparent 0 33px,#efdcb6 33px 34px);line-height:34px}
+#svHL .hlddw{margin:8px 0 14px}
+#svHL .hlseg{display:flex;gap:6px;justify-content:center;margin:6px 0 4px}
+#svHL .hlseg button{flex:1;max-width:110px;border:0;background:none;border-radius:16px;padding:7px 10px;font-size:17px;color:#7e6a5c;cursor:pointer}
+#svHL .hlseg button.on{background:#dce9f2;color:#4a3b36}
+#svHL .hlday{padding:10px 0 12px;border-bottom:1px solid #ece4da}
+#svHL .hldh{display:flex;justify-content:space-between;align-items:baseline;width:100%;border:0;background:none;padding:6px 2px;color:inherit;font-size:17px;cursor:pointer;text-align:left}
+#svHL .hldh b{font-weight:400}
+#svHL .hldh span{font-size:15px;color:#6f5f54}
+#svHL .hlwol{display:flex;align-items:center;gap:8px;padding:6px 2px 0;font-size:16px;color:#6f5f54}
+#svHL .hlwol .bn-art{flex:1;white-space:normal}
+#svHL .hlwol .bn-art img{height:1.2em}
+#svHL .hlwol small{flex:none;font-size:15px}
+#svHL .hldn{margin:6px 2px 0;font-size:15px;color:#7e6a5c;line-height:1.45}
+#svHL .hlmsep{margin:16px 2px 2px;padding:4px 0;font-size:16px;color:#a5765a;border-bottom:1.5px solid #e2d6ca}
+@media(max-width:380px){#svHL .hltop{gap:5px}#svHL .hltop label{font-size:15px;gap:3px}#svHL .hltop input{width:3.2em;font-size:16px}#svHL .hldf{font-size:16px}}
+#svHL .record-title{white-space:nowrap}
+@media(max-width:370px){#svHL .record-title::after{width:1.7em;height:1.05em;margin-left:.2em}}
