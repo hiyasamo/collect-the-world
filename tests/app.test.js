@@ -330,6 +330,25 @@ test('스킨 보기 창에서 「기본 방 / 넓은 방」을 바로 골라요(
   /* 지금 쓰는 스킨 창엔 「기본 배치로 되돌리기」·안내 글이 없어요(지희) */
   await page.click('#skV .ar.l');await page.waitForSelector('#skV .ww');assert.equal(await page.$('#skV .go'),null,'지금 스킨인데 단추가 있어요');assert.doesNotMatch(await page.textContent('#skV'),/기본 배치로 되돌리기|두 번 톡/);
   noErr(errors,'스킨 창 넓은 방');await ctx.close()});
+test('창고 새 옷(지희가 고른 시안): 같은 너비 둥근 칸, 고른 칸은 연분홍, 개수 배지, 스킨 칸 아래 둥근 단추 두 개, 작은 폰에서도 안 잘려요',async()=>{
+  for(const w of [390,320]){
+    const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),wait:1200,w});
+    await page.evaluate(()=>CTWRoom.open('fn'));await page.waitForSelector('#fuS .tb');
+    const t=await page.$$eval('#fuS .tb button',b=>b.map(x=>{const r=x.getBoundingClientRect(),cs=getComputedStyle(x);return {t:x.textContent,w:Math.round(r.width),on:x.classList.contains('on'),bg:cs.backgroundColor,bd:cs.borderTopColor,cut:x.scrollWidth>x.clientWidth+1,bdg:(x.querySelector('.bdg')||{}).textContent||null}}));
+    assert.equal(new Set(t.map(x=>x.w)).size,1,w+': 칸 너비가 달라요 '+t.map(x=>x.w));assert.ok(t.every(x=>!x.cut),w+': 칸 글자가 잘려요');
+    assert.deepEqual([t[0].on,t[0].bg,t[0].bd],[true,'rgb(255, 229, 238)','rgb(243, 166, 191)'],'고른 칸이 연분홍이 아니에요');assert.equal(t[1].bg,'rgb(255, 255, 255)');
+    assert.match(t[0].bdg,/^\d+$/,'기능 개수 배지가 없어요');
+    /* 기능 배지는 처음 열 때와 기능 칸을 그린 뒤가 같은 수(창고에 든 개수) */
+    const nIn=await page.evaluate(()=>CTWRoom.L.filter(f=>CTWRoom.hid(f)&&window.CTWCatalog.isCat(f)).length);assert.equal(t[0].bdg,String(nIn),'기능 배지가 창고 개수가 아니에요');
+    await page.click('#fuS [data-t="dc"]');await page.waitForTimeout(150);assert.equal(await page.textContent('#fuS [data-t="fn"] .bdg'),String(nIn),'칸을 바꾸니 기능 개수가 달라져요');assert.match(t[1].bdg,/^\d+$/,'장식 개수 배지가 없어요');assert.equal(t[2].bdg,null);
+    await page.click('#fuS [data-t="set"]');await page.waitForSelector('#fuS .skb');
+    assert.equal(await page.textContent('#fuS .wc > p'),'마음에 드는 스킨을 골라보세요 ♡');
+    let k=await page.$$eval('#fuS .skb .del',b=>b.map(x=>[x.textContent,!!x.querySelector('svg'),x.scrollWidth<=x.clientWidth+1]));assert.deepEqual(k,[['빈 방으로 시작',true,true]],'이전 배치가 없으면 「빈 방으로 시작」만');
+    await page.evaluate(()=>{R.prevSet={look:'bw',cur:'s_bw',S:{}};CTWRoom.open('set')});await page.waitForSelector('#fuS .skb .prv');
+    const k2=await page.$$eval('#fuS .skb .del',b=>b.map(x=>{const r=x.getBoundingClientRect();return [x.textContent,Math.round(r.width),Math.round(r.top)]}));
+    assert.deepEqual(k2.map(x=>x[0]),['빈 방으로 시작','이전 배치로']);assert.equal(k2[0][1],k2[1][1],'두 단추 크기가 달라요');assert.equal(k2[0][2],k2[1][2],'두 단추가 나란히가 아니에요');
+    await page.screenshot({path:'/tmp/store-'+w+'.png'});
+    noErr(errors,'창고 새 옷 '+w);await ctx.close()}});
 test('창고 스킨 칸 「빈 방으로 시작」: 두 번 누르면 천사 인형만 남고, 「바꾸기 전으로 되돌리기」로 원래 배치',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1,furnBy:{bw:{chair:{x:50,y:55},bwbed:{x:10,y:60}}}},DONE),wait:1200});
   const vis=()=>page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)&&!f.user).map(f=>f.k).sort());
