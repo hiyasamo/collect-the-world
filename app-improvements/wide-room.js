@@ -12,6 +12,8 @@
    - 넓은 방에서 물건 크기는 꾸미기의 －/＋ 버튼으로 바꿔요(두 손가락으로 물건 크기 바꾸기는 좁은 방에서만). */
 (function(){
 'use strict';
+/* 넓은 그림 바닥에 무늬가 없는 배경: 화면 아래 이어 까는 바닥(#ctwFloor)도 무늬 없이 하얗게 (2026-12-16 지희 "바닥무늬 다 없애줘") */
+const PLAIN={b2:1};
 const SUP={b2:'room2',b3:'room3',b4:'room4',bx_bear:'room7',bx_cafe:'room9',bx_warm:'room6'};
 const room=document.getElementById('room');if(!room)return;
 /* 방을 감싸는 틀: 넓은 방일 때 화면 밖으로 나간 배경을 잘라요. 좁은 방일 땐 아무 일도 안 해요 */
@@ -33,6 +35,7 @@ const css=document.createElement('style');css.textContent=
 +'#ctwWideHint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:9500;background:rgba(74,59,54,.86);color:#fffaf3;font:400 19px "Gamja Flower",sans-serif;padding:10px 18px;border-radius:22px;pointer-events:none;white-space:nowrap;transition:opacity .4s}'
 +'#ctwWideHint.out{opacity:0}'
 +'html.ctw-wide-z #ctwFloor,html.ctw-wide-z #ctwFloorSeam{visibility:hidden}'
++'html.ctw-wide.ctw-wide-plain #ctwFloor,html.ctw-wide.ctw-wide-plain #ctwFloorSeam{background:#fefefe!important}html.ctw-wide.ctw-wide-plain #ctwFloor>i{display:none}'
 +'html.ctw-wide-z #rwv{background:#efe7df}'
 +'#ctwWideReset{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:9400;display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #d9c9bd;background:rgba(255,250,243,.94);color:#4a3b36;font:400 18px "Gamja Flower",sans-serif;box-shadow:0 2px 8px rgba(74,59,54,.15)}'
 +'html.ctw-wide-z #ctwWideReset{display:flex}'
@@ -63,7 +66,7 @@ function rbLabel(){const t=window.T?T('원래 크기'):'원래 크기';rb.queryS
 rb.addEventListener('pointerdown',e=>e.stopPropagation(),true);
 rb.onclick=e=>{e.stopPropagation();e.preventDefault();const W=room.offsetWidth,cx=innerWidth/2,u=uAt(cx);z=1;anim(260);setOff(vx(cx)-u)};
 function anim(ms){const f=fl();room.style.transition='scale '+ms+'ms ease,left '+ms+'ms ease';if(f)f.style.transition='left '+ms+'ms ease';setTimeout(()=>{room.style.transition='';if(f)f.style.transition=''},ms+60)}
-function sync(){const w=on();document.documentElement.classList.toggle('ctw-wide',w);
+function sync(){const w=on();document.documentElement.classList.toggle('ctw-wide',w);document.documentElement.classList.toggle('ctw-wide-plain',w&&!!PLAIN[bgKey()]);
   if(w){const src=SUP[bgKey()]+'/bg-wide.jpg';if(wb.getAttribute('src')!==src)wb.setAttribute('src',src)}
   setOff(w?off:0);
   try{if(window.CTWRoom&&CTWRoom.ready&&CTWRoom.L)CTWRoom.L.forEach(f=>{try{CTWRoom.apply(f)}catch(e){}})}catch(e){}
