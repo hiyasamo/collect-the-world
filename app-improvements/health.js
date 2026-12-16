@@ -70,7 +70,10 @@ const woTot=d=>(d.workouts||[]).reduce((a,w)=>a+(+w.minutes||0),0);
 function rToday(){const k=key(cur),d=day(k)||{meals:[],workouts:[],note:''},h=H();
   const lab=(cur.getMonth()+1)+'월'+' '+cur.getDate()+'일'+' '+WD[cur.getDay()]+'요일'+(k===key(new Date())?' · '+T('오늘'):'');
   let s=nav(esc(lab));
-  s+='<div class="hltop"><label><span>'+T('목표')+'</span><input id="hlgi" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="'+v1(h.goalG)+'" placeholder="—" aria-label="'+T('목표 체중 (kg)')+'"></label>'
+  /* 맨 위: 목표 카드(보기만, 정하는 곳은 맨 아래) · 현재 카드(바로 고치기), 아래에 차이 · 그래프 (2026-12-16 지희) */
+  s+='<div class="hlcards"><button type="button" class="hlc hlcg" id="hlgc" aria-label="'+T('목표 체중 정하기')+'"><small>'+T('목표')+'</small>'+(h.goalG?'<b>'+v1(h.goalG)+'<em>kg</em></b>':'<b class="no">—<em>'+T('정하기')+'</em></b>')+'</button>'
+    +'<label class="hlc hlcn"><small>'+T('현재')+'</small><span class="hlcin"><input id="hlwi" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="'+v1(d.fastingG)+'" placeholder="—" aria-label="'+T('아침 공복 몸무게 (kg)')+'"><em>kg</em></span></label></div>'
+    +'<div class="hlcrow"><span id="hldf" aria-live="polite">'+diffHtml(t10(d.fastingG),t10(h.goalG))+'</span><button type="button" class="hll" id="hlgo">'+T('그래프')+' ›</button></div>';
     +'<label><span>'+T('현재')+'</span><input id="hlwi" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="'+v1(d.fastingG)+'" placeholder="—" aria-label="'+T('아침 공복 몸무게 (kg)')+'"></label>'
     +'<span id="hldf" aria-live="polite">'+diffHtml(t10(d.fastingG),t10(h.goalG))+'</span><button type="button" class="hll" id="hlgo">'+T('그래프')+' ›</button></div>';
   /* 식단 */
@@ -86,7 +89,10 @@ function rToday(){const k=key(cur),d=day(k)||{meals:[],workouts:[],note:''},h=H(
   /* 오늘의 하루 */
   s+='<label class="hlnote bn-note"><span class="bn-art bn-pen"><img alt="" src="health/icons/pencil.svg?v=1"><span>'+T('오늘의 하루')+'</span></span><textarea id="hlnt" maxlength="300" rows="3" placeholder="'+T('오늘은 어땠나요?')+'">'+esc(d.note||'')+'</textarea></label>';
   /* 달력 자리를 모아보기로 바꾸며 「이 날 기록 지우기」는 여기로 */
-  if(h.days[k]&&!empty(day(k)))s+='<div class="hlfb hlddw"><span></span><button type="button" class="hldel" id="hldd">'+T('이 날 기록 지우기')+'</button></div>';
+  /* 맨 아래: 목표 체중(한 번만 정하면 돼요) · 이 날 지우기 · 저장(→ 모아보기) */
+  s+='<div class="hlbot"><label class="hlgset"><span>'+T('목표 체중')+'</span><input id="hlgi" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="'+v1(h.goalG)+'" placeholder="—" aria-label="'+T('목표 체중 (kg)')+'"><em>kg</em></label>'
+    +(h.days[k]&&!empty(day(k))?'<button type="button" class="hldel" id="hldd">'+T('이 날 지우기')+'</button>':'')
+    +'<button type="button" class="hlsave" id="hlsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>'+T('저장')+'</button></div>';
   return s}
 function mealForm(d){const m=edit.id?d.meals.find(x=>x.id===edit.id)||{}:{slot:defSlot(),time:''};if(!edit.ph){edit.ph=(m.photoIds||[]).slice();edit.added=[]}
   return '<div class="hlf"><div class="hlslots" role="group">'+SLOTS.map(([k,n])=>'<button type="button" data-slot="'+k+'" class="'+(m.slot===k?'on':'')+'">'+T(n)+'</button>').join('')+'</div>'
@@ -106,12 +112,13 @@ let allR='m',allD=new Date();
 function allRange(){const d=allD;if(allR==='w'){const o=(d.getDay()+6)%7,a=addD(d,-o);return [a,addD(a,6)]}if(allR==='y')return [new Date(d.getFullYear(),0,1),new Date(d.getFullYear(),11,31)];return [new Date(d.getFullYear(),d.getMonth(),1),new Date(d.getFullYear(),d.getMonth()+1,0)]}
 function allLab(){const [a,b]=allRange();if(allR==='y')return a.getFullYear()+'년';if(allR==='m')return a.getFullYear()+'년'+' '+(a.getMonth()+1)+'월';return (a.getMonth()+1)+'월'+' '+a.getDate()+'일'+' – '+(b.getMonth()+1)+'월'+' '+b.getDate()+'일'}
 function rAll(){const [a,b]=allRange(),ka=key(a),kb=key(b),h=H(),ks=Object.keys(h.days).filter(k=>k>=ka&&k<=kb&&!empty(day(k))).sort().reverse();
-  let s='<div class="hlseg" role="group">'+[['w','일주일'],['m','한 달'],['y','일 년']].map(([q,n])=>'<button type="button" data-ar="'+q+'" class="'+(allR===q?'on':'')+'" aria-pressed="'+(allR===q)+'">'+T(n)+'</button>').join('')+'</div>'+nav(esc(allLab()));
+  let s='<h2 class="hlttl"><span>My Body Diary</span></h2><div class="hlper"><div class="hlmon"><button type="button" class="hlp" aria-label="'+T('이전')+'">‹</button><b>'+esc(allLab())+'</b><button type="button" class="hlx" aria-label="'+T('다음')+'">›</button></div>'
+    +'<div class="hlseg2" role="group">'+[['w','주','일주일'],['m','달','한 달'],['y','년','일 년']].map(([q,n,l])=>'<button type="button" data-ar="'+q+'" class="'+(allR===q?'on':'')+'" aria-pressed="'+(allR===q)+'" aria-label="'+T(l)+'">'+(window.CTWI18N&&CTWI18N.lang&&CTWI18N.lang!=='ko'?T(l):n)+'</button>').join('')+'</div></div>';
   if(!ks.length)return s+'<div class="hlgph hlg0">'+T('이 기간에는 기록이 없어요')+'</div>';
   let lastM='';
   ks.forEach(k=>{const d=day(k),dd=dOf(k),ms=mealsSorted(d),tot=woTot(d);
     if(allR==='y'&&k.slice(0,7)!==lastM){lastM=k.slice(0,7);s+='<div class="hlmsep">'+(dd.getMonth()+1)+'월'+'</div>'}
-    s+='<section class="hlday"><button type="button" class="hldh" data-open="'+k+'"><b>'+(dd.getMonth()+1)+'월'+' '+dd.getDate()+'일'+' '+WD[dd.getDay()]+'요일'+'</b><span>'+(d.fastingG!=null?kg(d.fastingG)+' kg':'')+'</span></button>'
+    s+='<section class="hlday"><div class="hldh"><b>'+(dd.getMonth()+1)+'월'+' '+dd.getDate()+'일'+' '+WD[dd.getDay()]+'요일'+'</b><button type="button" class="hlcont" data-open="'+k+'">✎ '+T('이어쓰기')+'</button><span>'+(d.fastingG!=null?kg(d.fastingG)+' kg':'')+'</span></div>'
       +(ms.length?'<div class="hlmeals">'+ms.map(m=>(m.photoIds||[]).length?'<button type="button" class="hlmb" data-big="'+m.photoIds[0]+'" aria-label="'+T('사진 크게 보기')+'">'+mealTile(m)+'</button>':'<button type="button" class="hlmb" data-open="'+k+'">'+mealTile(m)+'</button>').join('')+'</div>':'')
       +(d.workouts.length?'<div class="hlwol">'+ART('shoe','',woLine(d))+'<small>'+T('총 {n}분',{n:tot})+'</small></div>':'')
       +((d.note||'').trim()?'<p class="hldn">'+esc(d.note.trim())+'</p>':'')+'</section>'});
@@ -185,8 +192,12 @@ function bind(){const b=B();
   if(tab==='today'){if(pv)pv.onclick=()=>{flush();cur=addD(cur,-1);edit=null;render()};if(nx)nx.onclick=()=>{flush();cur=addD(cur,1);edit=null;render()};
     const k=key(cur);
     /* 목표·현재: 적는 동안 차이만 바꾸고, 다 적으면(change) 저장 */
-    const gi=$('hlgi'),wi=$('hlwi'),upd=()=>{$('hldf').innerHTML=diffHtml(num(wi.value),num(gi.value))};
-    gi.oninput=wi.oninput=upd;
+    const gi=$('hlgi'),wi=$('hlwi'),upd=()=>{$('hldf').innerHTML=diffHtml(num(wi.value),num(gi.value));const g=num(gi.value),c=$('hlgc');if(c)c.querySelector('b').outerHTML=g!=null?'<b>'+(g/10).toFixed(1).replace(/\.0$/,'')+'<em>kg</em></b>':'<b class="no">—<em>'+T('정하기')+'</em></b>'};
+    $('hlgc').onclick=()=>{gi.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{gi.focus();gi.select()},250)};
+    $('hlsv').onclick=()=>{if(document.activeElement===wi)svW();if(document.activeElement===gi)svG();flush();allD=new Date(cur);go('all');toast(T('저장했어요'))};
+    /* 현재 칸은 숫자 길이만큼(kg가 숫자 바로 옆에) */
+    const fitW=()=>{wi.style.width=(Math.max(1,(wi.value||'').length)*.56+.35).toFixed(2)+'em'};fitW();
+    gi.oninput=upd;wi.oninput=()=>{fitW();upd()};
     const svG=()=>{const v=num(gi.value),h=H();if(v!=null)h.goalG=v*100;else if(!gi.value.trim())delete h.goalG;else{toast(T('몸무게를 숫자로 적어 주세요'));gi.value=v1(h.goalG);upd();return}save()};
     const svW=()=>{const v=num(wi.value);if(v==null&&wi.value.trim()){toast(T('몸무게를 숫자로 적어 주세요'));const d0=day(k);wi.value=v1(d0&&d0.fastingG);upd();return}const d=day(k,v!=null);if(!d)return;if(v!=null)d.fastingG=v*100;else delete d.fastingG;tidy(k);save()};
     gi.onchange=svG;wi.onchange=svW;[gi,wi].forEach(x=>x.onkeydown=e=>{if(e.key==='Enter')x.blur()});
@@ -229,7 +240,8 @@ function arm(btn,fn){if(btn.classList.contains('arm')){fn();return}const o=btn.i
 function flush(){const nt=$('hlnt');if(!nt||tab!=='today')return;const k=key(cur),v=nt.value.replace(/\s+$/,''),d=day(k,!!v);if(!d)return;if((d.note||'')===v)return;d.note=v;tidy(k);save()}
 window.hlFlush=()=>{flush();reveal=false;bdPick=null;const o=$('hlBig');if(o)o.remove()};
 window.CTWHealthPhotos=()=>{try{return Object.values(H().days).some(d=>dayPhotos(d).length)}catch(e){return false}};
-window.hlOpen=()=>{const t=new Date();if(tab==='today'&&!edit)cur=new Date(t.getFullYear(),t.getMonth(),t.getDate());edit=null;H();render()};
+/* 열 때(지희): 오늘 처음이면 오늘 기록, 오늘 하나라도 적었으면 모아보기부터 */
+window.hlOpen=()=>{const t=new Date(),k=key(t);H();edit=null;reveal=false;bdPick=null;cur=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(H().days[k]&&!empty(day(k))){tab='all';allD=new Date(cur)}else tab='today';render();const s=b0();if(s)s.scrollTop=0};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(reveal){reveal=false;const o=$('hlBig');if(o)o.remove();if(tab==='body'&&B()&&B().offsetParent)render()}}});
 window.CTWHealth={open:()=>{if(window.openSub)openSub('hl')},data:H,go:t=>go(t),day:k=>openDay(k)};
 })();

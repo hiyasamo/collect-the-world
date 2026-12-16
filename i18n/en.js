@@ -2238,4 +2238,9 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "이 기간에는 기록이 없어요": "No records in this period",
  "사진 크게 보기": "View photo larger",
  "방과 모아보기에는 눈바디 사진이 표시되지 않아요. 가림은 잠금이 아니에요. 잠그려면 위 자물쇠를 써요.": "Body photos never show in your room or the overview. Hiding isn't locking—use the lock above to lock.",
+ "목표 체중 정하기": "Set goal weight",
+ "정하기": "Set",
+ "목표 체중": "Goal weight",
+ "이 날 지우기": "Delete day",
+ "이어쓰기": "Continue",
 };

@@ -359,9 +359,9 @@ test('바디노트 1단계: 체중계를 누르면 열리고, 체중·식단·�
   /* 모아보기(달력 자리): 일주일 · 한 달 · 일 년, 기록 있는 날만 최신부터, 날짜 누르면 그 날 */
   assert.deepEqual(await page.$$eval('.hlt button span',x=>x.map(e=>e.textContent)),['오늘','모아보기','눈바디','통계','그래프']);
   await page.click('.hlt [data-t="all"]');await page.click('[data-ar="y"]');
-  const hd=await page.$$eval('#hlb .hldh',x=>x.map(e=>e.dataset.open));assert.deepEqual(hd,[K(0),K(1),K(3),K(5)].filter(k=>k.slice(0,4)===K(0).slice(0,4)),'모아보기 날짜 순서가 이상해요');
+  const hd=await page.$$eval('#hlb .hlcont',x=>x.map(e=>e.dataset.open));assert.deepEqual(hd,[K(0),K(1),K(3),K(5)].filter(k=>k.slice(0,4)===K(0).slice(0,4)),'모아보기 날짜 순서가 이상해요');
   assert.match(await page.textContent('#hlb .hlday'),/62\.4 kg[\s\S]*비빔밥[\s\S]*12:30[\s\S]*산책 30분[\s\S]*총 30분/);
-  await page.click('#hlb .hldh[data-open="'+K(1)+'"]');assert.match(await page.textContent('#hlb .hln'),new RegExp((new Date(K(1)+'T00:00').getDate())+'일'));
+  await page.click('#hlb .hlcont[data-open="'+K(1)+'"]');assert.match(await page.textContent('#hlb .hln'),new RegExp((new Date(K(1)+'T00:00').getDate())+'일'));
   /* 「이 날 기록 지우기」는 오늘 화면 아래로 */
   await page.evaluate(k=>CTWHealth.day(k),K(5));await page.click('#hldd');await page.click('#hldd');assert.equal(await page.evaluate(k=>!!R.health.days[k],K(5)),false,'이 날 기록 지우기가 안 돼요');
   await page.click('.hlt [data-t="graph"]');const g=await page.evaluate(()=>({pts:document.querySelectorAll('.hlgph .hlhit').length,avg:!!document.querySelector('.hlgph polyline[stroke="#8aa37c"]')}));assert.equal(g.pts,3,'그래프 점 수가 이상해요(오늘·어제·사흘 전)');assert.ok(g.avg,'7일 평균 선이 없어요');
@@ -496,11 +496,12 @@ test('바디노트 오늘 화면 장식: 줄자·접시·운동화·연필 그�
   const health={version:1,goalG:60000,days:{[k(10)]:{fastingG:64000,meals:[],workouts:[]},[k(0)]:{fastingG:62500,meals:[],workouts:[]}}};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,health},DONE),wait:1000});
   await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}
+  await page.click('.hlt [data-t="today"]');
   const ics=await page.$$eval('#hlb .bn-art img',x=>x.map(i=>i.getAttribute('src').replace(/^.*\/|\.svg.*$/g,'')));assert.deepEqual(ics,['meal','shoe','pencil']);
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#hlb .bn-art img')].every(i=>i.alt===''&&i.complete&&i.naturalWidth>0)),'장식 그림이 안 불러와져요');
   /* 하트 진행바·체중 변화 카드는 지희 스케치 최종안으로 빠지고, 목표·현재·차이 한 줄 */
   assert.equal(await page.$('#hlb .bn-track,#hlb .hlcard'),null);assert.deepEqual(await page.evaluate(()=>[hlb.querySelector('#hlgi').value,hlb.querySelector('#hlwi').value,hlb.querySelector('#hldf').textContent]),['60','62.5','+2.5kg']);
-  await page.evaluate(()=>{R.health.goalG=null;hlOpen()});await page.waitForTimeout(200);assert.equal(await page.textContent('#hldf'),'—','목표가 없으면 —');
+  await page.evaluate(()=>{R.health.goalG=null;CTWHealth.go('today')});await page.waitForTimeout(200);assert.equal(await page.textContent('#hldf'),'—','목표가 없으면 —');assert.match(await page.textContent('#hlgc'),/—\s*정하기/);
   noErr(errors,'바디노트 장식');await ctx.close()});
 test('남은 것: 영수증 스티커는 가계부 숫자로 · TODAY 사진에도 동생 프레임 5종',async()=>{
   const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카',start:'2027-04-12',end:'2027-04-13',cover:'cover3',done:false,pack:[],plan:{},
@@ -529,11 +530,31 @@ test('남은 것: 영수증 스티커는 가계부 숫자로 · TODAY 사진에�
   await page.waitForSelector('#svDT .dpf2 svg.dff2 image[clip-path]',{state:'attached',timeout:5000});assert.ok(await page.$eval('#svDT .dpf2 svg.dff2 image',i=>/^data:image/.test(i.getAttribute('href'))),'프레임 안에 사진이 없어요');
   for(let i=0;i<5;i++)await page.click('.dsel #dfr');assert.equal(await page.evaluate(()=>Object.values(R.dpg.t).flatMap(e=>e.ob||[]).find(o=>o.t==='p').fr),0,'한 바퀴 돌면 프레임 없음');
   noErr(errors,'영수증·TODAY 프레임');await ctx.close()});
+test('바디노트: 목표·현재 카드, 목표 체중은 맨 아래에서 한 번, 저장 → 모아보기, 이어쓰기, 오늘 처음이면 기록 화면',async()=>{
+  const P2=n=>String(n).padStart(2,'0'),d=new Date(),K=o=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-o);return x.getFullYear()+'-'+P2(x.getMonth()+1)+'-'+P2(x.getDate())};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,health:{version:1,days:{[K(2)]:{fastingG:75500,meals:[],workouts:[]}}}},DONE),wait:1000});
+  await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}
+  assert.equal(await page.$eval('.hlt button.on',e=>e.dataset.t),'today','오늘 처음인데 기록 화면이 아니에요');
+  assert.match(await page.textContent('#hlgc'),/목표\s*—\s*정하기/);assert.doesNotMatch(await page.textContent('#hlb'),/아침 공복/,'「아침 공복」 글자는 뺐어요');
+  await page.click('#hlgc');await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>document.activeElement&&document.activeElement.id),'hlgi','목표 카드를 누르면 아래 목표 칸으로 가야 해요');
+  await page.fill('#hlgi','70');assert.match(await page.textContent('#hlgc'),/70\s*kg/,'목표 카드가 바로 안 바뀌어요');await page.locator('#hlgi').blur();assert.equal(await page.evaluate(()=>R.health.goalG),70000);
+  await page.fill('#hlwi','75');assert.equal(await page.textContent('#hldf'),'+5kg');
+  await page.click('#hlsv');await page.waitForTimeout(300);assert.equal(await page.evaluate(k=>R.health.days[k].fastingG,K(0)),75000,'저장 버튼으로 몸무게가 저장 안 됐어요');
+  assert.equal(await page.$eval('.hlt button.on',e=>e.dataset.t),'all','저장하면 모아보기로');assert.match(await page.textContent('#hlb .hlttl'),/My Body Diary/);
+  assert.deepEqual(await page.$$eval('#hlb .hlseg2 button',x=>x.map(e=>e.textContent)),['주','달','년']);
+  /* 다시 열면 오늘 적은 게 있으니 모아보기부터, 「이어쓰기」로 그 날 */
+  await page.evaluate(()=>{closeSub();openSub('hl')});await page.waitForTimeout(300);assert.equal(await page.$eval('.hlt button.on',e=>e.dataset.t),'all');
+  await page.click('#hlb .hlcont[data-open="'+K(2)+'"]');assert.equal(await page.$eval('.hlt button.on',e=>e.dataset.t),'today');assert.equal(await page.inputValue('#hlwi'),'75.5');
+  /* 「이 날 지우기」와 「저장」은 가운데 */
+  const c=await page.evaluate(()=>{const r=document.querySelector('#hlb .hlbot').getBoundingClientRect(),a=document.getElementById('hldd').getBoundingClientRect(),b=document.getElementById('hlsv').getBoundingClientRect();return Math.abs((a.left+b.right)/2-(r.left+r.right)/2)});assert.ok(c<4,'아래 단추가 가운데가 아니에요 '+c);
+  noErr(errors,'바디노트 카드·저장·모아보기');await ctx.close()});
 test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면 다시 가림), 월간 통계, 백업할 때 사진 고르기',async()=>{
   const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const days={[K(0)]:{fastingG:62400,meals:[],workouts:[{id:'w1',name:'산책',minutes:30},{id:'w2',name:'산책',minutes:10}]},[K(1)]:{fastingG:62700,meals:[{id:'m1',slot:'lunch',memo:'국수'}],workouts:[{id:'w3',name:'요가',minutes:20}]}};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,health:{version:1,days}},DONE),wait:1000});
   await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}
+  /* 오늘 기록이 있으면 모아보기부터 열려요(지희) → 오늘 기록으로 */
+  assert.equal(await page.$eval('.hlt button.on',e=>e.dataset.t),'all','오늘 적은 게 있는데 모아보기부터 안 열려요');await page.click('.hlt [data-t="today"]');
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64'),file={name:'a.png',mimeType:'image/png',buffer:png};
   /* 끼니: 사진만으로도 저장 */
   await page.click('[data-add="meal"]');let fc=page.waitForEvent('filechooser');await page.click('#hlmp');await (await fc).setFiles(file);await page.waitForTimeout(800);await page.click('#hlms');await page.waitForTimeout(300);
