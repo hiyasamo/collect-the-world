@@ -10,12 +10,14 @@
    원본 기준점(발) (240,448) → 칸 안 (225,358)/2, 목덜미 잡는 점 (254,218) → (239,128)/2 (오른쪽을 보면 좌우 반전)
    기록은 안 남겨요(고양이 자리는 매번 새로)
    흑백 방 고양이(2026-12-16 동생 bw-cat, 지희 OK): 같은 동작·같은 기준점의 흑백 그림 room2/kitten/*.webp, 소리는 곰 방 것을 같이 써요.
-   흑백 방에선 원래 돌아다니던 고양이(#pcat)는 숨기고 이 고양이가 다녀요. 흑백 방 바닥은 82%부터 */
+   흑백 방에선 원래 돌아다니던 고양이(#pcat)는 숨기고 이 고양이가 다녀요. 흑백 방 바닥은 82%부터
+   따뜻한 방 치즈 고양이(2026-12-17 동생): room6/kitten/*.webp, 여기도 #pcat 대신 */
 (function(){
 'use strict';
 const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,93]},
   bw:{dir:'room2/kitten/',v:1,size:.32,fl:[86,97],y0:[88,94],ys:[86,96],
-    wide:{fl:[70,95],y0:[80,88],ys:[76,93]}}};/* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
+    wide:{fl:[70,95],y0:[80,88],ys:[76,93]}},
+  warm:{dir:'room6/kitten/',v:1,size:.26,fl:[76,97],y0:[80,92],ys:[78,95]}};/* 따뜻한 방 치즈 고양이(2026-12-17 동생 최종본): 바닥은 72%부터 *//* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
 const CFn=()=>CF.wide&&window.CTWWide&&CTWWide.on&&CTWWide.on()?Object.assign({},CF,CF.wide):CF;
 const SND='room7/kitten/',SV='?v=2';
 let DIR='room7/kitten/',V='?v=2',CF=CFG.bear;
@@ -133,7 +135,7 @@ function css(){if(document.getElementById('ctwKitCss'))return;const s=document.c
   +'@keyframes ctwKitH{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1;transform:translate(0,-8px) scale(1)}100%{transform:translate(var(--dx),-70px) scale(1.1);opacity:0}}';
   document.head.appendChild(s)}
 function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=122.7*SIZE/480*100;FL=cf.fl;room=C.room;css();
-  if(C.LK==='bw'){document.documentElement.classList.add('ctw-kit-bw');const ps=document.createElement('style');ps.textContent='html.ctw-kit-bw #pcat{display:none!important}';document.head.appendChild(ps)}
+  if(C.LK==='bw'||C.LK==='warm'){document.documentElement.classList.add('ctw-kit-pet');const ps=document.createElement('style');ps.textContent='html.ctw-kit-pet #pcat{display:none!important}';document.head.appendChild(ps)}/* 원래 돌아다니던 고양이(#pcat)와 겹치지 않게 */
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
   Object.keys(N).forEach(m=>{const i=new Image();i.src=DIR+m+'.webp'+V;IM[m]=i;try{i.decode&&i.decode().catch(()=>{})}catch(e){}});
   const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(CFn().y0[0],CFn().y0[1]);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
