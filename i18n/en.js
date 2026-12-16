@@ -2269,4 +2269,13 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "발레슈즈": "Ballet shoes",
  "등산화": "Hiking boots",
  "스티커 창 크기": "Sticker panel size",
+ "하트 가랜드": "Heart garland",
+ "달 액자": "Moon frame",
+ "러그": "Rug",
+ "정면 침대": "Bed",
+ "체크 하트 쿠션": "Checked heart cushion",
+ "낮은 테이블": "Low table",
+ "버섯 조명": "Mushroom lamp",
+ "책상·의자 세트": "Desk & chair",
+ "원형 방석": "Round floor cushion",
 };
