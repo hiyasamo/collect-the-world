@@ -2278,4 +2278,8 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "버섯 조명": "Mushroom lamp",
  "책상·의자 세트": "Desk & chair",
  "원형 방석": "Round floor cushion",
+ "기본 방": "Standard room",
+ "방 넓이": "Room width",
+ "넓은 방으로 바꿨어요. 옆으로 밀어서 봐요": "Wide room on. Swipe sideways to look around",
+ "기본 방으로 바꿨어요": "Back to the standard room",
 };
