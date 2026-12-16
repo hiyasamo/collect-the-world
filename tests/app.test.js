@@ -482,6 +482,17 @@ test('여행 스티커를 다이어리(TODAY·주간)와 바디노트 끼니에�
   await page.click('#hlb [data-meal]');assert.ok(await page.$('#hlb [data-fd="food07"].on'));await page.click('#hlb [data-fd="food07"]');await page.fill('#hlmm','라멘');await page.click('#hlms');
   assert.equal(await page.evaluate(()=>Object.values(R.health.days).flatMap(d=>d.meals)[0].st),undefined,'그림을 다시 눌러 빼도 남아 있어요');
   noErr(errors,'여행 스티커 다이어리·바디노트');await ctx.close()});
+test('바디노트 오늘 화면 장식: 줄자·체중계·접시·운동화·연필 그림, 하트는 처음 → 지금 → 목표 진행만큼',async()=>{
+  const P2=n=>String(n).padStart(2,'0'),d=new Date(),k=o=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-o);return x.getFullYear()+'-'+P2(x.getMonth()+1)+'-'+P2(x.getDate())};
+  const health={version:1,goalG:60000,days:{[k(10)]:{fastingG:64000,meals:[],workouts:[]},[k(0)]:{fastingG:62500,meals:[],workouts:[]}}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,health},DONE),wait:1000});
+  await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}
+  const ics=await page.$$eval('#hlb .bn-art img',x=>x.map(i=>i.getAttribute('src').replace(/^.*\/|\.svg.*$/g,'')));assert.deepEqual(ics,['scale','meal','shoe','pencil']);
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#hlb .bn-art img')].every(i=>i.alt===''&&i.complete&&i.naturalWidth>0)),'장식 그림이 안 불러와져요');
+  assert.equal(await page.$eval('#hlb .bn-track',e=>e.style.getPropertyValue('--progress')),'38%','(64.0 → 62.5) / (64.0 → 60.0) = 38%');
+  assert.match(await page.textContent('#hlb'),/목표 60\.0 kg/,'목표 수치가 글자로 안 보여요');
+  await page.evaluate(()=>{R.health.goalG=null;hlOpen()});await page.waitForTimeout(200);assert.equal(await page.$eval('#hlb .bn-track',e=>e.style.getPropertyValue('--progress')+'|'+e.getAttribute('aria-hidden')),'0%|true','목표가 없으면 빈 상태여야 해요');
+  noErr(errors,'바디노트 장식');await ctx.close()});
 test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면 다시 가림), 월간 통계, 백업할 때 사진 고르기',async()=>{
   const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const days={[K(0)]:{fastingG:62400,meals:[],workouts:[{id:'w1',name:'산책',minutes:30},{id:'w2',name:'산책',minutes:10}]},[K(1)]:{fastingG:62700,meals:[{id:'m1',slot:'lunch',memo:'국수'}],workouts:[{id:'w3',name:'요가',minutes:20}]}};

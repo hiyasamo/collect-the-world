@@ -53,27 +53,33 @@ function prevW(k){const ks=wDays().filter(x=>x<k);return ks.length?ks[ks.length-
 function spark(k){const ks=wDays().filter(x=>x<=k).slice(-7);if(ks.length<2)return '<span class="hlsk0">'+T('두 번 이상 적으면 선이 그려져요')+'</span>';
   const v=ks.map(x=>H().days[x].fastingG),mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1;
   return '<svg class="hlsk" viewBox="0 0 120 30" aria-hidden="true"><polyline fill="none" stroke="#5b7a96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="'+v.map((g,i)=>(4+i*112/(v.length-1)).toFixed(1)+','+(26-(g-mn)/r*22).toFixed(1)).join(' ')+'"/></svg>'}
+/* 오늘 화면 장식(2026-12-16 동생 그림, health/icons): 그림은 alt=""만, 글자·누르는 자리는 그대로 */
+const ART=(ic,cls,txt)=>'<span class="bn-art '+cls+'"><img alt="" src="health/icons/'+ic+'.svg?v=1"><span>'+txt+'</span></span>';
+/* 목표 진행: 처음 잰 몸무게 S → 지금 C → 목표 G, 100×(C−S)/(G−S)를 0~100으로. 값이 없거나 S=G면 빈 상태(하트는 처음 자리) */
+function goalPct(k){const h=H();if(!h.goalG)return null;const ks=Object.keys(h.days).filter(x=>h.days[x].fastingG!=null).sort();if(!ks.length)return null;const S=h.days[ks[0]].fastingG,G=h.goalG,cs=ks.filter(x=>x<=k),C=cs.length?h.days[cs[cs.length-1]].fastingG:null;
+  if(C==null||S===G)return null;return Math.max(0,Math.min(100,Math.round(100*(C-S)/(G-S))))}
 function rToday(){const k=key(cur),d=day(k)||{meals:[],workouts:[],note:''},h=H(),y=key(addD(cur,-1)),yd=h.days[y];
   const lab=(cur.getMonth()+1)+'월'+' '+cur.getDate()+'일'+' '+WD[cur.getDay()]+'요일'+(k===key(new Date())?' · '+T('오늘'):'');
   let s=nav(esc(lab));
   /* 체중 */
-  if(edit==='w')s+='<div class="hlr hlw"><span>'+T('아침 공복 몸무게')+'</span><span class="hlin"><input id="hlwi" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="'+(d.fastingG!=null?kg(d.fastingG):'')+'" placeholder="62.4"> kg</span><button type="button" class="hlok" id="hlws">'+T('저장')+'</button></div>';
-  else s+='<div class="hlr hlw"><span>'+T('아침 공복 몸무게')+'</span>'+(d.fastingG!=null?'<b class="hlbig">'+kg(d.fastingG)+' kg</b>':'<em>'+T('아직 안 적었어요')+'</em>')+'<button type="button" class="hll" id="hlwe">'+(d.fastingG!=null?T('수정'):T('적기'))+'</button></div>';
+  if(edit==='w')s+='<div class="hlr hlw">'+ART('scale','bn-weight',T('아침 공복 몸무게'))+'<span class="hlin"><input id="hlwi" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="'+(d.fastingG!=null?kg(d.fastingG):'')+'" placeholder="62.4"> kg</span><button type="button" class="hlok" id="hlws">'+T('저장')+'</button></div>';
+  else s+='<div class="hlr hlw">'+ART('scale','bn-weight',T('아침 공복 몸무게'))+''+(d.fastingG!=null?'<b class="hlbig">'+kg(d.fastingG)+' kg</b>':'<em>'+T('아직 안 적었어요')+'</em>')+'<button type="button" class="hll" id="hlwe">'+(d.fastingG!=null?T('수정'):T('적기'))+'</button></div>';
   /* 어제보다 · 목표 */
   let df;if(d.fastingG==null)df='';else if(!yd||yd.fastingG==null)df=T('어제 기록 없음');else{const x=(d.fastingG-yd.fastingG)/1000;df=T('어제보다')+' '+(x>0?'+':x<0?'−':'±')+Math.abs(x).toFixed(1)+' kg'}
-  s+='<div class="hlr hlsm"><span>'+esc(df)+'</span>'+(edit==='g'?'<span class="hlin">'+T('목표')+' <input id="hlgi" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="'+(h.goalG?kg(h.goalG):'')+'" placeholder="60.0"> kg <button type="button" class="hlok" id="hlgs">'+T('저장')+'</button></span>':'<button type="button" class="hll" id="hlge">'+(h.goalG?T('목표')+' '+kg(h.goalG)+' kg':T('목표 정하기'))+'</button>')+'</div>';
+  const gp=goalPct(k);
+  s+='<div class="hlr hlsm bn-goal">'+(df?'<span>'+esc(df)+'</span>':'')+'<span class="bn-track" style="--progress:'+(gp==null?0:gp)+'%"'+(gp==null?' aria-hidden="true"':' role="img" aria-label="'+esc(T('목표까지 {n}% 왔어요',{n:gp}))+'"')+'></span>'+(edit==='g'?'<span class="hlin">'+T('목표')+' <input id="hlgi" type="number" inputmode="decimal" step="0.1" min="20" max="300" value="'+(h.goalG?kg(h.goalG):'')+'" placeholder="60.0"> kg <button type="button" class="hlok" id="hlgs">'+T('저장')+'</button></span>':'<button type="button" class="hll" id="hlge">'+(h.goalG?T('목표')+' '+kg(h.goalG)+' kg':T('목표 정하기'))+'</button>')+'</div>';
   s+='<button type="button" class="hlcard" id="hlgo"><span>'+T('체중 변화')+'</span>'+spark(k)+'<span class="hll">'+T('그래프')+' ›</span></button>';
   /* 식단 */
-  s+='<div class="hlh"><b>'+T('오늘의 식단')+'</b><button type="button" class="hladd" data-add="meal" aria-label="'+T('식단 더하기')+'">+</button></div>';
+  s+='<div class="hlh"><b>'+ART('meal','bn-meal',T('오늘의 식단'))+'</b><button type="button" class="hladd" data-add="meal" aria-label="'+T('식단 더하기')+'">+</button></div>';
   if(edit&&edit.t==='meal')s+=mealForm(d);
   s+=d.meals.length?d.meals.slice().sort((a,b)=>SLOTS.findIndex(x=>x[0]===a.slot)-SLOTS.findIndex(x=>x[0]===b.slot)||(a.time||'').localeCompare(b.time||'')).map(m=>edit&&edit.t==='meal'&&edit.id===m.id?'':'<button type="button" class="hlr hli" data-meal="'+m.id+'"><span class="hls">'+T(slotN(m.slot))+'</span><span class="hlm">'+(m.st&&FOODS.indexOf(m.st)>=0?'<img class="hlfd" alt="" src="deco/'+m.st+'.svg?v=1">':'')+esc(m.memo||'')+'</span><span class="hlt2">'+((m.photoIds||[]).length?'<i class="hlpc">'+T('사진 {n}장',{n:m.photoIds.length})+'</i> ':'')+esc(m.time||'')+'</span></button>').join(''):(edit&&edit.t==='meal'?'':'<p class="hle">'+T('+를 눌러 끼니를 적어요')+'</p>');
   /* 운동 */
   const tot=d.workouts.reduce((a,w)=>a+(+w.minutes||0),0);
-  s+='<div class="hlh"><b>'+T('오늘의 운동')+'</b>'+(tot?'<small>'+T('모두 {n}분',{n:tot})+'</small>':'')+'<button type="button" class="hladd" data-add="wo" aria-label="'+T('운동 더하기')+'">+</button></div>';
+  s+='<div class="hlh"><b>'+ART('shoe','bn-sport',T('오늘의 운동'))+'</b>'+(tot?'<small>'+T('모두 {n}분',{n:tot})+'</small>':'')+'<button type="button" class="hladd" data-add="wo" aria-label="'+T('운동 더하기')+'">+</button></div>';
   if(edit&&edit.t==='wo')s+=woForm(d);
   s+=d.workouts.length?'<div class="hlwo">'+d.workouts.map(w=>edit&&edit.t==='wo'&&edit.id===w.id?'':'<button type="button" class="hli2" data-wo="'+w.id+'"><span>'+esc(w.name)+'</span><b>'+(+w.minutes||0)+'분'+'</b></button>').join('')+'</div>':(edit&&edit.t==='wo'?'':'<p class="hle">'+T('+를 눌러 운동을 적어요')+'</p>');
   /* 한 줄 */
-  s+='<label class="hlnote"><span>'+T('오늘 한 줄')+'</span><textarea id="hlnt" maxlength="300" rows="2" placeholder="'+T('오늘은 어땠나요?')+'">'+esc(d.note||'')+'</textarea></label>';
+  s+='<label class="hlnote bn-note"><span class="bn-art bn-pen"><img alt="" src="health/icons/pencil.svg?v=1"><span>'+T('오늘 한 줄')+'</span></span><textarea id="hlnt" maxlength="300" rows="2" placeholder="'+T('오늘은 어땠나요?')+'">'+esc(d.note||'')+'</textarea></label>';
   return s}
 function mealForm(d){const m=edit.id?d.meals.find(x=>x.id===edit.id)||{}:{slot:defSlot(),time:''};if(!edit.ph){edit.ph=(m.photoIds||[]).slice();edit.added=[]}
   return '<div class="hlf"><div class="hlslots" role="group">'+SLOTS.map(([k,n])=>'<button type="button" data-slot="'+k+'" class="'+(m.slot===k?'on':'')+'">'+T(n)+'</button>').join('')+'</div>'

@@ -2214,4 +2214,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "사진이나 스티커를 붙이고, 눌러 고른 뒤 끌어 옮겨요.": "Add photos or stickers, tap to select, drag to move.",
  "음식 그림": "Food picture",
  "여행": "Travel",
+ "목표까지 {n}% 왔어요": "{n}% of the way to your goal",
 };

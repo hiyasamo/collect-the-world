@@ -112,3 +112,23 @@
 #svHL .hlfoods button.on{border-color:#8a7570;border-width:2.5px;background:#f6efe8}
 #svHL .hlfoods img{width:100%;height:100%;object-fit:contain;display:block}
 #svHL .hlm .hlfd{width:26px;height:26px;vertical-align:middle;margin:-4px 6px -2px 0}
+/* 오늘 화면 장식 (2026-12-16 동생 body-note-art: health/icons + 파스텔 밑줄·하트 진행바) */
+#svHL .record-title::after{content:"";display:inline-block;width:2.2em;height:1.32em;margin-left:.3em;vertical-align:-.28em;background:url(../health/icons/tape.svg?v=1) center/contain no-repeat}
+#svHL .bn-art{display:inline-flex;align-items:center;gap:.36em;white-space:nowrap;min-width:0}
+#svHL .bn-art img{height:1.5em;width:auto;flex:none}
+#svHL .bn-art>span{background:linear-gradient(transparent 62%,var(--bn-color,transparent) 62% 92%,transparent 92%)}
+#svHL .bn-weight{--bn-color:#dfebef}
+#svHL .bn-meal{--bn-color:#fbe4d9}
+#svHL .bn-sport{--bn-color:#e1ebdc}
+#svHL .hlh b .bn-art img{height:1.6em}
+#svHL .bn-goal{display:flex;align-items:center;gap:12px}
+#svHL .bn-track{flex:1;min-width:40px;margin:0 16px 0 10px;position:relative;border-bottom:1px dashed #bd9b87;align-self:center}
+#svHL .bn-track:before,#svHL .bn-track:after{content:"";position:absolute;background:center/contain no-repeat}
+#svHL .bn-track:before{width:16px;height:16px;left:clamp(0%,var(--progress,0%),100%);bottom:-7px;transform:translateX(-50%);background-image:url(../health/icons/heart.svg?v=1);z-index:1}
+#svHL .bn-track:after{width:14px;height:20px;right:-11px;bottom:0;background-image:url(../health/icons/flag.svg?v=1)}
+#svHL .hlnote.bn-note{background:#fff4dc url(../health/icons/daisy.svg?v=1) no-repeat right 14px bottom 12px;background-size:26px 34px;padding:14px 14px 42px}
+#svHL .hlnote .bn-art{display:inline-flex;margin-bottom:6px;color:#4a3b36;font-size:18px}
+#svHL .hlnote .bn-art>span{display:inline;margin:0;color:inherit;font-size:inherit}
+#svHL .hlnote .bn-art img{height:1.4em}
+#svHL .hlnote.bn-note textarea{padding-right:34px}
+@media(max-width:360px){#svHL .bn-art{gap:.2em}#svHL .bn-art img{height:1.2em}}
