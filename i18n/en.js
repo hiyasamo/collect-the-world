@@ -2302,4 +2302,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "고무나무": "Rubber plant",
  "체크 러그": "Gingham rug",
  "방석": "Floor cushion",
+ "마음에 드는 스킨을 골라보세요 ♡": "Pick a skin you love ♡",
+ "이전 배치로": "Previous layout",
+ "바꾸기 전 배치로 되돌리기": "Back to the layout before the change",
 };

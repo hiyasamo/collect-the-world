@@ -135,7 +135,7 @@ function render(o){const A=API();const w=o.querySelector('.wc');if(!w)return;
   w.querySelectorAll('.gr,.em,.ctw-cat').forEach(x=>x.remove());
   const p=w.querySelector('p');if(p)p.textContent='필요한 기능을 골라 방에 두고, 안 쓰는 건 넣어둬요';
   const ids=ALL.filter(id=>carrier(id)),on=ids.filter(id=>inRoom(carrier(id))),off=ids.filter(id=>on.indexOf(id)<0);
-  const tb=w.querySelector('[data-t="fn"]');if(tb)tb.textContent=T('기능 {n}',{n:on.length});
+  const tb=w.querySelector('[data-t="fn"]');if(tb)tb.innerHTML=esc(T('기능'))+'<i class="bdg">'+on.length+'</i>';
   const onlyBasic=on.length&&on.every(id=>BASIC.indexOf(id)>=0)&&BASIC.every(id=>on.indexOf(id)>=0||!carrier(id));
   let h='<div class="ctw-cat">';
   if(!off.length)h+='<h4>'+IC.box+'넣어둔 기능</h4><div class="emb">'+IC.box+'<b>넣어둔 기능이 없어요</b><span>모든 기능이 방에 있어요</span></div>';
