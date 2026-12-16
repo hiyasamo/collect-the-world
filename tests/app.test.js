@@ -431,6 +431,38 @@ test('여행자 수첩 2단계: 예약 정보 · 여행 일기 · 가계부(환�
   await page.click('[data-mp="w"]');await page.waitForSelector('#tvmap path[data-name="대한민국"].v',{timeout:8000,state:'attached'});await page.selectOption('#tvmsel','일본');await page.click('[data-mk="1"]');
   assert.ok(await page.$('#tvmap path[data-name="일본"].v'));assert.match(await page.textContent('#tvmct'),/다녀온 곳 2/);
   noErr(errors,'여행자 수첩 2단계');await ctx.close()});
+test('여행자 수첩 3단계: 캐리어 꾸미기(스티커·키링/네임택, 방 캐리어에도) · 여행 일기 사진 프레임·스티커',async()=>{
+  const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카',start:'2027-04-12',end:'2027-04-13',cover:'cover3',done:false,pack:[],plan:{}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{tcase:{hid:0}}},travel:{trips:[trip],wishes:[],passport:{nick:'지희'}}},DONE),wait:1000});
+  await page.evaluate(()=>openSub('tv'));await page.click('#tvb [data-go*="deco"]');
+  /* 스티커 붙이기 → 고르기 → 돌리기·크기·끌기 */
+  await page.click('[data-add="move01"]');assert.equal(await page.evaluate(()=>R.travel.deco.st.length),1);const id=await page.evaluate(()=>R.travel.deco.st[0].id);
+  await page.click('[data-tl="r"]');await page.click('[data-tl="p"]');const s1=await page.evaluate(()=>R.travel.deco.st[0]);assert.equal(s1.r,15);assert.ok(s1.w>.3);
+  const bx=await page.locator('#tvb .tvsk[data-sk="'+id+'"]').boundingBox();await page.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await page.mouse.down();await page.mouse.move(bx.x+bx.width/2-60,bx.y+bx.height/2+10,{steps:6});await page.mouse.up();
+  assert.ok(await page.evaluate(x=>R.travel.deco.st[0].x<x,s1.x),'끌어도 안 움직여요');
+  /* 기록 양식: 세 줄 글자 */
+  await page.click('[data-pc="form"]');await page.click('[data-add="form1"]');await page.fill('[data-ln="line1"]','ICN · KIX');await page.waitForTimeout(700);
+  assert.equal(await page.evaluate(()=>R.travel.deco.st[1].f.line1),'ICN · KIX');await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line1"]')].some(x=>x.textContent==='ICN · KIX'),null,{timeout:5000});
+  /* 네임택: 별명 → 방의 캐리어에도, 원래 장식은 빼요 */
+  await page.click('[data-ch="tag3"]');await page.fill('#tvtg','지희의 가방');await page.waitForTimeout(600);assert.deepEqual(await page.evaluate(()=>[R.travel.deco.charm,R.travel.deco.tag]),['tag3','지희의 가방']);
+  await page.evaluate(()=>CTWTravel.caseDeco());await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='tcase');const t=f.el.querySelector('.tvroomdeco [data-field="name"]');return t&&t.textContent==='지희의 가방'&&f.el.querySelector('img.fuimg').src.indexOf('tcase0.png')>=0&&f.el.querySelectorAll('.tvroomdeco .tvsk').length===2},null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>getComputedStyle(CTWRoom.L.find(q=>q.k==='tcase').el.querySelector('.tvroomdeco')).pointerEvents),'none','방 스티커가 누르기를 막아요');
+  await page.click('[data-ch=""]');await page.evaluate(()=>CTWTravel.caseDeco());assert.ok(await page.evaluate(()=>/\/tcase\.png/.test(CTWRoom.L.find(q=>q.k==='tcase').el.querySelector('img.fuimg').src)),'처음 그대로로 안 돌아가요');
+  /* 떼기는 두 번 누르지 않아도 바로 (되돌리기 쉬워서) */
+  /* 다른 스티커 밑에 깔려 있어도 고를 수 있게 그 스티커에 바로 눌러요 */
+  await page.locator('#tvb .tvsk[data-sk="'+id+'"]').dispatchEvent('pointerdown',{bubbles:true,pointerId:1,clientX:0,clientY:0});await page.locator('#tvb .tvstage').dispatchEvent('pointerup',{pointerId:1});await page.click('[data-tl="x"]');assert.equal(await page.evaluate(()=>R.travel.deco.st.length),1);
+  /* 여행 일기: 사진 + 프레임 + 스티커 */
+  await page.evaluate(()=>CTWTravel.go({v:'diary',id:'tA',d:0}));
+  const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tvaddph')]);await fc.setFiles(require('path').join(__dirname,'fixture-drawing.jpg'));
+  await page.waitForFunction(()=>{const d=R.travel.trips[0].diary;return d&&d['2027-04-12']&&d['2027-04-12'].deco.some(x=>x.ph)},null,{timeout:8000});
+  const ph=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco.find(x=>x.ph).ph);assert.ok(await page.evaluate(k=>idbGet('tv_'+k).then(v=>typeof v==='string'&&v.indexOf('data:image/jpeg')===0),ph),'사진이 저장 안 됐어요');
+  await page.waitForSelector('#tvb .tvph svg image[clip-path]',{state:'attached',timeout:5000});
+  await page.click('[data-fr="frame1"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0].fr),'frame1');
+  await page.click('#tvpalt');await page.click('[data-pc="food"]');await page.click('[data-add="food05"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco.length),2);
+  assert.match(await page.evaluate(()=>{CTWTravel.go({v:'trip',id:'tA'});return document.getElementById('tvb').textContent}),/여행 일기\s*1편/,'사진만 붙인 날도 일기로 세요');
+  /* 여행을 지우면 사진도 같이 지워요 */
+  await page.click('#tvdl');await page.click('#tvdl');await page.waitForTimeout(400);assert.equal(await page.evaluate(k=>idbGet('tv_'+k).then(v=>v==null),ph),true,'여행을 지웠는데 사진이 남아요');
+  noErr(errors,'여행자 수첩 3단계');await ctx.close()});
 test('바디노트 2단계: 끼니 사진, 눈바디(처음엔 가림·나가면 다시 가림), 월간 통계, 백업할 때 사진 고르기',async()=>{
   const t=new Date(),K=n=>{const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const days={[K(0)]:{fastingG:62400,meals:[],workouts:[{id:'w1',name:'산책',minutes:30},{id:'w2',name:'산책',minutes:10}]},[K(1)]:{fastingG:62700,meals:[{id:'m1',slot:'lunch',memo:'국수'}],workouts:[{id:'w3',name:'요가',minutes:20}]}};

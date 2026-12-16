@@ -101,3 +101,35 @@
 #svTV .tvpc{margin:4px 0 6px}
 #svTV .tvpc .tvsv:empty,#svTV .tvpcs .tvsv:empty{aspect-ratio:440/260}
 #svTV .tvpcs{grid-template-columns:repeat(2,1fr);margin:0 0 8px}
+/* 3단계: 꾸미기 판(캐리어 · 여행 일기 페이지) */
+#svTV .tvstage{position:relative;width:100%;margin:0 0 8px;overflow:hidden;border-radius:16px}
+#svTV .tvstage.case{background:#f2eadf;max-width:360px;margin:0 auto 8px}
+#svTV .tvstage.page{background:#fffdf9;border:1.5px solid #e2d6ca}
+#svTV .tvpaper{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 27px,#f1e8dd 27px 28px)}
+#svTV .tvcase{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#svTV .tvsafe{position:absolute;border:1.5px dashed rgba(88,120,115,.45);border-radius:10px;pointer-events:none}
+#svTV .tvlay{position:absolute;inset:0}
+#svTV .tvsk,.tvroomdeco .tvsk{position:absolute;touch-action:none;cursor:grab}
+#svTV .tvsk.on{outline:2px dashed #a5765a;outline-offset:2px;border-radius:6px}
+#svTV .tvsk .tvsv,#svTV .tvsk .tvph,.tvroomdeco .tvsv{display:block;width:100%}
+#svTV .tvsk svg,#svTV .tvph svg,.tvroomdeco svg{display:block;width:100%;height:auto}
+#svTV .tvsk .tvsv:empty{aspect-ratio:1}
+#svTV .tvph:empty{aspect-ratio:1;background:#efe6dc;border-radius:8px}
+#svTV .tvcharm,.tvroomdeco .tvcharm{position:absolute;pointer-events:none}
+.tvroomdeco{position:absolute;inset:0;pointer-events:none;z-index:1}
+.tvroomdeco .tvsk{pointer-events:none;cursor:default}
+#svTV .tvtl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}
+#svTV .tvtl button{min-width:44px;height:40px;border:1.5px solid #d9c9bb;background:#fff;border-radius:12px;font-size:18px;color:#6f5f54;cursor:pointer;padding:0 10px}
+#svTV .tvtl span{flex:1}
+#svTV .tvtl .tvdel{font-size:16px}
+#svTV .tvpct{flex-wrap:wrap}
+#svTV .tvpct button{flex:0 0 auto;font-size:15px;padding:6px 12px}
+#svTV .tvpal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}
+#svTV .tvpal button,#svTV .tvcharms button{aspect-ratio:1;border:1.5px solid #ece4da;border-radius:12px;background:#fffdf9;padding:5px;cursor:pointer}
+#svTV .tvpal img,#svTV .tvcharms img,#svTV .tvfrs img{width:100%;height:100%;object-fit:contain;display:block}
+#svTV .tvcharms{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}
+#svTV .tvcharms button{font-size:14px;color:#7e6a5c}
+#svTV .tvcharms button.on,#svTV .tvfrs button.on{border-color:#587873;border-width:2.5px}
+#svTV .tvfrs{grid-template-columns:repeat(5,1fr);margin:8px 0 0}
+#svTV .tvfrs button{aspect-ratio:1;border:1.5px solid #ece4da;background:#fffdf9;padding:4px}
+#svTV .tvh3 small{font-size:14px;color:#9a8b80}
