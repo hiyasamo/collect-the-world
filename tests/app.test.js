@@ -291,6 +291,30 @@ test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, �
     assert.ok(r.kl>=r.wl-1&&r.kr<=r.wr+1,'넓은 방 끝에서 고양이가 잘려요 '+JSON.stringify(r));assert.ok(r.s.ky>=70&&r.s.ky<=95,'넓은 방(바닥 61%)에서 바닥에 발이 안 닿아요 '+r.s.ky)}
   await page.evaluate(()=>{CTWWide.setZ(1,0);CTWRoom.enter()});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.getElementById('ctwKit').style.display),'none','꾸미기 중에 고양이가 보여요');
   noErr(errors,'흑백 고양이');await ctx.close()});
+test('스킨 보기 창에서 「기본 방 / 넓은 방」을 바로 골라요(지희: 기능이 숨어 있어요)',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),wait:1200});
+  await page.evaluate(()=>CTWRoom.open('set'));await page.click('#fuS button[data-s="s_bw"]');await page.waitForSelector('#skV .ww');
+  assert.deepEqual(await page.$$eval('#skV .ww button',b=>b.map(x=>[x.textContent,x.classList.contains('on')])),[['기본 방',true],['넓은 방',false]]);
+  await page.click('#skV [data-ww="1"]');await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>R.wide),1);assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('ctw-wide')),true,'넓은 방이 바로 안 켜져요');
+  assert.equal(await page.$eval('#skV [data-ww="1"]',b=>b.classList.contains('on')),true);
+  /* 다른 스킨을 넘겨 봐도 보이고(그 스킨 배경이 넓힐 수 있으면), 기본 방으로 되돌리기 */
+  await page.click('#skV .ar.r');await page.waitForSelector('#skV .ww');
+  await page.click('#skV [data-ww="0"]');await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>R.wide),0);assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('ctw-wide')),false);
+  assert.ok(await page.$('#skV'),'고르고 나서 창이 닫혔어요');
+  /* 지금 쓰는 스킨 창엔 「기본 배치로 되돌리기」·안내 글이 없어요(지희) */
+  await page.click('#skV .ar.l');await page.waitForSelector('#skV .ww');assert.equal(await page.$('#skV .go'),null,'지금 스킨인데 단추가 있어요');assert.doesNotMatch(await page.textContent('#skV'),/기본 배치로 되돌리기|두 번 톡/);
+  noErr(errors,'스킨 창 넓은 방');await ctx.close()});
+test('창고 스킨 칸 「빈 방으로 시작」: 두 번 누르면 천사 인형만 남고, 「바꾸기 전으로 되돌리기」로 원래 배치',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1,furnBy:{bw:{chair:{x:50,y:55},bwbed:{x:10,y:60}}}},DONE),wait:1200});
+  const vis=()=>page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)&&!f.user).map(f=>f.k).sort());
+  const before=await vis();assert.ok(before.includes('chair')&&before.includes('bwbed'));
+  await page.evaluate(()=>CTWRoom.open('set'));await page.click('#fuS .emp');assert.match(await page.textContent('#fuS .emp'),/한 번 더/);assert.ok((await vis()).includes('chair'),'한 번 눌렀는데 벌써 비었어요');
+  await Promise.all([page.waitForNavigation(),page.click('#fuS .emp')]);await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(800);
+  assert.deepEqual(await vis(),['doll'],'빈 방이 아니에요: '+await vis());
+  await page.evaluate(()=>CTWRoom.open('set'));await Promise.all([page.waitForNavigation(),page.click('#fuS .del:not(.emp)')]);await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(800);
+  assert.deepEqual(await vis(),before,'되돌렸는데 원래 배치가 아니에요');
+  noErr(errors,'빈 방으로 시작');await ctx.close()});
 test('흑백 넓은 방: 화면 아래 이어 까는 바닥에 나무 무늬가 없어요(지희 "바닥무늬 다 없애줘"), 다른 방·좁은 방은 그대로',async()=>{
   const fl=page=>page.evaluate(()=>{const f=document.getElementById('ctwFloor'),s=document.getElementById('ctwFloorSeam');return {show:f&&f.style.display==='block',f:f&&getComputedStyle(f).backgroundImage,s:s&&getComputedStyle(s).backgroundImage}});
   let {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1,wide:1},DONE),wait:1500,h:900});
