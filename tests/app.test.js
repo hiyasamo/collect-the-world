@@ -378,6 +378,40 @@ test('방 고양이 놀이 1(동생 그림): 톡 → 정면으로 앉아 앞발 
       /* 꾸미기에서 가구를 숨기면 위에 있던 고양이는 바닥으로 */
     }
     noErr(errors,'고양이 놀이 1 '+look);await ctx.close()}});
+test('방 고양이 놀이 2: 톡 → 「밥 주기」「놀아 주기」 말풍선 3초, 밥그릇에 사료 → 걸어가 오물오물, 사료통 톡도 밥, 털실 굴리고 물고 놓기',async()=>{
+  let {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,furnBy:{bear:{catbowl:{x:40,y:82},catfood:{x:72,y:80}}}},DONE),wait:1500,touch:true});
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready(),{timeout:6000});
+  const ks=await page.evaluate(()=>['catbowl','catfood'].map(k=>{const f=CTWRoom.L.find(q=>q.k===k);return f&&[f.n,CTWRoom.hid(f)]}));assert.deepEqual(ks,[['고양이 밥그릇',false],['사료통',false]]);
+  await page.evaluate(()=>CTWKitten.set(70,88));await page.waitForTimeout(150);
+  const tapCat=async()=>{const b=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});await page.touchscreen.tap(b[0],b[1])};
+  await tapCat();await page.waitForSelector('#ctwKitBub');
+  assert.deepEqual(await page.$$eval('#ctwKitBub button',b=>b.map(x=>x.textContent)),['밥 주기','놀아 주기']);
+  await page.waitForTimeout(3300);assert.equal(await page.$('#ctwKitBub'),null,'말풍선이 3초 뒤에 안 사라져요');
+  await page.waitForTimeout(600);await tapCat();await page.waitForSelector('#ctwKitBub');await page.click('#ctwKitBub [data-a="feed"]');
+  assert.match(await page.evaluate(()=>CTWRoom.L.find(q=>q.k==='catbowl').el.querySelector('img').getAttribute('src')),/catbowl-full\.png/,'밥그릇에 사료가 안 담겨요');
+  await page.waitForFunction(()=>/^eat/.test(CTWKitten.state.m),{timeout:12000});
+  const st=await page.evaluate(()=>{const s=CTWKitten.state,f=CTWRoom.L.find(q=>q.k==='catbowl');return {s,bowlAfter:!!(document.getElementById('ctwKit').compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING)}});
+  assert.equal(st.s.play,'feed');assert.ok(st.bowlAfter,'밥그릇이 고양이 얼굴 앞에 안 그려져요');
+  await page.waitForFunction(()=>!CTWKitten.state.play,{timeout:12000});
+  assert.match(await page.evaluate(()=>CTWRoom.L.find(q=>q.k==='catbowl').el.querySelector('img').getAttribute('src')),/catbowl\.png/,'다 먹고 그릇이 안 비워져요');
+  /* 사료통 톡 → 밥 */
+  await page.evaluate(()=>CTWRoom.L.find(q=>q.k==='catfood').el.querySelector('img').click());await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(()=>CTWKitten.state.play),'feed','사료통을 눌러도 밥을 안 줘요');
+  /* 들면 밥 주기는 멈추고 그릇은 비워요 */
+  const b=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+  const c=await ctx.newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await page.waitForTimeout(500);await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0],y:b[1]-30}]});
+  assert.equal(await page.evaluate(()=>CTWKitten.state.play),null);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
+  /* 놀아 주기: 털실 */
+  await tapCat();await page.waitForSelector('#ctwKitBub');await page.click('#ctwKitBub [data-a="play"]');
+  await page.waitForSelector('.ctwKitYarn');const seen=new Set();for(let i=0;i<80&&!seen.has('drop_done');i++){await page.waitForTimeout(150);const s=await page.evaluate(()=>CTWKitten.state);seen.add(s.m);if(s.m==='carry_walk')assert.ok(s.ball&&s.ball.hide,'물고 걸을 때 바깥 털실이 보여요');if(seen.has('drop')&&!s.play)seen.add('drop_done')}
+  ['pounce','paw_roll','pick','carry_walk','drop','drop_done'].forEach(m=>assert.ok(seen.has(m),'털실 놀이에 '+m+'가 없어요: '+[...seen]));
+  assert.equal(await page.evaluate(()=>document.querySelector('.ctwKitYarn').style.opacity),'1','내려놓은 털실이 안 보여요');
+  noErr(errors,'고양이 놀이 2');await ctx.close();
+  /* 밥그릇이 없으면 안내 */
+  ({page,ctx,errors}=await open({seed:Object.assign({look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1},DONE),wait:1500}));
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready(),{timeout:6000});
+  await page.evaluate(()=>CTWKitten.feed());await page.waitForTimeout(200);assert.match(await page.evaluate(()=>document.body.innerText),/고양이 밥그릇을 꺼내/);assert.equal(await page.evaluate(()=>CTWKitten.state.play),null);
+  noErr(errors,'밥그릇 없음');await ctx.close()});
 test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, 톡·들었다 놓기는 곰 방처럼, 넓은 방 양끝에서도 안 잘리고 바닥에 발',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),touch:true,wait:1500});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
   assert.equal(await page.evaluate(()=>CTWKitten.skin()),'bw');
