@@ -38,3 +38,11 @@
 #ctwCatSnack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #ctwCatSnack button{flex:none;border:0;background:none;color:#ffd98a;font:600 14px -apple-system,sans-serif;padding:2px 0}
 @media (max-width:360px){#fuS .tb{gap:5px}#fuS .tb button{white-space:nowrap;padding:3px 9px;font-size:16px}}
+
+/* 처음 설치한 사람 안내(2026-12-18 지희): 「기능」·「장식」 칸 반짝, 추천 표시, 칸 설명 말풍선 */
+#fuS .tb button.frg{animation:ctwfrg 1.6s ease-in-out infinite}
+@keyframes ctwfrg{0%,100%{box-shadow:0 0 0 0 rgba(246,201,74,0)}50%{box-shadow:0 0 0 4px rgba(255,190,120,.95),0 0 14px rgba(246,201,74,.8)}}
+@media (prefers-reduced-motion:reduce){#fuS .tb button.frg{animation:none;box-shadow:0 0 0 3px rgba(255,190,120,.95)}}
+#fuS .ctc .bd.rc{background:#ffe9d6;color:#c8643c;border-color:#f3c3a4}
+#fuS .emb.frt{border:2px solid #f0c8ba;background:#fff;border-style:solid}
+#fuS .emb.frt b{font-size:20px;line-height:1.4;color:#6e5646}

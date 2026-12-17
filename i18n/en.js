@@ -2369,4 +2369,13 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "제비 접시 액자": "Swallow plate",
  "둥근 탁자": "Round table",
  "티세트": "Tea set",
+ "마음에 드는 천사 인형을 골라요": "Pick the angel doll you like",
+ "나중에 언제든 바꿀 수 있어요": "You can change it anytime later",
+ "어서오세요 세상수집가님♡<br>아직 텅 빈 방이에요<br>저를 눌러 창고를 열어 보세요": "Welcome, Collector♡<br>This room is still empty<br>Tap me to open the storage",
+ "필요할 때 언제든 저를 눌러요": "Tap me whenever you need me",
+ "잘했어요!♡<br>톡 누르면 열리고,<br>꾹 누르면 옮길 수 있어요": "Well done!♡<br>Tap to open it,<br>press and hold to move it",
+ "기능은 눌러서 쓰는 소품,": "Tools are items you tap to use,",
+ "장식은 방을 꾸미는 소품이에요": "decor items dress up your room",
+ "추천 · 기본 기능": "Recommended · Basic tools",
+ "추천": "Recommended",
 };
