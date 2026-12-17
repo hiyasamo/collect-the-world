@@ -279,6 +279,7 @@ test('따뜻한 방 최종본(동생): 살구 소파(옮겨 둔 자리는 오른
   /* 꺼내면 그림이 떠요 */
   await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector('img');if(i)i.loading='eager'})},K);
   await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return i&&i.complete&&i.naturalWidth>0}),K,{timeout:8000});
+  await page.evaluate(K=>{const C=CTWRoom;K.forEach(k=>{C.S[k]={hid:1}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}})},K);/* 꺼내 본 소품은 다시 창고로(가구 위에 앉지 않게) */
   /* 치즈 고양이: 원래 고양이 대신, 바닥에 착지 */
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});assert.equal(await page.evaluate(()=>CTWKitten.skin()),'warm');
   assert.equal(await page.evaluate(()=>{const c=document.getElementById('pcat');return !c||getComputedStyle(c).display==='none'}),true,'원래 고양이도 같이 다녀요');
@@ -299,6 +300,8 @@ test('폭닥고양이 방(동생 cozy): 새 소품 17종은 창고에만, 러그
   assert.deepEqual(r.a.filter(o=>o.zb===-60).map(o=>o.k),['cozylongrug','cozyrug'],'러그 2장만 바닥에 깔려야 해요');
   await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector('img');if(i)i.loading='eager'})},K);
   await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return i&&i.complete&&i.naturalWidth>0}),K,{timeout:8000});
+  /* 고양이 착지 확인 전에 꺼내 본 소품은 다시 창고로(가구 위에 앉지 않게) */
+  await page.evaluate(K=>{const C=CTWRoom;K.forEach(k=>{C.S[k]={hid:1}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}})},K);
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});assert.equal(await page.evaluate(()=>CTWKitten.skin()),'cat');
   assert.equal(await page.evaluate(()=>{const c=document.getElementById('pcat');return !c||getComputedStyle(c).display==='none'}),true,'바닥 고양이가 둘이에요');
   await page.waitForFunction(()=>/room3\/kitten\/idle\.webp/.test(document.querySelector('#ctwKit .sp').style.backgroundImage),{timeout:4000});
