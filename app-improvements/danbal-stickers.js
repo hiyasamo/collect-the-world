@@ -36,5 +36,5 @@
     e83:'danbal-letter.png' /* 편지 쓰기 */,
     e84:'danbal-cat.png' /* 고양이 안기 */
   };
-  for(const k in add)if(!MSK[k])MSK[k]='assets/i/danbal/'+add[k]+'?v=1';
+  for(const k in add)if(!MSK[k])MSK[k]='assets/i/danbal/'+add[k]+'?v=2';
 })();
