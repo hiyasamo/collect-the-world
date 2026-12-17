@@ -2321,4 +2321,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "창고 「장식」에서 고양이 밥그릇을 꺼내 주세요": "Take the cat bowl out of Storage → Decor first",
  "고양이 밥그릇": "Cat bowl",
  "사료통": "Cat food jar",
+ "캣타워": "Cat tower",
 };
