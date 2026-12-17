@@ -68,7 +68,8 @@ rb.addEventListener('pointerdown',e=>e.stopPropagation(),true);
 rb.onclick=e=>{e.stopPropagation();e.preventDefault();const W=room.offsetWidth,cx=innerWidth/2,u=uAt(cx);z=1;anim(260);setOff(vx(cx)-u)};
 function anim(ms){const f=fl();room.style.transition='scale '+ms+'ms ease,left '+ms+'ms ease';if(f)f.style.transition='left '+ms+'ms ease';setTimeout(()=>{room.style.transition='';if(f)f.style.transition=''},ms+60)}
 function sync(){const w=on();document.documentElement.classList.toggle('ctw-wide',w);document.documentElement.classList.toggle('ctw-wide-plain',w&&!!PLAIN[bgKey()]);
-  if(w){const src=SUP[bgKey()]+'/bg-wide.jpg';if(wb.getAttribute('src')!==src)wb.setAttribute('src',src)}
+  /* 넓은 그림을 고친 배경은 ?v=N으로 새 그림 받기: 흑백(바닥선 61%, 2026-12-16) · 폭닥고양이(바닥선 61%, 2026-12-17) */
+  if(w){const k=bgKey(),src=SUP[k]+'/bg-wide.jpg'+({b2:'?v=2',b3:'?v=2'}[k]||'');if(wb.getAttribute('src')!==src)wb.setAttribute('src',src)}
   setOff(w?off:0);
   try{if(window.CTWRoom&&CTWRoom.ready&&CTWRoom.L)CTWRoom.L.forEach(f=>{try{CTWRoom.apply(f)}catch(e){}})}catch(e){}
   try{window.CTWRoomFit&&CTWRoomFit.fit()}catch(e){}}
