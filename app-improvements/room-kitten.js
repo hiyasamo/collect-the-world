@@ -17,13 +17,16 @@
 const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,93]},
   bw:{dir:'room2/kitten/',v:1,size:.32,fl:[86,97],y0:[88,94],ys:[86,96],
     wide:{fl:[70,95],y0:[80,88],ys:[76,93]}},
-  warm:{dir:'room6/kitten/',v:1,size:.26,fl:[76,97],y0:[80,92],ys:[78,95]}};/* 따뜻한 방 치즈 고양이(2026-12-17 동생 최종본): 바닥은 72%부터 *//* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
+  warm:{dir:'room6/kitten/',v:1,size:.26,fl:[76,97],y0:[80,92],ys:[78,95]},
+  /* 폭닥고양이 방 회색 고양이(2026-12-17 동생 v2): 들어 올린 귀·두 발 서기 꼬리가 기존 칸 밖이라 (10,80)~(470,456)으로 조금 넓게 잘라요. 바닥은 77%부터 */
+  cat:{dir:'room3/kitten/',v:1,size:.26,fl:[81,97],y0:[84,93],ys:[82,95],crop:[10,80,470,456]}};/* 따뜻한 방 치즈 고양이(2026-12-17 동생 최종본): 바닥은 72%부터 *//* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
 const CFn=()=>CF.wide&&window.CTWWide&&CTWWide.on&&CTWWide.on()?Object.assign({},CF,CF.wide):CF;
 const SND='room7/kitten/',SV='?v=2';
 let DIR='room7/kitten/',V='?v=2',CF=CFG.bear;
 const COLS=18;/* 그림 한 장 너비를 4050px 안으로(폰 그래픽 한도 4096): 18칸마다 다음 줄 */
 const N={idle:1,walk:20,sleep:18,sleep_loop:48,wake:18,stretch:15,stretch_loop:18,stretch_end:15,rise:14,rise_loop:24,rise_end:14,held:16,land:12};
-const CW=450,CH=366,AX=225,AY=358,GX=239,GY=128;/* 원본 화소 기준(자른 칸) */
+let CW=450,CH=366,AX=225,AY=358,GX=239,GY=128;/* 원본 화소 기준(자른 칸). 스킨마다 자르는 칸이 다르면 CFG.crop */
+function setCrop(c){c=c||[15,90,465,456];CW=c[2]-c[0];CH=c[3]-c[1];AX=240-c[0];AY=448-c[1];GX=254-c[0];GY=218-c[1]}
 let SIZE=.287;/* 원본 480칸이 방 너비에서 차지하는 비율 */
 let WALK=122.7*SIZE/480*100;/* 걷기 한 주기(1초)에 방 너비의 몇 %를 가나: 발이 안 미끄러지게(동생 기준) */
 let FL=[70,95];/* 발이 닿는 바닥 높이 범위(방 높이 %) — 곰 방 바닥은 62%부터 */
@@ -134,8 +137,8 @@ function css(){if(document.getElementById('ctwKitCss'))return;const s=document.c
   +'.ctwKitHeart{position:absolute;z-index:31;pointer-events:none;line-height:1;text-shadow:0 1px 0 #fff;animation:ctwKitH 1.2s ease-out forwards}'
   +'@keyframes ctwKitH{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1;transform:translate(0,-8px) scale(1)}100%{transform:translate(var(--dx),-70px) scale(1.1);opacity:0}}';
   document.head.appendChild(s)}
-function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=122.7*SIZE/480*100;FL=cf.fl;room=C.room;css();
-  if(C.LK==='bw'||C.LK==='warm'){document.documentElement.classList.add('ctw-kit-pet');const ps=document.createElement('style');ps.textContent='html.ctw-kit-pet #pcat{display:none!important}';document.head.appendChild(ps)}/* 원래 돌아다니던 고양이(#pcat)와 겹치지 않게 */
+function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;setCrop(cf.crop);DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=122.7*SIZE/480*100;FL=cf.fl;room=C.room;css();
+  if(C.LK==='bw'||C.LK==='warm'||C.LK==='cat'){document.documentElement.classList.add('ctw-kit-pet');const ps=document.createElement('style');ps.textContent='html.ctw-kit-pet #pcat{display:none!important}';document.head.appendChild(ps)}/* 원래 돌아다니던 고양이(#pcat)와 겹치지 않게 */
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
   Object.keys(N).forEach(m=>{const i=new Image();i.src=DIR+m+'.webp'+V;IM[m]=i;try{i.decode&&i.decode().catch(()=>{})}catch(e){}});
   const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(CFn().y0[0],CFn().y0[1]);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));

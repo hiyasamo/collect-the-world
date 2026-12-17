@@ -64,8 +64,10 @@ const fl=document.createElement('div');fl.id='ctwFloor';fl.setAttribute('aria-hi
 const seam=document.createElement('b');seam.id='ctwFloorSeam';seam.setAttribute('aria-hidden','true');
 let flSrc='',flOk=false;
 function flBuild(){
-  const im=document.getElementById('rimg');if(!im||!im.complete||!im.naturalWidth)return;
-  const src=im.currentSrc||im.src;if(src===flSrc)return;flSrc=src;flOk=false;
+  /* 넓은 방이면 넓은 그림 바닥 띠로 만들어요: 좁은 그림을 옆으로 되풀이하면 이어진 자리에 세로 줄이 보였어요(2026-12-17 지희) */
+  const rw=document.getElementById('rwide'),wd=document.documentElement.classList.contains('ctw-wide')&&rw&&rw.complete&&rw.naturalWidth>0;
+  const im=wd?rw:document.getElementById('rimg');if(!im||!im.complete||!im.naturalWidth)return;
+  const src=(wd?'w:':'')+(im.currentSrc||im.src);if(src===flSrc)return;flSrc=src;flOk=false;document.documentElement.classList.toggle('ctw-fl-wide',!!wd);
   try{
     const W=im.naturalWidth,H=im.naturalHeight,eh=Math.round(H*.012),sy=Math.round(H*.925),sh=Math.round(H*.985)-sy;
     const t=document.createElement('canvas');t.width=W;t.height=sh*2;const x=t.getContext('2d');
@@ -89,6 +91,7 @@ function flPlace(){
 }
 const im0=document.getElementById('rimg');
 if(im0){im0.addEventListener('load',()=>{flSrc='';flPlace()});new MutationObserver(()=>{flSrc='';setTimeout(flPlace,50)}).observe(im0,{attributes:true,attributeFilter:['src']})}
+{const rw0=document.getElementById('rwide');if(rw0)rw0.addEventListener('load',()=>{flSrc='';flPlace()})}new MutationObserver(()=>setTimeout(flPlace,60)).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.addEventListener('resize',()=>setTimeout(flPlace,60));setInterval(flPlace,1500);setTimeout(flPlace,200);
 /* 방 사용 설명서에도 */
 new MutationObserver(()=>{

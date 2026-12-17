@@ -35,6 +35,7 @@ const css=document.createElement('style');css.textContent=
 +'#ctwWideHint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:9500;background:rgba(74,59,54,.86);color:#fffaf3;font:400 19px "Gamja Flower",sans-serif;padding:10px 18px;border-radius:22px;pointer-events:none;white-space:nowrap;transition:opacity .4s}'
 +'#ctwWideHint.out{opacity:0}'
 +'html.ctw-wide-z #ctwFloor,html.ctw-wide-z #ctwFloorSeam{visibility:hidden}'
++'html.ctw-wide.ctw-fl-wide #ctwFloor{background-size:100% auto;background-repeat:repeat-y}html.ctw-wide.ctw-fl-wide #ctwFloorSeam{background-size:100% auto;background-repeat:repeat-y;padding-bottom:calc(var(--fl-ar)*200%)}'
 +'html.ctw-wide.ctw-wide-plain #ctwFloor,html.ctw-wide.ctw-wide-plain #ctwFloorSeam{background:#fefefe!important}html.ctw-wide.ctw-wide-plain #ctwFloor>i{display:none}'
 +'html.ctw-wide-z #rwv{background:#efe7df}'
 +'#ctwWideReset{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:9400;display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #d9c9bd;background:rgba(255,250,243,.94);color:#4a3b36;font:400 18px "Gamja Flower",sans-serif;box-shadow:0 2px 8px rgba(74,59,54,.15)}'

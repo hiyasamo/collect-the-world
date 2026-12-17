@@ -344,7 +344,8 @@ function showWin(){migrate();const sec=eng.t,s=1+(eng.wet===0?1:0)+(sec<=L.targe
 let winDone=null;
 let cleared0=0;const boxStageAt=k=>k>=300?4:k>=200?3:k>=100?2:k>=10?1:0;
 function reward(stg){const names=['','카드 상자를 받았어요!','카드 상자가 은빛이 됐어요!','카드 상자에 반짝이가 붙었어요!','빛나는 카드를 받았어요!'],img=['','cardbox.png','cardbox-silver.png','cardbox-sparkle.png','cardbox-glow.png'];let dir='room4/';try{dir=(window.CTWRoom&&CTWRoom.XK&&CTWRoom.XK.dir)||dir}catch(e){}
-  ov('<div class="rp-card"><img class="rp-art" style="width:150px" src="'+dir+img[stg]+'" alt=""><h3>'+esc(notice(names[stg]))+'</h3><p>'+esc(notice(stg===1?'방에 놓아 뒀어요. 누르면 받은 편지를 볼 수 있어요.':'방에 둔 카드 상자가 바뀌었어요.'))+'</p><div class="rp-row">'+BTN('map',notice('지도'),1)+'</div></div>');try{applyBox()}catch(e){}}
+  const q3=(!(window.CTWRoom&&CTWRoom.XK)&&window.CTWRoom&&CTWRoom.LK==='cat'&&window.CTW_IV3&&CTW_IV3[img[stg].replace(/\.png$/,'')])?'?v='+CTW_IV3[img[stg].replace(/\.png$/,'')]:'';
+  ov('<div class="rp-card"><img class="rp-art" style="width:150px" src="'+dir+img[stg]+q3+'" alt=""><h3>'+esc(notice(names[stg]))+'</h3><p>'+esc(notice(stg===1?'방에 놓아 뒀어요. 누르면 받은 편지를 볼 수 있어요.':'방에 둔 카드 상자가 바뀌었어요.'))+'</p><div class="rp-row">'+BTN('map',notice('지도'),1)+'</div></div>');try{applyBox()}catch(e){}}
 
 /* ---------- 편지함 (방의 카드 상자에서도 열어요). 예전 카드가 있으면 탭으로 ---------- */
 async function showCards(focus,tab){migrate();await lettersReady();const olds=oldCards(),oldS=String(G().rpOld||'');tab=tab==='old'&&olds.length?'old':'let';if(tab==='old')await cardsReady();closeCards();
@@ -472,7 +473,8 @@ svS.addEventListener('click',e=>{const c=e.target.closest('.gs-card');if(!c)retu
 /* ---------- 방의 카드 상자 ---------- */
 function applyBox(){const A_=window.CTWRoom;if(!A_||!A_.ready)return;const f=A_.L.find(x=>x.k==='cardbox');if(!f)return;const stg=boxStage(),dir=(A_.XK&&A_.XK.dir)||({sage:'room4/',bw:'room2/',cat:'room3/'})[A_.LK]||'room4/';
   const file=['cardbox','cardbox','cardbox-silver','cardbox-sparkle','cardbox-glow'][stg]+'.png',im=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img'));
-  if(im&&stg&&!A_.hid(f)&&!String(im.getAttribute('src')||'').endsWith(file)){im.src=dir+file;f.src=dir+file}
+  const q=(!A_.XK&&A_.LK==='cat'&&window.CTW_IV3&&CTW_IV3[file.replace(/\.png$/,'')])?'?v='+CTW_IV3[file.replace(/\.png$/,'')]:'';/* 폭닥고양이 방 새 그림(2026-12-17)은 ?v=N */
+  if(im&&stg&&!A_.hid(f)&&!String(im.getAttribute('src')||'').split('?')[0].endsWith(file)){im.src=dir+file+q;f.src=dir+file+q}
   const h=$('cbx');if(h)h.setAttribute('aria-label',notice('카드 상자 · 편지 {n}통',{n:letHave()}))}
 function bootBox(){if(!window.CTWRoom||!CTWRoom.ready){setTimeout(bootBox,500);return}applyBox();setInterval(()=>{try{if(!document.hidden)applyBox()}catch(e){}},2000);const h=$('cbx');if(h&&!h._rp){h._rp=1;h.addEventListener('click',e=>{e.stopPropagation();showCards()})}}
 bootBox();

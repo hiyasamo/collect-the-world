@@ -98,9 +98,11 @@ const CSS=`#tcp::before{content:attr(data-bubble);display:none;position:absolute
 @media (prefers-reduced-motion:reduce){#tcS .an *{animation-duration:.01s!important;animation-delay:0s!important}}`;
 
 /* ---------- 방의 병 ---------- */
+/* 폭닥고양이 방은 그림을 새로 바꿔서(2026-12-17) 주소 끝 ?v=N을 같이 붙여요 */
+const ivq=file=>{const A=window.CTWRoom,k=file.replace(/\.png$/,'');return A&&!A.XK&&A.LK==='cat'&&window.CTW_IV3&&CTW_IV3[k]?'?v='+CTW_IV3[k]:''};
 const dirOf=()=>{const A=window.CTWRoom;return (A&&A.XK&&A.XK.dir)||({sage:'room4/',bw:'room2/',cat:'room3/'})[A&&A.LK]||'room4/'};
 function applyJar(){const A=window.CTWRoom;if(!A||!A.ready)return;const f=A.L.find(x=>x.k==='capsule');const d=peek(),n=sealed(d).length,dn=due(d).length,h=$('tcp');
-  /* 창고에 있으면 그림을 바꾸지 않아요 (안 보이는 그림을 받지 않게) */if(f&&!A.hid(f)){const im=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img')),file=(n?'capsule':'capsule-empty')+'.png';if(im&&!String(im.getAttribute('src')||'').endsWith('/'+file)){im.src=dirOf()+file;f.src=dirOf()+file}}
+  /* 창고에 있으면 그림을 바꾸지 않아요 (안 보이는 그림을 받지 않게) */if(f&&!A.hid(f)){const im=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img')),file=(n?'capsule':'capsule-empty')+'.png',q=ivq(file);if(im&&!String(im.getAttribute('src')||'').split('?')[0].endsWith('/'+file)){im.src=dirOf()+file+q;f.src=dirOf()+file+q}}
   if(h){h.classList.toggle('due',dn>0);h.dataset.bubble=T('캡슐을 여는 날이에요!');h.setAttribute('aria-label',T('타임캡슐')+(n?' · '+T('캡슐 {n}개',{n}):'')+(dn?' · '+T('캡슐을 여는 날이에요!'):''))}
   dollTell(dn)}
 /* 그날 처음 앱을 열면 천사 인형이 알려줘요 (하루에 한 번) */
@@ -129,7 +131,7 @@ function open(){const go=()=>{markTold();main()};try{if(window.CTWLock&&CTWLock.
 function main(msg){view='main';const d=load(),dn=due(d),s=sealed(d).filter(x=>x.open>today()).sort((a,b)=>a.open<b.open?-1:1),op=d.list.filter(x=>x.opened).sort((a,b)=>b.opened-a.opened);
   const item=(x,cls,right)=>'<button type="button" class="it '+cls+'" data-id="'+x.id+'"><img src="'+IMG+(x.opened?'letter-unfold.png':'capsule-closed.png')+'" alt=""><span>'+esc(x.title||T('제목 없는 편지'))+'</span><small>'+esc(right)+'</small></button>';
   sheet(HD(T('타임캡슐'))+
-    '<div class="top"><img src="'+dirOf()+(sealed(d).length?'capsule':'capsule-empty')+'.png" alt=""><p>'+esc(T('미래의 나에게 편지를 보내요. 정한 날이 되면 캡슐을 열 수 있어요.'))+'<br><b>'+esc(T('캡슐 {n}개',{n:sealed(d).length}))+'</b> · '+esc(T('열어 본 편지 {n}통',{n:op.length}))+'</p></div>'+
+    '<div class="top"><img src="'+dirOf()+(sealed(d).length?'capsule':'capsule-empty')+'.png'+ivq(sealed(d).length?'capsule.png':'capsule-empty.png')+'" alt=""><p>'+esc(T('미래의 나에게 편지를 보내요. 정한 날이 되면 캡슐을 열 수 있어요.'))+'<br><b>'+esc(T('캡슐 {n}개',{n:sealed(d).length}))+'</b> · '+esc(T('열어 본 편지 {n}통',{n:op.length}))+'</p></div>'+
     (msg?'<p class="er" style="color:#5f7f5a">'+esc(msg)+'</p>':'')+
     (dn.length?'<div class="due"><span>🎉 '+esc(T('오늘 열 수 있는 캡슐이 {n}개 있어요',{n:dn.length}))+'</span><button type="button" class="k2" data-a="open1" data-id="'+dn[0].id+'">'+esc(T('열기'))+'</button></div>':'')+
     '<button type="button" class="k" data-a="write"'+(d.list.length>=MAX?' disabled':'')+'>✉ '+esc(T('미래의 나에게 편지 쓰기'))+'</button>'+
