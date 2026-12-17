@@ -651,13 +651,13 @@ test('여행 스티커를 다이어리(TODAY·주간)와 바디노트 끼니에�
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
   await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);await page.click('.wm-bar:not([hidden]) [aria-label="스티커로 꾸미기"]');await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');
   const TR='.dtray:not([hidden])';await page.waitForSelector(TR);
-  const tabs=await page.$$eval(TR+' .tabs button',b=>b.map(x=>x.textContent));assert.deepEqual(tabs,['스티커','소품','핀','여행','음식']);
+  const tabs=await page.$$eval(TR+' .tabs button',b=>b.map(x=>x.textContent));assert.deepEqual(tabs,['스티커','소품','문구','여행','음식','동물']);
   await page.click(TR+' .tabs button:nth-child(4)');const ks=await page.$$eval(TR+' .grid button',b=>b.map(x=>x.dataset.k));
   assert.equal(ks.length,40,'여행 스티커는 40종(글자 스티커 10종 빼고)');assert.ok(ks.every(k=>/^v-(move|gear|nature|place|route|mail)\d\d$/.test(k)),'글자 스티커가 들어갔어요');
   await page.click(TR+' .grid button[data-k="v-move01"]');await page.waitForTimeout(300);
   const ob=await page.evaluate(()=>Object.values(R.dpg.t).flatMap(e=>e.ob||[]));assert.equal(ob[ob.length-1].k,'v-move01');
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#svDT .dob img')].some(i=>/travel\/st\/move01\.svg/.test(i.src)&&i.naturalWidth>0)),'다이어리에 여행 스티커 그림이 안 보여요');
-  await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');await page.waitForSelector(TR);await page.click(TR+' .tabs button:nth-child(5)');assert.equal(await page.$$eval(TR+' .grid button',b=>b.length),30);
+  await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');await page.waitForSelector(TR);await page.click(TR+' .tabs button:nth-child(5)');assert.equal(await page.$$eval(TR+' .grid button',b=>b.length),45,'음식 30 + 색연필 과일 15');
   await page.evaluate(()=>closeSub());
   /* 바디노트: 끼니에 음식 그림 하나 (그림만 골라도 저장) */
   await page.evaluate(()=>openSub('hl'));await page.waitForTimeout(400);const ask=await page.$('button:text-is("괜찮아요")');if(ask){await ask.click();await page.waitForTimeout(400)}await page.click('#hlb [data-add="meal"]');
@@ -666,6 +666,26 @@ test('여행 스티커를 다이어리(TODAY·주간)와 바디노트 끼니에�
   await page.click('#hlb [data-meal]');assert.ok(await page.$('#hlb [data-fd="food07"].on'));await page.click('#hlb [data-fd="food07"]');await page.fill('#hlmm','라멘');await page.click('#hlms');
   assert.equal(await page.evaluate(()=>Object.values(R.health.days).flatMap(d=>d.meals)[0].st),undefined,'그림을 다시 눌러 빼도 남아 있어요');
   noErr(errors,'여행 스티커 다이어리·바디노트');await ctx.close()});
+test('색연필 스티커 80종(동생): 동물 칸에 동물·견종·비숑, 문구 칸에 핀+마스킹테이프(두 칸 가로로), 과일은 음식, 생활은 소품 — 붙이고 다시 열어도 그대로',async()=>{
+  let {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000,w:390});
+  const TR='.dtray:not([hidden])',openTray=async()=>{await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');await page.waitForSelector(TR)};
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);await page.click('.wm-bar:not([hidden]) [aria-label="스티커로 꾸미기"]');await openTray();
+  const keys=async n=>{await page.click(TR+' .tabs button:nth-child('+n+')');return page.$$eval(TR+' .grid button',b=>b.map(x=>x.dataset.k))};
+  const an=await keys(6);assert.equal(an.length,35);assert.deepEqual([an[0],an[14],an[15],an[24],an[25],an[34]],['a-ani01','a-ani15','a-dog01','a-dog10','a-bichon01','a-bichon10']);
+  const st=await keys(3);assert.deepEqual(st.filter(k=>/^p\d$/.test(k)),['p0','p1','p2','p3'],'핀이 문구 칸에 그대로 있어야 해요');assert.equal(st.filter(k=>/^p-tape\d\d$/.test(k)).length,15);
+  const tp=await page.$eval(TR+' .grid button[data-k="p-tape01"]',b=>{const r=b.getBoundingClientRect(),c=b.parentElement.querySelector('button[data-k="p0"]').getBoundingClientRect();return [r.width/c.width,r.width/r.height]});
+  assert.ok(tp[0]>1.8,'테이프가 두 칸을 안 차지해요 '+tp[0]);assert.ok(tp[1]>2.2,'테이프 칸이 가로로 길지 않아요');
+  assert.ok((await keys(5)).includes('f-fruit15'));assert.ok((await keys(2)).includes('e-life01'));
+  /* 테이프·비숑 붙이기 → 원래 비율, 테이프는 길게 */
+  await page.click(TR+' .tabs button:nth-child(3)');await page.click(TR+' .grid button[data-k="p-tape03"]');await page.waitForTimeout(300);
+  await openTray();await page.click(TR+' .tabs button:nth-child(6)');await page.click(TR+' .grid button[data-k="a-bichon01"]');await page.waitForTimeout(300);
+  const ob=await page.evaluate(()=>Object.values(R.dpg.t).flatMap(e=>e.ob||[]).map(o=>[o.k,o.s]));const t3=ob.find(o=>o[0]==='p-tape03'),b1=ob.find(o=>o[0]==='a-bichon01');assert.ok(t3&&b1);assert.ok(t3[1]>b1[1]*1.8,'테이프가 너무 작게 붙어요 '+JSON.stringify(ob));
+  await page.waitForFunction(()=>[...document.querySelectorAll('#svDT .dob img')].filter(i=>/assets\/i\/pencil\//.test(i.src)&&i.naturalWidth>0).length>=2,{timeout:5000});
+  const ar=await page.evaluate(()=>[...document.querySelectorAll('#svDT .dob img')].filter(i=>/pencil\/tape-03/.test(i.src)).map(i=>{const r=i.getBoundingClientRect();return [+(r.width/r.height).toFixed(2),+(i.naturalWidth/i.naturalHeight).toFixed(2)]})[0]);
+  assert.ok(ar&&Math.abs(ar[0]-ar[1])<0.05,'테이프 비율이 바뀌었어요 '+ar);
+  await page.evaluate(()=>{try{saveR()}catch(e){}});await page.reload();await page.waitForTimeout(1200);
+  assert.deepEqual(await page.evaluate(()=>Object.values(R.dpg.t).flatMap(e=>e.ob||[]).map(o=>o.k).filter(k=>/^(p-tape|a-)/.test(k))),['p-tape03','a-bichon01'],'다시 여니 스티커가 없어요');
+  noErr(errors,'색연필 스티커');await ctx.close()});
 test('스티커 고르기 창: 가운데 ^ 를 위로 끌면 커지고, 톡 누르면 원래대로, 스티커 칸은 한 줄에 7개(2026-12-16 지희)',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000,w:390});
   await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);await page.click('.wm-bar:not([hidden]) [aria-label="스티커로 꾸미기"]');await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');

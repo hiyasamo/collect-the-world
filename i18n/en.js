@@ -2313,4 +2313,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "튤립 접시 액자": "Tulip plate",
  "꽃 러그": "Flower rug",
  "원목 테이블": "Wooden table",
+ "문구": "Stationery",
+ "동물": "Animals",
 };
