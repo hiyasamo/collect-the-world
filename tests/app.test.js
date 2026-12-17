@@ -874,7 +874,7 @@ test('남은 것: 영수증 스티커는 가계부 숫자로 · TODAY 사진에�
     money:{rates:{},ex:[{id:'x1',date:'2027-04-12',cat:'food',memo:'라멘',amt:54000,cur:'KRW',rate:1,krw:54000},{id:'x2',date:'2027-04-13',cat:'move',amt:6000,cur:'KRW',rate:1,krw:6000}]}};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{tcase:{hid:0}}},travel:{trips:[trip],wishes:[],passport:{}}},DONE),wait:1000});
   /* 여행 일기 페이지: 그 날 가계부 */
-  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:0})});await page.click('#tvpalt');await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:0})});await page.click('#tvpgo');await page.click('#tvpalt');await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');
   const it=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0]);assert.deepEqual(it.link,{t:'tA',d:'2027-04-12'},'영수증이 그 날 가계부에 안 이어졌어요');
   const l3=()=>page.waitForFunction(v=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent===v),'',{timeout:1}).catch(()=>null);
   await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent==='합계 54,000원'),null,{timeout:5000});
