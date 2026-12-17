@@ -201,3 +201,39 @@
 #svTV .tvslot span{color:#7e6a5c}
 #svTV .tvslot em{color:#a89a8e}
 #svTV .tvpgr{margin-top:14px;border:1.5px solid #c9d8d4;border-radius:14px;padding:12px 14px}
+/* 6단계 (2026-12-18): 여권 한 쪽 · 먹은 것 · 공유하기 */
+#svTV .tvpasshd{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+#svTV .tvpasshd>.tvsv{width:74px;flex:none}
+#svTV .tvpasshd b{display:block;font-weight:400;font-size:20px}
+#svTV .tvpasshd small{display:block;font-size:14px;color:#7e6a5c;margin:2px 0 6px}
+#svTV .tvppg{position:relative;padding:14px 14px 10px;border:1px solid #e2d6ca;border-radius:6px 16px 16px 6px;background:#fffdf6 repeating-linear-gradient(135deg,rgba(88,120,115,.05) 0 6px,transparent 6px 12px)}
+#svTV .tvppg>small{font-size:12px;letter-spacing:.08em;color:#8a7a6e}
+#svTV .tvppg>.r{float:right;font-size:13px;color:#8a7a6e}
+#svTV .tvppg>b{display:block;font-weight:400;font-size:26px;margin:6px 0 8px}
+#svTV .tvppr{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+#svTV .tvppr .tvpol{width:118px;flex:none;margin:0}
+#svTV .tvppr .tvst{flex:1;min-width:0}
+#svTV .tvppg.fin .tvst>div{animation:tvstamp .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.3s + var(--d,0s))}
+@keyframes tvstamp{from{transform:scale(2.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#svTV .tvppg.fin .tvst>div{animation:none}}
+#svTV .tvfds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0}
+#svTV .tvfd{display:flex;flex-direction:column;align-items:stretch;padding:0;border:1px solid #ece4da;border-radius:14px;background:#fff;overflow:hidden;text-align:left;cursor:pointer;color:inherit}
+#svTV .tvfd img,#svTV .tvfd .np{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#efe6dc}
+#svTV .tvfd .np{display:flex;align-items:center;justify-content:center;color:#a89a8e;font-size:15px}
+#svTV .tvfd b{font-weight:400;font-size:17px;margin:6px 10px 0}
+#svTV .tvfd small{font-size:13px;color:#8a7a6e;margin:0 10px 8px}
+#svTV .tvfd .st{color:#e0a53a}
+#svTV .tvfd .st i{font-style:normal;color:#e4dacf}
+#svTV .tvfd.add{align-items:center;justify-content:center;min-height:150px;border:2px dashed #cdbfb2;background:none;color:#8a7a6e;font-size:24px}
+#svTV .tvfd.add b,#svTV .tvfd.add small{text-align:center}
+#svTV .tvstar button{font-size:22px;color:#e4dacf;min-width:48px}
+#svTV .tvstar button.on{color:#e0a53a;background:#fff7e6}
+#svTV .tvshare{margin:12px 0;padding:14px;border-radius:16px;background:#f3ece3}
+#svTV .tvshare>b{display:block;font-weight:400;font-size:18px;margin:2px 0 8px}
+#svTV .tvrow2{display:flex;gap:8px;margin-bottom:12px}
+#svTV .tvrow2 button{flex:1;display:flex;flex-direction:column;gap:2px;padding:12px 8px;border:1.5px solid #d9c9bb;border-radius:14px;background:#fff;color:#4a3f38;font-size:17px;cursor:pointer}
+#svTV .tvrow2 button small{font-size:13px;color:#8a7a6e}
+#svTV .tvrow2 button.on{border-color:#587873;background:#e8f0ee}
+#svTV .tvrow2 button.pri{background:#587873;border-color:#587873;color:#fff}
+#svTV .tvrow2 button.pri small{color:#dfe9e6}
+#svTV .tvrow2 button:disabled{opacity:.5}
