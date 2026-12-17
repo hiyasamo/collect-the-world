@@ -57,6 +57,8 @@ test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 
   await page.click('#fuS [data-put="hDiary"]');await page.waitForTimeout(300);await page.click('#fuS .wx');
   await page.waitForSelector('.ctw-onb-bub.tip');assert.match(await page.textContent('.ctw-onb-bub.tip'),/잘했어요!♡.*톡 누르면 열리고.*꾹 누르면 옮길 수 있어요/);
   assert.ok(await page.evaluate(()=>document.getElementById('hDiary').classList.contains('ctw-glow')),'놓은 물건이 안 반짝여요');
+  /* 말풍선 색은 방마다: 고양이카페는 크림 바탕에 갈색 테두리 */
+  assert.deepStrictEqual(await page.evaluate(()=>{const c=getComputedStyle(document.querySelector('.ctw-onb-bub.tip'));return [c.backgroundColor,c.borderTopColor]}),['rgb(255, 247, 234)','rgb(154, 107, 79)']);
   /* 첫 물건은 크게 놓인 천사 인형과 안 겹치게 비켜 놓아요 */
   const ovl=await page.evaluate(()=>{const C=CTWRoom,a=C.boxOf(C.L.find(f=>f.k==='doll')),b=C.boxOf(C.L.find(f=>f.k==='diary'));const ix=Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0])),iy=Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));return ix*iy/(b[2]*b[3])});
   assert.ok(ovl<=.16,'일기장이 천사 인형과 겹쳐요 '+ovl);
