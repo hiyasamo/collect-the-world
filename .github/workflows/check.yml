@@ -6,8 +6,16 @@ on:
     branches: [main]
 jobs:
   check:
+    # 점검을 4묶음으로 나눠 동시에 돌려요(2026-12-18, 10분 → 3분쯤). tests/app.test.js의 SHARD
+    name: 점검 ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SHARD: ${{ matrix.shard }}/4
     defaults:
       run:
         working-directory: tests
