@@ -1,5 +1,8 @@
 /* 2) 앱 점검: 실제 브라우저(폰 크기)로 열어서 방·화면·잠금·백업·번역이 돌아가는지 */
-const test=require('node:test'),assert=require('node:assert');
+const T0=require('node:test'),assert=require('node:assert');
+/* 나눠 돌리기(2026-12-18 지희 "점검시간이 늘어나"): SHARD=2/4면 점검 4묶음 중 2번째만(차례대로 돌아가며 나눠요). 없으면 전부 */
+const SH=(process.env.SHARD||'1/1').split('/').map(Number);let nT=0;
+const test=Object.assign((name,fn)=>{const k=nT++;if(k%SH[1]===SH[0]-1)return T0(name,fn)},{after:T0.after});
 const {open,stop}=require('./helpers');
 test.after(stop);
 const noErr=(errors,what)=>assert.deepStrictEqual(errors,[],what+'에서 오류가 났어요');
