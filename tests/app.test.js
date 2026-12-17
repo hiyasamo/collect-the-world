@@ -409,8 +409,8 @@ test('방 고양이 놀이 2: 톡 → 「밥 주기」「놀아 주기」 말풍
   assert.equal(await page.evaluate(()=>CTWKitten.state.play),null);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
   /* 놀아 주기: 털실 */
   await tapCat();await page.waitForSelector('#ctwKitBub');await page.click('#ctwKitBub [data-a="play"]');
-  await page.waitForSelector('.ctwKitYarn');const seen=new Set();for(let i=0;i<80&&!seen.has('drop_done');i++){await page.waitForTimeout(150);const s=await page.evaluate(()=>CTWKitten.state);seen.add(s.m);if(s.m==='carry_walk')assert.ok(s.ball&&s.ball.hide,'물고 걸을 때 바깥 털실이 보여요');if(seen.has('drop')&&!s.play)seen.add('drop_done')}
-  ['pounce','paw_roll','pick','carry_walk','drop','drop_done'].forEach(m=>assert.ok(seen.has(m),'털실 놀이에 '+m+'가 없어요: '+[...seen]));
+  await page.waitForSelector('.ctwKitYarn');const seen=new Set();for(let i=0;i<170&&!seen.has('drop_done');i++){await page.waitForTimeout(150);const s=await page.evaluate(()=>CTWKitten.state);seen.add(s.m);if(s.round===2)seen.add('round2');if(s.m==='carry_walk')assert.ok(s.ball&&s.ball.hide,'물고 걸을 때 바깥 털실이 보여요');if(seen.has('drop')&&!s.play)seen.add('drop_done')}
+  ['pounce','paw_roll','pick','carry_walk','drop','round2','drop_done'].forEach(m=>assert.ok(seen.has(m),'털실 놀이에 '+m+'가 없어요(round2 = 한 판 더): '+[...seen]));
   assert.equal(await page.evaluate(()=>document.querySelector('.ctwKitYarn').style.opacity),'1','내려놓은 털실이 안 보여요');
   noErr(errors,'고양이 놀이 2');await ctx.close();
   /* 밥그릇이 없으면 안내 */
