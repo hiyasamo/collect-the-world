@@ -328,6 +328,18 @@ test('폭닥고양이 방 기능 소품 8종 새 그림: 옛 칸 비율 그대�
   ({page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),wait:1200}));
   assert.equal(await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='pcup');return f&&f.src}),'room2/pcup.png');
   noErr(errors,'흑백 그대로');await ctx.close()});
+test('폭닥고양이 넓은 방: 바닥선을 곰 방처럼 61%로(새 그림 ?v=2), 고양이도 올라간 바닥을 다녀요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'cat',bg:'b3',cur:'s_cat',goRoom:1,wide:1},DONE),wait:1500});
+  assert.equal(await page.$eval('#rwide',i=>i.getAttribute('src')),'room3/bg-wide.jpg?v=2');
+  /* 그림에서 바닥(주황) 시작 줄이 61% 근처 */
+  const fy=await page.evaluate(()=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=1;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,i.naturalWidth/2,0,1,i.naturalHeight,0,0,1,i.naturalHeight);const d=x.getImageData(0,0,1,i.naturalHeight).data;for(let y=Math.round(i.naturalHeight*.4);y<i.naturalHeight;y++){const R_=d[y*4],G=d[y*4+1],B=d[y*4+2];if(R_>200&&G<150&&B<110){r(y/i.naturalHeight*100);return}}r(-1)};i.src='room3/bg-wide.jpg?v=2'}));
+  assert.ok(fy>59&&fy<63,'넓은 그림 바닥이 61% 근처가 아니에요 '+fy);
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
+  await page.evaluate(()=>CTWKitten.set(50,67));await page.waitForTimeout(1200);
+  const ky=await page.evaluate(()=>CTWKitten.state.ky);assert.ok(ky>=66&&ky<=96,'넓은 방에서 고양이가 올라간 바닥에 있어야 해요 '+ky);
+  await page.evaluate(()=>{R.wide=0;saveR();CTWWide.sync()});await page.waitForTimeout(1200);
+  assert.ok(await page.evaluate(()=>CTWKitten.state.ky)>=81,'좁은 방으로 돌아오면 원래 바닥(81% 아래)으로');
+  noErr(errors,'폭닥 넓은 바닥');await ctx.close()});
 test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, 톡·들었다 놓기는 곰 방처럼, 넓은 방 양끝에서도 안 잘리고 바닥에 발',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),touch:true,wait:1500});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
   assert.equal(await page.evaluate(()=>CTWKitten.skin()),'bw');
