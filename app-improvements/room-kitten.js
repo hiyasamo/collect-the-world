@@ -25,32 +25,40 @@ const CFn=()=>CF.wide&&window.CTWWide&&CTWWide.on&&CTWWide.on()?Object.assign({}
 const SND='room7/kitten/',SV='?v=2';
 let DIR='room7/kitten/',V='?v=2',CF=CFG.bear;
 const COLS=18;/* 그림 한 장 너비를 4050px 안으로(폰 그래픽 한도 4096): 18칸마다 다음 줄 */
-const N={idle:1,walk:20,sleep:18,sleep_loop:48,wake:18,stretch:15,stretch_loop:18,stretch_end:15,rise:14,rise_loop:24,rise_end:14,held:16,land:12};
+const N={idle:1,walk:20,sleep:18,sleep_loop:48,wake:18,stretch:15,stretch_loop:18,stretch_end:15,rise:14,rise_loop:24,rise_end:14,held:16,land:12,
+  /* 놀이 그림(2026-12-17 동생 room*-play · cat-front-tower-final · cat-side-v4 · paw-roll-v5, 지희 OK) */
+  front_rise:14,front_rise_loop:24,front_end:14,sit:1,sit_loop:24,hop_down:12,eat_start:10,eat_loop:20,eat_end:10,crouch:8,jump_air:6,bat_loop:24,pounce:12,paw_roll:16,pick:8,carry_walk:20,drop:8};
+const CORE=['idle','walk','sleep','sleep_loop','wake','stretch','stretch_loop','stretch_end','rise','rise_loop','rise_end','held','land','front_rise','front_rise_loop','front_end','sit','sit_loop','hop_down'];/* 처음에 미리 받는 그림. 나머지(밥·털실·캣타워)는 쓸 때 받아요 */
+let PJ=null;/* 방마다 kitten/play.json: 가구 윗면·캣타워·밥그릇·입/앞발 좌표(동생) */
+let P=null;/* 가구 위에 올라가 있으면 {f} */
 let CW=450,CH=366,AX=225,AY=358,GX=239,GY=128;/* 원본 화소 기준(자른 칸). 스킨마다 자르는 칸이 다르면 CFG.crop */
 function setCrop(c){c=c||[15,90,465,456];CW=c[2]-c[0];CH=c[3]-c[1];AX=240-c[0];AY=448-c[1];GX=254-c[0];GY=218-c[1]}
 let SIZE=.287;/* 원본 480칸이 방 너비에서 차지하는 비율 */
 let WALK=122.7*SIZE/480*100;/* 걷기 한 주기(1초)에 방 너비의 몇 %를 가나: 발이 안 미끄러지게(동생 기준) */
 let FL=[70,95];/* 발이 닿는 바닥 높이 범위(방 높이 %) — 곰 방 바닥은 62%부터 */
 let room,el,sp,hit,st=null,kx=50,ky=84,dir=-1,seq=[],last=0,acc=0,raf=0,on=false;
-let G=null,oT=0,fy=84,eatClick=0,purrAt=0,heartAt=0,fall=null;
+let oP=0,G=null,oT=0,fy=84,eatClick=0,purrAt=0,heartAt=0,fall=null;
 const A={},IM={};/* 그림을 미리 받아 풀어 두고 붙잡아 둬요(동작이 바뀔 때 깜빡이지 않게) */
 function snd(n){try{let a=A[n];if(!a){a=A[n]=new Audio(SND+n+'.mp3'+SV);a.preload='auto';a.volume=.8}a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* 다닐 수 있는 가로 범위: 몸 반쪽만큼 안쪽이라 양쪽 끝에서 안 잘려요(넓은 방은 -50~150%) */
 function xr(){const w=window.CTWWide&&CTWWide.on&&CTWWide.on(),m=Math.round(205*SIZE/480*100);return w?[-50+m,150-m]:[m,100-m]}
 /* ---- 동작 ---- */
-function play(m,opt){st=Object.assign({m,f:0,n:N[m],loop:0},opt||{});acc=0;draw()}
+function load(m){if(!IM[m]&&N[m]){const i=new Image();i.src=DIR+m+'.webp'+V;IM[m]=i;try{i.decode&&i.decode().catch(()=>{})}catch(e){}}}
+function play(m,opt){load(m);st=Object.assign({m,f:0,n:N[m],loop:0},opt||{});acc=0;draw()}
 function then(list){seq=list.slice();nextSeq()}
 function nextSeq(){const s=seq.shift();if(!s){idle();return}if(typeof s==='function'){s();return}play(s[0],{loop:s[1]||0})}
-function idle(ms){play('idle',{hold:ms!=null?ms:rnd(1200,3200)})}
+function idle(ms){play(P?'sit':'idle',{hold:ms!=null?ms:rnd(1200,3200)})}
 /* ---- 앞뒤 순서 ---- */
 function kb(x,y){const c=scale(),W=room.offsetWidth||1,H=room.offsetHeight||1,w=CW*c/W*100,h=CH*c/H*100,l=x-AX*c/W*100,t=y-AY*c/H*100;return [l+w*.14,t+h*.34,w*.74,h*.66]}
 function items(){const C=window.CTWRoom;if(!C||!C.L)return [];return C.L.filter(f=>f.el&&f.el.parentNode===room&&!C.hid(f)&&f.el.style.display!=='none')}
 function ov(a,b){return Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]))}
 const FR=new Set();/* 지금 고양이를 가리는 물건: 발이 물건 아래 끝 근처를 오갈 때 깜빡이지 않게 0.8% 여유 */
-function fronts(x,y,keep){const k=kb(x,y),C=CTWRoom;return items().filter(f=>{if((f.zb||0)<=-50)return false;const b=C.boxOf(f),bt=b[1]+b[3];return (keep&&FR.has(f)?bt>y-.8:bt>y+.8)&&ov(k,b)>0})}
+function fronts(x,y,keep,ex){const k=kb(x,y),C=CTWRoom;return items().filter(f=>{if(f===ex||(f.zb||0)<=-50)return false;const b=C.boxOf(f),bt=b[1]+b[3];return (keep&&FR.has(f)?bt>y-.8:bt>y+.8)&&ov(k,b)>0})}
 function occluded(x,y){const k=kb(x,y),A=k[2]*k[3]||1,C=CTWRoom;return fronts(x,y).some(f=>ov(k,C.boxOf(f))/A>.25)}
 function order(){if(!el)return;if(st&&(st.m==='held'||fall&&!fall.hit)){el.style.zIndex='30';return}el.style.zIndex='';
+  /* 가구 위에선 그 가구 바로 다음(위)에 그려요: 그 가구를 덮는 물건은 고양이도 덮어요 */
+  if(P&&P.f.el&&P.f.el.parentNode===room){if(P.f.el.nextSibling!==el)room.insertBefore(el,P.f.el.nextSibling);return}
   const F=fronts(kx,ky,1);FR.clear();F.forEach(f=>FR.add(f));let node=null;F.forEach(f=>{if(!node||(node.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_PRECEDING))node=f.el});/* 앞에 있는 물건 중 DOM에서 제일 먼저 오는 것 바로 앞에 */
   if(node){if(el.nextSibling!==node)room.insertBefore(el,node);return}
   const k=kb(kx,ky),C=CTWRoom,B=items().filter(f=>ov(k,C.boxOf(f))>0);if(B.some(f=>el.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING))room.appendChild(el)}
@@ -58,12 +66,14 @@ function order(){if(!el)return;if(st&&(st.m==='held'||fall&&!fall.hit)){el.style
 function spot(far){const R=xr();let best=null;for(let i=0;i<14;i++){const x=rnd(R[0],R[1]),y=Math.random()<.5?ky:rnd(CFn().ys[0],CFn().ys[1]),d=Math.abs(x-kx);if(far&&d<22)continue;if(!far&&d<10)continue;const ok=!occluded(x,y);if(ok)return [x,y];if(!best)best=[x,y]}return best||[Math.max(R[0],Math.min(R[1],kx+(kx<50?30:-30))),ky]}
 function walkTo(p){if(!p){idle();return}dir=p[0]>kx?1:-1;play('walk',{tx:p[0],ty:p[1]})}
 function choose(){const r=Math.random();
+  /* 가구 위: 앉아서 꼬리 살랑 · 가끔 자고 · 잠시 뒤 뛰어내려요 */
+  if(P){P.n=(P.n||0)+1;if(P.n>2&&r<.45||P.n>5){then([['hop_down'],hopOff]);return}if(r<.75){then([['sit_loop',2+Math.floor(rnd(0,3))]]);return}then([['sleep'],['sleep_loop',2+Math.floor(rnd(0,2))],['wake']]);return}
   if(r<.55||(r<.9&&occluded(kx,ky))){walkTo(spot(false));return}
   if(r<.75){then([['sleep'],['sleep_loop',2+Math.floor(rnd(0,3))],['wake'],()=>{if(Math.random()<.4)then([['stretch'],['stretch_loop'],['stretch_end']]);else idle()}]);return}
   if(r<.9){then([['stretch'],['stretch_loop'],['stretch_end']]);return}
   then([['rise'],['rise_loop'],['rise_end']])}
 function step(dt){if(!st)return;
-  if(st.m==='idle'){st.hold-=dt;if(st.hold<=0&&!G)choose();return}
+  if(st.m==='idle'||st.m==='sit'&&st.hold!=null){st.hold-=dt;if(st.hold<=0&&!G)choose();return}
   if(st.m==='walk'){const W=room.offsetWidth||1,H=room.offsetHeight||1,ty=st.ty!=null?st.ty:ky,px=(st.tx-kx)/100*W,py=(ty-ky)/100*H,L=Math.hypot(px,py),d=WALK/100*W*dt/1000;if(L<=d){kx=st.tx;ky=ty;idle(rnd(700,1600));return}kx+=px/L*d/W*100;ky+=py/L*d/H*100}
   acc+=dt;while(acc>=50){acc-=50;st.f++;
     if(st.f>=st.n){
@@ -83,14 +93,15 @@ function draw(){if(!st||!el)return;const c=scale(),m=st.m,n=N[m];
   const W=room.offsetWidth,H=room.offsetHeight;
   el.style.left=(kx/100*W-AX*c)+'px';el.style.top=(ky/100*H-AY*c)+'px';
   sp.style.transform=dir>0?'scaleX(-1)':'';
-  hit.className='hit'+(m==='held'||m.indexOf('rise')===0?' tall':'')}
+  hit.className='hit'+(m==='held'||m.indexOf('rise')===0||m.indexOf('front')===0?' tall':'')}
 function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(100,t-(last||t));last=t;
   if(!room||!el)return;const ed=room.classList.contains('fedit');
   if(ed){if(el.style.display!=='none'){el.style.display='none';if(G)cancelG()}return}else if(el.style.display==='none')el.style.display='';
   if(room.offsetParent===null)return;
   oT+=dt;if(oT>200){oT=0;order()}
   if(fall){fallStep(dt);draw();return}
-  if(st&&st.m!=='held'){const f=CFn().fl;if(ky<f[0]-.5||ky>f[1]+.5)ky=Math.max(f[0],Math.min(f[1],ky))}/* 넓은 방을 켜고 끄면 바닥 높이가 달라져요 */
+  if(P){oP+=dt;if(oP>200){oP=0;keepPerch()}}
+  else if(st&&st.m!=='held'){const f=CFn().fl;if(ky<f[0]-.5||ky>f[1]+.5)ky=Math.max(f[0],Math.min(f[1],ky))}/* 넓은 방을 켜고 끄면 바닥 높이가 달라져요 */
   step(dt);draw()}
 /* ---- 하트 ---- */
 function heart(){const c=scale(),W=room.offsetWidth,H=room.offsetHeight,h=document.createElement('span');h.className='ctwKitHeart';h.textContent='♥';
@@ -103,12 +114,12 @@ function held(x,y){const c=scale(),W=room.offsetWidth,H=room.offsetHeight,p=toRo
 function cancelG(){if(!G)return;clearTimeout(G.t);if(G.mode==='lift')drop();else if(G.mode==='rub')endRub();G=null}
 const REST=/^(idle|sleep|sleep_loop|stretch|stretch_loop|stretch_end)$/;
 /* 쉬는 고양이 곁을 건드리면(기능 소품을 쓰려고 누르면) "냐" 하고 일어나 딴 데로 가요. 누른 물건은 그대로 열려요 */
-function shoo(){if(!st||fall)return;snd('meow_greet');const sl=/^sleep/.test(st.m);seq=[];const go=()=>walkTo(spot(true));if(sl)then([['wake'],go]);else go()}
+function shoo(){if(!st||fall)return;snd('meow_greet');if(P){seq=[];then(/^sleep/.test(st.m)?[['wake'],['hop_down'],hopOff]:[['hop_down'],hopOff]);return}const sl=/^sleep/.test(st.m);seq=[];const go=()=>walkTo(spot(true));if(sl)then([['wake'],go]);else go()}
 function down(e){if(!el||el.style.display==='none'||e.button>0||G)return;const h=e.target&&e.target.closest&&e.target.closest('#ctwKit .hit');
   if(!h){if(st&&REST.test(st.m)&&!st.purr&&e.target&&room.contains(e.target)){const p=toRoom(e.clientX,e.clientY),k=kb(kx,ky),m=4;if(p[0]>k[0]-m&&p[0]<k[0]+k[2]+m&&p[1]>k[1]-m&&p[1]<k[1]+k[3]+m)shoo()}return}
   e.stopPropagation();e.preventDefault();eatClick=Date.now()+700;fall=null;
   G={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,mv:0,mode:null,sx:0};
-  G.t=setTimeout(()=>{if(G&&!G.mode&&G.mv<12){G.mode='lift';fy=ky;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}seq=[];play('held');held(G.lx,G.ly||G.y0);draw();order()}},380)}
+  G.t=setTimeout(()=>{if(G&&!G.mode&&G.mv<12){G.mode='lift';fy=P?(surf(P.f)||{bot:ky}).bot+2:ky;P=null;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}seq=[];play('held');held(G.lx,G.ly||G.y0);draw();order()}},380)}
 function move(e){if(!G||e.pointerId!==G.id)return;e.stopPropagation();e.preventDefault();
   const dx=e.clientX-G.lx;G.mv+=Math.abs(dx)+Math.abs(e.clientY-(G.ly||G.y0));G.lx=e.clientX;G.ly=e.clientY;
   if(G.mode==='lift'){held(e.clientX,e.clientY);return}
@@ -119,16 +130,29 @@ function up(e){if(!G||e.pointerId!==G.id)return;e.stopPropagation();e.preventDef
   if(g.mode==='rub'){endRub();return}
   /* 톡: 두 발로 서서 반겨요. 자고 있었으면 "냐" 하고 일어나 딴 데로 */
   if(st&&/^sleep/.test(st.m)&&!st.purr){shoo();return}
-  snd('meow_greet');then([['rise'],['rise_loop'],['rise_end']])}
+  snd('meow_greet');then([['front_rise'],['front_rise_loop'],['front_end']])}/* 톡: 정면을 보고 앉아 앞발 까딱(2026-12-17 지희) */
 function endRub(){then([['wake'],()=>idle(rnd(900,1800))])}
 function drop(){snd('meow_drop');const R=xr();FL=CFn().fl;kx=Math.max(R[0],Math.min(R[1],kx));
   const to=ky<FL[0]?Math.max(FL[0],Math.min(FL[1],fy)):Math.min(FL[1],ky);
-  fall={y0:ky,y:to,v:0,t:0,hit:false};play('land');st.f=0}
+  /* 침대·탁자·책상·소파·방석 위에 놓으면 그 윗면에 내려앉아요(2026-12-17 지희, 윗면 좌표: 동생) */
+  const S0=surfAt(kx,ky,Math.max(to,ky));if(S0){P={f:S0.f,n:0};fall={y0:ky,y:S0.y,v:0,t:0,hit:false,perch:1};play('land');st.f=0;return}
+  P=null;fall={y0:ky,y:to,v:0,t:0,hit:false};play('land');st.f=0}
+/* ---- 가구 위 ---- */
+/* 가구 윗면을 방 % 좌표로: 그림 실제 크기(요소 상자)에 동생이 잡은 원본 픽셀 윗면을 비례해서. 돌린 가구는 안 올라가요 */
+function surf(f){const d=PJ&&PJ.surfaces&&PJ.surfaces[f.k];if(!d||!f.el||f.el.style.display==='none')return null;const C=CTWRoom;if(C.hid(f)||((C.S[f.k]||{}).r||0))return null;
+  const im=f.el.querySelector('img')||f.el,r=im.getBoundingClientRect(),R0=room.getBoundingClientRect();if(!r.width||!R0.width)return null;
+  const l=(r.left-R0.left)/R0.width*100,t=(r.top-R0.top)/R0.height*100,w=r.width/R0.width*100,h=r.height/R0.height*100;
+  return {f,x1:l+d[3]/d[0]*w,x2:l+d[4]/d[0]*w,y:t+d[2]/d[1]*h,bot:t+h}}
+function surfAt(x,y,yMax){let best=null;items().forEach(f=>{const s=surf(f);if(!s)return;if(x<s.x1||x>s.x2)return;if(s.y<y-4||s.y>yMax+6)return;if(!best||s.y<best.y)best=s});return best}
+function keepPerch(){if(!P||fall||st&&st.m==='held')return;const s=surf(P.f);if(!s||kx<s.x1-1.5||kx>s.x2+1.5){P=null;const R=xr();kx=Math.max(R[0],Math.min(R[1],kx));fall={y0:ky,y:Math.max(FL[0],Math.min(FL[1],ky+6)),v:0,t:0,hit:false};seq=[];play('land');st.f=0;return}ky=s.y}
+/* 뛰어내리기: hop_down 다음 가구 앞 바닥으로 톡 */
+function hopOff(){const s=P&&surf(P.f);FL=CFn().fl;const R=xr();P=null;kx=Math.max(R[0],Math.min(R[1],kx+dir*3));
+  const to=Math.max(FL[0],Math.min(FL[1],(s?s.bot:ky)+rnd(1.5,4)));fall={y0:ky,y:to,v:0,t:0,hit:false};play('land');st.f=0}
 /* 낙하: 방 높이 %로 중력. 닿기 0.2초 전부터 land 01~04, 닿으면 05 + "톡", 그 뒤 06~11 → 가만히 */
 function fallStep(dt){const s=dt/1000;if(!fall.hit){fall.v+=420*s;ky=Math.min(fall.y,ky+fall.v*s);
     const rest=(fall.y-ky)/Math.max(1,fall.v);st.f=rest>.2?0:Math.min(4,1+Math.floor((.2-rest)/.05));
     if(ky>=fall.y){fall.hit=true;fall.t=0;st.f=5;snd('land');order()}return}
-  fall.t+=dt;st.f=5+Math.floor(fall.t/50);if(st.f>=N.land){fall=null;idle(rnd(900,1800))}}
+  fall.t+=dt;st.f=5+Math.floor(fall.t/50);if(st.f>=N.land){const pc=fall.perch;fall=null;if(pc&&P)then([['sit_loop',2+Math.floor(rnd(0,2))]]);else idle(rnd(900,1800))}}
 /* ---- 시작 ---- */
 function css(){if(document.getElementById('ctwKitCss'))return;const s=document.createElement('style');s.id='ctwKitCss';
   s.textContent='#ctwKit{position:absolute;pointer-events:none}'
@@ -141,12 +165,12 @@ function css(){if(document.getElementById('ctwKitCss'))return;const s=document.c
 function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;setCrop(cf.crop);DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=122.7*SIZE/480*100;FL=cf.fl;room=C.room;css();
   if(C.LK==='bw'||C.LK==='warm'||C.LK==='cat'){document.documentElement.classList.add('ctw-kit-pet');const ps=document.createElement('style');ps.textContent='html.ctw-kit-pet #pcat{display:none!important}';document.head.appendChild(ps)}/* 원래 돌아다니던 고양이(#pcat)와 겹치지 않게 */
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
-  Object.keys(N).forEach(m=>{const i=new Image();i.src=DIR+m+'.webp'+V;IM[m]=i;try{i.decode&&i.decode().catch(()=>{})}catch(e){}});
+  CORE.forEach(load);fetch(DIR+'play.json'+V).then(r=>r.ok?r.json():null).then(j=>{PJ=j}).catch(()=>{});
   const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(CFn().y0[0],CFn().y0[1]);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
   window.addEventListener('pointerdown',down,true);window.addEventListener('pointermove',move,true);window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
   window.addEventListener('click',e=>{if(Date.now()<eatClick){e.stopPropagation();e.preventDefault()}},true);
   ['touchstart','touchmove','contextmenu'].forEach(t=>el.addEventListener(t,e=>{e.stopPropagation();if(t!=='touchstart')e.preventDefault()},{passive:false}));
   raf=requestAnimationFrame(tick)}
 let n=0;(function wait(){if(window.CTWRoom&&CTWRoom.ready){start();return}if(++n<120)setTimeout(wait,250)})();
-window.CTWKitten={range:()=>xr(),skin:()=>on?Object.keys(CFG).find(k=>CFG[k]===CF):null,get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode}},el:()=>el,set(x,y,m){kx=x;ky=y;if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
+window.CTWKitten={range:()=>xr(),skin:()=>on?Object.keys(CFG).find(k=>CFG[k]===CF):null,get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode,perch:P&&P.f.k}},surf:k=>{const f=window.CTWRoom&&CTWRoom.L.find(q=>q.k===k);return f&&surf(f)},ready:()=>!!PJ,el:()=>el,set(x,y,m){kx=x;ky=y;if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
 })();

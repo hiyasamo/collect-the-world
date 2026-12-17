@@ -234,7 +234,7 @@ test('하늘색 곰 방 아기 고양이: 톡은 반기기, 문지르면 하트,
   await page.evaluate(()=>CTWKitten.set(55,86));await page.waitForTimeout(200);
   const box=()=>page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
   let b=await box();await page.touchscreen.tap(b[0],b[1]);await page.waitForTimeout(500);
-  let s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^rise/.test(s.m),'톡에 두 발로 안 섰어요: '+s.m);assert.equal(await page.evaluate(()=>!!document.getElementById('fuS')||CTWRoom.edit),false,'고양이를 눌렀는데 다른 게 열렸어요');
+  let s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^front_rise/.test(s.m),'톡에 정면으로 안 섰어요: '+s.m);assert.equal(await page.evaluate(()=>!!document.getElementById('fuS')||CTWRoom.edit),false,'고양이를 눌렀는데 다른 게 열렸어요');
   await page.waitForTimeout(2600);await page.evaluate(()=>CTWKitten.set(55,86));await page.waitForTimeout(150);b=await box();
   const c=await ctx.newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});
   for(let i=0;i<30;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0]+Math.sin(i/2)*25,y:b[1]}]});await page.waitForTimeout(40)}
@@ -340,6 +340,41 @@ test('폭닥고양이 넓은 방: 바닥선을 곰 방처럼 61%로(새 그림 ?
   await page.evaluate(()=>{R.wide=0;saveR();CTWWide.sync()});await page.waitForTimeout(1200);
   assert.ok(await page.evaluate(()=>CTWKitten.state.ky)>=81,'좁은 방으로 돌아오면 원래 바닥(81% 아래)으로');
   noErr(errors,'폭닥 넓은 바닥');await ctx.close()});
+test('방 고양이 놀이 1(동생 그림): 톡 → 정면으로 앉아 앞발 까딱, 들어서 침대·소파 위에 놓으면 그 윗면에 앉고(가구 바로 앞에 그려요), 다시 들어 바닥에 놓으면 바닥',async()=>{
+  for(const [look,bg,cur,k,set] of [['bear','bx_bear','s_bear','xbed',{xbed:{x:30,y:52}}],['warm','bx_warm','s_warm','chair',null],['bw','b2','s_bw','bwbed',{bwbed:{x:30,y:62}}],['cat','b3','s_cat','cozybed',{cozybed:{x:30,y:62}}]]){
+    const seed=Object.assign({look,bg,cur,goRoom:1},DONE);if(set)seed.furnBy={[look]:set};
+    const {page,ctx,errors}=await open({seed,touch:true,wait:1500});
+    await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state&&CTWKitten.ready(),{timeout:6000});
+    /* 톡 → 정면 */
+    await page.evaluate(()=>CTWKitten.set(60,CTWKitten.range()?CTWKitten.state.ky:88));await page.waitForTimeout(150);
+    const box=()=>page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+    let b=await box();await page.touchscreen.tap(b[0],b[1]);await page.waitForTimeout(400);
+    assert.match((await page.evaluate(()=>CTWKitten.state)).m,/^front_rise/,look+': 톡에 정면으로 안 서요');
+    await page.waitForFunction(()=>/room\d\/kitten\/front_rise(_loop)?\.webp/.test(document.querySelector('#ctwKit .sp').style.backgroundImage),{timeout:4000});
+    await page.waitForTimeout(3200);
+    /* 가구 위에 올려놓기 */
+    const sf=await page.evaluate(k=>{const s=CTWKitten.surf(k);return s&&{x:(s.x1+s.x2)/2,y:s.y}},k);assert.ok(sf,look+': '+k+' 윗면을 못 찾아요');
+    b=await box();const c=await ctx.newCDPSession(page);const T=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+    await T('touchStart',b[0],b[1]);await page.waitForTimeout(500);await T('touchMove',b[0],b[1]-20);await page.waitForTimeout(50);
+    const R0=await page.evaluate(()=>{const r=CTWRoom.room.getBoundingClientRect();return [r.left,r.top,r.width,r.height]});
+    const st0=await page.evaluate(()=>CTWKitten.state);assert.equal(st0.m,'held');
+    const tx=b[0]+(sf.x-st0.kx)/100*R0[2],ty=b[1]-20+((sf.y-6)-st0.ky)/100*R0[3];
+    for(let i=1;i<=6;i++){await T('touchMove',b[0]+(tx-b[0])*i/6,b[1]-20+(ty-b[1]+20)*i/6);await page.waitForTimeout(30)}
+    await T('touchEnd');await page.waitForTimeout(1600);
+    let s=await page.evaluate(()=>CTWKitten.state);assert.equal(s.perch,k,look+': 가구 위에 안 앉았어요 '+JSON.stringify(s));
+    const sy=await page.evaluate(k=>CTWKitten.surf(k).y,k);assert.ok(Math.abs(s.ky-sy)<0.6,look+': 발이 윗면에 안 닿아요 '+s.ky+' vs '+sy);
+    assert.ok(/^(sit|sit_loop|idle)$/.test(s.m),look+': 가구 위에서 앉아 있지 않아요 '+s.m);
+    assert.ok(await page.evaluate(k=>{const f=CTWRoom.L.find(q=>q.k===k);return !!(f.el.compareDocumentPosition(document.getElementById('ctwKit'))&Node.DOCUMENT_POSITION_FOLLOWING)},k),look+': 가구가 고양이를 가려요');
+    if(look==='bear'){
+      /* 다시 들어서 바닥에 */
+      b=await box();await T('touchStart',b[0],b[1]);await page.waitForTimeout(500);await T('touchMove',b[0],b[1]+10);await page.waitForTimeout(50);
+      const st1=await page.evaluate(()=>CTWKitten.state);const ty2=b[1]+10+(90-st1.ky)/100*R0[3],tx2=b[0]+(85-st1.kx)/100*R0[2];
+      for(let i=1;i<=6;i++){await T('touchMove',b[0]+(tx2-b[0])*i/6,b[1]+10+(ty2-b[1]-10)*i/6);await page.waitForTimeout(30)}
+      await T('touchEnd');await page.waitForTimeout(1600);s=await page.evaluate(()=>CTWKitten.state);
+      assert.equal(s.perch,null,'바닥에 놓았는데 가구 위래요');assert.ok(s.ky>=70&&s.ky<=95,'바닥에 안 내려왔어요 '+s.ky);
+      /* 꾸미기에서 가구를 숨기면 위에 있던 고양이는 바닥으로 */
+    }
+    noErr(errors,'고양이 놀이 1 '+look);await ctx.close()}});
 test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, 톡·들었다 놓기는 곰 방처럼, 넓은 방 양끝에서도 안 잘리고 바닥에 발',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),touch:true,wait:1500});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
   assert.equal(await page.evaluate(()=>CTWKitten.skin()),'bw');
@@ -349,7 +384,7 @@ test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, �
   await page.evaluate(()=>CTWKitten.set(55,92));await page.waitForTimeout(200);
   const box=()=>page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
   let b=await box();await page.touchscreen.tap(b[0],b[1]);await page.waitForTimeout(500);
-  let s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^rise/.test(s.m),'톡에 두 발로 안 섰어요: '+s.m);
+  let s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^front_rise/.test(s.m),'톡에 정면으로 안 섰어요: '+s.m);
   await page.waitForTimeout(2600);await page.evaluate(()=>CTWKitten.set(55,92));await page.waitForTimeout(150);b=await box();
   const c=await ctx.newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await page.waitForTimeout(500);
   for(let i=1;i<=8;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0]-i*6,y:b[1]-i*30}]});await page.waitForTimeout(30)}
