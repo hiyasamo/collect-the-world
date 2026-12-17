@@ -528,6 +528,22 @@ test('방 고양이 놀이 2: 톡 → 「밥 주기」「놀아 주기」 말풍
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready(),{timeout:6000});
   await page.evaluate(()=>CTWKitten.feed());await page.waitForTimeout(200);assert.match(await page.evaluate(()=>document.body.innerText),/고양이 밥그릇을 꺼내/);assert.equal(await page.evaluate(()=>CTWKitten.state.play),null);
   noErr(errors,'밥그릇 없음');await ctx.close()});
+test('실수 막기(2026-12-18 지희): 당겨서 새로고침 끔, 방에서 뒤로 가기는 앱을 안 닫고, 열린 화면의 뒤로 가기는 그 화면만 닫아요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1200});
+  assert.deepStrictEqual(await page.evaluate(()=>[getComputedStyle(document.documentElement).overscrollBehaviorY,getComputedStyle(document.body).overscrollBehaviorY]),['none','none']);
+  const url=page.url();
+  await page.mouse.click(200,300);await page.waitForTimeout(200);/* 화면을 만지면 받침이 깔려요 */
+  assert.ok(await page.evaluate(()=>!!(history.state&&history.state.ctwGuard)),'받침 기록이 없어요');
+  for(let i=0;i<3;i++){await page.evaluate(()=>history.back());await page.waitForTimeout(350);
+    assert.equal(page.url(),url,'뒤로 가기에 앱 밖으로 나갔어요');assert.ok(await page.evaluate(()=>!!(window.CTWRoom&&CTWRoom.ready&&history.state&&history.state.ctwGuard)),'받침이 다시 안 깔렸어요');
+    await page.mouse.click(200,300);await page.waitForTimeout(150)}
+  /* 일기장을 열고 뒤로 가기 → 그 화면만 닫히고 방에 그대로 */
+  await page.evaluate(()=>openSub('dm'));await page.waitForFunction(()=>!document.getElementById('sub').hidden);await page.waitForTimeout(200);
+  await page.evaluate(()=>history.back());await page.waitForFunction(()=>document.getElementById('sub').hidden,null,{timeout:4000});
+  assert.equal(page.url(),url);await page.waitForTimeout(300);
+  await page.evaluate(()=>history.back());await page.waitForTimeout(350);assert.equal(page.url(),url,'화면을 닫은 뒤 뒤로 가기에 나갔어요');
+  assert.ok(await page.evaluate(()=>!!(window.CTWRoom&&CTWRoom.ready)));
+  noErr(errors,'실수 막기');await ctx.close()});
 test('방 고양이 앞뒤(2026-12-18 지희): 탁자 위에 앉으면 탁자 위 물건(일기장)보다 앞에, 바닥 쿠션·방석 같은 낮은 물건은 고양이를 안 가려요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'cat',bg:'b3',cur:'s_cat',goRoom:1,furnBy:{cat:{cozytable:{x:30,y:78},cozypillow:{x:70,y:86}}}},DONE),wait:1500});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready(),null,{timeout:8000});
