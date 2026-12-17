@@ -263,7 +263,7 @@ test('아기 고양이 앞뒤: 탁자 뒤에선 탁자에 가려지고 앞에선
   const p=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.7]});
   await page.touchscreen.tap(p[0],p[1]);await page.waitForTimeout(1200);const s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^(wake|walk)$/.test(s.m),'자는 고양이를 건드렸는데 그대로예요: '+s.m);
   noErr(errors,'고양이 앞뒤');await ctx.close()});
-test('아기 고양이는 곰·흑백·따뜻한 방에만 있어요(카페 방엔 없어요)',async()=>{const {page,ctx,errors}=await open({seed:{look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1},wait:1500});
+test('아기 고양이는 곰·흑백·따뜻한·폭닥고양이 방에만 있어요(카페 방엔 없어요)',async()=>{const {page,ctx,errors}=await open({seed:{look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1},wait:1500});
   assert.equal(await page.evaluate(()=>!!document.getElementById('ctwKit')),false);noErr(errors,'다른 방 고양이');await ctx.close()});
 test('따뜻한 방 최종본(동생): 살구 소파(옮겨 둔 자리는 오른쪽 아래 끝 그대로), 새 소품 20종은 창고에만, 러그 2장은 바닥에, 치즈 고양이',async()=>{
   const K=['warmbasket','warmbed','warmbookcase','warmbooks','warmbunting','warmcake','warmcushion','warmdaisies','warmdeskchair','warmhanging','warmlamp','warmnightstand','warmorangetree','warmovalrug','warmplateblue','warmplateorange','warmrubbertree','warmrug','warmseat','warmshelf'];
@@ -290,6 +290,44 @@ test('따뜻한 방 최종본(동생): 살구 소파(옮겨 둔 자리는 오른
   assert.equal((await page.evaluate(()=>CTWKitten.state)).m,'held');await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
   const st=await page.evaluate(()=>CTWKitten.state);assert.ok(!st.fall&&st.ky>=76&&st.ky<=97,'따뜻한 방 바닥에 착지 안 했어요 '+JSON.stringify(st));
   noErr(errors,'따뜻한 방 최종본');await ctx.close()});
+test('폭닥고양이 방(동생 cozy): 새 소품 17종은 창고에만, 러그 2장은 바닥에, 소파 위 치즈 고양이는 그대로, 바닥엔 회색 고양이(조금 넓게 자른 그림)',async()=>{
+  const K=['cozybasket','cozybed','cozybookcase','cozycake','cozycushion','cozydesk','cozyfloorlamp','cozylongrug','cozyorangetree','cozypendant','cozypillow','cozyplant','cozyplatecat','cozyplatetulip','cozyrug','cozyshelf','cozytable'];
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'cat',bg:'b3',cur:'s_cat',goRoom:1,furnBy:{cat:{chair:{x:40,y:60}}}},DONE),touch:true,wait:1500});
+  const r=await page.evaluate(K=>{const C=CTWRoom;return {ch:JSON.stringify(C.S.chair),c3:(()=>{const f=C.L.find(q=>q.k==='cat3');return f?C.hid(f):'none'})(),a:K.map(k=>{const g=C.L.find(q=>q.k===k);return g?{k,hid:C.hid(g),zb:g.zb||0}:{k,none:1}})}},K);
+  assert.equal(r.ch,'{"x":40,"y":60}','기존 배치가 바뀌었어요');
+  r.a.forEach(o=>{assert.ok(!o.none,o.k+' 가 없어요');assert.ok(o.hid,o.k+' 가 처음부터 방에 나와요')});
+  assert.deepEqual(r.a.filter(o=>o.zb===-60).map(o=>o.k),['cozylongrug','cozyrug'],'러그 2장만 바닥에 깔려야 해요');
+  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector('img');if(i)i.loading='eager'})},K);
+  await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return i&&i.complete&&i.naturalWidth>0}),K,{timeout:8000});
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});assert.equal(await page.evaluate(()=>CTWKitten.skin()),'cat');
+  assert.equal(await page.evaluate(()=>{const c=document.getElementById('pcat');return !c||getComputedStyle(c).display==='none'}),true,'바닥 고양이가 둘이에요');
+  await page.waitForFunction(()=>/room3\/kitten\/idle\.webp/.test(document.querySelector('#ctwKit .sp').style.backgroundImage),{timeout:4000});
+  /* 넓게 자른 칸: 230×188 비율, 발 기준점이 바닥에 */
+  const box=await page.evaluate(()=>{CTWKitten.set(50,90);const e=document.getElementById('ctwKit'),r=e.getBoundingClientRect(),R0=CTWRoom.room.getBoundingClientRect();return {ratio:+(r.width/r.height).toFixed(3),foot:+(((r.top+r.height*(368/376))-R0.top)/R0.height*100).toFixed(1)}});
+  assert.equal(box.ratio,+(460/376).toFixed(3),'자른 칸 비율이 이상해요');assert.ok(Math.abs(box.foot-90)<0.6,'발이 바닥 기준점에 안 맞아요 '+box.foot);
+  const b=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+  const c=await ctx.newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await page.waitForTimeout(500);
+  for(let i=1;i<=8;i++){await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:b[0],y:b[1]-i*30}]});await page.waitForTimeout(30)}
+  assert.equal((await page.evaluate(()=>CTWKitten.state)).m,'held');await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
+  const st=await page.evaluate(()=>CTWKitten.state);assert.ok(!st.fall&&st.ky>=81&&st.ky<=97,'폭닥고양이 방 바닥에 착지 안 했어요 '+JSON.stringify(st));
+  noErr(errors,'폭닥고양이 방');await ctx.close()});
+test('폭닥고양이 방 기능 소품 8종 새 그림: 옛 칸 비율 그대로(자리·크기·누르는 곳 그대로), 새 그림 받기(?v=2), 다른 방은 그대로, 넓은 방 아래 바닥에 이음 줄 없음',async()=>{
+  const K=['pcup','hscale','slate','tcase','capsule','dframe','worrydoll','cardbox'];
+  let {page,ctx,errors}=await open({seed:Object.assign({look:'cat',bg:'b3',cur:'s_cat',goRoom:1,wide:1},DONE),wait:1500,h:960});
+  const r=await page.evaluate(K=>{const C=CTWRoom;return K.map(k=>{const f=C.L.find(q=>q.k===k);return [k,f&&f.src]})},K);
+  r.forEach(([k,src])=>assert.match(src||'',new RegExp('room3/'+k+'\\.png\\?v=2$'),k+' 새 그림 주소가 아니에요: '+src));
+  /* 옛 그림과 같은 비율(아래 가운데에 앉힌 새 그림) */
+  const ar=await page.evaluate(async K=>{const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalHeight/i.naturalWidth);i.onerror=()=>r(0);i.src=s});const O={pcup:273/270,hscale:309/480,slate:262/274,tcase:410/420,capsule:341/322,dframe:254/349,worrydoll:260/200,cardbox:294/360};const out=[];for(const k of K)out.push([k,+(await L('room3/'+k+'.png?v=2')).toFixed(2),+O[k].toFixed(2)]);for(const k of ['tcase0','capsule-empty'])out.push([k,+(await L('room3/'+k+'.png?v=2')).toFixed(2),+(k==='tcase0'?O.tcase:O.capsule).toFixed(2)]);return out},K);
+  ar.forEach(([k,a,o])=>assert.ok(Math.abs(a-o)<=0.01,k+' 비율이 달라요 '+a+' vs '+o));
+  assert.equal(await page.evaluate(()=>window.CTW_IV3&&CTW_IV3.dframe),2);
+  /* 넓은 방 아래 바닥: 넓은 그림 띠로 한 장(되풀이 없음) */
+  await page.waitForFunction(()=>document.documentElement.classList.contains('ctw-fl-wide'),{timeout:5000});
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('ctwFloor')).backgroundSize),'100% auto','넓은 방 아래 바닥이 좁은 그림을 되풀이해요(이음 줄)');
+  noErr(errors,'폭닥 새 그림');await ctx.close();
+  /* 다른 방(흑백)의 같은 물건은 그대로 */
+  ({page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),wait:1200}));
+  assert.equal(await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='pcup');return f&&f.src}),'room2/pcup.png');
+  noErr(errors,'흑백 그대로');await ctx.close()});
 test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, 톡·들었다 놓기는 곰 방처럼, 넓은 방 양끝에서도 안 잘리고 바닥에 발',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),touch:true,wait:1500});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
   assert.equal(await page.evaluate(()=>CTWKitten.skin()),'bw');

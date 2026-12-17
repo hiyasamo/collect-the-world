@@ -2305,4 +2305,12 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "마음에 드는 스킨을 골라보세요 ♡": "Pick a skin you love ♡",
  "이전 배치로": "Previous layout",
  "바꾸기 전 배치로 되돌리기": "Back to the layout before the change",
+ "긴 체크 러그": "Long gingham rug",
+ "펜던트 조명": "Pendant lamp",
+ "잎 화분": "Leafy plant",
+ "장스탠드": "Floor lamp",
+ "고양이 접시 액자": "Cat plate",
+ "튤립 접시 액자": "Tulip plate",
+ "꽃 러그": "Flower rug",
+ "원목 테이블": "Wooden table",
 };
