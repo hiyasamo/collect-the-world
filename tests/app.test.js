@@ -412,6 +412,37 @@ test('방 고양이 놀이 2: 톡 → 「밥 주기」「놀아 주기」 말풍
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready(),{timeout:6000});
   await page.evaluate(()=>CTWKitten.feed());await page.waitForTimeout(200);assert.match(await page.evaluate(()=>document.body.innerText),/고양이 밥그릇을 꺼내/);assert.equal(await page.evaluate(()=>CTWKitten.state.play),null);
   noErr(errors,'밥그릇 없음');await ctx.close()});
+test('방 고양이 놀이 3(캣타워): 창고에서 꺼낸 캣타워에 웅크렸다 폴짝, 받침에서 매달린 장난감을 앞발로 톡톡(흔들려요), 발판에 앉기, 장난감 톡',async()=>{
+  let {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,furnBy:{bear:{cattower:{x:62,y:75}}}},DONE),wait:1500,touch:true});
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready()&&document.querySelector('.ctwKitToy'),{timeout:6000});
+  const t=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cattower'),toy=document.querySelector('.ctwKitToy'),a=f.el.querySelector('img').getBoundingClientRect(),b=toy.getBoundingClientRect();
+    return {n:f.n,hid:CTWRoom.hid(f),src:toy.getAttribute('src'),after:f.el.nextSibling===toy,inside:b.left>a.left&&b.right<a.right&&b.top>a.top&&b.bottom<a.bottom,small:b.width<a.width*.15}});
+  assert.equal(t.n,'캣타워');assert.equal(t.hid,false);assert.match(t.src,/room7\/cattoy\.png/);assert.ok(t.after,'장난감이 캣타워 바로 위에 안 그려져요');assert.ok(t.inside&&t.small,'장난감 자리·크기가 이상해요 '+JSON.stringify(t));
+  /* 받침으로 폴짝 → 장난감 톡톡 */
+  await page.evaluate(()=>{CTWKitten.set(30,88);CTWKitten.tower('bat')});
+  const seen=new Set();let swing=0,st=null;for(let i=0;i<120;i++){await page.waitForTimeout(100);st=await page.evaluate(()=>Object.assign({toy:CTWKitten.toy()},CTWKitten.state));seen.add(st.m);if(st.m==='bat_loop'&&Math.abs(st.toy.a)>3)swing=1;if(swing&&seen.has('bat_loop'))break}
+  ['walk','crouch','jump_air','bat_loop'].forEach(m=>assert.ok(seen.has(m),'캣타워 가는 길에 '+m+'가 없어요: '+[...seen]));
+  assert.equal(st.perch,'cattower');assert.equal(st.pi,2);assert.ok(swing,'톡톡 쳐도 장난감이 안 흔들려요');
+  const ord=await page.evaluate(()=>document.querySelector('.ctwKitToy').nextSibling===document.getElementById('ctwKit'));assert.ok(ord,'받침 위 고양이가 장난감 앞에 안 그려져요');
+  /* 아래 발판으로 */
+  await page.evaluate(()=>{CTWKitten.set(85,90);CTWKitten.tower('up')});
+  await page.waitForFunction(()=>{const s=CTWKitten.state;return s.perch==='cattower'&&s.pi===1&&!s.jump&&/^sit/.test(s.m)},{timeout:12000});
+  const on=await page.evaluate(()=>{const s=CTWKitten.state,p=CTWKitten.plats()[1];return s.kx>=p.x1-.1&&s.kx<=p.x2+.1&&Math.abs(s.ky-p.y)<.3});assert.ok(on,'발판 위에 안 앉아요');
+  /* 들었다 바닥에 놓으면 내려와요 */
+  const b=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+  const c=await ctx.newCDPSession(page);await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(()=>CTWKitten.state.perch),null);
+  await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:60,y:b[1]+120}]});await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
+  /* 장난감을 톡 하면 흔들려요 */
+  await page.waitForTimeout(2500);const tb=await page.evaluate(()=>{const r=document.querySelector('.ctwKitToy').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.7]});
+  await page.touchscreen.tap(tb[0]+2,tb[1]);await page.waitForTimeout(150);assert.ok(Math.abs(await page.evaluate(()=>CTWKitten.toy().v))>20,'장난감을 톡 해도 안 흔들려요');
+  noErr(errors,'캣타워');await ctx.close();
+  /* 네 방 모두 창고에 그 방 그림 캣타워 */
+  for(const [look,bg,cur,dir] of [['bw','b2','s_bw','room2'],['warm','bx_warm','s_warm','room6'],['cat','b3','s_cat','room3']]){
+    ({page,ctx,errors}=await open({seed:Object.assign({look,bg,cur,goRoom:1},DONE),wait:1200}));
+    const r=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cattower');return f&&{n:f.n,hid:CTWRoom.hid(f),src:f.el?f.el.querySelector('img').getAttribute('src'):f.src}});
+    assert.ok(r,look+': 창고에 캣타워가 없어요');assert.equal(r.n,'캣타워');assert.ok(r.hid,look+': 캣타워는 창고에 넣어 둬요');assert.match(r.src,new RegExp(dir+'/cattower\\.png'));
+    noErr(errors,look+' 캣타워');await ctx.close()}});
 test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, 톡·들었다 놓기는 곰 방처럼, 넓은 방 양끝에서도 안 잘리고 바닥에 발',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),touch:true,wait:1500});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state,{timeout:5000});
   assert.equal(await page.evaluate(()=>CTWKitten.skin()),'bw');
