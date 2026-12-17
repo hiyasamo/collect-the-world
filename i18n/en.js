@@ -2315,4 +2315,10 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "원목 테이블": "Wooden table",
  "문구": "Stationery",
  "동물": "Animals",
+ "밥 주기": "Feed",
+ "놀아 주기": "Play",
+ "고양이와 놀기": "Play with the cat",
+ "창고 「장식」에서 고양이 밥그릇을 꺼내 주세요": "Take the cat bowl out of Storage → Decor first",
+ "고양이 밥그릇": "Cat bowl",
+ "사료통": "Cat food jar",
 };
