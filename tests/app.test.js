@@ -417,7 +417,11 @@ test('방 고양이 놀이 1(동생 그림): 톡 → 정면으로 앉아 앞발 
     const sf=await page.evaluate(k=>{const s=CTWKitten.surf(k);return s&&{x:(s.x1+s.x2)/2,y:s.y}},k);assert.ok(sf,look+': '+k+' 윗면을 못 찾아요');
     /* 들기 전에 그 자리에 멈춰 세우고(정면 서기 뒤 쉬다가 걸어가기 시작할 수 있어요), 안 가린 점을 눌러요 */
     await page.waitForFunction(()=>!document.getElementById('ctwKitBub'),null,{timeout:5000});/* 말풍선(놀아 주기)이 고양이 옆에 남아 있으면 그걸 눌러요 */
-    const c=await ctx.newCDPSession(page);const T=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+    /* 꾹·끌기·놓기: 터치 대신 pointer 이벤트를 바로(CI 터치는 작은 고양이(세이지) 옆 가구로 끌려가요). 누를 땐 고양이 판정 칸에, 끌고 놓을 땐 창에 */
+    const T=(type,x,y)=>page.evaluate(([type,x,y])=>{const o={pointerId:9,pointerType:'touch',isPrimary:true,bubbles:true,cancelable:true,clientX:x,clientY:y};
+      if(type==='touchStart')document.querySelector('#ctwKit .hit').dispatchEvent(new PointerEvent('pointerdown',o));
+      else if(type==='touchMove'){window.__lp=[x,y];window.dispatchEvent(new PointerEvent('pointermove',o))}
+      else{const p=window.__lp||[0,0];o.clientX=p[0];o.clientY=p[1];window.dispatchEvent(new PointerEvent('pointerup',o))}},[type,x,y]);
     /* 멈춰 세우고 안 가린 점을 꾹(CI가 느려 가끔 빗나가면 다시 한 번, 세 번까지) */
     let st0=null;for(let t=0;t<3&&!(st0&&st0.m==='held');t++){if(t){await T('touchEnd');await page.waitForTimeout(300)}
       await page.evaluate(()=>CTWKitten.set(CTWKitten.state.kx,CTWKitten.state.ky));await page.waitForTimeout(150);
