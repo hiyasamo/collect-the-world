@@ -29,24 +29,66 @@ test('처음 소개: 이미 쓰던 사람 · 영어로 쓰는 사람에게는 �
   let o=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1},wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'쓰던 사람에게 떴어요');await o.ctx.close();
   o=await open({seed:null,intro:true,query:'?lang=en',wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'영어인데 한국어 소개가 떴어요');await o.ctx.close()});
 
-test('처음 설치: 천사 인형과 일기장만 있는 방 → 오늘 한 줄 → 칭찬과 잠금 묻기',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1500});
-  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k).sort());
-  assert.deepStrictEqual(vis,['diary','doll'],'천사 인형과 일기장만 보여야 해요: '+vis);
-  await page.waitForSelector('.ctw-dollhi');assert.match(await page.textContent('.ctw-dollhi'),/오늘 한 줄/);
-  /* 말풍선은 하나만: 둘러보기·창고 안내는 처음엔 안 떠요 */
+test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 없이 6개) → 고른 스킨의 빈 방에 천사만 → 창고 「기능」 안내·추천 → 첫 물건 칭찬',async()=>{
+  const {page,ctx,errors}=await open({seed:null,intro:true,wait:500});
+  for(let k=0;k<3;k++){await page.click('#ctwIntro button');await page.waitForTimeout(300)}
+  await page.waitForSelector('#ctwPick');
+  const pk=await page.evaluate(()=>({n:document.querySelectorAll('#ctwPick [data-lk]').length,imgs:[...document.querySelectorAll('#ctwPick img')].map(i=>i.getAttribute('src')),tx:document.getElementById('ctwPick').textContent}));
+  assert.equal(pk.n,6);assert.deepStrictEqual(pk.imgs,['room2/doll.png','room3/doll.png','room4/doll.png','room7/doll.png','room6/doll.png','room9/doll.png']);
+  assert.match(pk.tx,/마음에 드는 천사 인형을 골라요/);assert.match(pk.tx,/나중에 언제든 바꿀 수 있어요/);assert.doesNotMatch(pk.tx,/세이지|흑백|고양이카페/,'방 이름은 안 보여요');
+  assert.equal(await page.evaluate(()=>!!document.querySelector('.ctw-dollhi')&&document.querySelector('.ctw-dollhi').style.display!=='none'),false,'고르기 전엔 인사 말풍선이 안 떠요');
+  await page.waitForFunction(()=>[...document.querySelectorAll('#ctwPick img')].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:8000});
+  /* 고양이카페 인형 → 그 스킨의 빈 방(새로 고침) */
+  await page.click('#ctwPick [data-lk="cafe"]');
+  await page.waitForFunction(()=>!document.getElementById('ctwPick')&&window.CTWRoom&&CTWRoom.ready&&CTWRoom.LK==='cafe',null,{timeout:15000});
+  assert.equal(await page.locator('#ctwIntro').count(),0);
+  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.deepStrictEqual(vis,['doll'],'천사 인형만 보여야 해요: '+vis);
+  await page.waitForSelector('.ctw-dollhi');assert.match(await page.textContent('.ctw-dollhi'),/저를 눌러 창고를 열어 보세요/);
+  /* 말풍선은 하나만: 둘러보기는 처음엔 안 떠요 */
   await page.waitForTimeout(2500);
   assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.ctw-bub,.ctw-onb-bub')].filter(e=>e.offsetWidth&&!e.hidden).length),0);
-  /* 일기장을 누르면 잠금 질문 없이 바로 오늘 쓰기 */
-  await page.evaluate(()=>document.getElementById('hDiary').click());await page.waitForFunction(()=>curSub==='dt');
+  /* 천사 → 창고 「기능」 칸: 두 칸 반짝, 빈 「방에 있어요」 자리에 설명, 추천 4개 */
+  await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS .ctw-cat');await page.waitForTimeout(700);
+  const st=await page.evaluate(()=>({on:document.querySelector('#fuS .tb .on').dataset.t,glow:[...document.querySelectorAll('#fuS .tb .frg')].map(b=>b.dataset.t),tip:(document.querySelector('#fuS .emb.frt')||{}).textContent,h4:[...document.querySelectorAll('#fuS .ctw-cat h4')].map(h=>h.textContent),rc:[...document.querySelectorAll('#fuS .ctc')].filter(c=>c.querySelector('.bd.rc')).map(c=>c.querySelector('[data-put]').dataset.put)}));
+  assert.equal(st.on,'fn');assert.deepStrictEqual(st.glow,['fn','dc']);assert.match(st.tip,/기능은 눌러서 쓰는 소품.*장식은 방을 꾸미는 소품/);
+  assert.ok(st.h4.some(t=>/추천 · 기본 기능/.test(t)),'묶음 제목: '+st.h4);assert.deepStrictEqual(st.rc.sort(),['hDiary','hNote','hTv','hWin']);
+  assert.equal(await page.$('.ctw-dollhi'),null,'창고를 열면 인사는 사라져요');
+  /* 일기장을 방에 두고 닫으면: 그 물건이 반짝이며 칭찬 한 번 */
+  await page.click('#fuS [data-put="hDiary"]');await page.waitForTimeout(300);await page.click('#fuS .wx');
+  await page.waitForSelector('.ctw-onb-bub.tip');assert.match(await page.textContent('.ctw-onb-bub.tip'),/잘했어요!♡.*톡 누르면 열리고.*꾹 누르면 옮길 수 있어요/);
+  assert.ok(await page.evaluate(()=>document.getElementById('hDiary').classList.contains('ctw-glow')),'놓은 물건이 안 반짝여요');
+  assert.equal(await page.evaluate(()=>R.fr2),3);
+  await page.click('.ctw-onb-bub.tip .ok');
+  /* 다시 창고를 열면 반짝임·설명은 끝 */
+  await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS .ctw-cat');
+  assert.equal(await page.locator('#fuS .tb .frg').count(),0);assert.equal(await page.locator('#fuS .emb.frt').count(),0);await page.click('#fuS .wx');
+  /* 일기장은 잠금 질문 없이 열리고, 첫 일기 뒤 방으로 오면 잠금을 한 번 물어봐요 */
+  await page.evaluate(()=>document.getElementById('hDiary').click());await page.waitForFunction(()=>curSub==='dm'||curSub==='dt');
   assert.equal(await page.$('.ctw-lkdlg'),null,'처음 열 때는 잠금을 묻지 않아요');
+  await page.evaluate(()=>{window.dtFrom='room';window.dpDate=new Date();openSub('dt')});await page.waitForFunction(()=>curSub==='dt');
   await page.evaluate(()=>{const tx=document.getElementById('dtx');tx.focus();document.execCommand('insertText',false,'오늘은 앱을 처음 열었다');tx.dispatchEvent(new Event('input',{bubbles:true}))});
-  /* 뒤로 가면 방으로, 인형이 칭찬하고 잠금을 한 번 물어봐요 */
-  await page.evaluate(()=>closeSub());await page.waitForFunction(()=>document.getElementById('sub').hidden);
-  await page.waitForSelector('.ctw-lkask');assert.match(await page.textContent('.ctw-dollhi'),/첫 기록/);
-  await page.click('.ctw-lkask [data-a="no"]');assert.equal(await page.$('.ctw-lkask'),null);
-  /* 두 번째부터는 다이어리 첫 화면으로 */
-  await page.evaluate(()=>document.getElementById('hDiary').click());await page.waitForFunction(()=>curSub==='dm');
+  await page.evaluate(()=>{closeSub()});await page.waitForTimeout(300);await page.evaluate(()=>{if(!document.getElementById('sub').hidden)closeSub()});await page.waitForFunction(()=>document.getElementById('sub').hidden);
+  await page.waitForSelector('.ctw-lkask');await page.click('.ctw-lkask [data-a="no"]');assert.equal(await page.$('.ctw-lkask'),null);
   noErr(errors,'처음 설치');await ctx.close()});
+test('처음 설치: 아무것도 안 고르고 창고를 닫으면 천사가 한 번만 "필요할 때 언제든 저를 눌러요" · 영어에서도 인형 고르기 · 고르기 전에 닫으면 다시 떠요',async()=>{
+  let {page,ctx,errors}=await open({seed:null,wait:600});/* helpers가 세이지 인형을 골라요(새로 고침 없음) */
+  assert.equal(await page.evaluate(()=>CTWRoom.LK),'sage');assert.deepStrictEqual(await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k)),['doll']);
+  await page.waitForSelector('.ctw-dollhi');
+  await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS');await page.waitForTimeout(700);await page.click('#fuS .wx');
+  await page.waitForFunction(()=>/필요할 때 언제든 저를 눌러요/.test((document.querySelector('.ctw-dollhi')||{}).textContent||''),null,{timeout:5000});
+  /* 또 열었다 닫아도 다시 안 떠요 */
+  await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS');await page.waitForTimeout(700);await page.click('#fuS .wx');await page.waitForTimeout(900);
+  assert.equal(await page.evaluate(()=>{const b=document.querySelector('.ctw-dollhi');return !!b&&b.style.display!=='none'}),false,'두 번째엔 안 떠요');
+  noErr(errors,'처음 설치 그냥 닫기');await ctx.close();
+  /* 영어: 소개 그림 없이 인형 고르기부터, 고르기 전에 새로 고침하면 다시 */
+  ({page,ctx,errors}=await open({seed:null,intro:true,query:'?lang=en',wait:500}));
+  assert.equal(await page.locator('#ctwIntro').count(),0);await page.waitForSelector('#ctwPick');assert.match(await page.textContent('#ctwPick h2'),/Pick the angel doll/);
+  await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForSelector('#ctwPick');
+  await page.click('#ctwPick [data-lk="sage"]');await page.waitForFunction(()=>!document.getElementById('ctwPick'));
+  await page.waitForSelector('.ctw-dollhi');assert.match(await page.textContent('.ctw-dollhi'),/Tap me to open the storage/);
+  await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(600);assert.equal(await page.locator('#ctwPick').count(),0,'고른 뒤엔 다시 안 떠요');
+  noErr(errors,'처음 설치 영어');await ctx.close()});
+
 
 const SKINS=[['sage','b4'],['bw','b2'],['cat','b3'],['bear','bx_bear'],['cafe','bx_cafe'],['warm','bx_warm']];
 for(const [look,bg] of SKINS)test('스킨 '+look+': 방이 뜨고 그림이 다 보여요',async()=>{const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
@@ -117,9 +159,9 @@ test('기존 사용자: 옮겨 둔 배치는 다시 열어도 그대로',async()
   r=await get();assert.deepStrictEqual([r.w.x,r.w.y,r.d.hid,r.m.z,r.dh],[10,12,1,1.3,true],'다시 열었더니 배치가 바뀌었어요');
   noErr(errors,'기존 배치');await ctx.close()});
 
-test('처음 설치: 다시 열어도 인형과 일기장만 그대로',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1000});
+test('처음 설치: 다시 열어도 천사 인형만 그대로',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1000});
   await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(800);
-  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.deepStrictEqual(vis.sort(),['diary','doll'],'다시 열었더니 물건이 나왔어요: '+vis);
+  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.deepStrictEqual(vis.sort(),['doll'],'다시 열었더니 물건이 나왔어요: '+vis);
   noErr(errors,'처음 설치 다시 열기');await ctx.close()});
 
 test('곰 방 창문 이어받기(A5)는 한 번만, 자리 그대로',async()=>{const d=Object.assign({},DONE);delete d.bearWin;

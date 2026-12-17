@@ -25,6 +25,8 @@ async function open(opt={}){const {base,browser}=await start();
   await page.waitForFunction(()=>window.CTWRoom&&window.CTWRoom.ready,null,{timeout:15000});
   /* 처음 설치한 폰이면 소개 그림 3장이 먼저 떠요: 점검에서는 「넘기기」로 끝까지 넘기고 시작해요 (opt.intro:true면 그대로 둬요) */
   if(opt.seed===null&&!opt.intro){for(let k=0;k<5;k++){const b=await page.$('#ctwIntro button');if(!b)break;await b.click();await page.waitForTimeout(250)}}
+  /* 그다음 천사 인형 고르기: 점검에서는 세이지(새로 고침 없이 그대로 시작)를 골라요 (opt.pick:false면 그대로 둬요) */
+  if(opt.seed===null&&!opt.intro&&opt.pick!==false){const b=await page.$('#ctwPick [data-lk="sage"]');if(b){await b.click();await page.waitForFunction(()=>!document.getElementById('ctwPick'),null,{timeout:8000})}}
   await page.waitForTimeout(opt.wait||800);
   return {page,ctx,errors,base}}
 module.exports={start,stop,open,USED};

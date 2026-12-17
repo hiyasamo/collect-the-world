@@ -74,11 +74,26 @@ setTimeout(boot,1800);
 /* 빈 방에서 천사 인형이 하는 인사 말풍선: 인형을 눌러 창고가 열리면 사라져요
    처음 설치한 사람은 'diary'(일기장을 가리켜요) → 첫 기록을 남기면 'first'(인형을 가리켜요) 순서예요. 말풍선은 늘 하나만 떠요. */
 const HI={new:['어서오세요 세상수집가님♡<br>저를 누르고 방을 먼저 꾸며주세요!','doll'],skin:['짠! 아직 텅 빈 방이에요<br>저를 누르고 좋아하는 걸로 채워주세요♡','doll'],
-  diary:['어서오세요 세상수집가님♡<br>일기장을 눌러 <b>오늘 한 줄</b> 남겨보세요','diary'],first:['첫 기록을 남겼어요! 잘했어요♡<br>이제 저를 누르면 방을 꾸밀 수 있어요','doll']};
+  diary:['어서오세요 세상수집가님♡<br>일기장을 눌러 <b>오늘 한 줄</b> 남겨보세요','diary'],
+  /* 처음 설치(2026-12-18 지희): 일기 대신 창고부터. hello → (창고를 그냥 닫으면) later 한 번 */
+  hello:['어서오세요 세상수집가님♡<br>아직 텅 빈 방이에요<br>저를 눌러 창고를 열어 보세요','doll'],later:['필요할 때 언제든 저를 눌러요','doll'],first:['첫 기록을 남겼어요! 잘했어요♡<br>이제 저를 누르면 방을 꾸밀 수 있어요','doll']};
 let hiB=null,hiM='',glowEl=null;
 const hasDiary=()=>{try{return !!(window.dpAll&&Object.keys(window.dpAll()).length)}catch(e){return false}};
 const glow=el=>{if(glowEl&&glowEl!==el)glowEl.classList.remove('ctw-glow');glowEl=el;if(el)el.classList.add('ctw-glow')};
+/* 처음 설치한 사람의 창고 안내(R.fr2: 1 인사 → 2 창고를 그냥 닫음 → 3 첫 물건을 놓음, 끝) */
+let frOpen=0;
+function frStore(){if(R.fr2!==1&&R.fr2!==2)return;
+  /* 일기 잠금은 첫 일기를 쓰고 방으로 돌아오면 한 번 */
+  if($('fuS')){frOpen=1;return}if(!frOpen)return;frOpen=0;
+  const A=window.CTWRoom;if(!A||!A.ready)return;
+  const put=A.L.filter(f=>f.el&&!A.hid(f)&&f.k!=='doll'&&f.k!=='vase');
+  if(put.length){R.fr2=3;if(R.dollHi==='later'||R.dollHi==='hello')R.dollHi=0;save();
+    const f=put.indexOf(window.__ctwFrLast)>=0?window.__ctwFrLast:put[0];
+    setTimeout(()=>{try{f.el.classList.add('ctw-glow');setTimeout(()=>f.el&&f.el.classList.remove('ctw-glow'),4200);tip('firstput',f.el,'잘했어요!♡<br>톡 누르면 열리고,<br>꾹 누르면 옮길 수 있어요')}catch(e){}},500);return}
+  if(R.fr2===1){R.fr2=2;R.dollHi='later';save();setTimeout(()=>{if(R.dollHi==='later'){R.dollHi=0;save()}},9000)}}
 function dollHi(){
+  frStore();
+  if(R.fr1===1&&R.fr2&&hasDiary()){const sb=$('sub');if(!(sb&&!sb.hidden))askLock()}
   let mode=R.dollHi;
   if(!mode||!HI[mode]){if(hiB){hiB.remove();hiB=null}glow(null);return}
   if($('fuS')){R.dollHi=0;R.dollSeen=1;save();if(hiB){hiB.remove();hiB=null}glow(null);return}
@@ -86,11 +101,11 @@ function dollHi(){
   /* 첫 기록을 남기고 방으로 돌아오면: 인형이 칭찬하고, 일기 잠금을 한 번 물어봐요 */
   if(mode==='diary'&&!inSub&&hasDiary()){mode=R.dollHi='first';save();setTimeout(askLock,700)}
   const f=A&&A.ready&&A.L&&A.L.find(q=>q.k===HI[mode][1]);
-  const off=!f||A.edit||A.hid(f)||inSub||(bm&&!bm.hidden)||document.documentElement.classList.contains('ctw-onb');
+  const off=!f||A.edit||A.hid(f)||inSub||(bm&&!bm.hidden)||document.documentElement.classList.contains('ctw-onb')||$('ctwPick')||$('ctwIntro');
   if(hiB&&hiM!==mode){hiB.remove();hiB=null}
   if(!hiB){hiB=document.createElement('div');hiB.className='ctw-dollhi';hiB.setAttribute('role','status');hiB.innerHTML=T(HI[mode][0]);hiM=mode;document.body.appendChild(hiB)}
   if(off){hiB.style.display='none';glow(null);return}
-  glow(mode==='diary'?f.el:null);
+  glow(mode==='diary'||mode==='hello'?f.el:null);
   const r=f.el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight){hiB.style.display='none';return}
   hiB.style.display='';const W=hiB.offsetWidth,h=hiB.offsetHeight;
   const cx=Math.max(10+W/2,Math.min(innerWidth-10-W/2,r.left+r.width/2));
