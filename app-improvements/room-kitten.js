@@ -22,7 +22,11 @@ const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,
   warm:{dir:'room6/kitten/',v:1,size:.26,fl:[76,97],y0:[80,92],ys:[78,95]},
   /* 폭닥고양이 방 회색 고양이(2026-12-17 동생 v2): 들어 올린 귀·두 발 서기 꼬리가 기존 칸 밖이라 (10,80)~(470,456)으로 조금 넓게 잘라요. 바닥은 77%부터 */
   cat:{dir:'room3/kitten/',v:1,size:.26,fl:[81,97],y0:[84,93],ys:[82,95],crop:[10,80,470,456],
-    wide:{fl:[66,96],y0:[74,90],ys:[68,94]}}};/* 폭닥고양이 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-17 지희) *//* 따뜻한 방 치즈 고양이(2026-12-17 동생 최종본): 바닥은 72%부터 *//* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
+    wide:{fl:[66,96],y0:[74,90],ys:[68,94]}},
+  /* 세이지방 턱시도 고양이(2026-12-17 동생 room4 최종본): 지금 다니던 고양이(#pcat)와 같은 크기(.19). 걸음 폭이 달라서 tr(한 주기 183.5px).
+     잠·기지개·두 발 서기는 동생이 반복 그림만 줘서 앞뒤는 웅크리기(crouch)로 이어요. 들어 올릴 땐 두 발 선 그림(held = rise 앞 16장) */
+  sage:{dir:'room4/kitten/',v:1,size:.19,tr:183.51,fl:[85,97],y0:[87,94],ys:[86,96],
+    wide:{fl:[66,96],y0:[74,90],ys:[68,94]}}};/* 세이지 넓은 방도 바닥선 61%(2026-12-17 지희) *//* 폭닥고양이 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-17 지희) *//* 따뜻한 방 치즈 고양이(2026-12-17 동생 최종본): 바닥은 72%부터 *//* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
 const CFn=()=>CF.wide&&window.CTWWide&&CTWWide.on&&CTWWide.on()?Object.assign({},CF,CF.wide):CF;
 const SND='room7/kitten/',SV='?v=2';
 let DIR='room7/kitten/',V='?v=2',CF=CFG.bear;
@@ -185,7 +189,7 @@ function ground(next){if(!P){next();return}seq=[];then([['hop_down'],()=>{hopOff
 function feed(){const f=itemK('catbowl');if(!f){toast2(tr('창고 「장식」에서 고양이 밥그릇을 꺼내 주세요'));return}
   stopPlay();seq=[];T={on:1,kind:'feed',bowl:f};bowlSet(f,true);snd('meow_greet');
   ground(()=>{if(!T||T.kind!=='feed')return;const r=rectOf(f),pj=PJ&&PJ.bowlFood||[150,53],c=scale(),W=room.offsetWidth,H=room.offsetHeight;
-    const fx=r.l+pj[0]/300*r.w,fy2=r.t+pj[1]/196*r.h;dir=kx>fx?-1:1;const mouth=(PJ&&PJ.points.eat_loop&&PJ.points.eat_loop[0].mouth)||[104,414];
+    const bw=PJ&&PJ.bowlWH||[300,196],fx=r.l+pj[0]/bw[0]*r.w,fy2=r.t+pj[1]/bw[1]*r.h;dir=kx>fx?-1:1;const mouth=(PJ&&PJ.points.eat_loop&&PJ.points.eat_loop[0].mouth)||[104,414];
     const tx=fx-dir*(mouth[0]-240)*c/W*100*-1,ty=fy2+(448-mouth[1])*c/H*100;const R=xr();
     const go=[Math.max(R[0],Math.min(R[1],tx)),ty];T.eatAt=go;
     play('walk',{tx:go[0],ty:go[1],cb:()=>{if(!T||T.kind!=='feed')return;dir=fx<kx?-1:1;T.eating=1;order();seq=[];then([['eat_start'],['eat_loop',3],['eat_end'],()=>{bowlSet(f,false);snd('meow_purr');heart();T=null;idle(rnd(900,1600))}])}})})}
@@ -284,8 +288,8 @@ function css(){if(document.getElementById('ctwKitCss'))return;const s=document.c
   +'.ctwKitHeart{position:absolute;z-index:31;pointer-events:none;line-height:1;text-shadow:0 1px 0 #fff;animation:ctwKitH 1.2s ease-out forwards}'
   +'@keyframes ctwKitH{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1;transform:translate(0,-8px) scale(1)}100%{transform:translate(var(--dx),-70px) scale(1.1);opacity:0}}';
   document.head.appendChild(s)}
-function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;setCrop(cf.crop);DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=122.7*SIZE/480*100;FL=cf.fl;room=C.room;css();
-  if(C.LK==='bw'||C.LK==='warm'||C.LK==='cat'){document.documentElement.classList.add('ctw-kit-pet');const ps=document.createElement('style');ps.textContent='html.ctw-kit-pet #pcat{display:none!important}';document.head.appendChild(ps)}/* 원래 돌아다니던 고양이(#pcat)와 겹치지 않게 */
+function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;setCrop(cf.crop);DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=(cf.tr||122.7)*SIZE/480*100;FL=cf.fl;room=C.room;css();
+  if(C.LK==='bw'||C.LK==='warm'||C.LK==='cat'||C.LK==='sage'){document.documentElement.classList.add('ctw-kit-pet');const ps=document.createElement('style');ps.textContent='html.ctw-kit-pet #pcat{display:none!important}';document.head.appendChild(ps)}/* 원래 돌아다니던 고양이(#pcat)와 겹치지 않게 */
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
   CORE.forEach(load);fetch(DIR+'play.json'+V+'&p=4').then(r=>r.ok?r.json():null).then(j=>{PJ=j}).catch(()=>{});
   const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(CFn().y0[0],CFn().y0[1]);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
@@ -295,5 +299,5 @@ function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;cons
   ['touchstart','touchmove','contextmenu'].forEach(t=>el.addEventListener(t,e=>{e.stopPropagation();if(t!=='touchstart')e.preventDefault()},{passive:false}));
   raf=requestAnimationFrame(tick)}
 let n=0;(function wait(){if(window.CTWRoom&&CTWRoom.ready){start();return}if(++n<120)setTimeout(wait,250)})();
-window.CTWKitten={range:()=>xr(),skin:()=>on?Object.keys(CFG).find(k=>CFG[k]===CF):null,get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode,perch:P&&P.f.k,pi:P?P.pi||0:null,jump:!!J,play:T&&T.kind,round:T?T.round||1:null,ball:T&&T.ball?{x:T.bx,y:T.by,hide:!!T.hide}:null}},feed:()=>feed(),yarn:()=>yarnPlay(),tower:k=>{seq=[];return goTower(k||'bat')},toy:()=>TOY&&{a:TA,v:TV},plats:()=>{const f=tower();return f&&towerPlats(f)},batSeat:()=>{const f=tower();return f&&batSeat(f)},surf:k=>{const f=window.CTWRoom&&CTWRoom.L.find(q=>q.k===k);return f&&surf(f)},ready:()=>!!PJ,el:()=>el,set(x,y,m){kx=x;ky=y;P=null;J=null;fall=null;seq=[];if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
+window.CTWKitten={range:()=>xr(),skin:()=>on?Object.keys(CFG).find(k=>CFG[k]===CF):null,get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode,perch:P&&P.f.k,pi:P?P.pi||0:null,jump:!!J,play:T&&T.kind,round:T?T.round||1:null,ball:T&&T.ball?{x:T.bx,y:T.by,hide:!!T.hide}:null}},feed:()=>feed(),yarn:()=>yarnPlay(),tower:k=>{seq=[];return goTower(k||'bat')},toy:()=>TOY&&{a:TA,v:TV},plats:()=>{const f=tower();return f&&towerPlats(f)},batSeat:()=>{const f=tower();return f&&batSeat(f)},surf:k=>{const f=window.CTWRoom&&CTWRoom.L.find(q=>q.k===k);return f&&surf(f)},ready:()=>!!PJ,el:()=>el,set(x,y,m){kx=x;ky=y;P=null;J=null;fall=null;seq=[];if(G){clearTimeout(G.t);G=null}hideBubble();if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
 })();
