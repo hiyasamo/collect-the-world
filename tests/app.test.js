@@ -291,6 +291,26 @@ test('따뜻한 방 최종본(동생): 살구 소파(옮겨 둔 자리는 오른
   assert.equal((await page.evaluate(()=>CTWKitten.state)).m,'held');await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(1500);
   const st=await page.evaluate(()=>CTWKitten.state);assert.ok(!st.fall&&st.ky>=76&&st.ky<=97,'따뜻한 방 바닥에 착지 안 했어요 '+JSON.stringify(st));
   noErr(errors,'따뜻한 방 최종본');await ctx.close()});
+test('세이지방(동생 room4 최종본): 새 장식 20종은 창고에만, 러그 2장은 바닥에, 기능 소품 8종 새 그림(?v=2), 넓은 방 바닥선 61% 그림 · 네 방 밥그릇 새 그림',async()=>{
+  const K=['sagebasket','sagebed','sageberries','sagebookcase','sagecake','sagecushion','sagedaisies','sagedesk','sagefern','sagefloorlamp','sageivy','sagenightstand','sageovalrug','sagepillow','sageradio','sagerug','sageshelf','sageswallow','sagetable','sageteaset'];
+  let {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,wide:1,furnBy:{sage:{chair:{x:40,y:60}}}},DONE),wait:1500});
+  const r=await page.evaluate(K=>{const C=CTWRoom;return {ch:JSON.stringify(C.S.chair),a:K.map(k=>{const g=C.L.find(q=>q.k===k);return g?{k,hid:C.hid(g),zb:g.zb||0,n:g.n}:{k,none:1}}),
+    fn:['dframe','capsule','cardbox','pcup','hscale','slate','tcase','worrydoll'].map(k=>{const g=C.L.find(q=>q.k===k);return g&&g.el?g.el.querySelector('img').getAttribute('src'):k+' 없음'}),
+    wide:(document.querySelector('#rwide img,#rwide')||{}).getAttribute&&[...document.querySelectorAll('img')].map(i=>i.getAttribute('src')||'').find(s=>/room4\/bg-wide/.test(s))}},K);
+  assert.equal(r.ch,'{"x":40,"y":60}','기존 배치가 바뀌었어요');
+  r.a.forEach(o=>{assert.ok(!o.none,o.k+' 가 없어요');assert.ok(o.hid,o.k+' 가 처음부터 방에 나와요')});
+  assert.deepEqual(r.a.filter(o=>o.zb===-60).map(o=>o.k),['sageovalrug','sagerug'],'러그 2장만 바닥에 깔려야 해요');
+  r.fn.forEach(s=>assert.match(s,/^room4\/[a-z-]+\.png\?v=2$/,'기능 소품 새 그림이 아니에요: '+s));
+  assert.equal(r.wide,'room4/bg-wide.jpg?v=2','넓은 방 새 바닥 그림을 안 받아요');
+  /* 꺼내면 그림이 떠요 */
+  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector('img');if(i)i.loading='eager'})},K);
+  await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return i&&i.complete&&i.naturalWidth>0}),K,{timeout:8000});
+  noErr(errors,'세이지방');await ctx.close();
+  /* 네 방 밥그릇: 새 그림(?v=2) */
+  for(const [look,bg,cur,dir] of [['bear','bx_bear','s_bear','room7'],['bw','b2','s_bw','room2'],['warm','bx_warm','s_warm','room6'],['cat','b3','s_cat','room3']]){
+    ({page,ctx,errors}=await open({seed:Object.assign({look,bg,cur,goRoom:1,furnBy:{[look]:{catbowl:{x:40,y:85}}}},DONE),wait:1200}));
+    const s=await page.evaluate(()=>CTWRoom.L.find(q=>q.k==='catbowl').el.querySelector('img').getAttribute('src'));
+    assert.equal(s,dir+'/catbowl.png?v=2',look+' 밥그릇이 새 그림이 아니에요');noErr(errors,look+' 밥그릇');await ctx.close()}});
 test('폭닥고양이 방(동생 cozy): 새 소품 17종은 창고에만, 러그 2장은 바닥에, 소파 위 치즈 고양이는 그대로, 바닥엔 회색 고양이(조금 넓게 자른 그림)',async()=>{
   const K=['cozybasket','cozybed','cozybookcase','cozycake','cozycushion','cozydesk','cozyfloorlamp','cozylongrug','cozyorangetree','cozypendant','cozypillow','cozyplant','cozyplatecat','cozyplatetulip','cozyrug','cozyshelf','cozytable'];
   const {page,ctx,errors}=await open({seed:Object.assign({look:'cat',bg:'b3',cur:'s_cat',goRoom:1,furnBy:{cat:{chair:{x:40,y:60}}}},DONE),touch:true,wait:1500});

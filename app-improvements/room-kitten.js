@@ -287,7 +287,7 @@ function css(){if(document.getElementById('ctwKitCss'))return;const s=document.c
 function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;setCrop(cf.crop);DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=122.7*SIZE/480*100;FL=cf.fl;room=C.room;css();
   if(C.LK==='bw'||C.LK==='warm'||C.LK==='cat'){document.documentElement.classList.add('ctw-kit-pet');const ps=document.createElement('style');ps.textContent='html.ctw-kit-pet #pcat{display:none!important}';document.head.appendChild(ps)}/* 원래 돌아다니던 고양이(#pcat)와 겹치지 않게 */
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
-  CORE.forEach(load);fetch(DIR+'play.json'+V+'&p=3').then(r=>r.ok?r.json():null).then(j=>{PJ=j}).catch(()=>{});
+  CORE.forEach(load);fetch(DIR+'play.json'+V+'&p=4').then(r=>r.ok?r.json():null).then(j=>{PJ=j}).catch(()=>{});
   const R=xr();kx=rnd(Math.max(R[0],25),Math.min(R[1],75));ky=rnd(CFn().y0[0],CFn().y0[1]);dir=Math.random()<.5?-1:1;idle(rnd(400,1200));
   window.addEventListener('pointerdown',down,true);window.addEventListener('pointermove',move,true);window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
   window.addEventListener('click',e=>{if(Date.now()<eatClick&&!(e.target&&e.target.closest&&e.target.closest('#ctwKitBub'))){e.stopPropagation();e.preventDefault()}},true);
