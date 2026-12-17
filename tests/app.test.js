@@ -396,8 +396,8 @@ test('방 고양이 놀이 2: 톡 → 「밥 주기」「놀아 주기」 말풍
   await page.waitForTimeout(600);await tapCat();await page.waitForSelector('#ctwKitBub');await page.click('#ctwKitBub [data-a="feed"]');
   assert.match(await page.evaluate(()=>CTWRoom.L.find(q=>q.k==='catbowl').el.querySelector('img').getAttribute('src')),/catbowl-full\.png/,'밥그릇에 사료가 안 담겨요');
   await page.waitForFunction(()=>/^eat/.test(CTWKitten.state.m),{timeout:12000});
-  const st=await page.evaluate(()=>{const s=CTWKitten.state,f=CTWRoom.L.find(q=>q.k==='catbowl');return {s,bowlAfter:!!(document.getElementById('ctwKit').compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING)}});
-  assert.equal(st.s.play,'feed');assert.ok(st.bowlAfter,'밥그릇이 고양이 얼굴 앞에 안 그려져요');
+  const st=await page.evaluate(()=>{const s=CTWKitten.state,f=CTWRoom.L.find(q=>q.k==='catbowl');return {s,catAfter:f.el.nextSibling===document.getElementById('ctwKit')}});
+  assert.equal(st.s.play,'feed');assert.ok(st.catAfter,'먹을 때 고양이가 그릇 앞에 안 그려져요(얼굴이 사료에 묻혀요)');
   await page.waitForFunction(()=>!CTWKitten.state.play,{timeout:12000});
   assert.match(await page.evaluate(()=>CTWRoom.L.find(q=>q.k==='catbowl').el.querySelector('img').getAttribute('src')),/catbowl\.png/,'다 먹고 그릇이 안 비워져요');
   /* 사료통 톡 → 밥 */

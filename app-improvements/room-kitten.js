@@ -60,6 +60,8 @@ function fronts(x,y,keep,ex){const k=kb(x,y),C=CTWRoom;return items().filter(f=>
 function occluded(x,y){const k=kb(x,y),A=k[2]*k[3]||1,C=CTWRoom;return fronts(x,y).some(f=>ov(k,C.boxOf(f))/A>.25)}
 function order(){if(!el)return;if(st&&(st.m==='held'||fall&&!fall.hit)){el.style.zIndex='30';return}el.style.zIndex='';
   /* 가구 위에선 그 가구 바로 다음(위)에 그려요: 그 가구를 덮는 물건은 고양이도 덮어요 */
+  /* 밥 먹는 동안엔 그릇 바로 앞(위)에: 얼굴이 사료 더미에 안 묻혀요(2026-12-17 지희) */
+  if(T&&T.kind==='feed'&&T.eating&&T.bowl&&T.bowl.el&&T.bowl.el.parentNode===room){if(T.bowl.el.nextSibling!==el)room.insertBefore(el,T.bowl.el.nextSibling);return}
   if(P&&P.f.el&&P.f.el.parentNode===room){const a=P.f.k==='cattower'&&TOY&&TOY.parentNode===room?TOY:P.f.el;if(a.nextSibling!==el)room.insertBefore(el,a.nextSibling);return}
   const F=fronts(kx,ky,1);FR.clear();F.forEach(f=>FR.add(f));let node=null;F.forEach(f=>{if(!node||(node.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_PRECEDING))node=f.el});/* 앞에 있는 물건 중 DOM에서 제일 먼저 오는 것 바로 앞에 */
   if(node){if(el.nextSibling!==node)room.insertBefore(el,node);return}
@@ -186,7 +188,7 @@ function feed(){const f=itemK('catbowl');if(!f){toast2(tr('창고 「장식」�
     const fx=r.l+pj[0]/300*r.w,fy2=r.t+pj[1]/196*r.h;dir=kx>fx?-1:1;const mouth=(PJ&&PJ.points.eat_loop&&PJ.points.eat_loop[0].mouth)||[104,414];
     const tx=fx-dir*(mouth[0]-240)*c/W*100*-1,ty=fy2+(448-mouth[1])*c/H*100;const R=xr();
     const go=[Math.max(R[0],Math.min(R[1],tx)),ty];T.eatAt=go;
-    play('walk',{tx:go[0],ty:go[1],cb:()=>{if(!T||T.kind!=='feed')return;dir=fx<kx?-1:1;seq=[];then([['eat_start'],['eat_loop',3],['eat_end'],()=>{bowlSet(f,false);snd('meow_purr');heart();T=null;idle(rnd(900,1600))}])}})})}
+    play('walk',{tx:go[0],ty:go[1],cb:()=>{if(!T||T.kind!=='feed')return;dir=fx<kx?-1:1;T.eating=1;order();seq=[];then([['eat_start'],['eat_loop',3],['eat_end'],()=>{bowlSet(f,false);snd('meow_purr');heart();T=null;idle(rnd(900,1600))}])}})})}
 /* 털실: 방 % 좌표의 공 하나. 고양이가 앞발로 밀 때만 굴러가요(당길 땐 안 따라와요) */
 function ballEl(){const b=document.createElement('img');b.className='ctwKitYarn';b.alt='';b.src=DIR+'yarn.png'+V;room.appendChild(b);return b}
 function yarnD(){return (PJ&&PJ.yarnD||51)*scale()}/* 털실 지름(px) */
