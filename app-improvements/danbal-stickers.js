@@ -1,6 +1,6 @@
-/* 단발이 스티커 32종 추가 (2026-12-17, 지희 · Claude)
+/* 단발이 스티커 52종 추가 (2026-12-17, 지희 · Claude)
    다이어리 스티커 창 「소품」 탭에 기존 단발이(e41~e52) 뒤로 이어서 들어가요.
-   생활 8 · 여행 7 · 음식 6 · 휴대폰 5 · 소품 6. 그림 파일: assets/i/danbal/ */
+   생활 15 · 여행 10 · 음식 10 · 휴대폰 8 · 소품 9 (e53~e104). 그림 파일: assets/i/danbal/ */
 (function(){'use strict';if(typeof MSK==='undefined')return;
   const add={
     e53:'danbal-cook.png' /* 요리하기 */,
@@ -34,7 +34,27 @@
     e81:'danbal-gift.png' /* 선물 상자 */,
     e82:'danbal-balloon.png' /* 풍선 */,
     e83:'danbal-letter.png' /* 편지 쓰기 */,
-    e84:'danbal-cat.png' /* 고양이 안기 */
+    e84:'danbal-cat.png' /* 고양이 안기 */,
+    e85:'danbal-dishes.png' /* 설거지 */,
+    e86:'danbal-jumprope.png' /* 줄넘기 */,
+    e87:'danbal-knit.png' /* 뜨개질 */,
+    e88:'danbal-brush.png' /* 양치하기 */,
+    e89:'danbal-dryer.png' /* 머리 말리기 */,
+    e90:'danbal-piano.png' /* 피아노 치기 */,
+    e91:'danbal-cart.png' /* 장보기 */,
+    e92:'danbal-hike.png' /* 등산 */,
+    e93:'danbal-bus.png' /* 버스 기다리기 */,
+    e94:'danbal-snowman.png' /* 눈사람 만들기 */,
+    e95:'danbal-watermelon.png' /* 수박 */,
+    e96:'danbal-tteok.png' /* 떡볶이 */,
+    e97:'danbal-bungeo.png' /* 붕어빵 */,
+    e98:'danbal-lunchbox.png' /* 도시락 */,
+    e99:'danbal-game.png' /* 폰 게임 */,
+    e100:'danbal-battery.png' /* 배터리 부족 */,
+    e101:'danbal-alarm.png' /* 알람에 깜짝 */,
+    e102:'danbal-kite.png' /* 연 날리기 */,
+    e103:'danbal-candle.png' /* 향초 켜기 */,
+    e104:'danbal-parcel.png' /* 택배 뜯기 */
   };
   for(const k in add)if(!MSK[k])MSK[k]='assets/i/danbal/'+add[k]+'?v=2';
 })();
