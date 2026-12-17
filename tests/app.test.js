@@ -352,8 +352,10 @@ test('방 고양이 놀이 1(동생 그림): 톡 → 정면으로 앉아 앞발 
     await page.evaluate(()=>CTWKitten.set(60,CTWKitten.range()?CTWKitten.state.ky:88));await page.waitForTimeout(150);
     const box=()=>page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
     /* CI가 느리면 처음 내려앉는 순서가 남아 걷기 시작할 수 있어 → 멈춘 걸 보고 톡, 한 번 더 기회 */
-    let m='';for(let i=0;i<3&&!/^front_rise/.test(m);i++){
-      await page.evaluate(()=>CTWKitten.set(60,CTWKitten.range()?CTWKitten.state.ky:88));await page.waitForTimeout(250);
+    /* 고양이 위에 다른 물건이 겹치지 않은 자리에서 톡(그림이 늦게 뜨는 CI에서도) */
+    let m='';for(let i=0;i<5&&!/^front_rise/.test(m);i++){
+      await page.evaluate(x=>{CTWKitten.set(x,CTWKitten.state.ky);const h=document.querySelector('#ctwKit .hit').getBoundingClientRect(),e=document.elementFromPoint(h.left+h.width/2,h.top+h.height*.6);return e&&e.closest('#ctwKit')},[60,40,75,30,50][i]);await page.waitForTimeout(250);
+      if(!(await page.evaluate(()=>{const h=document.querySelector('#ctwKit .hit').getBoundingClientRect(),e=document.elementFromPoint(h.left+h.width/2,h.top+h.height*.6);return !!(e&&e.closest('#ctwKit'))})))continue;
       const b=await box();await page.touchscreen.tap(b[0],b[1]);await page.waitForTimeout(400);
       m=(await page.evaluate(()=>CTWKitten.state)).m}
     assert.match(m,/^front_rise/,look+': 톡에 정면으로 안 서요');
