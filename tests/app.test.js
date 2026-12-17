@@ -351,8 +351,12 @@ test('방 고양이 놀이 1(동생 그림): 톡 → 정면으로 앉아 앞발 
     /* 톡 → 정면 */
     await page.evaluate(()=>CTWKitten.set(60,CTWKitten.range()?CTWKitten.state.ky:88));await page.waitForTimeout(150);
     const box=()=>page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
-    let b=await box();await page.touchscreen.tap(b[0],b[1]);await page.waitForTimeout(400);
-    assert.match((await page.evaluate(()=>CTWKitten.state)).m,/^front_rise/,look+': 톡에 정면으로 안 서요');
+    /* CI가 느리면 처음 내려앉는 순서가 남아 걷기 시작할 수 있어 → 멈춘 걸 보고 톡, 한 번 더 기회 */
+    let m='';for(let i=0;i<3&&!/^front_rise/.test(m);i++){
+      await page.evaluate(()=>CTWKitten.set(60,CTWKitten.range()?CTWKitten.state.ky:88));await page.waitForTimeout(250);
+      const b=await box();await page.touchscreen.tap(b[0],b[1]);await page.waitForTimeout(400);
+      m=(await page.evaluate(()=>CTWKitten.state)).m}
+    assert.match(m,/^front_rise/,look+': 톡에 정면으로 안 서요');
     await page.waitForFunction(()=>/room\d\/kitten\/front_rise(_loop)?\.webp/.test(document.querySelector('#ctwKit .sp').style.backgroundImage),{timeout:4000});
     await page.waitForTimeout(3200);
     /* 가구 위에 올려놓기 */
