@@ -97,7 +97,7 @@ function restore(){const p=R.catPrev;if(!p)return;R.furnBy=JSON.parse(JSON.strin
 
 /* ---------- 빈자리 찾기 ---------- */
 function spot(f){const A=API(),w=f.w,h=f.h;
-  const others=A.L.filter(g=>g!==f&&!A.hid(g)&&g.el&&getComputedStyle(g.el).display!=='none').map(g=>A.boxOf(g)).filter(b=>b[2]*b[3]<420);
+  const others=A.L.filter(g=>g!==f&&!A.hid(g)&&g.el&&getComputedStyle(g.el).display!=='none').map(g=>[g,A.boxOf(g)]).filter(([g,b])=>g.k==='doll'||b[2]*b[3]<420).map(q=>q[1]);/* 큰 가구(소파·책장)는 겹쳐 놓아도 되지만, 천사 인형은 크게 키워 둔 처음에도 비켜 놓아요(2026-12-18 지희) */
   const ov=(x,y)=>{let a=0;others.forEach(b=>{const ix=Math.max(0,Math.min(x+w,b[0]+b[2])-Math.max(x,b[0])),iy=Math.max(0,Math.min(y+h,b[1]+b[3])-Math.max(y,b[1]));a+=ix*iy});return a/(w*h||1)};
   const x0=Math.max(0,Math.min(100-w,f.x)),y0=Math.max(2,Math.min(96-h,f.y));
   if(ov(x0,y0)<=.15)return [x0,y0];

@@ -8,15 +8,15 @@
 .ctw-onb-bub button{font:400 17px "Gamja Flower",sans-serif;border:0;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
 .ctw-onb-bub .sk{background:none;color:#a8958c;padding:4px 10px;margin-right:4px}
 .ctw-onb-bub .nx{background:#4a3b36;color:#fff;border-radius:16px;padding:4px 18px}
-.ctw-onb-bub.tip{background:#526e80;color:#fff;font-size:19px;z-index:100003;pointer-events:none}
-.ctw-onb-bub.tip .ok{pointer-events:auto;display:block;margin:8px auto 0;background:rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:3px 16px;font-size:16px}
+.ctw-onb-bub.tip{background:var(--ctw-hi-bg,#fffaf3);color:var(--ctw-hi-tx,#4a3b36);border:2.5px solid var(--ctw-hi-bd,#5a4444);font-size:19px;z-index:100003;pointer-events:none}
+.ctw-onb-bub.tip .ok{pointer-events:auto;display:block;margin:8px auto 0;background:var(--ctw-hi-bt,#4a3b36);color:#fff;border-radius:14px;padding:3px 16px;font-size:16px}
 html.ctw-onb .ctw-bub{display:none!important}
 
 /* 빈 방 천사 인형 인사 말풍선 */
-.ctw-dollhi{position:fixed;z-index:9500;max-width:min(350px,calc(100vw - 20px));box-sizing:border-box;background:#fffaf3;border:2.5px solid #5a4444;border-radius:20px;padding:10px 15px;font:400 17px/1.45 "Gamja Flower",sans-serif;color:#4a3b36;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;animation:ctwHi .5s ease-out both}
+.ctw-dollhi{position:fixed;z-index:9500;max-width:min(350px,calc(100vw - 20px));box-sizing:border-box;background:var(--ctw-hi-bg,#fffaf3);border:2.5px solid var(--ctw-hi-bd,#5a4444);border-radius:20px;padding:10px 15px;font:400 17px/1.45 "Gamja Flower",sans-serif;color:#4a3b36;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:none;animation:ctwHi .5s ease-out both}
 .ctw-dollhi::after,.ctw-dollhi::before{content:"";position:absolute;left:var(--ax,50%);border:solid transparent;border-bottom:0}
-.ctw-dollhi::after{bottom:-11px;margin-left:-9px;border-width:11px 9px 0;border-top-color:#5a4444}
-.ctw-dollhi::before{bottom:-7px;margin-left:-6px;border-width:8px 6px 0;border-top-color:#fffaf3;z-index:1}
+.ctw-dollhi::after{bottom:-11px;margin-left:-9px;border-width:11px 9px 0;border-top-color:var(--ctw-hi-bd,#5a4444)}
+.ctw-dollhi::before{bottom:-7px;margin-left:-6px;border-width:8px 6px 0;border-top-color:var(--ctw-hi-bg,#fffaf3);z-index:1}
 @keyframes ctwHi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ctw-dollhi{animation:none}}
 
@@ -28,3 +28,6 @@ html.ctw-onb .ctw-bub{display:none!important}
 .ctw-lkask button.y{border:0;background:#6b94c9;color:#fff}
 @keyframes ctwLk{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ctw-lkask{animation:none}}
+
+/* 말풍선 색은 방(스킨)마다(2026-12-18 지희): onboarding.js가 --ctw-hi-bg/bd/tx/bt를 넣어요. 없으면 크림·갈색 */
+.ctw-dollhi{color:var(--ctw-hi-tx,#4a3b36)}
