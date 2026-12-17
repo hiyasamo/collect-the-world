@@ -60,13 +60,20 @@ function kb(x,y){const c=scale(),W=room.offsetWidth||1,H=room.offsetHeight||1,w=
 function items(){const C=window.CTWRoom;if(!C||!C.L)return [];return C.L.filter(f=>f.el&&f.el.parentNode===room&&!C.hid(f)&&f.el.style.display!=='none')}
 function ov(a,b){return Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]))}
 const FR=new Set();/* 지금 고양이를 가리는 물건: 발이 물건 아래 끝 근처를 오갈 때 깜빡이지 않게 0.8% 여유 */
-function fronts(x,y,keep,ex){const k=kb(x,y),C=CTWRoom;return items().filter(f=>{if(f===ex||(f.zb||0)<=-50)return false;const b=C.boxOf(f),bt=b[1]+b[3];return (keep&&FR.has(f)?bt>y-.8:bt>y+.8)&&ov(k,b)>0})}
+/* 낮은 물건(쿠션·방석·밥그릇처럼 고양이 키의 0.85배보다 낮은 것)은 고양이를 가리지 않아요: 뒤로 지나가면 다리가 잘려 보여서(2026-12-18 지희) */
+function low(b){return b[3]<CH*scale()/(room.offsetHeight||1)*100*.85}
+function fronts(x,y,keep,ex){const k=kb(x,y),C=CTWRoom;return items().filter(f=>{if(f===ex||(f.zb||0)<=-50)return false;const b=C.boxOf(f),bt=b[1]+b[3];if(low(b))return false;return (keep&&FR.has(f)?bt>y-.8:bt>y+.8)&&ov(k,b)>0})}
 function occluded(x,y){const k=kb(x,y),A=k[2]*k[3]||1,C=CTWRoom;return fronts(x,y).some(f=>ov(k,C.boxOf(f))/A>.25)}
 function order(){if(!el)return;if(st&&(st.m==='held'||fall&&!fall.hit)){el.style.zIndex='30';return}el.style.zIndex='';
-  /* 가구 위에선 그 가구 바로 다음(위)에 그려요: 그 가구를 덮는 물건은 고양이도 덮어요 */
   /* 밥 먹는 동안엔 그릇 바로 앞(위)에: 얼굴이 사료 더미에 안 묻혀요(2026-12-17 지희) */
   if(T&&T.kind==='feed'&&T.eating&&T.bowl&&T.bowl.el&&T.bowl.el.parentNode===room){if(T.bowl.el.nextSibling!==el)room.insertBefore(el,T.bowl.el.nextSibling);return}
-  if(P&&P.f.el&&P.f.el.parentNode===room){const a=P.f.k==='cattower'&&TOY&&TOY.parentNode===room?TOY:P.f.el;if(a.nextSibling!==el)room.insertBefore(el,a.nextSibling);return}
+  /* 가구 위에선 그 가구와 그 위에 올려 둔 물건(일기장·시계·컵…)보다 앞에 그려요. 가구보다 더 앞(아래 끝이 더 아래)에 있는 큰 물건만 고양이를 가려요(2026-12-18 지희: 책상 위 물건에 고양이가 가려져요) */
+  if(P&&P.f.el&&P.f.el.parentNode===room){const a=P.f.k==='cattower'&&TOY&&TOY.parentNode===room?TOY:P.f.el,C=CTWRoom,pb=C.boxOf(P.f),bot=pb[1]+pb[3],k=kb(kx,ky);
+    const after=n=>!!(a.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING);
+    const ovl=items().filter(f=>f!==P.f&&(f.zb||0)>-50&&after(f.el)&&ov(k,C.boxOf(f))>0);
+    let node=null;ovl.forEach(f=>{const b=C.boxOf(f);if(!low(b)&&b[1]+b[3]>bot+.8&&(!node||(node.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_PRECEDING)))node=f.el});
+    if(node){if(el.nextSibling!==node)room.insertBefore(el,node);return}
+    if(!after(el)||ovl.some(f=>el.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING))room.appendChild(el);return}
   const F=fronts(kx,ky,1);FR.clear();F.forEach(f=>FR.add(f));let node=null;F.forEach(f=>{if(!node||(node.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_PRECEDING))node=f.el});/* 앞에 있는 물건 중 DOM에서 제일 먼저 오는 것 바로 앞에 */
   if(node){if(el.nextSibling!==node)room.insertBefore(el,node);return}
   const k=kb(kx,ky),C=CTWRoom,B=items().filter(f=>ov(k,C.boxOf(f))>0);if(B.some(f=>el.compareDocumentPosition(f.el)&Node.DOCUMENT_POSITION_FOLLOWING))room.appendChild(el)}
@@ -299,5 +306,5 @@ function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;cons
   ['touchstart','touchmove','contextmenu'].forEach(t=>el.addEventListener(t,e=>{e.stopPropagation();if(t!=='touchstart')e.preventDefault()},{passive:false}));
   raf=requestAnimationFrame(tick)}
 let n=0;(function wait(){if(window.CTWRoom&&CTWRoom.ready){start();return}if(++n<120)setTimeout(wait,250)})();
-window.CTWKitten={range:()=>xr(),skin:()=>on?Object.keys(CFG).find(k=>CFG[k]===CF):null,get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode,perch:P&&P.f.k,pi:P?P.pi||0:null,jump:!!J,play:T&&T.kind,round:T?T.round||1:null,ball:T&&T.ball?{x:T.bx,y:T.by,hide:!!T.hide}:null}},feed:()=>feed(),yarn:()=>yarnPlay(),tower:k=>{seq=[];return goTower(k||'bat')},toy:()=>TOY&&{a:TA,v:TV},plats:()=>{const f=tower();return f&&towerPlats(f)},batSeat:()=>{const f=tower();return f&&batSeat(f)},surf:k=>{const f=window.CTWRoom&&CTWRoom.L.find(q=>q.k===k);return f&&surf(f)},ready:()=>!!PJ,el:()=>el,set(x,y,m){kx=x;ky=y;P=null;J=null;fall=null;seq=[];if(G){clearTimeout(G.t);G=null}hideBubble();if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
+window.CTWKitten={range:()=>xr(),skin:()=>on?Object.keys(CFG).find(k=>CFG[k]===CF):null,get state(){return st&&{m:st.m,f:st.f,kx,ky,dir,fall:!!fall,g:G&&G.mode,perch:P&&P.f.k,pi:P?P.pi||0:null,jump:!!J,play:T&&T.kind,round:T?T.round||1:null,ball:T&&T.ball?{x:T.bx,y:T.by,hide:!!T.hide}:null}},feed:()=>feed(),yarn:()=>yarnPlay(),tower:k=>{seq=[];return goTower(k||'bat')},perch:(k,x)=>{const f=itemK(k),sf=f&&surf(f);if(!sf)return false;J=null;fall=null;seq=[];P={f,n:0,pi:0};kx=x==null?(sf.x1+sf.x2)/2:x;ky=sf.y;idle(60000);draw();order();return true},toy:()=>TOY&&{a:TA,v:TV},plats:()=>{const f=tower();return f&&towerPlats(f)},batSeat:()=>{const f=tower();return f&&batSeat(f)},surf:k=>{const f=window.CTWRoom&&CTWRoom.L.find(q=>q.k===k);return f&&surf(f)},ready:()=>!!PJ,el:()=>el,set(x,y,m){kx=x;ky=y;P=null;J=null;fall=null;seq=[];if(G){clearTimeout(G.t);G=null}hideBubble();if(m)play(m,{loop:99,tx:x+(dir>0?80:-80),ty:y});else idle(60000);draw();order()},occluded:(x,y)=>occluded(x==null?kx:x,y==null?ky:y)};
 })();

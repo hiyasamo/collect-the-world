@@ -523,6 +523,21 @@ test('방 고양이 놀이 2: 톡 → 「밥 주기」「놀아 주기」 말풍
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready(),{timeout:6000});
   await page.evaluate(()=>CTWKitten.feed());await page.waitForTimeout(200);assert.match(await page.evaluate(()=>document.body.innerText),/고양이 밥그릇을 꺼내/);assert.equal(await page.evaluate(()=>CTWKitten.state.play),null);
   noErr(errors,'밥그릇 없음');await ctx.close()});
+test('방 고양이 앞뒤(2026-12-18 지희): 탁자 위에 앉으면 탁자 위 물건(일기장)보다 앞에, 바닥 쿠션·방석 같은 낮은 물건은 고양이를 안 가려요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'cat',bg:'b3',cur:'s_cat',goRoom:1,furnBy:{cat:{cozytable:{x:30,y:78},cozypillow:{x:70,y:86}}}},DONE),wait:1500});
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready(),null,{timeout:8000});
+  /* 일기장을 탁자 윗면 앞쪽에 올려 두고(탁자보다 나중에 그려져요), 고양이를 그 자리 탁자 위에 */
+  const r=await page.evaluate(()=>{const C=CTWRoom,s=CTWKitten.surf('cozytable'),d=C.L.find(q=>q.k==='diary');C.S.diary={x:(s.x1+s.x2)/2-d.w/2,y:s.y-d.h*.6};C.apply(d);
+    const t=C.L.find(q=>q.k==='cozytable');if(!(t.el.compareDocumentPosition(d.el)&Node.DOCUMENT_POSITION_FOLLOWING))C.room.appendChild(d.el);
+    CTWKitten.perch('cozytable',(s.x1+s.x2)/2);return {s}});
+  await page.waitForTimeout(500);
+  const o=await page.evaluate(()=>{const k=document.getElementById('ctwKit'),C=CTWRoom,after=n=>!!(C.L.find(q=>q.k===n).el.compareDocumentPosition(k)&Node.DOCUMENT_POSITION_FOLLOWING);return {st:CTWKitten.state,table:after('cozytable'),diary:after('diary')}});
+  assert.equal(o.st.perch,'cozytable');assert.ok(o.table,'탁자가 고양이를 가려요');assert.ok(o.diary,'탁자 위 일기장이 고양이를 가려요');
+  /* 바닥: 쿠션 바로 뒤(발이 쿠션 아래 끝보다 위)에 서도 쿠션이 고양이를 안 가려요 */
+  const f=await page.evaluate(()=>{const C=CTWRoom,p=C.L.find(q=>q.k==='cozypillow'),b=C.boxOf(p);CTWKitten.set(b[0]+b[2]/2,b[1]+b[3]-2);return {y:b[1]+b[3]-2}});
+  await page.waitForTimeout(500);
+  assert.ok(await page.evaluate(()=>!!(CTWRoom.L.find(q=>q.k==='cozypillow').el.compareDocumentPosition(document.getElementById('ctwKit'))&Node.DOCUMENT_POSITION_FOLLOWING)),'쿠션이 고양이 다리를 가려요');
+  noErr(errors,'고양이 앞뒤');await ctx.close()});
 test('방 고양이 놀이 3(캣타워): 창고에서 꺼낸 캣타워에 웅크렸다 폴짝, 받침에서 매달린 장난감을 앞발로 톡톡(흔들려요), 발판에 앉기, 장난감 톡',async()=>{
   let {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,furnBy:{bear:{cattower:{x:62,y:75}}}},DONE),wait:1500,touch:true});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready()&&document.querySelector('.ctwKitToy'),{timeout:6000});
@@ -534,7 +549,7 @@ test('방 고양이 놀이 3(캣타워): 창고에서 꺼낸 캣타워에 웅크
   const seen=new Set();let swing=0,st=null;for(let i=0;i<120;i++){await page.waitForTimeout(100);st=await page.evaluate(()=>Object.assign({toy:CTWKitten.toy()},CTWKitten.state));seen.add(st.m);if(st.m==='bat_loop'&&Math.abs(st.toy.a)>3)swing=1;if(swing&&seen.has('bat_loop'))break}
   ['walk','crouch','jump_air','bat_loop'].forEach(m=>assert.ok(seen.has(m),'캣타워 가는 길에 '+m+'가 없어요: '+[...seen]));
   assert.equal(st.perch,'cattower');assert.equal(st.pi,2);assert.ok(swing,'톡톡 쳐도 장난감이 안 흔들려요');
-  const ord=await page.evaluate(()=>document.querySelector('.ctwKitToy').nextSibling===document.getElementById('ctwKit'));assert.ok(ord,'받침 위 고양이가 장난감 앞에 안 그려져요');
+  const ord=await page.evaluate(()=>!!(document.querySelector('.ctwKitToy').compareDocumentPosition(document.getElementById('ctwKit'))&Node.DOCUMENT_POSITION_FOLLOWING));assert.ok(ord,'받침 위 고양이가 장난감 앞에 안 그려져요');
   /* 아래 발판으로 */
   await page.evaluate(()=>{CTWKitten.set(85,90);CTWKitten.tower('up')});
   await page.waitForFunction(()=>{const s=CTWKitten.state;return s.perch==='cattower'&&s.pi===1&&!s.jump&&/^sit/.test(s.m)},{timeout:12000});
