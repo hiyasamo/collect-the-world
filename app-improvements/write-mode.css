@@ -52,3 +52,7 @@ body.wm-kedit .ctw-calendar-tabs,body.wm-kedit .ctw-recap-open,body.wm-kedit .ct
 /* 날짜 이동·날씨·기분·한 줄 메모는 스티커보다 위에 */
 #dtw.wm .ctw-date-nav,#dtw.wm .ctw-date-details,#dtw.wm .ctw-weather,#dtw.wm .ctw-quick-record,#dtw.wm .ctw-one-line,#dww.wm .ctw-date-nav,#dkw .ctw-date-nav{position:relative!important;z-index:5}
 #bbar #btidy{background:transparent;border-style:dashed}
+
+/* 오늘의 기록: 「완료」는 아래 도구줄 오른쪽 끝(2026-12-18 지희) — 위쪽은 자리만 남겨 제목이 가운데 */
+.wm .wm-done.wm-done-off{visibility:hidden;pointer-events:none}
+.wm-b.wm-done-b{flex:1.15;margin-left:4px}
