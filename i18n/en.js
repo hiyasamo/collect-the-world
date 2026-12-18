@@ -2463,4 +2463,10 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "낮은 타원 테이블": "Low oval table",
  "프릴 스탠드": "Frilly floor lamp",
  "긴 수납장": "Long cabinet",
+ "둥근 프릴 쿠션": "Round frilly cushion",
+ "네모 레이스 쿠션": "Square lace cushion",
+ "하트 쿠션": "Heart cushion",
+ "줄무늬 베개": "Striped bolster",
+ "큰 리본": "Big ribbon",
+ "큰 장미": "Big rose",
 };
