@@ -625,5 +625,6 @@ function bind(){const b=B();
 window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id&&trip(V.id);go(t&&(V.v==='money'||V.v==='food')?{v:'diary',id:t.id,d:t.done?0:undefined}:{v:'home'});return true};
 window.addEventListener('pagehide',diaryFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)diaryFlush()});
 window.tvOpen=()=>{TV();V={v:'home'};edit=null;render()};
-window.CTWTravel={data:TV,stamps,go,settle,people,autoVisited,caseDeco,sharePages:(id,w)=>sharePages(trip(id),w),pdfOf,jpeg,foods:id=>foods(trip(id))};
+/* 새로 고침 뒤 보던 화면으로 돌아가기(resume.js): 지금 화면 알려 주기 · 그 화면으로 가기 */
+window.CTWTravel={view:()=>{const o={v:V.v};if(V.id)o.id=V.id;if(V.m)o.m=V.m;if(V.v==='plan'||V.v==='diary')o.d=dayI;return o},has:id=>!!trip(id),data:TV,stamps,go,settle,people,autoVisited,caseDeco,sharePages:(id,w)=>sharePages(trip(id),w),pdfOf,jpeg,foods:id=>foods(trip(id))};
 })();

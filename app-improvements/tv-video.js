@@ -35,7 +35,7 @@ const CSS=`#tvv{display:block}#tvv{overflow:visible!important}#tvv video{positio
 #tvS .hd{position:relative;display:flex;align-items:center;justify-content:center;min-height:38px;margin:0 0 10px}
 #tvS h3{margin:0;text-align:center;font-weight:400;font-size:25px}
 #tvS .x{position:absolute;right:0;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1.5px solid #e6cfd8;background:#fff;color:#8a7a74;padding:0;font-size:15px}
-#tvS .er{margin:0 0 8px;text-align:center;font-size:15px;line-height:1.45;color:#c9442c}
+#tvS .er{margin:0 0 8px;text-align:center;white-space:pre-line;font-size:15px;line-height:1.45;color:#c9442c}
 #tvS .er:empty{display:none}
 #tvS .er.ok{color:#5f7f5a}
 #tvS .md{display:flex;gap:4px;background:#efe3dc;border-radius:24px;padding:4px;margin:0 0 12px}
@@ -256,15 +256,17 @@ async function add2(file,v){
   if(p.err==='timeout'&&info&&info.dur){ui=convUi();if(ui){ui.box.appendChild(p.el);try{p.el.play().catch(()=>{})}catch(e){}
     await new Promise(r=>{let n=0;const t=setInterval(()=>{if(p.el.videoWidth||p.el.error||++n>40){clearInterval(t);r()}},200)});
     if(p.el.videoWidth){p.err=null;p.dur=isFinite(p.el.duration)?p.el.duration:0;try{p.el.pause()}catch(e){}}}}
+  /* 안 들어갈 때 이유와 함께 영상 정보도 보여 줘요(2026-12-18 지희, 테스터 "10초짜리 영상이 안 올라가요": 화면을 찍어 보내면 바로 원인을 알 수 있게) */
+  const dsec=Math.round(((p.dur||(info&&info.dur)||0))*10)/10,detail='\n'+T('영상 정보: {a}',{a:[(file.type||'').replace('video/','')||T('형식 모름'),mb(file.size)+'MB',dsec?T('{n}초',{n:dsec}):'',info&&info.codec?info.codec:''].filter(Boolean).join(' · ')});
   if(p.err){drop(p);log('영상 열기 실패('+p.err+(p.code?' '+p.code:'')+'): '+what);
-    openSheet(T(info&&isHevc(info.codec)?'고효율(HEVC) 영상이라 이 폰에서 열 수 없어요. 카메라 설정에서 고효율 동영상을 끄고 찍은 영상으로 골라 주세요.':'이 폰에서 열 수 없는 영상이에요. 다른 영상으로 골라 주세요.'));return}
+    openSheet(T(info&&isHevc(info.codec)?'고효율(HEVC) 영상이라 이 폰에서 열 수 없어요. 카메라 설정에서 고효율 동영상을 끄고 찍은 영상으로 골라 주세요.':'이 폰에서 열 수 없는 영상이에요. 다른 영상으로 골라 주세요.')+detail);return}
   const dur=p.dur||(info&&info.dur)||0,lim=CFG.sec+.5;
   const plain=!ui&&file.size<=CFG.keepB&&dur&&dur<=lim&&(/webm/.test(file.type)||(info&&info.codec==='avc1'));
   let blob=file,th='',out=dur;
   if(plain){th=await quickThumb(p,dur)}
   else{const len=Math.min(dur||CFG.sec,CFG.sec);if(!ui)ui=convUi();const r=await convert(p,len,ui);
     if(r.cancel){drop(p);openSheet(T('영상 넣기를 취소했어요.'));return}
-    if(r.err){drop(p);log('TV용 변환 실패('+r.err+'): '+what);openSheet(T('영상을 TV용으로 바꾸지 못했어요. 다시 해 보거나 다른 영상으로 골라 주세요.'));return}
+    if(r.err){drop(p);log('TV용 변환 실패('+r.err+'): '+what);openSheet(T(r.err==='norec'?'이 폰(브라우저)은 큰 영상을 TV용으로 바꾸는 기능이 없어요. 15초·4MB 이하의 일반(H.264) 영상은 그대로 넣을 수 있어요.':r.err==='stall'||r.err==='play'?'영상이 재생되다 멈춰서 TV용으로 바꾸지 못했어요. 화면을 켜 둔 채로 다시 해 보거나 다른 영상으로 골라 주세요.':'영상을 TV용으로 바꾸지 못했어요. 다시 해 보거나 다른 영상으로 골라 주세요.')+detail);return}
     blob=r.blob;th=r.th;out=r.dur}
   drop(p);
   if(blob.size>MAX_B){openSheet(T('이 영상은 {mb}MB라서 넣을 수 없어요. 10MB 이하로 골라 주세요.',{mb:mb(blob.size)}));return}

@@ -239,7 +239,7 @@ test('TV 영상: 못 여는 건 거절, 긴 건 TV용으로 바꿔 넣고, 틀�
   await page.click('#tvv');await page.waitForSelector('#tvS');
   const add=async f=>{const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tvS button[data-add]')]);await fc.setFiles(f);
     await page.waitForFunction(()=>{const e=document.querySelector('#tvS .er');return e&&e.textContent&&!/확인하는/.test(e.textContent)&&!document.querySelector('#tvS .cv')},null,{timeout:30000});return page.$eval('#tvS .er',e=>e.textContent)};
-  assert.match(await add({name:'broken.mp4',mimeType:'video/mp4',buffer:Buffer.alloc(2*1024*1024)}),/열 수 없는/);
+  {const m=await add({name:'broken.mp4',mimeType:'video/mp4',buffer:Buffer.alloc(2*1024*1024)});assert.match(m,/열 수 없는/);assert.match(m,/영상 정보: mp4 · 2(\.0)?MB/,'안 들어간 이유 옆에 영상 정보가 없어요: '+m)}
   assert.match(await add(FX('short.webm')),/넣었어요/);
   /* 긴 영상은 TV용으로 바꾸면서 앞부분만 (점검에서는 2초만 잘라서 빨리) */
   await page.evaluate(()=>{CTWTv.cfg.sec=2});
@@ -563,6 +563,21 @@ test('방 고양이 놀이 2: 톡 → 「밥 주기」「놀아 주기」 말풍
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready(),{timeout:6000});
   await page.evaluate(()=>CTWKitten.feed());await page.waitForTimeout(200);assert.match(await page.evaluate(()=>document.body.innerText),/고양이 밥그릇을 꺼내/);assert.equal(await page.evaluate(()=>CTWKitten.state.play),null);
   noErr(errors,'밥그릇 없음');await ctx.close()});
+test('새로 고침해도 보던 화면으로(2026-12-18 지희): 여행 일기 2일차·일기 날짜로 돌아오고, 방에 있었으면 방 그대로',async()=>{
+  const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카',start:'2027-04-12',end:'2027-04-15',people:'',cover:'cover3',done:false,pack:[],plan:{}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[trip],wishes:[],passport:{}}},DONE),wait:1000});
+  const re=async()=>{await page.waitForTimeout(600);await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(900)};
+  await re();assert.deepStrictEqual(await page.evaluate(()=>[pgi,document.getElementById('sub').hidden]),[2,true],'방에 있었는데 다른 데로 갔어요');
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:1});window.dispatchEvent(new Event('pointerup'))});
+  await re();let r=await page.evaluate(()=>({sub:curSub,hid:document.getElementById('sub').hidden,v:CTWTravel.view()}));
+  assert.equal(r.sub,'tv');assert.equal(r.hid,false);assert.deepStrictEqual(r.v,{v:'diary',id:'tA',d:1},'여행 일기 2일차가 아니에요');
+  await page.evaluate(()=>{closeSub();closeSub();window.dpDate=new Date(2026,10,3);window.dtFrom='dm';openSub('dt');window.dispatchEvent(new Event('pointerup'))});
+  await re();r=await page.evaluate(()=>({sub:curSub,d:window.dpCur().toDateString()}));
+  assert.equal(r.sub,'dt');assert.equal(r.d,new Date(2026,10,3).toDateString(),'일기 날짜가 달라요');
+  await page.evaluate(()=>{openSub('game');window.dispatchEvent(new Event('pointerup'))});
+  await re();assert.equal(await page.evaluate(()=>document.getElementById('sub').hidden),true,'게임은 방으로 돌아가야 해요');
+  noErr(errors,'보던 화면으로');await ctx.close()});
+
 test('실수 막기(2026-12-18 지희): 당겨서 새로고침 끔, 방에서 뒤로 가기는 앱을 안 닫고, 열린 화면의 뒤로 가기는 그 화면만 닫아요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1200});
   assert.deepStrictEqual(await page.evaluate(()=>[getComputedStyle(document.documentElement).overscrollBehaviorY,getComputedStyle(document.body).overscrollBehaviorY]),['none','none']);
