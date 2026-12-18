@@ -4156,6 +4156,8 @@ new MutationObserver(()=>{if(document.querySelector('img[data-idb]:not([src]):no
       {const SX=OLD?{dfr:[.14,.42,.55,.36]}:SR;f.subs.forEach(s=>{if(SX[s[0].id])s[1]=SX[s[0].id]})}if(f.h0&&!S[f.k])S[f.k]=XK&&XK.show&&XK.show.indexOf(f.k)>=0?{}:{hid:1};if(f.hd&&!S[f.k])S[f.k]={hid:1};if(XK&&XK.hide&&XK.hide.indexOf(f.k)>=0&&!S[f.k])S[f.k]={hid:1};
       L.push(f)});
     (R.ufu||[]).forEach(u=>{if((u.sk||LK)===LK)mkU(u)});syncMv();
+    /* 바닥에 까는 물건·바닥 가구(zb ≤ -50)는 '옮긴 순서(o)'를 안 써요(bump와 같은 규칙). 예전에 남은 o가 있으면 지워서 놓은 자리대로 그려지게(2026-12-18 지희: 카페 소파가 계속 테이블 앞에) */
+    L.forEach(f=>{if((f.zb||0)<=-50&&S[f.k]&&S[f.k].o!=null)delete S[f.k].o});
     /* ===== 방 처음 실행·업데이트 ② 물건을 만든 뒤 (B1 → B2 → B3 순서) ===== */
     /* B1 */
     if(R.toSage){delete R.toSage;L.forEach(f=>{if(f.user)return;if(f.h0||f.mv)S[f.k]={hid:1};else S[f.k]={}});try{saveR()}catch(x){}}
