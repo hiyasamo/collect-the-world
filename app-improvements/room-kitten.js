@@ -27,7 +27,9 @@ const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,
      잠·기지개·두 발 서기는 동생이 반복 그림만 줘서 앞뒤는 웅크리기(crouch)로 이어요. 들어 올릴 땐 두 발 선 그림(held = rise 앞 16장) */
   /* 고양이카페 모카(2026-12-18 동생 room9 교체본, 지희 OK): 그동안 돌아다니는 고양이가 없던 방. 걸음 한 주기 201.6px. 바닥은 67%부터.
      잠·기지개·옆으로 서기는 반복 그림만 와서 앞뒤는 웅크리기(crouch)로 이어요. 카운터에서 자는 모카(xcat 장식)는 이 고양이가 다닐 땐 숨겨요(꾸미기 중엔 보여요) */
-  cafe:{dir:'room9/kitten/',v:1,size:.27,tr:201.61,fl:[78,96],y0:[82,92],ys:[79,95],hideK:'xcat'},
+  /* 모카 v5(2026-12-19 동생): 잠들기·자는 반복·깨기, 기지개 시작·반복·끝, 들어 올리기(대롱대롱) 7장을 새 그림으로. 들어 올릴 때 잡는 점은 목덜미(227,166).
+     옆으로 서기 시작·끝(rise·rise_end)은 가운데 장들에서 몸집이 줄었다 커져서 안 넣었어요(지희: 이상한 동작은 빼자). 지금처럼 웅크리기로 이어요 */
+  cafe:{dir:'room9/kitten/',v:2,size:.27,tr:201.61,fl:[78,96],y0:[82,92],ys:[79,95],hideK:'xcat',grab:[227,166]},
   /* 유럽 공주 방 공주냥이(2026-12-19 동생 rose-v3, 지희 OK): 다른 방과 같은 틀(30동작 464장)로 다시 받아서 자세 그림 23장짜리 임시판을 갈았어요.
      - 걸음 한 주기 135px, 자르는 칸 (6,72)~(474,468). 두 발 서기 자리엔 그루밍(groom_*), 톡 하면 앞발을 바닥에 붙이고 앉아 눈만 깜빡여요.
      - 이제 들어 올리기·가구 위(침대·소파·낮은 테이블·긴 수납장)·캣타워·실뭉치 굴리기가 다 돼요. 밥은 방의 밥그릇에서 먹어요.
@@ -307,7 +309,7 @@ function css(){if(document.getElementById('ctwKitCss'))return;const s=document.c
   +'.ctwKitHeart{position:absolute;z-index:31;pointer-events:none;line-height:1;text-shadow:0 1px 0 #fff;animation:ctwKitH 1.2s ease-out forwards}'
   +'@keyframes ctwKitH{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1;transform:translate(0,-8px) scale(1)}100%{transform:translate(var(--dx),-70px) scale(1.1);opacity:0}}';
   document.head.appendChild(s)}
-function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;setCrop(cf.crop);DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=(cf.tr||122.7)*SIZE/480*100;FL=cf.fl;room=C.room;css();
+function start(){if(on)return;const C=window.CTWRoom;if(!C||!C.ready)return;const cf=CFG[C.LK];if(!cf)return;on=true;CF=cf;setCrop(cf.crop);if(cf.grab){const c0=cf.crop||[15,90];GX=cf.grab[0]-c0[0];GY=cf.grab[1]-c0[1]}/* 들어 올릴 때 손가락이 잡는 점(그림마다 다르면 CFG.grab) */DIR=cf.dir;V='?v='+cf.v;SIZE=cf.size;WALK=(cf.tr||122.7)*SIZE/480*100;FL=cf.fl;room=C.room;css();
   if(C.LK==='bw'||C.LK==='warm'||C.LK==='cat'||C.LK==='sage'){document.documentElement.classList.add('ctw-kit-pet');const ps=document.createElement('style');ps.textContent='html.ctw-kit-pet #pcat{display:none!important}';document.head.appendChild(ps)}/* 원래 돌아다니던 고양이(#pcat)와 겹치지 않게 */
   el=document.createElement('div');el.id='ctwKit';el.setAttribute('aria-hidden','true');sp=document.createElement('div');sp.className='sp';hit=document.createElement('div');hit.className='hit';el.appendChild(sp);el.appendChild(hit);room.appendChild(el);
   CORE.forEach(load);fetch(DIR+'play.json'+V+'&p=4').then(r=>r.ok?r.json():null).then(j=>{PJ=j}).catch(()=>{});
