@@ -28,6 +28,12 @@ const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,
   /* 고양이카페 모카(2026-12-18 동생 room9 교체본, 지희 OK): 그동안 돌아다니는 고양이가 없던 방. 걸음 한 주기 201.6px. 바닥은 67%부터.
      잠·기지개·옆으로 서기는 반복 그림만 와서 앞뒤는 웅크리기(crouch)로 이어요. 카운터에서 자는 모카(xcat 장식)는 이 고양이가 다닐 땐 숨겨요(꾸미기 중엔 보여요) */
   cafe:{dir:'room9/kitten/',v:1,size:.27,tr:201.61,fl:[78,96],y0:[82,92],ys:[79,95],hideK:'xcat'},
+  /* 유럽 공주 방 공주냥이(2026-12-18 동생 room10-rose, 지희): 그림이 23장뿐인 '자세 그림' 고양이라 다른 방과 달라요.
+     - 자세 그림을 칸마다 되풀이해 넣어 같은 시트 틀(30장)에 맞췄어요(걷기 4장, 쳐다보기 = 멈춤→앉기→바라보기·눈 깜빡, 두 발 서기 자리엔 그루밍).
+     - 톡 하면 앞발을 들지 않고 앉아서 바라보며 눈만 깜빡여요(동생 요청).
+     - 밥그릇·실뭉치가 그림에 그려져 있어서(baked) 먹는 동안엔 방의 밥그릇을 숨기고, 털실 놀이는 따로 굴리는 공 없이 그림만 보여요.
+     - 들어 올리기·가구 위·캣타워는 그림이 없어서 안 해요(noLift, play.json에 surfaces·tower 없음) */
+  eu:{dir:'room10/kitten/',v:1,size:.24,tr:180,fl:[76,96],y0:[80,92],ys:[78,95],crop:[10,80,470,460],baked:1,noLift:1},
   sage:{dir:'room4/kitten/',v:2,size:.25,tr:183.51,fl:[85,97],y0:[87,94],ys:[86,96],/* 2026-12-18 지희 "작아지는 버섯을 먹었나": .19 → .25(다른 방 고양이만큼), 자는 그림은 1.3배로 다시 만들었어요 */
     wide:{fl:[66,96],y0:[74,90],ys:[68,94]}}};/* 세이지 넓은 방도 바닥선 61%(2026-12-17 지희) *//* 폭닥고양이 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-17 지희) *//* 따뜻한 방 치즈 고양이(2026-12-17 동생 최종본): 바닥은 72%부터 *//* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
 const CFn=()=>CF.wide&&window.CTWWide&&CTWWide.on&&CTWWide.on()?Object.assign({},CF,CF.wide):CF;
@@ -119,6 +125,7 @@ function draw(){if(!st||!el)return;const c=scale(),m=st.m,n=N[m];
   if(BB)placeBubble();if(T&&T.on)yarnFrame()}
 function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(100,t-(last||t));last=t;
   if(!room||!el)return;const ed=room.classList.contains('fedit');toyTick(dt,ed);
+  if(CF.baked){const bf=window.CTWRoom&&CTWRoom.L.find(q=>q.k==='catbowl');if(bf&&bf.el){const v=st&&/^eat_/.test(st.m)?'hidden':'';if(bf.el.style.visibility!==v)bf.el.style.visibility=v}}/* 그림에 밥그릇이 그려져 있으면 먹는 동안 방의 밥그릇은 숨겨요 */
   if(CF.hideK){const hf=window.CTWRoom&&CTWRoom.L.find(q=>q.k===CF.hideK);if(hf&&hf.el){const v=ed?'':'hidden';if(hf.el.style.visibility!==v)hf.el.style.visibility=v}}/* 장식 고양이는 꾸미기 중에만 */
   if(ed){if(el.style.display!=='none'){el.style.display='none';if(G)cancelG();hideBubble();stopPlay();if(J){J=null;P=null;idle()}}return}else if(el.style.display==='none')el.style.display='';
   if(room.offsetParent===null)return;
@@ -144,7 +151,7 @@ function down(e){if(!el||el.style.display==='none'||e.button>0||G)return;const h
   if(!h){if(st&&REST.test(st.m)&&!st.purr&&e.target&&room.contains(e.target)){const p=toRoom(e.clientX,e.clientY),k=kb(kx,ky),m=4;if(p[0]>k[0]-m&&p[0]<k[0]+k[2]+m&&p[1]>k[1]-m&&p[1]<k[1]+k[3]+m)shoo()}return}
   e.stopPropagation();e.preventDefault();eatClick=Date.now()+700;fall=null;
   G={id:e.pointerId,x0:e.clientX,y0:e.clientY,lx:e.clientX,mv:0,mode:null,sx:0};
-  G.t=setTimeout(()=>{if(G&&!G.mode&&G.mv<12){G.mode='lift';stopPlay();J=null;hideBubble();fy=P?(surf(P.f,P.pi)||{bot:ky}).bot+2:ky;P=null;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}seq=[];play('held');held(G.lx,G.ly||G.y0);draw();order()}},380)}
+  if(!CF.noLift)G.t=setTimeout(()=>{if(G&&!G.mode&&G.mv<12){G.mode='lift';stopPlay();J=null;hideBubble();fy=P?(surf(P.f,P.pi)||{bot:ky}).bot+2:ky;P=null;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}seq=[];play('held');held(G.lx,G.ly||G.y0);draw();order()}},380)}
 function move(e){if(!G||e.pointerId!==G.id)return;e.stopPropagation();e.preventDefault();
   const dx=e.clientX-G.lx;G.mv+=Math.abs(dx)+Math.abs(e.clientY-(G.ly||G.y0));G.lx=e.clientX;G.ly=e.clientY;
   if(G.mode==='lift'){held(e.clientX,e.clientY);return}
@@ -217,6 +224,8 @@ function yarnFrame(){if(!T||T.kind!=='yarn'||!st)return;const m=st.m,i=st.f;
   if(m==='pick'||m==='carry_walk'||m==='drop'){const bk=pt(m,i,'baked');const y=pt(m,i,'yarn');T.hide=!!bk;if(y&&!bk){const q=cp(y[0],y[1]);T.bx=q[0];T.by=ky}}
   ballDraw()}
 function yarnPlay(){stopPlay();seq=[];const R=xr();if(!PJ)return;
+  if(CF.baked){/* 실뭉치가 그림에 그려져 있는 고양이: 공 없이 노는 그림만 */T={on:1,kind:'yarn'};snd('meow_greet');const R0=xr();if(kx<R0[0]+12)dir=1;else if(kx>R0[1]-12)dir=-1;
+    then([['pounce'],['paw_roll',3],['pounce'],['paw_roll',2],()=>{T=null;snd('meow_purr');idle(rnd(900,1600))}]);return}
   ground(()=>{const W=room.offsetWidth;T={on:1,kind:'yarn',ball:ballEl(),rot:0};
     /* 고양이 앞쪽 바닥에 털실이 데굴데굴 */
     if(kx<R[0]+25)dir=1;else if(kx>R[1]-25)dir=-1;const ahead=dir*rnd(16,22);T.bx=kx+ahead;T.by=ky;ballDraw();snd('meow_greet');
