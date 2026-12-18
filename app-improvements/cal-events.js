@@ -85,7 +85,8 @@ if(grid&&window.ResizeObserver)new ResizeObserver(()=>{if(lay)requestAnimationFr
 
 /* ---------- 나의 일주일: 글 쓰는 자리 맨 위에 글자로 ---------- */
 function renderWeek(){if(!ww)return;const m=(ww.dataset.weekStart||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  ww.querySelectorAll('.ctw-week-row').forEach((row,i)=>{let box=row.querySelector('.wev');const dd=m?new Date(+m[1],+m[2]-1,+m[3]+i):null,L=dd?on(dd):[],hn=dd?HOL(DK(dd)):'';row.classList.toggle('wev-hol',!!hn);
+  ww.querySelectorAll('.ctw-week-row').forEach((row,i)=>{let box=row.querySelector('.wev');const dd=m?new Date(+m[1],+m[2]-1,+m[3]+i):null,/* 며칠짜리 일정은 시작한 날·끝나는 날에만 「이름 시작」「이름 끝」으로(2026-12-19 지희: 날마다 다 나오니 난리) */
+      dk=dd?DK(dd):'',L=dd?on(dd).filter(e=>e.t!=='p'||e.d===dk||e.e===dk).map(e=>e.t!=='p'||e.d===e.e?e:Object.assign({},e,{n:e.n+(e.d===dk?' 시작':' 끝')})):[],hn=dd?HOL(dk):'';row.classList.toggle('wev-hol',!!hn);
     if(!L.length&&!hn){if(box)box.remove();row.style.removeProperty('--wev-h');row.classList.remove('has-wev');return}
     if(!box){box=document.createElement('div');box.className='wev';box.setAttribute('aria-label','이 날 일정');row.insertBefore(box,row.querySelector('.wrt'))}
     box.innerHTML=(hn?['<span class="wev-h">'+esc(hn.replace(/·/g,' · '))+'</span>']:[]).concat(L.map(e=>'<span style="color:'+(COL[e.c]||COL[1])[1]+'">'+esc(e.n)+'</span>')).join('<i> · </i>');
