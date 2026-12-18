@@ -26,6 +26,9 @@ const on=d=>{const L=EV().filter(e=>e&&e.n&&hits(e,d));return L.filter(e=>e.t===
 const rule=e=>{const W='월화수목금토일',md=k=>{const d=PD(k);return (d.getMonth()+1)+'/'+d.getDate()};
   return e.t==='d'?md(e.d):e.t==='p'?md(e.d)+' ~ '+md(e.e):e.t==='w'?'매주 '+(e.wd||[]).slice().sort().map(i=>W[i]).join(' · '):e.t==='m'?'매달 '+e.md+'일':e.t==='y'?'매년 '+e.mo+'월 '+e.md+'일':''};
 
+/* 법정 공휴일(holidays.js): 날짜는 빨갛게, 이름은 작은 빨간 글씨로. 내 일정이 아니라서 저장하지 않아요 */
+const HOL=k=>{try{return window.CTWHoliday?window.CTWHoliday(k):''}catch(e){return ''}},HOLS=k=>{try{return window.CTWHoliday?window.CTWHoliday.short(k):''}catch(e){return ''}};
+
 /* ---------- 달력 ---------- */
 const grid=kw.querySelector('.ctw-calendar-grid');let lay=null,rq=0;
 function cells(){return [...kw.querySelectorAll('.dkc')].filter(b=>b.dataset.dateKey&&b.style.visibility!=='hidden'&&getComputedStyle(b).display!=='none')}
@@ -35,6 +38,8 @@ function build(){if(!grid)return;if(!lay||!lay.isConnected){lay=document.createE
   lay.replaceChildren();items=[];const C=cells();if(!C.length)return;
   const byKey={};C.forEach(b=>byKey[b.dataset.dateKey]={b,per:[],one:[],lanes:0});
   const all=EV().filter(e=>e&&e.n);
+  /* 공휴일 이름표(띠보다 위, 숫자 바로 아래) */
+  C.forEach(b=>{const h=HOLS(b.dataset.dateKey);b.classList.toggle('cev-hol',!!h);if(!h)return;const el=document.createElement('span');el.className='chol';h.split('·').forEach(t=>{const i=document.createElement('i');i.textContent=t;if(t.length>5)i.className='sm';el.appendChild(i)});lay.appendChild(el);items.push({el,a:b,b:b,hol:1})});
   /* 며칠짜리: 주마다 한 토막씩, 겹치면 아래 줄로 */
   const weeks={};C.forEach(b=>{const d=PD(b.dataset.dateKey),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));(weeks[DK(mon)]=weeks[DK(mon)]||[]).push(b)});
   Object.values(weeks).forEach(W=>{const used=[];all.filter(e=>e.t==='p'&&e.d&&e.e&&e.d<=e.e).forEach(e=>{const seg=W.filter(b=>e.d<=b.dataset.dateKey&&b.dataset.dateKey<=e.e);if(!seg.length)return;
@@ -46,11 +51,13 @@ function build(){if(!grid)return;if(!lay||!lay.isConnected){lay=document.createE
     if(more>0){const el=document.createElement('span');el.className='cev cev-more';el.textContent='+'+more;lay.appendChild(el);items.push({el,a:b,b:b,one:1})}
     b.dataset.cevLanes=o.lanes});
   kw.classList.toggle('cev-on',true)}
-function place(){if(!lay||!grid)return;const TOP=33,LH=18,GAP=2,stack={};
+function place(){if(!lay||!grid)return;const TOP=33,LH=18,GAP=2,stack={},off={};
   /* 1) 가로 자리·폭을 먼저 잡고 높이를 재요 */
   items.forEach(it=>{const x=it.a.offsetLeft+2,w=it.b.offsetLeft+it.b.offsetWidth-2-x;it.el.style.left=x+'px';it.el.style.width=Math.max(8,w)+'px'});
-  const C=cells();C.forEach(b=>{stack[b.dataset.dateKey]=(+b.dataset.cevLanes||0)*(LH+GAP)});
-  items.forEach(it=>{if(it.one){const k=it.a.dataset.dateKey;it.dy=stack[k];stack[k]+=it.el.offsetHeight+GAP}else it.dy=it.ln*(LH+GAP)});
+  /* 공휴일 이름표가 있는 주는 그 높이만큼 띠를 다 같이 내려요(며칠짜리 띠가 주 안에서 한 줄로 이어지게) */
+  const wk=b=>b.offsetTop;items.forEach(it=>{if(it.hol)off[wk(it.a)]=Math.max(off[wk(it.a)]||0,it.el.offsetHeight+1)});
+  const C=cells();C.forEach(b=>{stack[b.dataset.dateKey]=(off[wk(b)]||0)+(+b.dataset.cevLanes||0)*(LH+GAP)});
+  items.forEach(it=>{if(it.hol)it.dy=-2;else if(it.one){const k=it.a.dataset.dateKey;it.dy=stack[k];stack[k]+=it.el.offsetHeight+GAP}else it.dy=(off[wk(it.a)]||0)+it.ln*(LH+GAP)});
   /* 2) 메모 글씨를 띠 아래로 밀고, 칸 높이를 가장 바쁜 날에 맞춰요 */
   C.forEach(b=>{const s=b.querySelector('.dks'),h=stack[b.dataset.dateKey]||0;if(s)s.style.marginTop=(h?h+4:3)+'px';b.style.minHeight=Math.max(77,TOP+h+6)+'px'});
   /* 3) 세로 자리 */
@@ -60,10 +67,10 @@ if(grid&&window.ResizeObserver)new ResizeObserver(()=>{if(lay)requestAnimationFr
 
 /* ---------- 나의 일주일: 글 쓰는 자리 맨 위에 글자로 ---------- */
 function renderWeek(){if(!ww)return;const m=(ww.dataset.weekStart||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  ww.querySelectorAll('.ctw-week-row').forEach((row,i)=>{let box=row.querySelector('.wev');const L=m?on(new Date(+m[1],+m[2]-1,+m[3]+i)):[];
-    if(!L.length){if(box)box.remove();row.style.removeProperty('--wev-h');row.classList.remove('has-wev');return}
+  ww.querySelectorAll('.ctw-week-row').forEach((row,i)=>{let box=row.querySelector('.wev');const dd=m?new Date(+m[1],+m[2]-1,+m[3]+i):null,L=dd?on(dd):[],hn=dd?HOL(DK(dd)):'';row.classList.toggle('wev-hol',!!hn);
+    if(!L.length&&!hn){if(box)box.remove();row.style.removeProperty('--wev-h');row.classList.remove('has-wev');return}
     if(!box){box=document.createElement('div');box.className='wev';box.setAttribute('aria-label','이 날 일정');row.insertBefore(box,row.querySelector('.wrt'))}
-    box.innerHTML=L.map(e=>'<span style="color:'+(COL[e.c]||COL[1])[1]+'">'+esc(e.n)+'</span>').join('<i> · </i>');
+    box.innerHTML=(hn?['<span class="wev-h">'+esc(hn.replace(/·/g,' · '))+'</span>']:[]).concat(L.map(e=>'<span style="color:'+(COL[e.c]||COL[1])[1]+'">'+esc(e.n)+'</span>')).join('<i> · </i>');
     row.classList.add('has-wev');row.style.setProperty('--wev-h',box.offsetHeight+'px')})}
 if(ww){new MutationObserver(renderWeek).observe(ww,{attributes:true,attributeFilter:['data-week-start']});const sv=$('svDW');if(sv)new MutationObserver(()=>{if(!sv.hidden)renderWeek()}).observe(sv,{attributes:true,attributeFilter:['hidden']})}
 const refresh=()=>{renderCal();renderWeek()};

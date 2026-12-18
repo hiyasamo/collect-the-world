@@ -11,6 +11,10 @@
 .cev.cev-bar{margin:0;text-align:center;white-space:nowrap;display:block;-webkit-line-clamp:unset;text-overflow:clip;height:18px}
 .cev.cev-more{background:transparent;color:#7c786d;font-weight:500;padding-left:4px}
 .ctw-mood-view .cevl{display:none}
+/* 법정 공휴일: 날짜 숫자는 일요일과 같은 빨강, 이름은 숫자 바로 아래 작은 글씨 */
+#dkw .ctw-calendar-grid .dkc.cev-hol:not(.td) .ctw-day-number{color:var(--ctw-coral,#c9685c)}
+.chol{position:absolute;box-sizing:border-box;margin:0;padding:0;text-align:center;color:#c4564a;font:700 9.5px/12px var(--cev-font);letter-spacing:-.04em;white-space:nowrap;overflow:hidden}
+.chol i{display:block;font-style:normal}.chol i.sm{font-size:8px;letter-spacing:-.07em}
 /* + 일정 버튼 */
 .cev-pop{display:block;width:100%;flex:none;margin:6px 0 2px;min-height:38px;border:1.5px dashed #547aa8;border-radius:10px;background:transparent;color:#547aa8;font:16px/1 "Gamja Flower",sans-serif;cursor:pointer}
 /* 나의 일주일: 글 쓰는 자리 맨 위 */
@@ -18,6 +22,8 @@
 .ctw-week-row.has-wev .ctw-day-label{grid-row:1 / span 2}
 .ctw-week-row .wev{grid-column:2;font:18px/1.45 var(--ctw-hand,"Gamja Flower",sans-serif);padding:4px 0 0;overflow-wrap:anywhere;pointer-events:none;-webkit-user-select:none;user-select:none}
 .ctw-week-row .wev i{font-style:normal;color:#b0a99b}
+.ctw-week-row .wev .wev-h{color:#c4564a}
+.ctw-week-row.wev-hol .ctw-day-label{color:var(--ctw-coral,#c9685c)}
 .ctw-week-row.has-wev .wrt{grid-column:2;min-height:max(24px,calc(70px - var(--wev-h,0px)))!important;padding-top:0!important}
 /* 일정 창 */
 .cevs{position:fixed;inset:0;z-index:120;background:rgba(60,52,46,.32);display:flex;justify-content:center}
