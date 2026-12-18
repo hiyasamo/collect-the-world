@@ -626,6 +626,39 @@ test('새로 고침해도 보던 화면으로(2026-12-18 지희): 여행 일기 
   await re();assert.equal(await page.evaluate(()=>document.getElementById('sub').hidden),true,'게임은 방으로 돌아가야 해요');
   noErr(errors,'보던 화면으로');await ctx.close()});
 
+test('Weekly 형광펜(2026-12-18 지희): 꾸미기에서 켜고 그으면 가로·세로로 반듯하게, 화살표·색·굵기, 톡 눌러 지우기·되돌리기, 저장되고 글은 그대로',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),touch:false,wait:1000});
+  await page.evaluate(()=>{window.ctwWeekDate=new Date(2026,11,21);openSub('dw')});await page.waitForTimeout(700);
+  await page.evaluate(()=>{const k=document.getElementById('dww').dataset.weekStart;R.dpg.w[k]=['병원가자','수업','','','','',''];window.ctwWeekDate=new Date(2026,11,21);window.dpW()});await page.waitForTimeout(400);
+  const bar=t=>page.evaluate(t=>{const b=[...document.querySelectorAll('.wm-bar .wm-b')].find(b=>b.offsetParent&&b.textContent.includes(t));if(b)b.click();return !!b},t);
+  assert.equal(await page.evaluate(()=>!!document.querySelector('.wm-pen')&&!document.querySelector('.wm-pen').offsetParent),true,'형광펜은 꾸미기에서만 보여요');
+  assert.ok(await bar('꾸미기'));await page.waitForTimeout(400);assert.ok(await bar('형광펜'));await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>CTWWeekPen.on()&&!document.querySelector('.wpp').hidden),true);
+  const row=await page.evaluate(()=>{const b=document.querySelector('#dww .wrt').getBoundingClientRect();return [b.left,b.top,b.width,b.height]});
+  const drag=async(x1,y1,x2,y2)=>{await page.mouse.move(x1,y1);await page.mouse.down();await page.mouse.move((x1+x2)/2,(y1+y2)/2,{steps:3});await page.mouse.move(x2,y2,{steps:3});await page.mouse.up();await page.waitForTimeout(120)};
+  /* 비스듬히 그어도 가로로 */
+  await drag(row[0]+5,row[1]+18,row[0]+95,row[1]+30);
+  let L=await page.evaluate(()=>CTWWeekPen.list());assert.equal(L.length,1);assert.equal(L[0].k,'l');assert.equal(L[0].a[1],L[0].b[1],'가로로 반듯하지 않아요');assert.ok(L[0].b[0]>L[0].a[0]+10);
+  /* 화살표·하늘색·가늘게 → 세로로 */
+  await page.evaluate(()=>{[...document.querySelectorAll('.wpp-t')].find(b=>b.textContent==='화살표').click();document.querySelector('.wpp-w').click();document.querySelectorAll('.wpp-c')[2].click()});
+  await drag(row[0]+200,row[1]+10,row[0]+212,row[1]+150);
+  L=await page.evaluate(()=>CTWWeekPen.list());assert.equal(L.length,2);assert.deepStrictEqual([L[1].k,L[1].c,L[1].w],['a',2,0]);assert.equal(L[1].a[0],L[1].b[0],'세로로 반듯하지 않아요');
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#wkPen svg g').length),2);assert.equal(await page.evaluate(()=>document.querySelectorAll('#wkPen svg g path').length),1,'화살촉');
+  /* 톡 눌러 고르고 지우기 */
+  await page.mouse.click(row[0]+40,row[1]+18);await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>CTWWeekPen.state().sel),0);
+  await page.evaluate(()=>document.querySelector('.wpp-x').click());L=await page.evaluate(()=>CTWWeekPen.list());assert.equal(L.length,1);assert.equal(L[0].k,'a');
+  /* 다시 하나 긋고 되돌리기 */
+  await drag(row[0]+5,row[1]+18,row[0]+95,row[1]+18);assert.equal((await page.evaluate(()=>CTWWeekPen.list())).length,2);
+  await page.evaluate(()=>[...document.querySelectorAll('.wpp-t')].find(b=>b.textContent==='되돌리기').click());assert.equal((await page.evaluate(()=>CTWWeekPen.list())).length,1);
+  /* 꾸미기 끝 → 펜 꺼지고, 저장됐고, 글은 그대로 */
+  assert.ok(await bar('꾸미기 끝'));await page.waitForTimeout(500);
+  const r=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('geulmoum.room.v1')).dpg;return {on:CTWWeekPen.on(),pal:document.querySelector('.wpp').hidden,wl:(s.wl||{})['2026-12-21'],w:s.w['2026-12-21'],pe:getComputedStyle(document.getElementById('wkPen')).pointerEvents}});
+  assert.equal(r.on,false);assert.equal(r.pal,true);assert.equal(r.pe,'none');assert.equal(r.wl.length,1);assert.equal(r.wl[0].k,'a');assert.equal(r.w[0],'병원가자');
+  /* 다른 주로 가면 안 보이고, 돌아오면 다시 보여요 */
+  await page.evaluate(()=>{window.ctwWeekDate=new Date(2026,11,28);window.dpW()});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.querySelectorAll('#wkPen svg g').length),0);
+  await page.evaluate(()=>{window.ctwWeekDate=new Date(2026,11,21);window.dpW()});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.querySelectorAll('#wkPen svg g').length),1);
+  noErr(errors,'형광펜');await ctx.close()});
+
 test('실수 막기(2026-12-18 지희): 당겨서 새로고침 끔, 방에서 뒤로 가기는 앱을 안 닫고, 열린 화면의 뒤로 가기는 그 화면만 닫아요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1200});
   assert.deepStrictEqual(await page.evaluate(()=>[getComputedStyle(document.documentElement).overscrollBehaviorY,getComputedStyle(document.body).overscrollBehaviorY]),['none','none']);
