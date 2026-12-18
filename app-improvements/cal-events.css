@@ -10,7 +10,15 @@
 .cev{position:absolute;box-sizing:border-box;margin:0;padding:1px 3px;border-radius:4px;font:600 11px/16px var(--cev-font);letter-spacing:-.02em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;text-align:left}
 .cev.cev-bar{margin:0;text-align:center;white-space:nowrap;display:block;-webkit-line-clamp:unset;text-overflow:clip;height:18px}
 .cev.cev-more{background:transparent;color:#7c786d;font-weight:500;padding-left:4px}
-.ctw-mood-view .cevl{display:none}
+.ctw-mood-view .cevl,.ctw-mood-view .cadjl{display:none}
+/* 앞달·다음달 날짜: 흐린 회색(일요일·공휴일은 흐린 빨강, 토요일은 흐린 파랑) */
+.cadj-n{position:absolute;text-align:center;font:600 15px/24px var(--cev-font);color:#3a3430;opacity:.3}
+.cadj-n.r{color:var(--ctw-coral,#c9685c);opacity:.45}.cadj-n.b{color:var(--ctw-blue,#547aa8);opacity:.45}
+.cadj-m{position:absolute;box-sizing:border-box;padding:0 2px;text-align:center;font:500 11px/1.35 var(--cev-font);color:#6f6a60;opacity:.5;max-height:30px;overflow:hidden;overflow-wrap:anywhere}
+.cev.adj,.chol.adj{opacity:.42}
+.cadjl{position:absolute;inset:0;pointer-events:none;z-index:1}
+.cadj-t{position:absolute;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;min-height:0;pointer-events:auto;cursor:pointer}
+#dkw.kedit .cadj-t{pointer-events:none}
 /* 법정 공휴일: 날짜 숫자는 일요일과 같은 빨강, 이름은 숫자 바로 아래 작은 글씨 */
 #dkw .ctw-calendar-grid .dkc.cev-hol:not(.td) .ctw-day-number{color:var(--ctw-coral,#c9685c)}
 .chol{position:absolute;box-sizing:border-box;margin:0;padding:0;text-align:center;color:#c4564a;font:700 9.5px/12px var(--cev-font);letter-spacing:-.04em;white-space:nowrap;overflow:hidden}

@@ -32,36 +32,54 @@ const HOL=k=>{try{return window.CTWHoliday?window.CTWHoliday(k):''}catch(e){retu
 /* ---------- 달력 ---------- */
 const grid=kw.querySelector('.ctw-calendar-grid');let lay=null,rq=0;
 function cells(){return [...kw.querySelectorAll('.dkc')].filter(b=>b.dataset.dateKey&&b.style.visibility!=='hidden'&&getComputedStyle(b).display!=='none')}
+/* 앞달·다음달 날짜(2026-12-19 지희: 삼성 캘린더처럼 이어지는 날짜를 흐린 회색으로)
+   빈칸(.dkc 가 visibility:hidden)은 그대로 두고, 그 위에 겹쳐 그려요. 다른 기능들이 "숨은 칸 = 이 달이 아님"으로 알고 있어서요.
+   날짜가 하나라도 있는 줄만 채워요. 누르면 그 날 메모 창이 열려요(index 의 ctwCalPop). */
+const KOF=new WeakMap(),ADJ=new WeakSet(),K=b=>KOF.get(b)||b.dataset.dateKey;
+function slots(){const A=[...kw.querySelectorAll('.dkc')],vis=b=>!!b.dataset.dateKey&&b.style.visibility!=='hidden',i0=A.findIndex(vis);if(i0<0)return [];
+  const d0=PD(A[i0].dataset.dateKey),out=[];
+  A.forEach((b,i)=>{if(getComputedStyle(b).display==='none')return;const r=Math.floor(i/7);if(!A.slice(r*7,r*7+7).some(vis))return;
+    if(vis(b)){KOF.set(b,b.dataset.dateKey);ADJ.delete(b)}else{KOF.set(b,DK(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i-i0)));ADJ.add(b)}b._ci=i;out.push(b)});
+  return out}
+let tapl=null;
 function renderCal(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{build();requestAnimationFrame(place)})}
 let items=[];
 function build(){if(!grid)return;if(!lay||!lay.isConnected){lay=document.createElement('div');lay.className='cevl';lay.setAttribute('aria-hidden','true');grid.appendChild(lay)}
-  lay.replaceChildren();items=[];const C=cells();if(!C.length)return;
-  const byKey={};C.forEach(b=>byKey[b.dataset.dateKey]={b,per:[],one:[],lanes:0});
+  if(!tapl||!tapl.isConnected){tapl=document.createElement('div');tapl.className='cadjl';grid.appendChild(tapl)}
+  lay.replaceChildren();tapl.replaceChildren();items=[];const C=slots();if(!C.length)return;
+  const byKey={};C.forEach(b=>byKey[K(b)]={b,per:[],one:[],lanes:0});
   const all=EV().filter(e=>e&&e.n);
+  /* 앞달·다음달 칸: 흐린 숫자 · 메모 · 누르는 자리 */
+  C.filter(b=>ADJ.has(b)).forEach(b=>{const k=K(b),d=PD(k),n=document.createElement('span');n.className='cadj-n'+(b._ci%7===6||HOL(k)?' r':b._ci%7===5?' b':'');n.textContent=d.getDate();lay.appendChild(n);items.push({el:n,a:b,b:b,num:1});
+    const t=((R.dpg||{}).cal||{})[k];if(t){const m=document.createElement('span');m.className='cadj-m';m.textContent=t;lay.appendChild(m);items.push({el:m,a:b,b:b,memo:1})}
+    const tb=document.createElement('button');tb.type='button';tb.className='cadj-t';tb.setAttribute('aria-label',(d.getMonth()+1)+'월 '+d.getDate()+'일');tb.onclick=()=>{if(kw.classList.contains('kedit')||window.ctwCalendarPurpose||window.ctwMoodCalendar)return;try{window.ctwCalPop(k)}catch(e){}};tapl.appendChild(tb);items.push({el:tb,a:b,b:b,tap:1})});
   /* 공휴일 이름표(띠보다 위, 숫자 바로 아래) */
-  C.forEach(b=>{const h=HOLS(b.dataset.dateKey);b.classList.toggle('cev-hol',!!h);if(!h)return;const el=document.createElement('span');el.className='chol';h.split('·').forEach(t=>{const i=document.createElement('i');i.textContent=t;if(t.length>5)i.className='sm';el.appendChild(i)});lay.appendChild(el);items.push({el,a:b,b:b,hol:1})});
+  C.forEach(b=>{const h=HOLS(K(b));b.classList.toggle('cev-hol',!!h&&!ADJ.has(b));if(!h)return;const el=document.createElement('span');el.className='chol'+(ADJ.has(b)?' adj':'');h.split('·').forEach(t=>{const i=document.createElement('i');i.textContent=t;if(t.length>5)i.className='sm';el.appendChild(i)});lay.appendChild(el);items.push({el,a:b,b:b,hol:1})});
   /* 며칠짜리: 주마다 한 토막씩, 겹치면 아래 줄로 */
-  const weeks={};C.forEach(b=>{const d=PD(b.dataset.dateKey),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));(weeks[DK(mon)]=weeks[DK(mon)]||[]).push(b)});
-  Object.values(weeks).forEach(W=>{const used=[];all.filter(e=>e.t==='p'&&e.d&&e.e&&e.d<=e.e).forEach(e=>{const seg=W.filter(b=>e.d<=b.dataset.dateKey&&b.dataset.dateKey<=e.e);if(!seg.length)return;
-      let ln=0;while(seg.some(b=>(used[ln]||{})[b.dataset.dateKey]))ln++;used[ln]=used[ln]||{};seg.forEach(b=>{used[ln][b.dataset.dateKey]=1;byKey[b.dataset.dateKey].lanes=Math.max(byKey[b.dataset.dateKey].lanes,ln+1)});
-      const el=document.createElement('span');el.className='cev cev-bar';el.textContent=e.n;el.style.background=(COL[e.c]||COL[1])[0];el.style.color=(COL[e.c]||COL[1])[1];lay.appendChild(el);items.push({el,a:seg[0],b:seg[seg.length-1],ln})})});
+  const weeks={};C.forEach(b=>{const d=PD(K(b)),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));(weeks[DK(mon)]=weeks[DK(mon)]||[]).push(b)});
+  Object.values(weeks).forEach(W=>{const used=[];all.filter(e=>e.t==='p'&&e.d&&e.e&&e.d<=e.e).forEach(e=>{const seg=W.filter(b=>e.d<=K(b)&&K(b)<=e.e);if(!seg.length)return;
+      let ln=0;while(seg.some(b=>(used[ln]||{})[K(b)]))ln++;used[ln]=used[ln]||{};seg.forEach(b=>{used[ln][K(b)]=1;byKey[K(b)].lanes=Math.max(byKey[K(b)].lanes,ln+1)});
+      const el=document.createElement('span');el.className='cev cev-bar'+(seg.every(b=>ADJ.has(b))?' adj':'');el.textContent=e.n;el.style.background=(COL[e.c]||COL[1])[0];el.style.color=(COL[e.c]||COL[1])[1];lay.appendChild(el);items.push({el,a:seg[0],b:seg[seg.length-1],ln})})});
   /* 하루짜리·반복 */
-  C.forEach(b=>{const d=PD(b.dataset.dateKey),L=all.filter(e=>e.t!=='p'&&hits(e,d)),o=byKey[b.dataset.dateKey],room=Math.max(0,4-o.lanes),show=L.length>room?L.slice(0,Math.max(0,room-1)):L,more=L.length-show.length;
-    show.forEach(e=>{const el=document.createElement('span');el.className='cev';el.textContent=e.n;el.style.background=(COL[e.c]||COL[1])[0];el.style.color=(COL[e.c]||COL[1])[1];lay.appendChild(el);items.push({el,a:b,b:b,one:1})});
-    if(more>0){const el=document.createElement('span');el.className='cev cev-more';el.textContent='+'+more;lay.appendChild(el);items.push({el,a:b,b:b,one:1})}
+  C.forEach(b=>{const d=PD(K(b)),L=all.filter(e=>e.t!=='p'&&hits(e,d)),o=byKey[K(b)],room=Math.max(0,4-o.lanes),show=L.length>room?L.slice(0,Math.max(0,room-1)):L,more=L.length-show.length;
+    show.forEach(e=>{const el=document.createElement('span');el.className='cev'+(ADJ.has(b)?' adj':'');el.textContent=e.n;el.style.background=(COL[e.c]||COL[1])[0];el.style.color=(COL[e.c]||COL[1])[1];lay.appendChild(el);items.push({el,a:b,b:b,one:1})});
+    if(more>0){const el=document.createElement('span');el.className='cev cev-more'+(ADJ.has(b)?' adj':'');el.textContent='+'+more;lay.appendChild(el);items.push({el,a:b,b:b,one:1})}
     b.dataset.cevLanes=o.lanes});
   kw.classList.toggle('cev-on',true)}
 function place(){if(!lay||!grid)return;const TOP=33,LH=18,GAP=2,stack={},off={};
   /* 1) 가로 자리·폭을 먼저 잡고 높이를 재요 */
   items.forEach(it=>{const x=it.a.offsetLeft+2,w=it.b.offsetLeft+it.b.offsetWidth-2-x;it.el.style.left=x+'px';it.el.style.width=Math.max(8,w)+'px'});
+  const vc=cells()[0],vn=vc&&vc.querySelector('.ctw-day-number'),NT=vn?Math.round(vn.getBoundingClientRect().top-vc.getBoundingClientRect().top):6;
   /* 공휴일 이름표가 있는 주는 그 높이만큼 띠를 다 같이 내려요(며칠짜리 띠가 주 안에서 한 줄로 이어지게) */
   const wk=b=>b.offsetTop;items.forEach(it=>{if(it.hol)off[wk(it.a)]=Math.max(off[wk(it.a)]||0,it.el.offsetHeight+1)});
-  const C=cells();C.forEach(b=>{stack[b.dataset.dateKey]=(off[wk(b)]||0)+(+b.dataset.cevLanes||0)*(LH+GAP)});
-  items.forEach(it=>{if(it.hol)it.dy=-2;else if(it.one){const k=it.a.dataset.dateKey;it.dy=stack[k];stack[k]+=it.el.offsetHeight+GAP}else it.dy=(off[wk(it.a)]||0)+it.ln*(LH+GAP)});
+  const C=slots();C.forEach(b=>{stack[K(b)]=(off[wk(b)]||0)+(+b.dataset.cevLanes||0)*(LH+GAP)});
+  items.forEach(it=>{if(it.num||it.tap||it.memo)return;if(it.hol)it.dy=-2;else if(it.one){const k=K(it.a);it.dy=stack[k];stack[k]+=it.el.offsetHeight+GAP}else it.dy=(off[wk(it.a)]||0)+it.ln*(LH+GAP)});
   /* 2) 메모 글씨를 띠 아래로 밀고, 칸 높이를 가장 바쁜 날에 맞춰요 */
-  C.forEach(b=>{const s=b.querySelector('.dks'),h=stack[b.dataset.dateKey]||0;if(s)s.style.marginTop=(h?h+4:3)+'px';b.style.minHeight=Math.max(77,TOP+h+6)+'px'});
+  C.forEach(b=>{const s=b.querySelector('.dks'),h=stack[K(b)]||0;if(s)s.style.marginTop=(h?h+4:3)+'px';b.style.minHeight=Math.max(77,TOP+h+6)+'px'});
+  items.forEach(it=>{if(it.memo){const k=K(it.a);it.dy=(stack[k]||0)+(stack[k]?3:1);stack[k]=(stack[k]||0)+it.el.offsetHeight+4}});
+  C.forEach(b=>{b.style.minHeight=Math.max(77,TOP+(stack[K(b)]||0)+6)+'px'});
   /* 3) 세로 자리 */
-  requestAnimationFrame(()=>{items.forEach(it=>{it.el.style.top=(it.a.offsetTop+TOP+it.dy)+'px'})})}
+  requestAnimationFrame(()=>{items.forEach(it=>{if(it.tap){it.el.style.top=it.a.offsetTop+'px';it.el.style.height=it.a.offsetHeight+'px';it.el.style.left=it.a.offsetLeft+'px';it.el.style.width=it.a.offsetWidth+'px'}else it.el.style.top=(it.a.offsetTop+(it.num?NT:TOP+it.dy))+'px'})})}
 window.addEventListener('ctw:calendar-render',renderCal);
 if(grid&&window.ResizeObserver)new ResizeObserver(()=>{if(lay)requestAnimationFrame(place)}).observe(grid);
 

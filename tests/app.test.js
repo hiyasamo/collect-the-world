@@ -712,7 +712,7 @@ test('법정 공휴일(2026-12-19 지희): 달력 날짜가 빨갛고 이름이 
   await page.evaluate(()=>{window.dpDate=null;openSub('dk')});await page.waitForTimeout(900);
   const cal=await page.evaluate(()=>{const cell=k=>[...document.querySelectorAll('#dkw .dkc')].find(b=>b.dataset.dateKey===k),c=cell('2026-12-25'),r=c.getBoundingClientRect(),inC=e=>{const q=e.getBoundingClientRect();return q.left>=r.left-1&&q.right<=r.right+1&&q.top>=r.top&&q.bottom<=r.bottom+1};
     const hol=[...document.querySelectorAll('.cevl .chol')].filter(inC),ev=[...document.querySelectorAll('.cevl .cev')].filter(inC),num=c.querySelector('.ctw-day-number'),col=e=>getComputedStyle(e).color;
-    return {n:hol.length,name:hol[0]&&hol[0].textContent,below:hol[0]&&ev[0]&&ev[0].getBoundingClientRect().top>=hol[0].getBoundingClientRect().bottom-1,under:hol[0]&&hol[0].getBoundingClientRect().top>=num.getBoundingClientRect().bottom-4,red:col(num),plain:col(cell('2026-12-24').querySelector('.ctw-day-number')),sun:col(cell('2026-12-27').querySelector('.ctw-day-number')),all:document.querySelectorAll('.cevl .chol').length,
+    return {n:hol.length,name:hol[0]&&hol[0].textContent,below:hol[0]&&ev[0]&&ev[0].getBoundingClientRect().top>=hol[0].getBoundingClientRect().bottom-1,under:hol[0]&&hol[0].getBoundingClientRect().top>=num.getBoundingClientRect().bottom-4,red:col(num),plain:col(cell('2026-12-24').querySelector('.ctw-day-number')),sun:col(cell('2026-12-27').querySelector('.ctw-day-number')),all:document.querySelectorAll('.cevl .chol:not(.adj)').length,
       rows:[...new Set([...document.querySelectorAll('#dkw .dkc')].filter(b=>b.style.visibility!=='hidden'&&getComputedStyle(b).display!=='none').map(b=>Math.round(b.getBoundingClientRect().height)))].length}});
   assert.equal(cal.n,1);assert.equal(cal.name,'성탄절');assert.equal(cal.all,1,'12월엔 성탄절 하루');assert.ok(cal.below,'일정 띠는 이름 아래');assert.ok(cal.under,'이름은 숫자 아래');
   assert.equal(cal.red,cal.sun,'일요일과 같은 빨강');assert.notEqual(cal.red,cal.plain);assert.equal(cal.rows,1,'칸 높이는 다 같아요');
@@ -720,6 +720,27 @@ test('법정 공휴일(2026-12-19 지희): 달력 날짜가 빨갛고 이름이 
   const wk=await page.evaluate(()=>{const rows=[...document.querySelectorAll('#dww .ctw-week-row')];return {fri:rows[4].querySelector('.wev')?.textContent,cls:rows[4].classList.contains('wev-hol'),thu:!!rows[3].querySelector('.wev'),thuCls:rows[3].classList.contains('wev-hol')}});
   assert.equal(wk.fri,'성탄절 · 모임');assert.ok(wk.cls);assert.equal(wk.thu,false);assert.equal(wk.thuCls,false);
   assert.equal(await page.evaluate(()=>JSON.stringify(R.dpg.ev)),'[{"id":"c","n":"모임","c":3,"t":"d","d":"2026-12-25"}]','공휴일은 저장하지 않아요');
+  noErr(errors);await ctx.close();
+});
+test('달력 앞달·다음달 날짜(2026-12-19 지희): 빈칸에 흐린 숫자·일정·메모가 보이고 띠가 이어져요. 누르면 그 날 메모 창. 빈칸은 숨은 채 그대로',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{t:{},w:{},c:{goal:'',done:[]},cal:{'2027-01-02':'떡국'},ev:[{id:'f',n:'여행',c:1,t:'p',d:'2026-12-23',e:'2027-01-03'},{id:'g',n:'모임',c:3,t:'d',d:'2026-11-30'}]}},DONE),wait:1000});
+  await page.evaluate(()=>{window.dkSet=new Date(2026,11,1);openSub('dk')});await page.waitForTimeout(900);
+  const a=await page.evaluate(()=>{const A=[...document.querySelectorAll('#dkw .dkc')],hid=A.filter(b=>b.style.visibility==='hidden'&&getComputedStyle(b).display!=='none');
+    const nums=[...document.querySelectorAll('.cevl .cadj-n')],bars=[...document.querySelectorAll('.cevl .cev-bar')].map(e=>Math.round(e.getBoundingClientRect().width/A[1].getBoundingClientRect().width));
+    const n0=nums[0].getBoundingClientRect(),c0=A[0].getBoundingClientRect(),v=A[1].querySelector('.ctw-day-number').getBoundingClientRect();
+    return {hid:hid.length,nums:nums.map(e=>e.textContent).join(),cls:nums.map(e=>e.className.replace('cadj-n','').trim()).join(),bars,taps:[...document.querySelectorAll('.cadj-t')].map(b=>b.getAttribute('aria-label')).join(),memo:[...document.querySelectorAll('.cevl .cadj-m')].map(e=>e.textContent).join(),adjEv:[...document.querySelectorAll('.cevl .cev.adj')].map(e=>e.textContent).join(),hol:[...document.querySelectorAll('.cevl .chol.adj')].map(e=>e.textContent).join(),
+      inCell:n0.left>=c0.left-1&&n0.right<=c0.right+1,sameY:Math.abs(n0.top-v.top)<2,op:+getComputedStyle(nums[0]).opacity}});
+  assert.equal(a.hid,4,'빈칸 4개(11/30, 1/1~1/3)는 숨은 채 그대로');assert.equal(a.nums,'30,1,2,3');assert.equal(a.cls,',r,b,r','신정·일요일은 흐린 빨강, 토요일은 흐린 파랑');
+  assert.deepStrictEqual(a.bars,[5,7],'12/23~27(5칸), 12/28~1/3(7칸: 다음달까지 이어져요)');assert.equal(a.taps,'11월 30일,1월 1일,1월 2일,1월 3일');assert.equal(a.memo,'떡국');assert.equal(a.adjEv,'모임');assert.equal(a.hol,'신정');
+  assert.ok(a.inCell&&a.sameY,'흐린 숫자는 그 칸의 숫자 자리에');assert.ok(a.op<.6);
+  /* 누르면 그 날 메모 창 → 적으면 그 날짜에 저장 */
+  await page.evaluate(()=>[...document.querySelectorAll('.cadj-t')].find(b=>b.getAttribute('aria-label')==='11월 30일').click());await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>document.querySelector('.dkp').dataset.dateKey+'|'+document.querySelector('.dkp .dkh').textContent+'|'+document.querySelector('.dkp').hidden),'2026-11-30|11월 30일|false');
+  await page.fill('.dkp textarea','김장');await page.evaluate(()=>document.querySelector('.dkp .ok').click());await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(()=>R.dpg.cal['2026-11-30']),'김장');assert.match(await page.evaluate(()=>[...document.querySelectorAll('.cevl .cadj-m')].map(e=>e.textContent).join()),/김장/);
+  /* 꼭 맞는 달(2027년 2월: 월요일 시작, 일요일 끝)은 흐린 날짜 없음 · 꾸미기 중엔 안 눌려요 */
+  await page.evaluate(()=>{closeSub();window.dkSet=new Date(2027,1,1);openSub('dk')});await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('.cadj-n,.cadj-t').length),0);
   noErr(errors);await ctx.close();
 });
 test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·며칠짜리 일정이 달력에 색 띠로, 일주일엔 글 쓰는 자리 위에 글자로. 더하기·고치기·지우기, 메모·글은 그대로',async()=>{
@@ -737,7 +758,7 @@ test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·
     const bars=E.filter(e=>e.classList.contains('cev-bar')).map(e=>{const q=e.getBoundingClientRect();return Math.round(q.width/cell('2026-12-23').getBoundingClientRect().width)}),hs=[...document.querySelectorAll('#dkw .dkc')].filter(b=>b.style.visibility!=='hidden'&&getComputedStyle(b).display!=='none').map(b=>Math.round(b.getBoundingClientRect().height));
     return {d22:inCell('2026-12-22'),d25:inCell('2026-12-25'),d5:inCell('2026-12-05'),d31:inCell('2026-12-31'),bars,rows:[...new Set(hs)].length,memo:cell('2026-12-12').querySelector('.dks').textContent,font:getComputedStyle(cell('2026-12-22').querySelector('.ctw-day-number')).fontFamily,title:getComputedStyle([...document.querySelectorAll('#dkw *')].find(x=>!x.children.length&&/^\d{4}년 \d{1,2}월$/.test(x.textContent.trim()))).fontFamily}});
   assert.deepStrictEqual(cal.d22,['수업']);assert.deepStrictEqual(cal.d25.sort(),['용자휴가','월급날'].sort());assert.deepStrictEqual(cal.d5,['엄마 생일']);assert.ok(cal.d31.includes('말일')&&cal.d31.includes('수업'));
-  assert.deepStrictEqual(cal.bars,[5,4],'며칠짜리 띠: 23~27(5칸), 28~31(4칸)');assert.equal(cal.rows,1,'모든 주의 칸 높이가 같아야 스티커 자리가 안 어긋나요');assert.equal(cal.memo,'장보기');
+  assert.deepStrictEqual(cal.bars,[5,7],'며칠짜리 띠: 23~27(5칸), 28~1/3(7칸: 다음달 흐린 칸까지)');assert.equal(cal.rows,1,'모든 주의 칸 높이가 같아야 스티커 자리가 안 어긋나요');assert.equal(cal.memo,'장보기');
   assert.doesNotMatch(cal.font,/Gamja/);assert.match(cal.title,/Gamja/,'제목은 손글씨체');
   /* 더하기 → 고치기 → 지우기 */
   assert.equal(await page.evaluate(()=>!!document.querySelector('.cev-add')),false,'달력 위 버튼은 없어요(2026-12-19 지희)');
