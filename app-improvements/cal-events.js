@@ -112,7 +112,7 @@ sheet.addEventListener('click',e=>{const t=e.target.closest('button');if(!t){if(
     const o=clean(cur),L=EV(),i=L.findIndex(x=>x.id===o.id);if(i>=0)L[i]=o;else L.push(o);save();refresh();try{toast(i>=0?'일정을 고쳤어요':'일정을 더했어요')}catch(x){}cur=blank(cur.d);drawForm();drawList()}});
 /* 달력 위 「+ 일정」 버튼은 없앴어요(2026-12-19 지희: 아래 「일정·메모」 탭과 겹쳐 보여요). 날짜를 누르면 뜨는 메모 창에서 더해요 */
 /* 날짜 메모 창에서도: 그 날짜로 바로 더하기 */
-const pop=kw.querySelector('.dkp')||document.querySelector('.dkp');if(pop){const b=document.createElement('button');b.type='button';b.className='cev-pop';b.textContent='+ 일정 더하기 · 고치기';b.onclick=()=>{const k=pop.dataset.dateKey;try{pop.querySelector('.ok').click()}catch(e){}open(k)};const f=pop.querySelector('.dkb');if(f)pop.insertBefore(b,f)}
+const pop=kw.querySelector('.dkp')||document.querySelector('.dkp');if(pop){const b=document.createElement('button');b.type='button';b.className='cev-pop';b.textContent='반복 일정 · 일정 · 고치기';b.onclick=()=>{const k=pop.dataset.dateKey;try{pop.querySelector('.ok').click()}catch(e){}open(k)};const f=pop.querySelector('.dkb');if(f)pop.insertBefore(b,f)}
 window.CTWEvents={list:EV,on,open,close,refresh,add:o=>{const c=clean(Object.assign(blank(o.d),o));EV().push(c);save();refresh();return c.id},rule};
 setTimeout(refresh,0);
 })();
