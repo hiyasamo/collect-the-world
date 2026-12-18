@@ -2508,4 +2508,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "일정을 고쳤어요": "Event updated",
  "일정을 지웠어요": "Event deleted",
  "월급날, 생일, 수업…": "Payday, birthday, class…",
+ "+ 일정 더하기 · 고치기": "+ Add / edit events",
 };

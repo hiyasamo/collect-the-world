@@ -12,9 +12,7 @@
 .cev.cev-more{background:transparent;color:#7c786d;font-weight:500;padding-left:4px}
 .ctw-mood-view .cevl{display:none}
 /* + 일정 버튼 */
-.cev-add{display:block;margin:-40px 0 6px auto;height:34px;min-height:34px;padding:0 15px;border:1.5px solid #547aa8;border-radius:17px;background:#fffdf8;color:#547aa8;font:17px/1 "Gamja Flower",sans-serif;cursor:pointer;box-shadow:none;position:relative;z-index:5}
-#dkw.kedit .cev-add,#dkw.ctw-mood-view .cev-add{visibility:hidden}
-.cev-pop{display:block;width:100%;margin:6px 0 2px;min-height:38px;border:1.5px dashed #547aa8;border-radius:10px;background:transparent;color:#547aa8;font:16px/1 "Gamja Flower",sans-serif;cursor:pointer}
+.cev-pop{display:block;width:100%;flex:none;margin:6px 0 2px;min-height:38px;border:1.5px dashed #547aa8;border-radius:10px;background:transparent;color:#547aa8;font:16px/1 "Gamja Flower",sans-serif;cursor:pointer}
 /* 나의 일주일: 글 쓰는 자리 맨 위 */
 .ctw-week-row.has-wev{row-gap:0}
 .ctw-week-row.has-wev .ctw-day-label{grid-row:1 / span 2}

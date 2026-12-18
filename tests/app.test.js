@@ -723,7 +723,8 @@ test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·
   assert.deepStrictEqual(cal.bars,[5,4],'며칠짜리 띠: 23~27(5칸), 28~31(4칸)');assert.equal(cal.rows,1,'모든 주의 칸 높이가 같아야 스티커 자리가 안 어긋나요');assert.equal(cal.memo,'장보기');
   assert.doesNotMatch(cal.font,/Gamja/);assert.match(cal.title,/Gamja/,'제목은 손글씨체');
   /* 더하기 → 고치기 → 지우기 */
-  await page.evaluate(()=>document.querySelector('.cev-add').click());await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(()=>!!document.querySelector('.cev-add')),false,'달력 위 버튼은 없어요(2026-12-19 지희)');
+  await page.evaluate(()=>[...document.querySelectorAll('#dkw .dkc')].find(b=>b.dataset.dateKey==='2026-12-25').click());await page.waitForTimeout(250);await page.evaluate(()=>document.querySelector('.cev-pop').click());await page.waitForTimeout(250);
   await page.fill('#cevN','카드값');await page.evaluate(()=>document.querySelector('.cevs [data-k=m]').click());await page.selectOption('.cevs select[data-f=md]','25');await page.evaluate(()=>{document.querySelector('.cevs [data-c="0"]').click();document.querySelector('.cevs-ok').click()});await page.waitForTimeout(300);
   let L=await page.evaluate(()=>CTWEvents.list().map(e=>e.n+':'+CTWEvents.rule(e)));assert.ok(L.includes('카드값:매달 25일'),L.join());
   await page.evaluate(()=>[...document.querySelectorAll('.cevs-it')].find(b=>b.textContent.includes('카드값')).click());await page.waitForTimeout(150);await page.fill('#cevN','카드');await page.evaluate(()=>document.querySelector('.cevs-ok').click());await page.waitForTimeout(200);
