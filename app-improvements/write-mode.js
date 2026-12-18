@@ -10,7 +10,7 @@ const sub=$('sub');if(!sub)return;
 const body=sub.querySelector('.sbody');
 const make=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
 const btn=(cls,html,label,fn)=>{const b=make('button',cls,html);b.type='button';b.setAttribute('aria-label',label);b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=fn;return b};
-const I={photo:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>',
+const I={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',photo:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>',
  deco:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4Z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></svg>',
  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>',
  kb:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="11" rx="2"/><path d="M6 8h1m3 0h1m3 0h1m3 0h1M7 11h10M9 19l3 2 3-2"/></svg>',
@@ -41,7 +41,10 @@ function setup(cfg){
   /* 위쪽 줄 */
   const nav=tw.querySelector('.ctw-nav');
   const mid=make('div','wm-mid');const title=make('strong','wm-title',cfg.title);const status=make('span','wm-status','');status.setAttribute('role','status');mid.append(title,status);
-  const doneBtn=btn('wm-done','완료','기록 마치기',()=>{if(S.mode==='deco')setMode('write');(isPub()?$(cfg.edId):$(cfg.pubId))?.click();sync()});
+  const finish=()=>{if(S.mode==='deco')setMode('write');(isPub()?$(cfg.edId):$(cfg.pubId))?.click();sync()};
+  const doneBtn=btn('wm-done','완료','기록 마치기',finish);
+  /* doneBottom(2026-12-18 지희, 오늘의 기록만): 「완료」는 아래 도구줄 오른쪽 끝에. 위쪽 자리는 제목이 가운데 오게 비워 둬요 */
+  if(cfg.doneBottom)doneBtn.classList.add('wm-done-off'),doneBtn.tabIndex=-1,doneBtn.setAttribute('aria-hidden','true');
   if(nav){nav.insertBefore(mid,nav.querySelector('.ctw-nav-brand'));nav.append(doneBtn)}
   const setStatus=t=>{if(status.textContent!==t)status.textContent=t};
   window.addEventListener('ctw:save',e=>{if(!active())return;const d=e.detail||{};setStatus(d.ok===false?'저장하지 못했어요':'저장됨 · '+new Date(d.at||Date.now()).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))});
@@ -62,6 +65,7 @@ function setup(cfg){
   if(cfg.photo)rowW.append(btn('wm-b',lab(I.photo,'사진'),'사진 붙이기',()=>{setMode('deco',true);orig(cfg.photo)?.click()}));
   rowW.append(btn('wm-b',lab(I.deco,'꾸미기'),'스티커로 꾸미기',()=>setMode('deco')));
   if(cfg.date){bCal=btn('wm-b',lab(I.cal,'날짜'),'다른 날짜 고르기',()=>orig(cfg.date)?.click());rowW.append(bCal)}
+  if(cfg.doneBottom)rowW.append(btn('wm-b wm-primary wm-done-b',lab(I.ok,'완료'),'기록 마치기',()=>{blurAll();finish()}));
   rowW.append(bKb);
   rowD.append(btn('wm-b',lab(I.add,'스티커'),'스티커 고르기',()=>openTray()));
   if(cfg.photo)rowD.append(btn('wm-b',lab(I.photo,'사진'),'사진 붙이기',()=>orig(cfg.photo)?.click()));
@@ -160,7 +164,7 @@ function setup(cfg){
 function syncBody(){const s=sheets.find(x=>x.active());if(!s){document.body.classList.remove('wm-on','wm-deco','wm-write','wm-typing')}}
 
 /* ---------- TODAY ---------- */
-const T=setup({sheet:'dtw',view:'svDT',title:'오늘의 기록',keyAttr:'recordDate',pubId:'dtPub',edId:'dtEd',photo:'사진 붙이기',date:'날짜 이동',quick:true,showEnd:true,
+const T=setup({sheet:'dtw',view:'svDT',title:'오늘의 기록',doneBottom:true,keyAttr:'recordDate',pubId:'dtPub',edId:'dtEd',photo:'사진 붙이기',date:'날짜 이동',quick:true,showEnd:true,
   editors:tw=>[$('dtx'),$('dtl')].filter(Boolean),
   // 원래 속지에서 글이 시작하던 높이(355/899 cqw)를 글 칸 위쪽에 맞춰요.
   anchor:tw=>{const tx=$('dtx');return tx?{top:tx.offsetTop-355/899*tw.clientWidth}:null},

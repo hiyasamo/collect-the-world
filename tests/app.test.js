@@ -101,6 +101,15 @@ for(const [look,bg] of SKINS)test('스킨 '+look+': 방이 뜨고 그림이 다 
   assert.strictEqual(r.look,look);assert.ok(r.n>=3,'보이는 물건이 너무 적어요 ('+r.n+')');assert.deepStrictEqual(r.broken,[],'그림이 안 뜬 물건');
   noErr(errors,look+' 방');await ctx.close()});
 
+test('오늘의 기록: 「완료」는 아래 도구줄 오른쪽 끝(2026-12-18 지희) · 위쪽 완료는 안 보여요 · 누르면 기록 마치기 → 다시 수정하기',async()=>{
+  const {page,ctx,errors}=await open({seed:{goRoom:1},wait:800});
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);
+  const b=await page.evaluate(()=>{const r=[...document.querySelectorAll('.wm-bar:not([hidden]) .wm-row:not([hidden]) .wm-b')].filter(x=>!x.hidden).map(x=>x.getAttribute('aria-label'));const top=document.querySelector('#dtw .wm-done');return {r,topVis:top?getComputedStyle(top).visibility:'none'}});
+  assert.equal(b.r[b.r.length-1],'기록 마치기','완료가 도구줄 오른쪽 끝이 아니에요: '+b.r);assert.equal(b.topVis,'hidden','위쪽 완료가 보여요');
+  await page.fill('#dtx','오늘은 쉬는 날');await page.click('.wm-bar:not([hidden]) .wm-done-b');await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>document.getElementById('dtw').classList.contains('pub')),true,'완료를 눌러도 기록이 안 마쳐져요');
+  assert.ok(await page.$('.wm-bar:not([hidden]) .wm-row:not([hidden]) [aria-label="다시 수정하기"]'),'마친 뒤 「다시 수정하기」가 안 보여요');
+  noErr(errors,'오늘의 기록 완료');await ctx.close()});
 test('음악 차 블루투스(2026-12-18): 곡이 바뀔 때 멈추지 않고(소리 없는 다리로 붙잡기) · 재생 상태는 계속 playing · 다음 곡 미리 준비 · 전체 반복은 지금 목록 안에서만',async()=>{
   const {page,ctx,errors}=await open({seed:{goRoom:1},wait:800});
   await page.mouse.click(5,5);
