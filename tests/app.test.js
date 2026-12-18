@@ -649,7 +649,7 @@ test('Weekly 형광펜(2026-12-18 지희): 꾸미기에서 켜고 그으면 가�
   await page.evaluate(()=>document.querySelector('.wpp-x').click());L=await page.evaluate(()=>CTWWeekPen.list());assert.equal(L.length,1);assert.equal(L[0].k,'a');
   /* 다시 하나 긋고 되돌리기 */
   await drag(row[0]+5,row[1]+18,row[0]+95,row[1]+18);assert.equal((await page.evaluate(()=>CTWWeekPen.list())).length,2);
-  await page.evaluate(()=>[...document.querySelectorAll('.wpp-t')].find(b=>b.textContent==='되돌리기').click());assert.equal((await page.evaluate(()=>CTWWeekPen.list())).length,1);
+  await page.evaluate(()=>document.querySelector('.wpp-u').click());assert.equal((await page.evaluate(()=>CTWWeekPen.list())).length,1);
   /* 꾸미기 끝 → 펜 꺼지고, 저장됐고, 글은 그대로 */
   assert.ok(await bar('꾸미기 끝'));await page.waitForTimeout(500);
   const r=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('geulmoum.room.v1')).dpg;return {on:CTWWeekPen.on(),pal:document.querySelector('.wpp').hidden,wl:(s.wl||{})['2026-12-21'],w:s.w['2026-12-21'],pe:getComputedStyle(document.getElementById('wkPen')).pointerEvents}});
