@@ -393,7 +393,10 @@ test('고양이카페 모카(2026-12-18 동생 room9 교체본): 모카가 다�
   /* 앞뒤 순서(2026-12-18 지희): 예전에 옮겨서 순서가 남은 소파라도, 더 아래에 놓은 테이블이 앞에 그려져요 */
   {const o2=await open({seed:Object.assign({look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1,furnBy:{cafe:{cafesofa:{x:20,y:62,o:7},xtable:{x:10,y:76}}}},DONE),wait:1200});
     const z=await o2.page.evaluate(()=>{const A=CTWRoom,i=k=>[...A.room.children].indexOf(A.L.find(f=>f.k===k).el);return {sofa:i('cafesofa'),table:i('xtable'),rug:i('xrug'),o:(A.S.cafesofa||{}).o}});
-    assert.ok(z.table>z.sofa,'테이블이 소파 뒤에 그려져요 '+JSON.stringify(z));assert.ok(z.rug<z.sofa&&z.rug<z.table,'러그는 맨 밑');assert.equal(z.o,undefined);await o2.ctx.close()}
+    assert.ok(z.table>z.sofa,'테이블이 소파 뒤에 그려져요 '+JSON.stringify(z));assert.ok(z.rug<z.sofa&&z.rug<z.table,'러그는 맨 밑');assert.equal(z.o,undefined);
+    /* 사료통은 쇼케이스 위에 올려 둘 수 있어요(가구보다 앞) */
+    const y=await o2.page.evaluate(()=>{const A=CTWRoom,mv=(k,x,y)=>{const f=A.L.find(q=>q.k===k);A.S[k]=Object.assign(A.S[k]||{},{x,y});delete A.S[k].hid;A.apply(f)};mv('cafeshowcase',60,52);mv('catfood',62,46);const i=k=>[...A.room.children].indexOf(A.L.find(f=>f.k===k).el);return [i('catfood'),i('cafeshowcase')]});
+    await o2.page.waitForTimeout(300);const y2=await o2.page.evaluate(()=>{const A=CTWRoom,i=k=>[...A.room.children].indexOf(A.L.find(f=>f.k===k).el);return [i('catfood'),i('cafeshowcase')]});assert.ok(y2[0]>y2[1],'사료통이 쇼케이스 뒤로 가요 '+y2);await o2.ctx.close()}
   /* 캣타워 받침에서 장난감 치기: 11번 칸에서 흔들려요 */
   await page.evaluate(()=>{CTWKitten.set(40,88,'idle');CTWKitten.tower('bat')});await waitSt(page,()=>CTWKitten.state.m==='bat_loop'&&CTWKitten.state.f>=12,25000);
   assert.ok(await page.evaluate(()=>{const t=CTWKitten.toy();return t&&(Math.abs(t.a)>.05||Math.abs(t.v)>.1)}),'장난감이 안 흔들려요');
