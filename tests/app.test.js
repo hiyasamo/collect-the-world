@@ -688,6 +688,14 @@ test('형광펜: 오늘의 기록·달력에도(2026-12-18 지희): 꾸미기에
   const sv=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('geulmoum.room.v1')).dpg;return [!!s.tl['2026-12-18'],Object.keys(s.kl).length]});assert.deepStrictEqual(sv,[true,1]);
   noErr(errors,'형광펜 오늘·달력');await ctx.close()});
 
+test('단발이 일정 스티커 7종(2026-12-18 지희): 소품 탭의 단발이 뒤에 이어지고 그림이 다 떠요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
+  await page.evaluate(()=>{window.ctwWeekDate=new Date(2026,11,21);openSub('dw')});await page.waitForTimeout(600);
+  const r=await page.evaluate(async()=>{const ks=['e105','e106','e107','e108','e109','e110','e111'],all=Object.keys(MSK).filter(k=>k[0]==='e');
+    const ok=await Promise.all(ks.map(k=>new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth>100);i.onerror=()=>res(false);i.src=MSK[k]})));const i=all.indexOf('e104');return {have:ks.every(k=>MSK[k]),next:all.slice(i+1,i+8),ok}});
+  assert.ok(r.have);assert.deepStrictEqual(r.next,['e105','e106','e107','e108','e109','e110','e111'],'기존 단발이 바로 뒤에 이어져야 해요');assert.ok(r.ok.every(Boolean),'그림이 안 떠요 '+r.ok);
+  noErr(errors,'단발이 7종');await ctx.close()});
+
 test('실수 막기(2026-12-18 지희): 당겨서 새로고침 끔, 방에서 뒤로 가기는 앱을 안 닫고, 열린 화면의 뒤로 가기는 그 화면만 닫아요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1200});
   assert.deepStrictEqual(await page.evaluate(()=>[getComputedStyle(document.documentElement).overscrollBehaviorY,getComputedStyle(document.body).overscrollBehaviorY]),['none','none']);
