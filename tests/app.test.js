@@ -356,26 +356,36 @@ test('아기 고양이 앞뒤: 탁자 뒤에선 탁자에 가려지고 앞에선
   const p=await page.evaluate(()=>{const r=document.querySelector('#ctwKit .hit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.7]});
   await page.touchscreen.tap(p[0],p[1]);await page.waitForTimeout(1200);const s=await page.evaluate(()=>CTWKitten.state);assert.ok(/^(wake|walk)$/.test(s.m),'자는 고양이를 건드렸는데 그대로예요: '+s.m);
   noErr(errors,'고양이 앞뒤');await ctx.close()});
-test('유럽 공주 방 공주냥이(2026-12-18 동생 room10-rose): 다니고, 톡 하면 앞발 안 들고 앉아 바라보기, 먹는 동안 방의 밥그릇은 숨고, 털실은 공 없이, 꾹 눌러도 안 들려요',async()=>{
+test('유럽 공주 방 공주냥이 v3(2026-12-19 동생 rose-v3): 톡 하면 앉아 바라보기, 꾹 누르면 들려요, 가구 위·캣타워 장난감 치기, 밥은 방의 밥그릇에서, 털실은 공을 굴리고 물면 숨어요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'eu',bg:'bx_eu',cur:'s_eu',goRoom:1,furnBy:{eu:{catbowl:{x:20,y:86}}}},DONE),touch:true,wait:1500});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state&&CTWKitten.ready(),null,{timeout:8000});
-  assert.equal(await page.evaluate(()=>CTWKitten.skin()),'eu');assert.match(await page.evaluate(()=>document.querySelector('#ctwKit .sp').style.backgroundImage),/room10\/kitten\//);
-  assert.equal(await page.evaluate(()=>CTWKitten.surf('chair')||CTWKitten.plats()||null),null,'가구 위·캣타워는 안 해요');
+  assert.equal(await page.evaluate(()=>CTWKitten.skin()),'eu');assert.match(await page.evaluate(()=>document.querySelector('#ctwKit .sp').style.backgroundImage),/room10\/kitten\/.*v=2/);
+  const sp=await page.evaluate(()=>{const e=document.querySelector('#ctwKit .sp');return e.offsetWidth/e.offsetHeight});assert.ok(Math.abs(sp-468/396)<.02,'자르는 칸 468×396 비율: '+sp);
+  assert.ok(await page.evaluate(()=>!!CTWKitten.surf('chair')),'소파 위에 올라가요');
   /* 톡 → 쳐다보기 */
   await page.evaluate(()=>CTWKitten.set(55,88,'idle'));await page.waitForTimeout(200);await tapHit(page);await waitSt(page,()=>/^front_rise/.test(CTWKitten.state.m),4000);
   await page.waitForFunction(()=>!document.getElementById('ctwKitBub'),null,{timeout:6000});
-  /* 꾹 눌러도 안 들려요 */
+  /* 꾹 누르면 들려요 */
   await page.evaluate(()=>{CTWKitten.set(55,88,'idle');const h=document.querySelector('#ctwKit .hit'),r=h.getBoundingClientRect(),o={pointerId:9,pointerType:'touch',isPrimary:true,bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height*.6};h.dispatchEvent(new PointerEvent('pointerdown',o));window.__o=o});
-  await page.waitForTimeout(700);assert.notEqual(await page.evaluate(()=>CTWKitten.state.m),'held');
-  await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',window.__o)));await page.waitForFunction(()=>!document.getElementById('ctwKitBub'),null,{timeout:6000});
-  /* 밥: 먹는 동안 방의 밥그릇 숨김 → 끝나면 다시 */
+  await waitSt(page,()=>CTWKitten.state.m==='held',3000);
+  await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',window.__o)));await waitSt(page,()=>CTWKitten.state.m==='idle'&&!CTWKitten.state.fall&&!CTWKitten.state.g,8000);
+  /* 밥: 방의 밥그릇은 그대로 보여요(그림에 그릇이 없어요) */
   const vis=()=>page.evaluate(()=>CTWRoom.L.find(q=>q.k==='catbowl').el.style.visibility);
-  await page.evaluate(()=>{CTWKitten.set(60,88,'idle');CTWKitten.feed()});await waitSt(page,()=>CTWKitten.state.m==='eat_loop',15000);assert.equal(await vis(),'hidden');
-  await waitSt(page,()=>CTWKitten.state.m==='idle'&&!CTWKitten.state.play,20000);await page.waitForTimeout(100);assert.equal(await vis(),'');
-  /* 털실: 공 없이 그림만 */
-  await page.evaluate(()=>{CTWKitten.set(60,88,'idle');CTWKitten.yarn()});await waitSt(page,()=>CTWKitten.state.m==='paw_roll',8000);
-  assert.equal(await page.evaluate(()=>!!document.querySelector('.ctwKitYarn')),false,'따로 굴리는 공이 나왔어요');
+  await page.evaluate(()=>{CTWKitten.set(60,88,'idle');CTWKitten.feed()});await waitSt(page,()=>CTWKitten.state.m==='eat_loop',15000);assert.equal(await vis(),'');
+  await waitSt(page,()=>CTWKitten.state.m==='idle'&&!CTWKitten.state.play,20000);
+  /* 털실: 공을 굴리고, 입에 물면(그림에 공이 있는 칸) 따로 그린 공은 숨어요 */
+  await page.evaluate(()=>{CTWKitten.set(60,88,'idle');CTWKitten.yarn()});await waitSt(page,()=>CTWKitten.state.m==='paw_roll',10000);
+  assert.equal(await page.evaluate(()=>!!document.querySelector('.ctwKitYarn')),true,'굴리는 공이 있어요');assert.equal(await page.evaluate(()=>CTWKitten.state.ball.hide),false);
+  await waitSt(page,()=>CTWKitten.state.m==='carry_walk',15000);assert.equal(await page.evaluate(()=>CTWKitten.state.ball.hide),true,'물고 걸을 땐 공을 숨겨요');
   noErr(errors,'공주냥이');await ctx.close()});
+test('유럽 공주 방 공주냥이 v3: 캣타워 아래 발판에 앉아 줄 끝 장난감을 쳐요(장난감은 따로 매달려 흔들려요)',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'eu',bg:'bx_eu',cur:'s_eu',goRoom:1,furnBy:{eu:{cattower:{x:60,y:66},xbed:{x:2,y:62}}}},DONE),touch:true,wait:1500});
+  await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state&&CTWKitten.ready(),null,{timeout:8000});
+  assert.deepStrictEqual(await page.evaluate(()=>CTWKitten.plats().map(p=>p.pi)),[0,1,2],'캣타워 발판 둘 + 장난감 치는 자리');assert.ok(await page.evaluate(()=>!!CTWKitten.surf('xbed')),'침대 위에도 올라가요');
+  await page.evaluate(()=>{CTWKitten.set(50,88,'idle');CTWKitten.tower('bat')});await waitSt(page,()=>CTWKitten.state.m==='bat_loop'&&CTWKitten.state.f>=11,25000);
+  const r=await page.evaluate(()=>{const t=document.querySelector('.ctwKitToy'),tw=CTWRoom.L.find(q=>q.k==='cattower').el.getBoundingClientRect(),q=t&&t.getBoundingClientRect(),k=document.querySelector('#ctwKit .sp').getBoundingClientRect();return {toy:!!t,src:t&&t.getAttribute('src'),in:q&&q.left>tw.left+tw.width*.6&&q.top>tw.top&&q.bottom<tw.bottom,near:q&&k.right>q.left-4&&k.top<q.bottom,st:CTWKitten.state.perch+':'+CTWKitten.state.pi,img:CTWRoom.L.find(q=>q.k==='cattower').el.querySelector('img').naturalWidth}});
+  assert.ok(r.toy,'장난감이 따로 매달려 있어요');assert.match(r.src,/room10\/cattoy\.png/);assert.ok(r.in,'장난감은 타워 오른쪽 줄 끝에');assert.ok(r.near,'앞발이 장난감에 닿을 만큼 가까워요');assert.equal(r.st,'cattower:2');assert.equal(r.img,319,'장난감 없는 원래 타워 그림');
+  noErr(errors,'공주냥이 캣타워');await ctx.close()});
 test('고양이카페 모카(2026-12-18 동생 room9 교체본): 모카가 다니고 카운터 장식 고양이는 숨고(꾸미기 중엔 보임), 새 장식 20종은 창고에만, 밥·캣타워·가구 윗면',async()=>{
   const K=['cafearmchair','cafebread','cafecake','cafedaisies','cafeespresso','cafefloorlamp','cafeframe','cafeivy','cafejars','cafelatte','cafemagazines','cafemenu','cafeoval','cafeplaid','caferadio','caferoundtable','cafeshowcase','cafesofa','cafetea','cafetree'];
   const {page,ctx,errors}=await open({seed:Object.assign({look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1,furnBy:{cafe:{cafesofa:{x:2,y:66},cattower:{x:56,y:66},catbowl:{x:20,y:90},xtable:{hid:1},xrug:{hid:1},xbench:{hid:1}}}},DONE),touch:true,wait:1500});
