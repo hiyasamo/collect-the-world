@@ -1,8 +1,12 @@
 /* 2) 앱 점검: 실제 브라우저(폰 크기)로 열어서 방·화면·잠금·백업·번역이 돌아가는지 */
 const T0=require('node:test'),assert=require('node:assert');
 /* 나눠 돌리기(2026-12-18 지희 "점검시간이 늘어나"): SHARD=2/4면 점검 4묶음 중 2번째만(차례대로 돌아가며 나눠요). 없으면 전부 */
-const SH=(process.env.SHARD||'1/1').split('/').map(Number);let nT=0;
-const test=Object.assign((name,fn)=>{const k=nT++;if(k%SH[1]===SH[0]-1)return T0(name,fn)},{after:T0.after});
+const SH=(process.env.SHARD||'1/1').split('/').map(Number);
+/* 묶음 고르게 나누기(2026-12-18 지희 "3 해"): shard-times.json에 적힌 걸린 시간(ms)을 보고, 차례대로 그때 가장 한가한 묶음에 넣어요.
+   표에 없는 새 테스트는 8초로 쳐요. 모든 묶음이 같은 순서로 같은 계산을 하니까 빠지거나 겹치지 않아요. */
+let TM={};try{TM=require('./shard-times.json')}catch(e){}
+const LD=Array(SH[1]).fill(0);
+const test=Object.assign((name,fn)=>{let k=0;for(let i=1;i<LD.length;i++)if(LD[i]<LD[k])k=i;LD[k]+=TM[name]||8000;if(k===SH[0]-1)return T0(name,fn)},{after:T0.after});
 const {open,stop}=require('./helpers');
 test.after(stop);
 const noErr=(errors,what)=>assert.deepStrictEqual(errors,[],what+'에서 오류가 났어요');
@@ -477,8 +481,9 @@ test('폭닥고양이 넓은 방: 바닥선을 곰 방처럼 61%로(새 그림 ?
   await page.evaluate(()=>{R.wide=0;saveR();CTWWide.sync()});await page.waitForTimeout(1200);
   assert.ok(await page.evaluate(()=>CTWKitten.state.ky)>=81,'좁은 방으로 돌아오면 원래 바닥(81% 아래)으로');
   noErr(errors,'폭닥 넓은 바닥');await ctx.close()});
-test('방 고양이 놀이 1(동생 그림): 톡 → 정면으로 앉아 앞발 까딱, 들어서 침대·소파 위에 놓으면 그 윗면에 앉고(가구 바로 앞에 그려요), 다시 들어 바닥에 놓으면 바닥',async()=>{
-  for(const [look,bg,cur,k,set] of [['bear','bx_bear','s_bear','xbed',{xbed:{x:30,y:52}}],['warm','bx_warm','s_warm','chair',null],['bw','b2','s_bw','bwbed',{bwbed:{x:30,y:62}}],['cat','b3','s_cat','cozybed',{cozybed:{x:30,y:62}}],['sage','b4','s_sage','sagebed',{sagebed:{x:30,y:62}}]]){
+/* 방마다 따로 돌려요(2026-12-18: 한 덩어리로 3분이 넘게 걸려서 한 묶음만 오래 걸렸어요) */
+for(const [look,bg,cur,k,set] of [['bear','bx_bear','s_bear','xbed',{xbed:{x:30,y:52}}],['warm','bx_warm','s_warm','chair',null],['bw','b2','s_bw','bwbed',{bwbed:{x:30,y:62}}],['cat','b3','s_cat','cozybed',{cozybed:{x:30,y:62}}],['sage','b4','s_sage','sagebed',{sagebed:{x:30,y:62}}]])test('방 고양이 놀이 1 '+look+'(동생 그림): 톡 → 정면으로 앉아 앞발 까딱, 들어서 침대·소파 위에 놓으면 그 윗면에 앉고(가구 바로 앞에 그려요), 다시 들어 바닥에 놓으면 바닥',async()=>{
+  {
     const seed=Object.assign({look,bg,cur,goRoom:1},DONE);if(set)seed.furnBy={[look]:set};
     const {page,ctx,errors}=await open({seed,touch:true,wait:1500});
     await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.state&&CTWKitten.ready(),{timeout:6000});
