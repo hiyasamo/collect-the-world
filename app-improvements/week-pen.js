@@ -26,6 +26,10 @@ const SH=CFG.map(c=>{const ww=$(c.id);if(!ww)return null;const lay=document.crea
 if(!SH.length)return;
 if(SH.find(s=>s.id==='dww'))SH.find(s=>s.id==='dww').lay.id='wkPen';
 const active=()=>SH.find(s=>s.vis())||null;
+/* 긋다가 손가락이 화면 아래(고르는 줄 바로 위)나 위 끝에 닿으면 화면이 천천히 따라 움직여요. 아래쪽 날까지 한 번에 그을 수 있어요 */
+let et=0;function edge(s){cancelAnimationFrame(et);const step=()=>{if(!drag||!drag.e||!drag.o){return}const top=(document.querySelector('.ctw-nav')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom,bot=pal.hidden?innerHeight:pal.getBoundingClientRect().top,y=drag.e.clientY,el=scEl();
+    let v=0;if(y>bot-34)v=Math.min(9,(y-(bot-34))/4+2);else if(y<top+34)v=-Math.min(9,((top+34)-y)/4+2);if(!v)return;
+    const t=el.scrollTop;el.scrollTop=t+v;if(el.scrollTop!==t){s.upd();et=requestAnimationFrame(step)}};et=requestAnimationFrame(step)}
 function shape(s,o,W,H,ghost){
   const Y=s.yw?W:H,x1=o.a[0]/100*W,y1=o.a[1]/100*Y,x2=o.b[0]/100*W,y2=o.b[1]/100*Y,sw=(o.w?4.6:1.9)/100*W,g=document.createElementNS(NS,'g');
   g.setAttribute('stroke',COL[o.c]||COL[0]);g.setAttribute('stroke-width',sw);g.setAttribute('stroke-linecap','round');g.setAttribute('stroke-linejoin','round');g.setAttribute('fill','none');if(ghost)g.setAttribute('opacity','.7');
@@ -50,10 +54,12 @@ SH.forEach(s=>{const lay=s.lay,pos=e=>{const r=lay.getBoundingClientRect();retur
     if(PT.size>=2){drag=null;sc={y:mid(),t:scEl().scrollTop};draw(s);return}
     const p=pos(e);drag={id:e.pointerId,x:p[0],y:p[1],o:null};try{lay.setPointerCapture(e.pointerId)}catch(x){}});
   lay.addEventListener('pointermove',e=>{if(PT.has(e.pointerId)){PT.set(e.pointerId,e.clientY);if(sc&&PT.size>=2){e.preventDefault();scEl().scrollTop=sc.t-(mid()-sc.y);return}}
-    if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const p=pos(e),dx=p[0]-drag.x,dy=p[1]-drag.y;
+    if(!drag||e.pointerId!==drag.id)return;e.preventDefault();drag.e={clientX:e.clientX,clientY:e.clientY};edge(s);upd(s)});
+  function upd(){const e=drag&&drag.e;if(!e)return;const p=pos(e),dx=p[0]-drag.x,dy=p[1]-drag.y;
     if(!drag.o&&Math.hypot(dx,dy)<8)return;
     const Y=s.yw?p[2]:p[3],hz=Math.abs(dx)>=Math.abs(dy),cl=(v,m)=>Math.max(0,Math.min(m,v)),ex=hz?cl(p[0],p[2]):drag.x,ey=hz?drag.y:cl(p[1],p[3]);
-    drag.o={k:kind,a:[drag.x/p[2]*100,drag.y/Y*100],b:[ex/p[2]*100,ey/Y*100],c:col,w:thick};sel=-1;draw(s)});
+    drag.o={k:kind,a:[drag.x/p[2]*100,drag.y/Y*100],b:[ex/p[2]*100,ey/Y*100],c:col,w:thick};sel=-1;draw(s)}
+  s.upd=upd;
   function end(e){PT.delete(e.pointerId);if(PT.size<2)sc=null;if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;try{lay.releasePointerCapture(e.pointerId)}catch(x){}
     if(d.o){const W=lay.clientWidth,Y=s.yw?W:lay.clientHeight,len=Math.hypot((d.o.b[0]-d.o.a[0])/100*W,(d.o.b[1]-d.o.a[1])/100*Y);
       if(len>=14&&s.k()){const r=n=>Math.round(n*100)/100;d.o.a=d.o.a.map(r);d.o.b=d.o.b.map(r);const a=s.D()[s.k()]=s.list();a.push(d.o);save()}
@@ -74,18 +80,19 @@ const bL=mk('wpp-t','선','곧은 선',()=>{kind='l';syncPal()}),bA=mk('wpp-t','
 const bW=mk('wpp-t wpp-w','굵게','선 굵기 바꾸기',()=>{thick=thick?0:1;syncPal()});
 const bC=COL.map((c,i)=>{const b=mk('wpp-c','',CN[i]+' 형광펜',()=>{col=i;if(sel>=0&&L()[sel]){L()[sel].c=i;save();draw(cur)}syncPal()});b.style.background=c;return b});
 const drop=()=>{if(cur&&!L().length)delete cur.D()[cur.k()]};
-const bU=mk('wpp-t','되돌리기','마지막에 그은 선 지우기',()=>{const a=L();if(!a.length)return;a.pop();drop();sel=-1;save();draw(cur)});
+const bU=mk('wpp-t wpp-u','','되돌리기',()=>{const a=L();if(!a.length)return;a.pop();drop();sel=-1;save();draw(cur)});
 const bX=mk('wpp-t wpp-x','지우기','고른 선 지우기',()=>{const a=L();if(sel<0||!a[sel])return;a.splice(sel,1);drop();sel=-1;save();draw(cur)});
-const hint=document.createElement('span');hint.className='wpp-h';hint.textContent='손가락으로 죽 그어요. 화면은 두 손가락으로 밀어요';pal.appendChild(hint);/* 아직 그은 선이 없을 때만 */
+bU.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';/* 한 줄에 다 들어가게 그림 버튼으로(2026-12-18 지희: 펜을 켜면 일요일이 가려져요) */
+const hint=document.createElement('span');hint.className='wpp-h';hint.textContent='손가락으로 죽 그어요. 화면은 두 손가락으로 밀어요';hint.hidden=true;document.body.appendChild(hint);/* 아직 그은 선이 없을 때만. 고르는 줄 바로 위에 띄워요 */
 document.body.appendChild(pal);
 /* 달력은 아래 줄을 ui.js가 만들어서, 꾸미기 줄(스티커 · 꾸미기 완료)에 「형광펜」을 끼워 넣어요 */
 const kb=document.createElement('button');kb.type='button';kb.className='wpp-kbtn';kb.setAttribute('aria-label','형광펜으로 긋기');kb.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 15l-1 3 3-1 9-9-2-2Z"/><path d="M4 21h16"/></svg><span>형광펜</span>';
 kb.addEventListener('mousedown',e=>e.preventDefault());kb.onclick=()=>set(!on);
 function dockBtn(){const row=document.querySelector('.ctw-floating-tools .ctw-proxy-row');if(!row||!document.body.classList.contains('ctw-cal')){if(kb.isConnected)kb.remove();return}
   if(kb.parentNode!==row||kb.previousElementSibling!==row.firstElementChild)row.insertBefore(kb,row.children[1]||null)}/* 스티커 바로 다음 */
-function place(){const bar=[...document.querySelectorAll('.wm-bar,.ctw-floating-tools')].find(b=>!b.hidden&&b.offsetParent!==null&&b.getBoundingClientRect().height>0);
-  pal.style.bottom=bar?Math.max(0,innerHeight-bar.getBoundingClientRect().top)+'px':''}
-function syncPal(){bL.classList.toggle('on',kind==='l');bA.classList.toggle('on',kind==='a');bW.textContent=thick?'굵게':'가늘게';bC.forEach((b,i)=>b.classList.toggle('on',i===col));bU.disabled=!L().length;hint.hidden=!!L().length||!!drag;bX.hidden=sel<0;
+function place(){const bar=[...document.querySelectorAll('.wm-bar,.ctw-floating-tools')].find(b=>!b.hidden&&getComputedStyle(b).display!=='none'&&b.getBoundingClientRect().height>0);/* 고정 자리(fixed)라 offsetParent로는 못 봐요 */
+  const b=bar?Math.max(0,innerHeight-bar.getBoundingClientRect().top):0;pal.style.bottom=bar?b+'px':'';hint.style.bottom=(b+pal.offsetHeight)+'px'}
+function syncPal(){bL.classList.toggle('on',kind==='l');bA.classList.toggle('on',kind==='a');bW.textContent=thick?'굵게':'가늘게';bC.forEach((b,i)=>b.classList.toggle('on',i===col));bU.disabled=!L().length;hint.hidden=!on||!!L().length||!!drag;bX.hidden=sel<0;bU.hidden=sel>=0;/* 고른 선이 있으면 되돌리기 자리에 지우기 */
   document.querySelectorAll('.wm-pen').forEach(b=>b.classList.toggle('on',on));kb.classList.toggle('on',on)}
 function set(v){const s=active();v=!!v&&!!s&&!s.pub()&&s.deco();if(v===on&&(!v||s===cur)){syncPal();return}
   on=v;sel=-1;drag=null;PT.clear();sc=null;const old=cur;cur=v?s:null;document.body.classList.toggle('wpen-on',on);SH.forEach(x=>x.lay.classList.toggle('on',x===cur));pal.hidden=!on;
