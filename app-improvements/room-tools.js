@@ -74,13 +74,16 @@ function flBuild(){
   if(FX){try{
     const W=im.naturalWidth,H=im.naturalHeight,yv=H*FX[0],r=FX[1],EH=Math.round(H*.36),B=Math.round(H*.05);
     const f=y=>yv+(y-yv)/r,lo=f(H),cl=y=>Math.max(0,Math.min(H-2,y)),sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+    /* 널빤지 줄이 한 점으로 모이는 바닥(고양이카페)은 가로도 같은 비율로: flx 셋째(좁은 그림)·넷째(넓은 그림) 값 = 줄이 모이는 가로 자리(그림 너비의 비율). 없으면 세로만 */
+    const xf=FX[wd&&FX[3]!=null?3:2],xv=xf!=null?W*xf:null;
+    const row=(g,sy,k,y)=>{if(xv==null){g.drawImage(im,0,cl(sy),W,1,0,y,W,1);return}const s=Math.pow(r,k);g.drawImage(im,xv*(1-1/s),cl(sy),W/s,1,0,y,W,1)};
     /* 줄마다 나무 색이 달라서 그냥 이으면 가로 띠가 보여요: 한 줄 위(같은 무늬 자리)의 색으로 천천히 넘어가게 두 겹으로 그려요 */
     const t=document.createElement('canvas');t.width=W;t.height=EH;const x=t.getContext('2d');
-    for(let y=0;y<EH;y++){let sy=H+y;while(sy>=H-1)sy=f(sy);x.globalAlpha=1;x.drawImage(im,0,cl(sy),W,1,0,y,W,1);
-      const w=sm(((sy-lo)/(H-lo)-.35)/.65);if(w>0){x.globalAlpha=w;x.drawImage(im,0,cl(f(sy)),W,1,0,y,W,1)}}
+    for(let y=0;y<EH;y++){let sy=H+y,k=0;while(sy>=H-1){sy=f(sy);k++}x.globalAlpha=1;row(x,sy,k,y);
+      const w=sm(((sy-lo)/(H-lo)-.35)/.65);if(w>0){x.globalAlpha=w;row(x,f(sy),k+1,y)}}
     /* 그림 맨 아래 띠도 같은 방법으로 덮어서, 그림 끝과 이어 그린 바닥의 색이 맞게 */
     const e=document.createElement('canvas');e.width=W;e.height=B;const g=e.getContext('2d');
-    for(let y=0;y<B;y++){const sy=H-B+y;g.globalAlpha=1;g.drawImage(im,0,cl(sy),W,1,0,y,W,1);const w=sm((y+1)/B);g.globalAlpha=w;g.drawImage(im,0,cl(f(sy)),W,1,0,y,W,1)}
+    for(let y=0;y<B;y++){const sy=H-B+y;g.globalAlpha=1;row(g,sy,0,y);const w=sm((y+1)/B);g.globalAlpha=w;row(g,f(sy),1,y)}
     document.documentElement.style.setProperty('--fl-tile','url("'+t.toDataURL('image/jpeg',.88)+'")');
     document.documentElement.style.setProperty('--fl-seam','url("'+e.toDataURL('image/jpeg',.9)+'")');
     document.documentElement.style.setProperty('--fl-ar',String(B/W));flOk=true}catch(err){flOk=false}return}
