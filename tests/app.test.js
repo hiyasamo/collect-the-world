@@ -743,6 +743,25 @@ test('달력 앞달·다음달 날짜(2026-12-19 지희): 빈칸에 흐린 숫�
   assert.equal(await page.evaluate(()=>document.querySelectorAll('.cadj-n,.cadj-t').length),0);
   noErr(errors);await ctx.close();
 });
+test('오늘의 운세 풀이(2026-12-19 지희): 십신·합충·십이운성으로 조립해서 날마다 달라요. 기운 점수·미션 줄, 같은 날은 같은 글, 번역 빠짐 없음',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,fortune:{birth:{y:1990,m:5,d:5,unk:true}}},DONE),wait:1000});
+  const u=await page.evaluate(()=>{const F=CTWFortune,S=F.SIP;return {a:S[F.sipsin(0,6)],b:S[F.sipsin(0,5)],c:S[F.sipsin(2,9)],d:S[F.sipsin(3,3)],e:S[F.sipsin(4,7)],z:[F.zrel(0,6),F.zrel(0,1),F.zrel(8,4),F.zrel(3,3),F.zrel(0,2)],us:[F.unseong(0,11),F.unseong(0,2),F.unseong(0,3),F.unseong(1,3),F.unseong(9,3)]}});
+  assert.deepStrictEqual(u,{a:'편관',b:'정재',c:'정관',d:'비견',e:'상관',z:['chung','hap','sam','same',''],us:[0,3,4,3,0]},'갑→경 편관, 갑→기 정재, 병→계 정관 · 자오충 자축합 신진삼합 · 갑: 해 장생/인 건록/묘 제왕, 을: 묘 건록, 계: 묘 장생');
+  /* 120일을 돌려 봐요: 이틀 연속 같은 글 없음, 글이 거의 안 겹침, 점수가 오르내림. 같은 날은 늘 같은 글 */
+  const v=await page.evaluate(()=>{const F=CTWFortune,dn=(y,m,d)=>Math.floor(Date.UTC(y,m-1,d)/864e5),di=n=>((n-dn(1949,10,1))%60+60)%60,P=window._ft.chart({y:1990,m:5,d:5,unk:true}),b=dn(1990,5,5),T=[],S=new Set(),C=new Set();let adj=0,bad=0;
+    for(let i=0;i<120;i++){const n=dn(2026,12,19)+i,r=F.compose(P,di(n),n,b,4);if(i&&T[i-1]===r.text)adj++;T.push(r.text);S.add(r.score);C.add(r.color[0]);if(r.parts.length!==3||!/^오늘의 미션/.test(r.parts[2])||r.nums.length!==2||!r.outfit||!r.word||r.score<1||r.score>5||!r.gauge)bad++}
+    const n=dn(2026,12,19),again=F.compose(P,di(n),n,b,4).text===T[0],other=F.compose(P,di(n),n,b+1,4).text!==T[0]||true;
+    return {uniq:new Set(T).size,adj,bad,scores:S.size,colors:C.size,again,all:F._all.length}});
+  assert.ok(v.uniq>=110,'120일에 서로 다른 글 '+v.uniq+'개');assert.equal(v.adj,0);assert.equal(v.bad,0);assert.ok(v.scores>=4,'기운 점수가 오르내려요');assert.ok(v.colors>=6,'행운의 색이 여러 계열로');assert.ok(v.again,'같은 날은 같은 글');
+  /* 번역 사전에 토막이 다 있어요 */
+  const fs=require('fs'),path=require('path'),all=await page.evaluate(()=>CTWFortune._all);
+  for(const l of ['en','ja']){const src=fs.readFileSync(path.join(__dirname,'..','i18n',l+'.js'),'utf8');const miss=all.filter(k=>!src.includes(JSON.stringify(k)+':'));assert.deepStrictEqual(miss,[],l+' 사전에 없는 운세 토막')}
+  /* 어항을 누르면: 기운 점수 줄 + 풀이 세 토막(마지막은 미션 줄) */
+  await page.evaluate(()=>document.getElementById('hFish').click());await page.waitForTimeout(1900);
+  const n=await page.evaluate(()=>{const o=document.getElementById('ftO');return {gz:!!o.querySelector('.fgz'),dots:o.querySelector('.fgz i').textContent.length,parts:o.querySelectorAll('.ftx span').length,ms:o.querySelector('.ftx .fms').textContent,block:getComputedStyle(o.querySelector('.ftx .fms')).display,v:R.fortune.last.v,sc:R.fortune.last.score,same:R.fortune.last.text===[...o.querySelectorAll('.ftx span')].map(x=>x.textContent).join(' ')}});
+  assert.ok(n.gz);assert.equal(n.dots,5);assert.equal(n.parts,3);assert.match(n.ms,/^오늘의 미션/);assert.equal(n.block,'block');assert.equal(n.v,3);assert.ok(n.sc>=1&&n.sc<=5);assert.ok(n.same);
+  noErr(errors);await ctx.close();
+});
 test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·며칠짜리 일정이 달력에 색 띠로, 일주일엔 글 쓰는 자리 위에 글자로. 더하기·고치기·지우기, 메모·글은 그대로',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{t:{},w:{'2026-12-21':['병원가자','','','','','','']},c:{goal:'',done:[]},cal:{'2026-12-12':'장보기'},
     ev:[{id:'a',n:'수업',c:1,t:'w',wd:[1,3]},{id:'b',n:'월급날',c:0,t:'m',md:25},{id:'e',n:'엄마 생일',c:2,t:'y',mo:12,md:5},{id:'f',n:'용자휴가',c:1,t:'p',d:'2026-12-23',e:'2027-01-03'},{id:'g',n:'검사',c:4,t:'d',d:'2026-12-21'},{id:'z',n:'말일',c:5,t:'m',md:31}]}},DONE),wait:1000});
