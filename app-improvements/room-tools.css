@@ -34,3 +34,7 @@ html.ctw-fit-on main{padding-bottom:0!important}
 .ctw-lang [data-l]{border:1.5px solid #d9c7bd;border-radius:14px;background:#fff;font-size:19px;padding:9px;color:#4a3b36;cursor:pointer}
 .ctw-lang [data-l].on{border-color:#526e80;background:#eef3fb;color:#2f4d63}
 .ctw-lang .x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:16px;color:#a8958c;cursor:pointer}
+
+/* 늘여 가며 이어 그린 바닥(flx): 끝 테두리·이음매 덮개는 안 써요 */
+html.ctw-fl-x #ctwFloor>i{display:none!important}
+html.ctw-fl-x #ctwFloorSeam{background-image:var(--fl-seam)!important;background-size:100% 100%!important;background-repeat:no-repeat!important;background-position:0 0!important}
