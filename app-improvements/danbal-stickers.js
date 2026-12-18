@@ -1,6 +1,6 @@
-/* 단발이 스티커 52종 추가 (2026-12-17, 지희 · Claude)
+/* 단발이 스티커 59종 추가 (2026-12-17 52종 + 2026-12-18 7종, 지희 · Claude)
    다이어리 스티커 창 「소품」 탭에 기존 단발이(e41~e52) 뒤로 이어서 들어가요.
-   생활 15 · 여행 10 · 음식 10 · 휴대폰 8 · 소품 9 (e53~e104). 그림 파일: assets/i/danbal/ */
+   생활 15 · 여행 10 · 음식 10 · 휴대폰 8 · 소품 9 (e53~e104) + 일정 7 (e105~e111). 그림 파일: assets/i/danbal/ */
 (function(){'use strict';if(typeof MSK==='undefined')return;
   const add={
     e53:'danbal-cook.png' /* 요리하기 */,
@@ -54,7 +54,15 @@
     e101:'danbal-alarm.png' /* 알람에 깜짝 */,
     e102:'danbal-kite.png' /* 연 날리기 */,
     e103:'danbal-candle.png' /* 향초 켜기 */,
-    e104:'danbal-parcel.png' /* 택배 뜯기 */
+    e104:'danbal-parcel.png' /* 택배 뜯기 */,
+    /* 2026-12-18 지희: 7종 더(일정 표시용). 남친은 짧은 검은 머리 */
+    e105:'danbal-hospital.png' /* 병원 가는 날 */,
+    e106:'danbal-doggroom.png' /* 강아지 미용 가는 날 */,
+    e107:'danbal-moving.png' /* 이사하는 날 */,
+    e108:'danbal-diet.png' /* 다이어트 */,
+    e109:'danbal-holdhands.png' /* 남친이랑 손잡고 */,
+    e110:'danbal-date.png' /* 데이트 */,
+    e111:'danbal-coffeedate.png' /* 남친이랑 커피 */
   };
   for(const k in add)if(!MSK[k])MSK[k]='assets/i/danbal/'+add[k]+'?v=2';
 })();
