@@ -25,6 +25,9 @@ const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,
     wide:{fl:[66,96],y0:[74,90],ys:[68,94]}},
   /* 세이지방 턱시도 고양이(2026-12-17 동생 room4 최종본): 지금 다니던 고양이(#pcat)와 같은 크기(.19). 걸음 폭이 달라서 tr(한 주기 183.5px).
      잠·기지개·두 발 서기는 동생이 반복 그림만 줘서 앞뒤는 웅크리기(crouch)로 이어요. 들어 올릴 땐 두 발 선 그림(held = rise 앞 16장) */
+  /* 고양이카페 모카(2026-12-18 동생 room9 교체본, 지희 OK): 그동안 돌아다니는 고양이가 없던 방. 걸음 한 주기 201.6px. 바닥은 67%부터.
+     잠·기지개·옆으로 서기는 반복 그림만 와서 앞뒤는 웅크리기(crouch)로 이어요. 카운터에서 자는 모카(xcat 장식)는 이 고양이가 다닐 땐 숨겨요(꾸미기 중엔 보여요) */
+  cafe:{dir:'room9/kitten/',v:1,size:.27,tr:201.61,fl:[78,96],y0:[82,92],ys:[79,95],hideK:'xcat'},
   sage:{dir:'room4/kitten/',v:2,size:.25,tr:183.51,fl:[85,97],y0:[87,94],ys:[86,96],/* 2026-12-18 지희 "작아지는 버섯을 먹었나": .19 → .25(다른 방 고양이만큼), 자는 그림은 1.3배로 다시 만들었어요 */
     wide:{fl:[66,96],y0:[74,90],ys:[68,94]}}};/* 세이지 넓은 방도 바닥선 61%(2026-12-17 지희) *//* 폭닥고양이 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-17 지희) *//* 따뜻한 방 치즈 고양이(2026-12-17 동생 최종본): 바닥은 72%부터 *//* 흑백 넓은 방은 바닥선을 곰 방처럼 61%로 올렸어요(2026-12-16 지희) */
 const CFn=()=>CF.wide&&window.CTWWide&&CTWWide.on&&CTWWide.on()?Object.assign({},CF,CF.wide):CF;
@@ -116,6 +119,7 @@ function draw(){if(!st||!el)return;const c=scale(),m=st.m,n=N[m];
   if(BB)placeBubble();if(T&&T.on)yarnFrame()}
 function tick(t){raf=requestAnimationFrame(tick);const dt=Math.min(100,t-(last||t));last=t;
   if(!room||!el)return;const ed=room.classList.contains('fedit');toyTick(dt,ed);
+  if(CF.hideK){const hf=window.CTWRoom&&CTWRoom.L.find(q=>q.k===CF.hideK);if(hf&&hf.el){const v=ed?'':'hidden';if(hf.el.style.visibility!==v)hf.el.style.visibility=v}}/* 장식 고양이는 꾸미기 중에만 */
   if(ed){if(el.style.display!=='none'){el.style.display='none';if(G)cancelG();hideBubble();stopPlay();if(J){J=null;P=null;idle()}}return}else if(el.style.display==='none')el.style.display='';
   if(room.offsetParent===null)return;
   oT+=dt;if(oT>200){oT=0;order()}
@@ -241,7 +245,7 @@ function towerPlats(f){const tw=PJ&&PJ.tower;if(!tw||!f.el||f.el.style.display==
 function toyC(f){const tw=PJ.tower,r=rectOf(f);return [r.l+tw.hang[0]*r.w/tw.size[0],r.t+(tw.hang[1]+(tw.toyC||124.5)*tw.toyScale)*r.h/tw.size[1]]}
 /* 받침에서 bat_loop 앞발이 위로 쓸어 올리며 장난감을 지나가게 앉을 자리 */
 function batSeat(f){const b=(towerPlats(f)||[])[2];if(!b)return null;const t=toyC(f),c=scale(),W=room.offsetWidth||1,H=room.offsetHeight||1;
-  const p2=pt('bat_loop',2,'paw')||[154,346],p4=pt('bat_loop',4,'paw')||[124,264];
+  const sw=PJ.batSweep||[2,4],p2=pt('bat_loop',sw[0],'paw')||[154,346],p4=pt('bat_loop',sw[1],'paw')||[124,264];/* 앞발이 쓸어 올리는 칸(방마다 그림이 다르면 play.json batSweep) */
   const y2=b.y+(p2[1]-448)*c/H*100,y4=b.y+(p4[1]-448)*c/H*100,k=Math.max(0,Math.min(1,(t[1]-y2)/((y4-y2)||1))),px=p2[0]+(p4[0]-p2[0])*k;
   const d=t[0]<(b.x1+b.x2)/2?-1:1,x=t[0]-(d<0?(px-240):(240-px))*c/W*100;return {x:Math.max(b.x1,Math.min(b.x2,x)),y:b.y,dir:d}}
 /* 장난감: 매다는 점을 축으로 흔들리는 진자. 타워 바로 다음(위)에 그려요 */
@@ -257,7 +261,7 @@ function toyTick(dt,ed){const f=PJ&&PJ.tower?itemK('cattower'):null;
   TOY.style.width=nw+'px';TOY.style.height=nh+'px';TOY.style.left=(r.l/100*W+tw.hang[0]*sx-px)+'px';TOY.style.top=(r.t/100*H+tw.hang[1]*sy-py)+'px';
   TOY.style.transformOrigin=px+'px '+py+'px';TOY.style.transform='rotate('+TA.toFixed(2)+'deg)';
   /* 고양이 앞발이 맨 위로 올라가는 칸에서 톡 */
-  if(st&&st.m==='bat_loop'){if((st.f===4||st.f===16)&&batF!==st.f){batF=st.f;nudgeToy(dir)}else if(st.f!==4&&st.f!==16)batF=-1}}
+  if(st&&st.m==='bat_loop'){const bh=PJ.batHit||[4,16],h=bh.indexOf(st.f)>=0;if(h&&batF!==st.f){batF=st.f;nudgeToy(dir)}else if(!h)batF=-1}}
 function nudgeToy(d){TV+=(d<0?1:-1)*rnd(120,170)}/* 왼쪽으로 치면 아래가 왼쪽으로(시계 방향) */
 /* 폴짝: 웅크렸다가 포물선으로 날아가 내려앉아요 */
 function jumpTo(x,y,cb){load('crouch');load('jump_air');dir=x>kx?1:-1;seq=[];P=null;J={pre:1};
