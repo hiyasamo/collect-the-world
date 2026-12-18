@@ -659,6 +659,35 @@ test('Weekly 형광펜(2026-12-18 지희): 꾸미기에서 켜고 그으면 가�
   await page.evaluate(()=>{window.ctwWeekDate=new Date(2026,11,21);window.dpW()});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.querySelectorAll('#wkPen svg g').length),1);
   noErr(errors,'형광펜');await ctx.close()});
 
+test('형광펜: 오늘의 기록·달력에도(2026-12-18 지희): 꾸미기에서 켜고 긋고, 날짜·달마다 따로 저장, 달력은 아래 줄에 「형광펜」',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),touch:false,wait:1000});
+  const drag=async(x1,y1,x2,y2)=>{await page.mouse.move(x1,y1);await page.mouse.down();await page.mouse.move((x1+x2)/2,(y1+y2)/2,{steps:3});await page.mouse.move(x2,y2,{steps:3});await page.mouse.up();await page.waitForTimeout(120)};
+  /* 달력 */
+  await page.evaluate(()=>openSub('dk'));await page.waitForTimeout(700);
+  assert.equal(await page.evaluate(()=>{const b=document.querySelector('.wpp-kbtn');return !!b&&!!b.offsetParent}),false,'꾸미기 전엔 형광펜 버튼이 안 보여요');
+  await page.evaluate(()=>document.querySelector('#dkw .kst').click());await page.waitForTimeout(500);
+  assert.deepStrictEqual(await page.evaluate(()=>[...document.querySelector('.ctw-floating-tools .ctw-proxy-row').children].filter(b=>b.offsetParent).map(b=>b.textContent.trim())),['스티커','형광펜','꾸미기 완료']);
+  await page.evaluate(()=>document.querySelector('.wpp-kbtn').click());await page.waitForTimeout(300);
+  const c=await page.evaluate(()=>{const b=[...document.querySelectorAll('#dkw button[data-date-key]')].find(b=>b.dataset.dateKey.endsWith('-08'));const r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height]});
+  await drag(c[0]+3,c[1]+c[3]-10,c[0]+c[2]*2,c[1]+c[3]-4);
+  let r=await page.evaluate(()=>({st:CTWWeekPen.state(),kl:R.dpg.kl,ym:Object.keys(R.dpg.kl||{})[0]}));
+  assert.equal(r.st.sheet,'dkw');assert.match(r.ym,/^\d{4}-\d{2}$/);assert.equal(r.kl[r.ym].length,1);assert.equal(r.kl[r.ym][0].a[1],r.kl[r.ym][0].b[1]);
+  await page.evaluate(()=>document.querySelector('#dkw .kdone').click());await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(()=>CTWWeekPen.on()),false,'꾸미기 완료하면 펜도 꺼져요');assert.equal(await page.evaluate(()=>document.querySelectorAll('#pen-dkw svg g').length),1);
+  /* 오늘의 기록 */
+  await page.evaluate(()=>{closeSub();window.dpDate=new Date(2026,11,18);openSub('dt')});await page.waitForTimeout(700);
+  const bar=t=>page.evaluate(t=>{const b=[...document.querySelectorAll('.wm-bar .wm-b')].find(b=>b.offsetParent&&b.textContent.includes(t));if(b)b.click();return !!b},t);
+  assert.ok(await bar('꾸미기'));await page.waitForTimeout(400);assert.ok(await bar('형광펜'));await page.waitForTimeout(300);
+  const tx=await page.evaluate(()=>{const b=document.getElementById('dtx').getBoundingClientRect();return [b.left,b.top]});
+  await drag(tx[0]+4,tx[1]+16,tx[0]+150,tx[1]+26);await drag(tx[0]+200,tx[1]+10,tx[0]+208,tx[1]+120);
+  r=await page.evaluate(()=>({st:CTWWeekPen.state(),tl:R.dpg.tl['2026-12-18'],n:document.querySelectorAll('#pen-dtw svg g').length,ob:(R.dpg.t['2026-12-18']||{}).ob}));
+  assert.equal(r.st.sheet,'dtw');assert.equal(r.tl.length,2);assert.equal(r.tl[0].a[1],r.tl[0].b[1]);assert.equal(r.tl[1].a[0],r.tl[1].b[0]);assert.equal(r.n,2);assert.equal(r.ob,undefined,'스티커 기록은 건드리지 않아요');
+  assert.ok(await bar('꾸미기 끝'));await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>CTWWeekPen.on()),false);
+  /* 다른 날로 가면 안 보여요 */
+  await page.evaluate(()=>{window.dpDate=new Date(2026,11,17);window.dpT()});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>document.querySelectorAll('#pen-dtw svg g').length),0);
+  const sv=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('geulmoum.room.v1')).dpg;return [!!s.tl['2026-12-18'],Object.keys(s.kl).length]});assert.deepStrictEqual(sv,[true,1]);
+  noErr(errors,'형광펜 오늘·달력');await ctx.close()});
+
 test('실수 막기(2026-12-18 지희): 당겨서 새로고침 끔, 방에서 뒤로 가기는 앱을 안 닫고, 열린 화면의 뒤로 가기는 그 화면만 닫아요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1200});
   assert.deepStrictEqual(await page.evaluate(()=>[getComputedStyle(document.documentElement).overscrollBehaviorY,getComputedStyle(document.body).overscrollBehaviorY]),['none','none']);

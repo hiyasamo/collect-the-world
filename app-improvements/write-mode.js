@@ -70,7 +70,7 @@ function setup(cfg){
   rowW.append(bKb);
   rowD.append(btn('wm-b',lab(I.add,'스티커'),'스티커 고르기',()=>{window.CTWWeekPen?.off();openTray()}));
   if(cfg.photo)rowD.append(btn('wm-b',lab(I.photo,'사진'),'사진 붙이기',()=>orig(cfg.photo)?.click()));
-  /* 형광펜(week-pen.js, 2026-12-18): Weekly만 */
+  /* 형광펜(week-pen.js, 2026-12-18): 오늘의 기록·나의 일주일. 달력은 week-pen.js가 아래 줄에 직접 끼워요 */
   if(cfg.pen)rowD.append(btn('wm-b wm-pen',lab(I.hl,'형광펜'),'형광펜으로 긋기',()=>window.CTWWeekPen?.toggle()));
   rowD.append(btn('wm-b wm-primary','꾸미기 끝','꾸미기 끝내고 글쓰기로',()=>setMode('write')));
   rowP.append(btn('wm-b wm-primary',lab(I.pen,'다시 수정하기'),'다시 수정하기',()=>{$(cfg.edId)?.click();sync()}));
@@ -167,7 +167,7 @@ function setup(cfg){
 function syncBody(){const s=sheets.find(x=>x.active());if(!s){document.body.classList.remove('wm-on','wm-deco','wm-write','wm-typing')}}
 
 /* ---------- TODAY ---------- */
-const T=setup({sheet:'dtw',view:'svDT',title:'오늘의 기록',doneBottom:true,keyAttr:'recordDate',pubId:'dtPub',edId:'dtEd',photo:'사진 붙이기',date:'날짜 이동',quick:true,showEnd:true,
+const T=setup({sheet:'dtw',view:'svDT',title:'오늘의 기록',doneBottom:true,pen:true,keyAttr:'recordDate',pubId:'dtPub',edId:'dtEd',photo:'사진 붙이기',date:'날짜 이동',quick:true,showEnd:true,
   editors:tw=>[$('dtx'),$('dtl')].filter(Boolean),
   // 원래 속지에서 글이 시작하던 높이(355/899 cqw)를 글 칸 위쪽에 맞춰요.
   anchor:tw=>{const tx=$('dtx');return tx?{top:tx.offsetTop-355/899*tw.clientWidth}:null},
