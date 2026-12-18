@@ -2453,4 +2453,9 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "장미 커튼 창문": "Rose-curtain window",
  "책상": "Desk",
  "필통 컵": "Pencil cup",
+ "영상 정보: {a}": "Video info: {a}",
+ "형식 모름": "unknown format",
+ "{n}초": "{n}s",
+ "이 폰(브라우저)은 큰 영상을 TV용으로 바꾸는 기능이 없어요. 15초·4MB 이하의 일반(H.264) 영상은 그대로 넣을 수 있어요.": "This phone (browser) can't convert large videos for the TV. Regular (H.264) videos up to 15s and 4MB can be added as they are.",
+ "영상이 재생되다 멈춰서 TV용으로 바꾸지 못했어요. 화면을 켜 둔 채로 다시 해 보거나 다른 영상으로 골라 주세요.": "The video stopped while playing, so it couldn't be converted. Keep the screen on and try again, or pick another video.",
 };
