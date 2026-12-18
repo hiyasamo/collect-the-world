@@ -439,6 +439,7 @@ python3 -m http.server 8000
 - 「펼친 책」(`bookwall`)은 그림이 없어서 이 방에서는 빠져요(`no`).
 - 처음 설치한 사람의 천사 인형 고르기(`doll-pick.js`)에 일곱 번째 인형으로 들어가요(맨 아래 가운데). 안내 말풍선 색은 `onboarding.js`의 `HIC.eu`.
 - 창고 「기능」 그림은 `room10/g/`(방 그림을 170px로 줄인 것), 스킨 미리보기는 `big.jpg`·`set.jpg`(기본 배치를 그린 그림. 배치를 바꾸면 다시 만들어야 해요).
+- TV: 영상 화면 자리는 `sr.dfr`(이름과 달리 TV 화면), 디지털 액자 사진 자리는 `index.html`의 `FO["room10/"]`. TV 그림은 원본(144px)을 3배로 키워 넣었어요(`iv.tv`).
 - 알아 둘 점: TV·수납장·책상·작은 테이블은 원본이 작아서(가로 150~230px) 크게 키우면 흐려요.
 
 ## 넓은 방 (`app-improvements/wide-room.js`, 그림 각 room 폴더의 `bg-wide.jpg`)
