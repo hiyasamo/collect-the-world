@@ -2461,4 +2461,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "공주 케이크": "Princess cake",
  "분홍 타원 러그": "Pink oval rug",
  "낮은 타원 테이블": "Low oval table",
+ "프릴 스탠드": "Frilly floor lamp",
+ "긴 수납장": "Long cabinet",
 };
