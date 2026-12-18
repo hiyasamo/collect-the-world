@@ -705,6 +705,38 @@ test('나의 일주일: 오늘 요일에 연한 동그라미(2026-12-18 지희),
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#dww .ctw-week-row.ctw-today').length),0,'다음 주에는 표시가 없어야 해요');
   noErr(errors,'오늘 요일');await ctx.close()});
 
+test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·며칠짜리 일정이 달력에 색 띠로, 일주일엔 글 쓰는 자리 위에 글자로. 더하기·고치기·지우기, 메모·글은 그대로',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{t:{},w:{'2026-12-21':['병원가자','','','','','','']},c:{goal:'',done:[]},cal:{'2026-12-12':'장보기'},
+    ev:[{id:'a',n:'수업',c:1,t:'w',wd:[1,3]},{id:'b',n:'월급날',c:0,t:'m',md:25},{id:'e',n:'엄마 생일',c:2,t:'y',mo:12,md:5},{id:'f',n:'용자휴가',c:1,t:'p',d:'2026-12-23',e:'2027-01-03'},{id:'g',n:'검사',c:4,t:'d',d:'2026-12-21'},{id:'z',n:'말일',c:5,t:'m',md:31}]}},DONE),wait:1000});
+  /* 규칙 계산 */
+  const on=await page.evaluate(()=>{const f=(y,m,d)=>CTWEvents.on(new Date(y,m-1,d)).map(e=>e.n).join(',');return {tue:f(2026,12,22),p25:f(2026,12,25),bd:f(2026,12,5),bd27:f(2027,12,5),feb:f(2027,2,28),feb27:f(2027,2,27),jan3:f(2027,1,3),jan4:f(2027,1,4)}});
+  assert.equal(on.tue,'수업');assert.equal(on.p25,'용자휴가,월급날');assert.equal(on.bd,'엄마 생일');assert.equal(on.bd27,'엄마 생일');assert.equal(on.feb,'말일','31일은 2월엔 말일로');assert.equal(on.feb27,'');assert.match(on.jan3,/용자휴가/);assert.doesNotMatch(on.jan4,/용자휴가/);
+  /* 달력 */
+  await page.evaluate(()=>{window.kMonth&&0;openSub('dk')});await page.waitForTimeout(900);
+  const go=await page.evaluate(()=>{const t=[...document.querySelectorAll('#dkw *')].find(x=>!x.children.length&&/^\d{4}년 \d{1,2}월$/.test(x.textContent.trim()));return t.textContent.trim()});
+  if(go!=='2026년 12월'){/* 오늘이 12월이 아니면 12월로 넘겨요 */const [y,m]=go.match(/\d+/g).map(Number),n=(2026-y)*12+(12-m);for(let i=0;i<Math.abs(n);i++)await page.evaluate(f=>document.querySelector('#dkw [aria-label="'+(f?'다음 달':'이전 달')+'"]').click(),n>0);await page.waitForTimeout(500)}
+  await page.waitForFunction(()=>document.querySelectorAll('.cevl .cev').length>5,null,{timeout:5000});await page.waitForTimeout(300);
+  const cal=await page.evaluate(()=>{const cell=k=>[...document.querySelectorAll('#dkw .dkc')].find(b=>b.dataset.dateKey===k),E=[...document.querySelectorAll('.cevl .cev')],inCell=(k)=>{const c=cell(k),r=c.getBoundingClientRect();return E.filter(e=>{const q=e.getBoundingClientRect();return q.left<r.right-3&&q.right>r.left+3&&q.top>=r.top&&q.bottom<=r.bottom+1}).map(e=>e.textContent)};
+    const bars=E.filter(e=>e.classList.contains('cev-bar')).map(e=>{const q=e.getBoundingClientRect();return Math.round(q.width/cell('2026-12-23').getBoundingClientRect().width)}),hs=[...document.querySelectorAll('#dkw .dkc')].filter(b=>b.style.visibility!=='hidden'&&getComputedStyle(b).display!=='none').map(b=>Math.round(b.getBoundingClientRect().height));
+    return {d22:inCell('2026-12-22'),d25:inCell('2026-12-25'),d5:inCell('2026-12-05'),d31:inCell('2026-12-31'),bars,rows:[...new Set(hs)].length,memo:cell('2026-12-12').querySelector('.dks').textContent,font:getComputedStyle(cell('2026-12-22').querySelector('.ctw-day-number')).fontFamily,title:getComputedStyle([...document.querySelectorAll('#dkw *')].find(x=>!x.children.length&&/^\d{4}년 \d{1,2}월$/.test(x.textContent.trim()))).fontFamily}});
+  assert.deepStrictEqual(cal.d22,['수업']);assert.deepStrictEqual(cal.d25.sort(),['용자휴가','월급날'].sort());assert.deepStrictEqual(cal.d5,['엄마 생일']);assert.ok(cal.d31.includes('말일')&&cal.d31.includes('수업'));
+  assert.deepStrictEqual(cal.bars,[5,4],'며칠짜리 띠: 23~27(5칸), 28~31(4칸)');assert.equal(cal.rows,1,'모든 주의 칸 높이가 같아야 스티커 자리가 안 어긋나요');assert.equal(cal.memo,'장보기');
+  assert.doesNotMatch(cal.font,/Gamja/);assert.match(cal.title,/Gamja/,'제목은 손글씨체');
+  /* 더하기 → 고치기 → 지우기 */
+  await page.evaluate(()=>document.querySelector('.cev-add').click());await page.waitForTimeout(200);
+  await page.fill('#cevN','카드값');await page.evaluate(()=>document.querySelector('.cevs [data-k=m]').click());await page.selectOption('.cevs select[data-f=md]','25');await page.evaluate(()=>{document.querySelector('.cevs [data-c="0"]').click();document.querySelector('.cevs-ok').click()});await page.waitForTimeout(300);
+  let L=await page.evaluate(()=>CTWEvents.list().map(e=>e.n+':'+CTWEvents.rule(e)));assert.ok(L.includes('카드값:매달 25일'),L.join());
+  await page.evaluate(()=>[...document.querySelectorAll('.cevs-it')].find(b=>b.textContent.includes('카드값')).click());await page.waitForTimeout(150);await page.fill('#cevN','카드');await page.evaluate(()=>document.querySelector('.cevs-ok').click());await page.waitForTimeout(200);
+  L=await page.evaluate(()=>CTWEvents.list().map(e=>e.n));assert.ok(L.includes('카드')&&!L.includes('카드값'));
+  await page.evaluate(()=>[...document.querySelectorAll('.cevs-it')].find(b=>b.textContent.includes('카드')).click());await page.waitForTimeout(150);await page.evaluate(()=>document.querySelector('.cevs-del').click());await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(()=>CTWEvents.list().some(e=>e.n==='카드')),false);await page.evaluate(()=>CTWEvents.close());
+  /* 나의 일주일 */
+  await page.evaluate(()=>{closeSub();window.ctwWeekDate=new Date(2026,11,21);openSub('dw')});await page.waitForTimeout(700);
+  const wk=await page.evaluate(()=>[...document.querySelectorAll('#dww .ctw-week-row')].map(r=>({ev:(r.querySelector('.wev')||{textContent:''}).textContent,tx:r.querySelector('.wrt').textContent,h:Math.round(r.getBoundingClientRect().height)})));
+  assert.equal(wk[0].ev,'검사');assert.equal(wk[0].tx,'병원가자','쓴 글은 그대로');assert.equal(wk[1].ev,'수업');assert.equal(wk[4].ev,'용자휴가 · 월급날');assert.equal(new Set(wk.map(r=>r.h)).size,1,'일정이 있어도 줄 높이가 같아요');
+  const sv=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('geulmoum.room.v1')).dpg;return [s.ev.length,s.cal['2026-12-12'],s.w['2026-12-21'][0]]});assert.deepStrictEqual(sv,[6,'장보기','병원가자']);
+  noErr(errors,'달력 일정');await ctx.close()});
+
 test('실수 막기(2026-12-18 지희): 당겨서 새로고침 끔, 방에서 뒤로 가기는 앱을 안 닫고, 열린 화면의 뒤로 가기는 그 화면만 닫아요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1200});
   assert.deepStrictEqual(await page.evaluate(()=>[getComputedStyle(document.documentElement).overscrollBehaviorY,getComputedStyle(document.body).overscrollBehaviorY]),['none','none']);

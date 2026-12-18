@@ -1,0 +1,51 @@
+/* 달력 일정(cal-events.js). 달력 칸 글씨는 잘 보이게 고딕으로 고정(2026-12-18 지희). 제목 "2026년 12월"·버튼은 손글씨체 그대로 */
+:root{--cev-font:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#dkw .ctw-calendar-weekdays{font:500 13px/1.4 var(--cev-font)}
+#dkw .ctw-day-number{font:600 15px/24px var(--cev-font);min-width:25px}
+#dkw .ctw-calendar-grid .dkc .dks{font:500 11px/1.35 var(--cev-font)!important;max-height:30px;color:#6f6a60}
+/* 일기 있는 날 점은 숫자 옆으로(색 띠 자리와 안 겹치게) */
+#dkw .ctw-calendar-grid .dkc .dkd{top:9px;left:auto;right:4px}
+#dkw .ctw-calendar-grid{grid-auto-rows:1fr;position:relative}
+.cevl{position:absolute;inset:0;pointer-events:none;z-index:1}
+.cev{position:absolute;box-sizing:border-box;margin:0;padding:1px 3px;border-radius:4px;font:600 11px/16px var(--cev-font);letter-spacing:-.02em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;text-align:left}
+.cev.cev-bar{margin:0;text-align:center;white-space:nowrap;display:block;-webkit-line-clamp:unset;text-overflow:clip;height:18px}
+.cev.cev-more{background:transparent;color:#7c786d;font-weight:500;padding-left:4px}
+.ctw-mood-view .cevl{display:none}
+/* + 일정 버튼 */
+.cev-add{display:block;margin:-40px 0 6px auto;height:34px;min-height:34px;padding:0 15px;border:1.5px solid #547aa8;border-radius:17px;background:#fffdf8;color:#547aa8;font:17px/1 "Gamja Flower",sans-serif;cursor:pointer;box-shadow:none;position:relative;z-index:5}
+#dkw.kedit .cev-add,#dkw.ctw-mood-view .cev-add{visibility:hidden}
+.cev-pop{display:block;width:100%;margin:6px 0 2px;min-height:38px;border:1.5px dashed #547aa8;border-radius:10px;background:transparent;color:#547aa8;font:16px/1 "Gamja Flower",sans-serif;cursor:pointer}
+/* 나의 일주일: 글 쓰는 자리 맨 위 */
+.ctw-week-row.has-wev{row-gap:0}
+.ctw-week-row.has-wev .ctw-day-label{grid-row:1 / span 2}
+.ctw-week-row .wev{grid-column:2;font:18px/1.45 var(--ctw-hand,"Gamja Flower",sans-serif);padding:4px 0 0;overflow-wrap:anywhere;pointer-events:none;-webkit-user-select:none;user-select:none}
+.ctw-week-row .wev i{font-style:normal;color:#b0a99b}
+.ctw-week-row.has-wev .wrt{grid-column:2;min-height:max(24px,calc(70px - var(--wev-h,0px)))!important;padding-top:0!important}
+/* 일정 창 */
+.cevs{position:fixed;inset:0;z-index:120;background:rgba(60,52,46,.32);display:flex;justify-content:center}
+.cevs[hidden]{display:none}
+.cevs-in{width:100%;max-width:560px;height:100%;box-sizing:border-box;overflow:auto;background:#faf6ee;padding:max(18px,env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));font-family:"Gamja Flower",sans-serif;color:#3a3430}
+.cevs-hd{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:6px}
+.cevs-x{border:0;background:none;padding:6px 8px 6px 0;font:17px/1 "Gamja Flower",sans-serif;color:#3a3430;cursor:pointer;box-shadow:none}
+.cevs-t{font:400 27px/1.2 "Gamja Flower",sans-serif}
+.cevs-l{display:block;margin:16px 0 7px;font-size:15px;color:#7c786d}
+.cevs input[type=text],.cevs input[type=date],.cevs select{box-sizing:border-box;min-height:44px;border:1.5px solid #ded7cb;border-radius:10px;background:#fffdf8;padding:0 12px;font:16px/1.2 var(--cev-font);color:#3a3430}
+.cevs input[type=text]{width:100%}
+.cevs-k,.cevs-wd{display:flex;flex-wrap:wrap;gap:7px}
+.cevs-k button,.cevs-wd button{min-height:38px;padding:0 14px;border:1.5px solid #547aa8;border-radius:19px;background:#fffdf8;color:#547aa8;font:17px/1 "Gamja Flower",sans-serif;cursor:pointer;box-shadow:none}
+.cevs-wd button{padding:0;width:38px}
+.cevs-k button.on,.cevs-wd button.on{background:#547aa8;color:#fff}
+.cevs-w{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:17px}
+.cevs-w i{font-style:normal;color:#7c786d}.cevs-w small{flex:1 0 100%;font-size:13px;color:#96907f}
+.cevs-c{display:flex;gap:12px}
+.cevs-c button{width:40px;height:40px;border-radius:50%;border:2px solid #ded7cb;padding:0;cursor:pointer;box-shadow:none}
+.cevs-c button.on{border:3px solid #3a3430}
+.cevs-p{min-height:24px}.cevs .cev{position:static;display:inline-block;max-width:100%;font-size:13px;line-height:20px;padding:1px 8px;border-radius:5px;white-space:nowrap;text-overflow:ellipsis}
+.cevs-b{display:flex;gap:10px;margin-top:22px}
+.cevs-ok{flex:1;min-height:50px;border:0;border-radius:14px;background:#547aa8;color:#fff;font:19px/1 "Gamja Flower",sans-serif;cursor:pointer;box-shadow:none}
+.cevs-del{min-height:50px;padding:0 18px;border:1.5px solid #c2607a;border-radius:14px;background:#fffdf8;color:#c2607a;font:17px/1 "Gamja Flower",sans-serif;cursor:pointer;box-shadow:none}
+.cevs-del[hidden],.cevs-ll[hidden]{display:none}
+.cevs-ll{margin-top:28px}
+.cevs-it{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-bottom:8px;padding:6px 12px;border:1.5px solid #ded7cb;border-radius:10px;background:#fffdf8;cursor:pointer;box-shadow:none;text-align:left}
+.cevs-it em{flex:1;font:normal 13px/1.3 var(--cev-font);color:#7c786d;text-align:right}
+.cevs-it u{text-decoration:none;font:15px/1 "Gamja Flower",sans-serif;color:#547aa8}
