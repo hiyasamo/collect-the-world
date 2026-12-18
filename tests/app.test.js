@@ -772,7 +772,7 @@ test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·
   /* 나의 일주일 */
   await page.evaluate(()=>{closeSub();window.ctwWeekDate=new Date(2026,11,21);openSub('dw')});await page.waitForTimeout(700);
   const wk=await page.evaluate(()=>[...document.querySelectorAll('#dww .ctw-week-row')].map(r=>({ev:(r.querySelector('.wev')||{textContent:''}).textContent,tx:r.querySelector('.wrt').textContent,h:Math.round(r.getBoundingClientRect().height)})));
-  assert.equal(wk[0].ev,'검사');assert.equal(wk[0].tx,'병원가자','쓴 글은 그대로');assert.equal(wk[1].ev,'수업');assert.equal(wk[4].ev,'성탄절 · 용자휴가 · 월급날');assert.equal(new Set(wk.map(r=>r.h)).size,1,'일정이 있어도 줄 높이가 같아요');
+  assert.equal(wk[0].ev,'검사');assert.equal(wk[0].tx,'병원가자','쓴 글은 그대로');assert.equal(wk[1].ev,'수업');assert.equal(wk[2].ev,'용자휴가 시작','며칠짜리는 시작한 날에만');assert.equal(wk[3].ev,'수업','가운데 날엔 안 나와요');assert.equal(wk[4].ev,'성탄절 · 월급날');assert.equal(new Set(wk.map(r=>r.h)).size,1,'일정이 있어도 줄 높이가 같아요');
   const sv=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('geulmoum.room.v1')).dpg;return [s.ev.length,s.cal['2026-12-12'],s.w['2026-12-21'][0]]});assert.deepStrictEqual(sv,[6,'장보기','병원가자']);
   noErr(errors,'달력 일정');await ctx.close()});
 
