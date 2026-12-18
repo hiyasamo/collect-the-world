@@ -1,0 +1,81 @@
+# 유럽 공주 방 스킨 원본 (제미나이 그림, Claude가 정리 2026-12-18)
+# 낱개 소품: 투명 배경 PNG. 제미나이 로고는 모두 지움.
+
+## 기능 소품
+func-wishflower-bloomed.png	피운 꽃 화분
+func-worry-doll.png	걱정인형
+func-timecapsule-empty.png	타임캡슐(빈 병)
+func-timecapsule-full.png	타임캡슐(찬 병)
+func-stampbook.png	스탬프북
+func-film-slate.png	영화 슬레이트
+func-digital-frame.png	디지털 액자(가운데 투명)
+func-card-box.png	카드 상자
+func-pencil-cup.png	필통 컵
+func-scenario-note.png	시나리오 노트
+func-novel-bookshelf.png	소설 책꽂이
+func-book-stack.png	글담기 책 더미
+func-angel-doll.png	천사 인형
+func-diary.png	일기장
+func-cd-player.png	CD 플레이어
+func-memo.png	메모지
+func-clock.png	시계(바늘 없음)
+func-lamp.png	램프
+func-game-console.png	게임기
+func-window.png	창문(유리 칸 투명)
+func-tv.png	TV(화면 투명)
+func-fishbowl.png	어항
+func-fish-food.png	물고기 밥통
+func-wishflower-pot-empty.png	바람꽃 빈 화분
+## 가구
+furn-bed.png	침대
+furn-sofa.png	소파
+furn-cabinet.png	수납장(빈 책장)
+furn-desk.png	책상
+furn-table.png	테이블
+furn-rug-round.png	둥근 러그
+furn-rug-rect.png	네모 러그
+furn-cat-tower.png	캣타워
+furn-princess.png	공주 캐릭터
+furn-cat-walk.png	걷는 고양이(왼쪽 보는 옆모습)
+## 장식
+deco-mobile.png	모빌
+deco-frame-cat.png	고양이 액자
+deco-frame-rabbit.png	토끼 액자
+deco-frame-fairy.png	요정 액자
+deco-wall-shelf.png	벽 선반
+deco-light-garland.png	전구 줄
+deco-star-medal.png	별 메달
+deco-heart1.png	하트 1
+deco-heart2.png	하트 2
+deco-star1.png	별 1(노랑)
+deco-star2.png	별 2(주황)
+deco-star3.png	별 3(분홍)
+deco-link-badge.png	LINK 배지
+deco-vase.png	빈 꽃병
+deco-flower-rose1.png	장미 1
+deco-flower-rose2.png	장미 2
+deco-flower-pink1.png	꽃 1
+deco-flower-rose3.png	장미 3
+deco-flower-rose4.png	장미 4
+deco-flower-pink2.png	꽃 2
+deco-plant.png	화분
+deco-leaf1.png	떨어진 잎 1
+deco-leaf2.png	떨어진 잎 2
+deco-teddy-bear.png	곰 인형
+## 고양이 소품
+cat-cat-bowl-empty.png	고양이 밥그릇(빈 것)
+cat-cat-bowl-full.png	고양이 밥그릇(사료 담긴 것)
+cat-cat-food-tin.png	사료통
+cat-yarn-ball.png	털실 공
+cat-cat-toy.png	고양이 장난감(캣타워에 매다는 것)
+
+## 배경
+bg.png	빈 방 배경 900×2000 (벽·바닥 경계 위에서 약 65%, y≈1295)
+bg-wide.png	넓은 방 배경 1800×2000 (bg.png 양옆을 거울처럼 이어 붙임)
+
+## 창밖 풍경 (1184×845, 7:5, 로고 지움)
+weather-sun.png	창밖 풍경 맑음
+weather-cloud.png	창밖 풍경 흐림
+weather-rain.png	창밖 풍경 비
+weather-snow.png	창밖 풍경 눈
+weather-night.png	창밖 풍경 밤
