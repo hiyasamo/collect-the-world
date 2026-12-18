@@ -15,7 +15,8 @@ const I={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>',
  kb:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="11" rx="2"/><path d="M6 8h1m3 0h1m3 0h1m3 0h1M7 11h10M9 19l3 2 3-2"/></svg>',
  add:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
- pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19Z"/><path d="M14 6l4 4"/></svg>'};
+ pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19Z"/><path d="M14 6l4 4"/></svg>',
+ hl:'<svg viewBox="0 0 24 24"><path d="M8 15l-1 3 3-1 9-9-2-2Z"/><path d="M4 21h16"/></svg>'};
 const lab=(icon,text)=>'<span class="wm-ic">'+icon+'</span><span>'+text+'</span>';
 const blurAll=()=>{document.activeElement?.blur?.()};
 
@@ -67,8 +68,10 @@ function setup(cfg){
   if(cfg.date){bCal=btn('wm-b',lab(I.cal,'날짜'),'다른 날짜 고르기',()=>orig(cfg.date)?.click());rowW.append(bCal)}
   if(cfg.doneBottom)rowW.append(btn('wm-b wm-primary wm-done-b',lab(I.ok,'완료'),'기록 마치기',()=>{blurAll();finish()}));
   rowW.append(bKb);
-  rowD.append(btn('wm-b',lab(I.add,'스티커'),'스티커 고르기',()=>openTray()));
+  rowD.append(btn('wm-b',lab(I.add,'스티커'),'스티커 고르기',()=>{window.CTWWeekPen?.off();openTray()}));
   if(cfg.photo)rowD.append(btn('wm-b',lab(I.photo,'사진'),'사진 붙이기',()=>orig(cfg.photo)?.click()));
+  /* 형광펜(week-pen.js, 2026-12-18): 오늘의 기록·나의 일주일. 달력은 week-pen.js가 아래 줄에 직접 끼워요 */
+  if(cfg.pen)rowD.append(btn('wm-b wm-pen',lab(I.hl,'형광펜'),'형광펜으로 긋기',()=>window.CTWWeekPen?.toggle()));
   rowD.append(btn('wm-b wm-primary','꾸미기 끝','꾸미기 끝내고 글쓰기로',()=>setMode('write')));
   rowP.append(btn('wm-b wm-primary',lab(I.pen,'다시 수정하기'),'다시 수정하기',()=>{$(cfg.edId)?.click();sync()}));
   bar.append(rowW,rowD,rowP);
@@ -83,7 +86,7 @@ function setup(cfg){
     if(m==='deco'&&isPub()){window.toast?.('다시 수정을 누르면 꾸밀 수 있어요');return}
     S.mode=m;
     if(m==='deco'){blurAll();setEditable(false);if(!noTray)setTimeout(openTray,0)}
-    else{closePanels();if(!isPub())setEditable(true);window.dpFlush?.()}
+    else{if(cfg.pen)window.CTWWeekPen?.off();closePanels();if(!isPub())setEditable(true);window.dpFlush?.()}
     sync()}
   S.setMode=setMode;
   function sync(){
@@ -164,7 +167,7 @@ function setup(cfg){
 function syncBody(){const s=sheets.find(x=>x.active());if(!s){document.body.classList.remove('wm-on','wm-deco','wm-write','wm-typing')}}
 
 /* ---------- TODAY ---------- */
-const T=setup({sheet:'dtw',view:'svDT',title:'오늘의 기록',doneBottom:true,keyAttr:'recordDate',pubId:'dtPub',edId:'dtEd',photo:'사진 붙이기',date:'날짜 이동',quick:true,showEnd:true,
+const T=setup({sheet:'dtw',view:'svDT',title:'오늘의 기록',doneBottom:true,pen:true,keyAttr:'recordDate',pubId:'dtPub',edId:'dtEd',photo:'사진 붙이기',date:'날짜 이동',quick:true,showEnd:true,
   editors:tw=>[$('dtx'),$('dtl')].filter(Boolean),
   // 원래 속지에서 글이 시작하던 높이(355/899 cqw)를 글 칸 위쪽에 맞춰요.
   anchor:tw=>{const tx=$('dtx');return tx?{top:tx.offsetTop-355/899*tw.clientWidth}:null},
@@ -182,7 +185,7 @@ if(T){const tw=T.tw,ol=tw.querySelector('.dol');
 
 /* ---------- Weekly ---------- */
 // 원래 주간 속지에서 월~일 칸은 268~1623(전체 1750) 자리였어요. 지금 칸 위치에 그 비율로 맞춰요.
-setup({sheet:'dww',view:'svDW',title:'나의 일주일',keyAttr:'weekStart',pubId:'dwPub',edId:'dwEd',
+setup({sheet:'dww',view:'svDW',title:'나의 일주일',keyAttr:'weekStart',pubId:'dwPub',edId:'dwEd',pen:true,
   editors:tw=>[...tw.querySelectorAll('.wrt')],
   anchor:tw=>{const rows=tw.querySelector('.ctw-week-rows');if(!rows||!rows.offsetHeight)return null;const h=rows.offsetHeight*1750/1355;return{top:rows.offsetTop-268/1750*h,height:h}},
   anchorTargets:tw=>[tw.querySelector('.ctw-week-rows')]});

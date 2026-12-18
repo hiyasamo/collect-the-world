@@ -2483,4 +2483,9 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "잡지꽂이": "Magazine rack",
  "메뉴 칠판": "Menu board",
  "아이스티": "Iced tea",
+ "형광펜": "Highlighter",
+ "선": "Line",
+ "화살표": "Arrow",
+ "손가락으로 죽 그어요. 가로·세로로 반듯하게 붙어요": "Drag to draw. Lines snap straight, across or down",
+ "손가락으로 죽 그어요. 화면은 두 손가락으로 밀어요": "Drag to draw. Scroll with two fingers",
 };

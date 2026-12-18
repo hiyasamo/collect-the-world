@@ -1,0 +1,31 @@
+/* 다이어리 형광펜 층: 그 속지의 스티커 층(.dol)과 같은 자리·같은 크기. 글 위에 겹쳐도 글자가 비쳐 보이게 multiply */
+/* 속지 안의 다른 규칙(.ctw-diary>*)에 밀리지 않게 !important */
+#dww .wpl,#dtw .wpl,#dkw .wpl{position:absolute!important;margin:0!important;padding:0!important;z-index:2;pointer-events:none;overflow:hidden;mix-blend-mode:multiply}
+#dww .wpl{left:0!important;right:0!important;width:auto!important;top:var(--wm-ol-top,0px)!important;height:var(--wm-ol-h,100%)!important}
+#dtw .wpl{left:0!important;right:0!important;width:auto!important;top:var(--wm-ol-top,0px)!important;bottom:0!important;height:auto!important}
+#dkw .wpl{left:var(--wm-kol-left,0px)!important;top:var(--wm-kol-top,0px)!important;width:var(--wm-kol-w,100%)!important;height:var(--wm-kol-h,100%)!important}
+.wpl svg{display:block;width:100%;height:100%}
+.wpl g.sel{filter:drop-shadow(0 0 2px #526e80) drop-shadow(0 0 2px #526e80)}
+body.wpen-on #dww .wpl.on,body.wpen-on #dtw .wpl.on,body.wpen-on #dkw .wpl.on{pointer-events:auto;touch-action:none;z-index:6;cursor:crosshair}
+/* 펜을 켜면 고르는 줄이 아래를 가려서, 끝까지 밀어 볼 수 있게 여유를 둬요 */
+body.wpen-on #sub .sbody{padding-bottom:150px}
+body.wpen-on .dpw .dol .dob{pointer-events:none!important}
+/* 고르는 줄: 아래 버튼 줄 바로 위(자리는 week-pen.js가 재서 맞춰요) */
+.wpp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--wm-kb,0px) + var(--wm-bar,60px) + env(safe-area-inset-bottom,0px));z-index:81;width:100%;max-width:560px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 7px;padding:7px 10px;background:#f6f1e7;border-top:1px solid #ddd5c6;font-family:"Gamja Flower",sans-serif}
+.wpp[hidden]{display:none!important}
+.wpp button{-webkit-tap-highlight-color:transparent;cursor:pointer;box-shadow:none}
+.wpp-t{min-height:36px;padding:0 13px;border:1.5px solid #526e80;border-radius:18px;background:#fffcf6;color:#526e80;font:16px/1 "Gamja Flower",sans-serif}
+.wpp-t.on{background:#526e80;color:#fff}
+.wpp-t:disabled{opacity:.4}
+.wpp-t[hidden]{display:none}
+.wpp-x{border-color:#c2607a;color:#c2607a}
+.wpp-c{width:32px;height:32px;border-radius:50%;border:2px solid #d2ccc2;padding:0}
+.wpp-c.on{border:3px solid #526e80;transform:scale(1.08)}
+.wpp-h{flex:1 0 100%;text-align:center;font-size:14px;color:#8a8275}.wpp-h[hidden]{display:none}
+.wm-b.wm-pen.on{background:#fff7cd;box-shadow:inset 0 0 0 1.5px #e6c85a}
+/* 달력 꾸미기 줄: 스티커 · 형광펜 · 꾸미기 완료 */
+body.ctw-cal.wm-kedit .ctw-floating-tools .ctw-proxy-row:has(.wpp-kbtn){grid-template-columns:1fr 1fr 1.2fr!important}
+body.ctw-cal:not(.wm-kedit) .wpp-kbtn{display:none!important}
+.wpp-kbtn svg{width:22px;height:22px}
+.wpp-kbtn.on{background:#fff7cd!important;box-shadow:inset 0 0 0 1.5px #e6c85a!important}
+@media(max-width:360px){.wpp-t{padding:0 10px;font-size:15px}.wpp-c{width:28px;height:28px}}
