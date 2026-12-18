@@ -68,6 +68,22 @@ function flBuild(){
   const rw=document.getElementById('rwide'),wd=document.documentElement.classList.contains('ctw-wide')&&rw&&rw.complete&&rw.naturalWidth>0;
   const im=wd?rw:document.getElementById('rimg');if(!im||!im.complete||!im.naturalWidth)return;
   const src=(wd?'w:':'')+(im.currentSrc||im.src);if(src===flSrc)return;flSrc=src;flOk=false;document.documentElement.classList.toggle('ctw-fl-wide',!!wd);
+  /* 바닥이 아래로 갈수록 커지는 무늬(유럽 공주 방 헤링본)는 뒤집어 붙이면 무늬가 어긋나요(2026-12-18 지희 "바닥무늬 안맞아").
+     스킨에 flx:[무늬가 모이는 높이(그림 높이의 비율), 한 줄마다 커지는 비율]이 있으면, 그 비율대로 바닥을 늘여 가며 아래로 이어 그려요. */
+  const FX=window.CTWRoom&&CTWRoom.XK&&CTWRoom.XK.flx;document.documentElement.classList.toggle('ctw-fl-x',!!FX);
+  if(FX){try{
+    const W=im.naturalWidth,H=im.naturalHeight,yv=H*FX[0],r=FX[1],EH=Math.round(H*.36),B=Math.round(H*.05);
+    const f=y=>yv+(y-yv)/r,lo=f(H),cl=y=>Math.max(0,Math.min(H-2,y)),sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+    /* 줄마다 나무 색이 달라서 그냥 이으면 가로 띠가 보여요: 한 줄 위(같은 무늬 자리)의 색으로 천천히 넘어가게 두 겹으로 그려요 */
+    const t=document.createElement('canvas');t.width=W;t.height=EH;const x=t.getContext('2d');
+    for(let y=0;y<EH;y++){let sy=H+y;while(sy>=H-1)sy=f(sy);x.globalAlpha=1;x.drawImage(im,0,cl(sy),W,1,0,y,W,1);
+      const w=sm(((sy-lo)/(H-lo)-.35)/.65);if(w>0){x.globalAlpha=w;x.drawImage(im,0,cl(f(sy)),W,1,0,y,W,1)}}
+    /* 그림 맨 아래 띠도 같은 방법으로 덮어서, 그림 끝과 이어 그린 바닥의 색이 맞게 */
+    const e=document.createElement('canvas');e.width=W;e.height=B;const g=e.getContext('2d');
+    for(let y=0;y<B;y++){const sy=H-B+y;g.globalAlpha=1;g.drawImage(im,0,cl(sy),W,1,0,y,W,1);const w=sm((y+1)/B);g.globalAlpha=w;g.drawImage(im,0,cl(f(sy)),W,1,0,y,W,1)}
+    document.documentElement.style.setProperty('--fl-tile','url("'+t.toDataURL('image/jpeg',.88)+'")');
+    document.documentElement.style.setProperty('--fl-seam','url("'+e.toDataURL('image/jpeg',.9)+'")');
+    document.documentElement.style.setProperty('--fl-ar',String(B/W));flOk=true}catch(err){flOk=false}return}
   try{
     const W=im.naturalWidth,H=im.naturalHeight,eh=Math.round(H*.012),sy=Math.round(H*.925),sh=Math.round(H*.985)-sy;
     const t=document.createElement('canvas');t.width=W;t.height=sh*2;const x=t.getContext('2d');
