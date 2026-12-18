@@ -101,6 +101,32 @@ for(const [look,bg] of SKINS)test('스킨 '+look+': 방이 뜨고 그림이 다 
   assert.strictEqual(r.look,look);assert.ok(r.n>=3,'보이는 물건이 너무 적어요 ('+r.n+')');assert.deepStrictEqual(r.broken,[],'그림이 안 뜬 물건');
   noErr(errors,look+' 방');await ctx.close()});
 
+test('음악 차 블루투스(2026-12-18): 곡이 바뀔 때 멈추지 않고(소리 없는 다리로 붙잡기) · 재생 상태는 계속 playing · 다음 곡 미리 준비 · 전체 반복은 지금 목록 안에서만',async()=>{
+  const {page,ctx,errors}=await open({seed:{goRoom:1},wait:800});
+  await page.mouse.click(5,5);
+  await page.evaluate(async()=>{const tone=(hz,sec)=>{const sr=8000,n=Math.floor(sr*sec),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};
+      w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+      for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.sin(i*hz*2*Math.PI/sr)*8000,true);return b};
+    R.tracks=[];R.pls=[{id:'pl1',name:'차',ids:['a','c']}];
+    for(const [id,hz] of [['a',440],['b',550],['c',660]]){await idbSet('mu_'+id,{name:id,type:'audio/wav',buf:tone(hz,1.6)});R.tracks.push({id,name:'곡 '+id,artist:'',album:'',dur:2,kind:'file'})}
+    tRep='all';tShuf=false;window.__ev=[];
+    tAu.addEventListener('pause',()=>window.__ev.push(['pause',tIdx,tPlaying]));
+    tAu.addEventListener('playing',()=>window.__ev.push(['playing',tIdx,navigator.mediaSession&&navigator.mediaSession.playbackState]));
+    window.__st=[];window.__stT=setInterval(()=>{if(navigator.mediaSession)window.__st.push(navigator.mediaSession.playbackState)},100);
+    await tPlay(0,'pl1')});
+  /* 목록(pl1: a, c)만 돌아요: a → c → a */
+  await page.waitForFunction(()=>window.__ev.filter(e=>e[0]==='playing').map(e=>R.tracks[e[1]].id).join('')==='aca',null,{timeout:15000});
+  const r=await page.evaluate(()=>({ev:window.__ev,st:window.__st,stats:CTWMusic._stats()}));
+  assert.deepEqual(r.ev.filter(e=>e[0]==='pause'&&e[2]),[],'곡이 바뀔 때 「멈춤」이 생겼어요: '+JSON.stringify(r.ev));
+  assert.ok(!r.st.slice(5).includes('paused'),'곡이 바뀌는 사이 재생 상태가 paused가 됐어요: '+r.st.join(','));
+  assert.ok((r.stats.early||0)+(r.stats.fast||0)>=2,'다음 곡을 미리 준비해 두지 않았어요: '+JSON.stringify(r.stats));
+  /* 듣는 중 「다음 곡」(차·이어폰·버튼): 지금 곡을 먼저 멈추지 않고 바로 갈아 끼워요 */
+  const n0=await page.evaluate(()=>window.__ev.length);await page.evaluate(()=>{const ms=navigator.mediaSession;tNext(1)});
+  await page.waitForFunction(n=>window.__ev.slice(n).some(e=>e[0]==='playing'),n0,{timeout:8000});
+  assert.deepEqual(await page.evaluate(n=>window.__ev.slice(n).filter(e=>e[0]==='pause'&&e[2]),n0),[],'다음 곡 버튼에서 멈춤이 생겼어요');
+  /* 사람이 멈추면 그때만 paused */
+  await page.evaluate(()=>{clearInterval(window.__stT);tToggle()});await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>navigator.mediaSession.playbackState),'paused');
+  noErr(errors,'음악 차 블루투스');await ctx.close()});
 test('화면마다 열려요 (일기·메모·소설·책·음악…)',async()=>{const {page,ctx,errors}=await open({seed:{}});
   for(const k of ['dm','dt','dw','dc','dk','ds','memo','mv','bk','lk','wk','nv','music','photo','game','search']){
     const ok=await page.evaluate(k=>{try{closeSub()}catch(e){}openSub(k);const s=document.getElementById('sub');return !s.hidden&&!!curSub&&[...document.querySelectorAll('.sw')].some(x=>!x.hidden)},k);
