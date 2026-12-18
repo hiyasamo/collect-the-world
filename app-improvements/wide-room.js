@@ -14,7 +14,7 @@
 'use strict';
 /* 넓은 그림 바닥에 무늬가 없는 배경: 화면 아래 이어 까는 바닥(#ctwFloor)도 무늬 없이 하얗게 (2026-12-16 지희 "바닥무늬 다 없애줘") */
 const PLAIN={b2:1};
-const SUP={b2:'room2',b3:'room3',b4:'room4',bx_bear:'room7',bx_cafe:'room9',bx_warm:'room6'};
+const SUP={b2:'room2',b3:'room3',b4:'room4',bx_bear:'room7',bx_cafe:'room9',bx_warm:'room6',bx_eu:'room10'};
 const room=document.getElementById('room');if(!room)return;
 /* 방을 감싸는 틀: 넓은 방일 때 화면 밖으로 나간 배경을 잘라요. 좁은 방일 땐 아무 일도 안 해요 */
 let vp=document.getElementById('rwv');

@@ -79,7 +79,7 @@ const HI={new:['어서오세요 세상수집가님♡<br>저를 누르고 방을
   hello:['어서오세요 세상수집가님♡<br>아직 텅 빈 방이에요<br>저를 눌러 창고를 열어 보세요','doll'],later:['필요할 때 언제든 저를 눌러요','doll'],first:['첫 기록을 남겼어요! 잘했어요♡<br>이제 저를 누르면 방을 꾸밀 수 있어요','doll']};
 let hiB=null,hiM='',glowEl=null;
 /* 말풍선 색은 방(스킨)마다(2026-12-18 지희): [바탕, 테두리, 글자, 버튼]. 새 스킨은 여기에 한 줄. 없으면 크림·갈색(onboarding.css 기본값) */
-const HIC={bw:['#ffffff','#2b2826','#2b2826','#2b2826'],cat:['#fff6e6','#2f8f83','#5a4444','#e0703f'],sage:['#fdfbf3','#8fa582','#4a4f40','#8fa582'],bear:['#f3fbff','#8fc7e8','#56708a','#f5a9c4'],warm:['#fff1e4','#f0a57e','#6e4a3a','#ef9468'],cafe:['#fff7ea','#9a6b4f','#5a4034','#9a6b4f']};
+const HIC={eu:['#fffaf5','#e7b8b0','#7a5c58','#f2a69a'],bw:['#ffffff','#2b2826','#2b2826','#2b2826'],cat:['#fff6e6','#2f8f83','#5a4444','#e0703f'],sage:['#fdfbf3','#8fa582','#4a4f40','#8fa582'],bear:['#f3fbff','#8fc7e8','#56708a','#f5a9c4'],warm:['#fff1e4','#f0a57e','#6e4a3a','#ef9468'],cafe:['#fff7ea','#9a6b4f','#5a4034','#9a6b4f']};
 let hicOn=0;function hiColor(){if(hicOn)return;const A=window.CTWRoom;if(!A||!A.ready)return;hicOn=1;const c=HIC[A.LK];if(!c)return;const st=document.documentElement.style;['bg','bd','tx','bt'].forEach((k,i)=>st.setProperty('--ctw-hi-'+k,c[i]))}
 setInterval(()=>{if(!hicOn)hiColor()},400);
 const hasDiary=()=>{try{return !!(window.dpAll&&Object.keys(window.dpAll()).length)}catch(e){return false}};
