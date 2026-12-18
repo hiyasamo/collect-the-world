@@ -29,13 +29,13 @@ test('처음 소개: 이미 쓰던 사람 · 영어로 쓰는 사람에게는 �
   let o=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1},wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'쓰던 사람에게 떴어요');await o.ctx.close();
   o=await open({seed:null,intro:true,query:'?lang=en',wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'영어인데 한국어 소개가 떴어요');await o.ctx.close()});
 
-test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 없이 6개) → 고른 스킨의 빈 방에 천사만 → 창고 「기능」 안내·추천 → 첫 물건 칭찬',async()=>{
+test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 없이 7개) → 고른 스킨의 빈 방에 천사만 → 창고 「기능」 안내·추천 → 첫 물건 칭찬',async()=>{
   const {page,ctx,errors}=await open({seed:null,intro:true,wait:500});
   for(let k=0;k<3;k++){await page.click('#ctwIntro button');await page.waitForTimeout(300)}
   await page.waitForSelector('#ctwPick');
   const pk=await page.evaluate(()=>({n:document.querySelectorAll('#ctwPick [data-lk]').length,imgs:[...document.querySelectorAll('#ctwPick img')].map(i=>i.getAttribute('src')),tx:document.getElementById('ctwPick').textContent}));
-  assert.equal(pk.n,6);assert.deepStrictEqual(pk.imgs,['room2/doll.png','room3/doll.png','room4/doll.png','room7/doll.png','room6/doll.png','room9/doll.png']);
-  assert.match(pk.tx,/마음에 드는 천사 인형을 골라요/);assert.match(pk.tx,/나중에 언제든 바꿀 수 있어요/);assert.doesNotMatch(pk.tx,/세이지|흑백|고양이카페/,'방 이름은 안 보여요');
+  assert.equal(pk.n,7);assert.deepStrictEqual(pk.imgs,['room2/doll.png','room3/doll.png','room4/doll.png','room7/doll.png','room6/doll.png','room9/doll.png','room10/doll.png']);
+  assert.match(pk.tx,/마음에 드는 천사 인형을 골라요/);assert.match(pk.tx,/나중에 언제든 바꿀 수 있어요/);assert.doesNotMatch(pk.tx,/세이지|흑백|고양이카페|공주/,'방 이름은 안 보여요');
   assert.equal(await page.evaluate(()=>!!document.querySelector('.ctw-dollhi')&&document.querySelector('.ctw-dollhi').style.display!=='none'),false,'고르기 전엔 인사 말풍선이 안 떠요');
   await page.waitForFunction(()=>[...document.querySelectorAll('#ctwPick img')].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:8000});
   /* 고양이카페 인형 → 그 스킨의 빈 방(새로 고침) */
@@ -95,7 +95,7 @@ test('처음 설치: 아무것도 안 고르고 창고를 닫으면 천사가 �
   noErr(errors,'처음 설치 영어');await ctx.close()});
 
 
-const SKINS=[['sage','b4'],['bw','b2'],['cat','b3'],['bear','bx_bear'],['cafe','bx_cafe'],['warm','bx_warm']];
+const SKINS=[['sage','b4'],['bw','b2'],['cat','b3'],['bear','bx_bear'],['cafe','bx_cafe'],['warm','bx_warm'],['eu','bx_eu']];
 for(const [look,bg] of SKINS)test('스킨 '+look+': 방이 뜨고 그림이 다 보여요',async()=>{const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
   const r=await page.evaluate(()=>{const A=CTWRoom,v=A.L.filter(f=>!A.hid(f));const broken=v.filter(f=>{const i=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img'));return i&&i.getAttribute('src')&&(!i.complete||!i.naturalWidth)}).map(f=>f.k);return {look:R.look,n:v.length,broken}});
   assert.strictEqual(r.look,look);assert.ok(r.n>=3,'보이는 물건이 너무 적어요 ('+r.n+')');assert.deepStrictEqual(r.broken,[],'그림이 안 뜬 물건');
@@ -268,7 +268,7 @@ test('디지털 액자: 사진 추가는 창 없이 바로 휴대폰 사진 고�
   noErr(errors,'액자 사진 추가');await ctx.close()});
 
 test('⋯ 「물건 설명서」: 디지털 액자는 액자 그림, TV는 TV 그림, 스킨마다 그 방 그림',async()=>{
-  for(const [look,bg,dir] of [['cat','b3','guide3/'],['cafe','bx_cafe','room9/g/']]){const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
+  for(const [look,bg,dir] of [['cat','b3','guide3/'],['cafe','bx_cafe','room9/g/'],['eu','bx_eu','room10/g/']]){const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
     await page.evaluate(()=>{const A=CTWRoom;for(const k of ['dframe','tv']){const f=A.L.find(q=>q.k===k);A.S[k]=Object.assign(A.S[k]||{},{hid:0});A.apply(f)}});await page.waitForTimeout(300);
     await page.click('#ctwRoomFab');await page.click('.ctw-rpop [data-a="물건 설명서"]');await page.waitForSelector('#rgO .r');await page.waitForTimeout(1500);
     const r=await page.evaluate(()=>[...document.querySelectorAll('#rgO .r')].map(b=>{const im=b.querySelector('img');return [b.textContent.trim().slice(0,8),im&&im.complete&&im.naturalWidth>0?im.getAttribute('src'):null]}));
