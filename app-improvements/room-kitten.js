@@ -25,12 +25,8 @@ const CFG={bear:{dir:'room7/kitten/',v:2,size:.287,fl:[70,95],y0:[80,88],ys:[76,
     wide:{fl:[66,96],y0:[74,90],ys:[68,94]}},
   /* 세이지방 턱시도 고양이(2026-12-17 동생 room4 최종본): 지금 다니던 고양이(#pcat)와 같은 크기(.19). 걸음 폭이 달라서 tr(한 주기 183.5px).
      잠·기지개·두 발 서기는 동생이 반복 그림만 줘서 앞뒤는 웅크리기(crouch)로 이어요. 들어 올릴 땐 두 발 선 그림(held = rise 앞 16장) */
-  /* 고양이카페 모카(2026-12-18 동생 room9 교체본, 지희 OK): 그동안 돌아다니는 고양이가 없던 방. 걸음 한 주기 201.6px. 바닥은 67%부터.
-     잠·기지개·옆으로 서기는 반복 그림만 와서 앞뒤는 웅크리기(crouch)로 이어요. 카운터에서 자는 모카(xcat 장식)는 이 고양이가 다닐 땐 숨겨요(꾸미기 중엔 보여요) */
-  /* 모카 v5(2026-12-19 동생): 잠들기·자는 반복·깨기, 기지개 시작·반복·끝, 들어 올리기(대롱대롱) 7장을 새 그림으로. 들어 올릴 때 잡는 점은 목덜미(227,166).
-     옆으로 서기 시작·끝(rise·rise_end)은 가운데 장들이 작게 그려져 와서 머리 크기 기준으로 키워(3~8번 ×1.10, 9~11번 ×1.05) 넣었어요.
-     지희가 화면에서 보고 정하기로 해서(12-19) 지금은 설 때마다 새 그림과 예전 웅크리기(rise_b·rise_end_b)를 번갈아 보여요(alt) */
-  cafe:{dir:'room9/kitten/',v:3,size:.27,tr:201.61,fl:[78,96],y0:[82,92],ys:[79,95],hideK:'xcat',grab:[227,166],alt:1},
+  /* 고양이카페 모카는 뺐어요(2026-12-19 지희: "모카는 버리자"). 그림을 여러 번 고쳐 받아도 동작마다 몸집이 달라서요.
+     카페엔 돌아다니는 고양이가 없고, 카운터에서 자는 주황 고양이 소품(xcat)만 있어요. 그림은 git 기록(#160·#174)에 남아 있어요 */
   /* 유럽 공주 방 공주냥이(2026-12-19 동생 rose-v3, 지희 OK): 다른 방과 같은 틀(30동작 464장)로 다시 받아서 자세 그림 23장짜리 임시판을 갈았어요.
      - 걸음 한 주기 135px, 자르는 칸 (6,72)~(474,468). 두 발 서기 자리엔 그루밍(groom_*), 톡 하면 앞발을 바닥에 붙이고 앉아 눈만 깜빡여요.
      - 이제 들어 올리기·가구 위(침대·소파·낮은 테이블·긴 수납장)·캣타워·실뭉치 굴리기가 다 돼요. 밥은 방의 밥그릇에서 먹어요.
@@ -42,8 +38,7 @@ const CFn=()=>CF.wide&&window.CTWWide&&CTWWide.on&&CTWWide.on()?Object.assign({}
 const SND='room7/kitten/',SV='?v=2';
 let DIR='room7/kitten/',V='?v=2',CF=CFG.bear;
 const COLS=18;/* 그림 한 장 너비를 4050px 안으로(폰 그래픽 한도 4096): 18칸마다 다음 줄 */
-let altB=true;/* 처음 설 때는 새 그림부터 */
-const N={rise_b:14,rise_end_b:14,idle:1,walk:20,sleep:18,sleep_loop:48,wake:18,stretch:15,stretch_loop:18,stretch_end:15,rise:14,rise_loop:24,rise_end:14,held:16,land:12,
+const N={idle:1,walk:20,sleep:18,sleep_loop:48,wake:18,stretch:15,stretch_loop:18,stretch_end:15,rise:14,rise_loop:24,rise_end:14,held:16,land:12,
   /* 놀이 그림(2026-12-17 동생 room*-play · cat-front-tower-final · cat-side-v4 · paw-roll-v5, 지희 OK) */
   front_rise:14,front_rise_loop:24,front_end:14,sit:1,sit_loop:24,hop_down:12,eat_start:10,eat_loop:20,eat_end:10,crouch:8,jump_air:6,bat_loop:24,pounce:12,paw_roll:16,pick:8,carry_walk:20,drop:8};
 const CORE=['idle','walk','sleep','sleep_loop','wake','stretch','stretch_loop','stretch_end','rise','rise_loop','rise_end','held','land','front_rise','front_rise_loop','front_end','sit','sit_loop','hop_down'];/* 처음에 미리 받는 그림. 나머지(밥·털실·캣타워)는 쓸 때 받아요 */
@@ -100,9 +95,7 @@ function choose(){if(busy())return;const r=Math.random();
   if(r<.55||(r<.9&&occluded(kx,ky))){walkTo(spot(false));return}
   if(r<.75){then([['sleep'],['sleep_loop',2+Math.floor(rnd(0,3))],['wake'],()=>{if(Math.random()<.4)then([['stretch'],['stretch_loop'],['stretch_end']]);else idle()}]);return}
   if(r<.9){then([['stretch'],['stretch_loop'],['stretch_end']]);return}
-  /* 견주어 보기(CFG.alt): 설 때마다 새 그림(rise)과 예전 웅크리기(rise_b)를 번갈아 보여요. 지희가 고르면 하나만 남겨요 */
-  if(CF.alt)altB=!altB;const ab=CF.alt&&altB?'_b':'';
-  then([['rise'+ab],['rise_loop'],['rise_end'+ab]])}
+  then([['rise'],['rise_loop'],['rise_end']])}
 function busy(){return !!(T&&T.on)||!!J}/* 밥 먹기·털실 놀이 중 */
 function step(dt){if(!st)return;
   if(st.m==='idle'||st.m==='sit'&&st.hold!=null){st.hold-=dt;if(st.hold<=0&&!G)choose();return}
