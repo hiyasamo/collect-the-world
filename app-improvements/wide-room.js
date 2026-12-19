@@ -37,6 +37,8 @@ const css=document.createElement('style');css.textContent=
 +'html.ctw-wide-z #ctwFloor,html.ctw-wide-z #ctwFloorSeam{visibility:hidden}'
 +'html.ctw-wide.ctw-fl-wide #ctwFloor{background-size:100% auto;background-repeat:repeat-y}html.ctw-wide.ctw-fl-wide #ctwFloorSeam{background-size:100% auto;background-repeat:repeat-y;padding-bottom:calc(var(--fl-ar)*200%)}'
 +'html.ctw-wide.ctw-wide-plain #ctwFloor,html.ctw-wide.ctw-wide-plain #ctwFloorSeam{background:#fefefe!important}html.ctw-wide.ctw-wide-plain #ctwFloor>i{display:none}'
+/* 흑백 방은 기본 방 그림도 바닥 무늬를 지웠어요(2026-12-19 지희). 화면 아래 이어 까는 바닥도 넓은 방처럼 하얗게 */
++'html.ctw-fl-plain #ctwFloor,html.ctw-fl-plain #ctwFloorSeam{background:#fefefe!important}html.ctw-fl-plain #ctwFloor>i{display:none}'
 +'html.ctw-wide-z #rwv{background:#efe7df}'
 +'#ctwWideReset{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:9400;display:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #d9c9bd;background:rgba(255,250,243,.94);color:#4a3b36;font:400 18px "Gamja Flower",sans-serif;box-shadow:0 2px 8px rgba(74,59,54,.15)}'
 +'html.ctw-wide-z #ctwWideReset{display:flex}'
@@ -67,7 +69,7 @@ function rbLabel(){const t=window.T?T('원래 크기'):'원래 크기';rb.queryS
 rb.addEventListener('pointerdown',e=>e.stopPropagation(),true);
 rb.onclick=e=>{e.stopPropagation();e.preventDefault();const W=room.offsetWidth,cx=innerWidth/2,u=uAt(cx);z=1;anim(260);setOff(vx(cx)-u)};
 function anim(ms){const f=fl();room.style.transition='scale '+ms+'ms ease,left '+ms+'ms ease';if(f)f.style.transition='left '+ms+'ms ease';setTimeout(()=>{room.style.transition='';if(f)f.style.transition=''},ms+60)}
-function sync(){const w=on();document.documentElement.classList.toggle('ctw-wide',w);document.documentElement.classList.toggle('ctw-wide-plain',w&&!!PLAIN[bgKey()]);
+function sync(){const w=on();document.documentElement.classList.toggle('ctw-wide',w);document.documentElement.classList.toggle('ctw-wide-plain',w&&!!PLAIN[bgKey()]);document.documentElement.classList.toggle('ctw-fl-plain',!!PLAIN[bgKey()]);
   /* 넓은 그림을 고친 배경은 ?v=N으로 새 그림 받기: 흑백(바닥선 61%, 2026-12-16) · 폭닥고양이·세이지(바닥선 61%, 2026-12-17) */
   if(w){const k=bgKey(),src=SUP[k]+'/bg-wide.jpg'+({b2:'?v=2',b3:'?v=2',b4:'?v=2',bx_cafe:'?v=2'}[k]||'');if(wb.getAttribute('src')!==src)wb.setAttribute('src',src)}
   setOff(w?off:0);
