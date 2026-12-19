@@ -93,10 +93,12 @@ function frStore(){if(R.fr2!==1&&R.fr2!==2)return;
   /* 일기 잠금은 첫 일기를 쓰고 방으로 돌아오면 한 번 */
   if($('fuS')){frOpen=1;return}if(!frOpen)return;frOpen=0;
   const A=window.CTWRoom;if(!A||!A.ready)return;
-  const put=A.L.filter(f=>f.el&&!A.hid(f)&&f.k!=='doll'&&f.k!=='vase');
+  /* 처음 배치로 시작한 방은 처음부터 나와 있던 소품을 빼고 세요(안 그러면 아무것도 안 꺼냈는데 칭찬해요) */
+  const base=(R.dl&&R.dl[A.LK]&&window.CTWRoomDL)||{};
+  const put=A.L.filter(f=>f.el&&!A.hid(f)&&f.k!=='doll'&&f.k!=='vase'&&!base[f.k]);
   if(put.length){R.fr2=3;if(R.dollHi==='later'||R.dollHi==='hello')R.dollHi=0;save();
     const f=put.indexOf(window.__ctwFrLast)>=0?window.__ctwFrLast:put[0];
-    setTimeout(()=>{try{f.el.classList.add('ctw-glow');setTimeout(()=>f.el&&f.el.classList.remove('ctw-glow'),4200);tip('firstput',f.el,(()=>{try{return R.dl&&R.dl[A.LK]}catch(e){return 0}})()?'소품은 톡 누르면 열리고,<br>꾹 누르면 옮길 수 있어요':'잘했어요!♡<br>톡 누르면 열리고,<br>꾹 누르면 옮길 수 있어요')}catch(e){}},500);return}
+    setTimeout(()=>{try{f.el.classList.add('ctw-glow');setTimeout(()=>f.el&&f.el.classList.remove('ctw-glow'),4200);tip('firstput',f.el,'잘했어요!♡<br>톡 누르면 열리고,<br>꾹 누르면 옮길 수 있어요')}catch(e){}},500);return}
   if(R.fr2===1){R.fr2=2;R.dollHi='later';save();setTimeout(()=>{if(R.dollHi==='later'){R.dollHi=0;save()}},9000)}}
 function dollHi(){
   frStore();

@@ -81,7 +81,7 @@ test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 
   noErr(errors,'처음 설치');await ctx.close()});
 test('처음 설치: 아무것도 안 고르고 창고를 닫으면 천사가 한 번만 "필요할 때 언제든 저를 눌러요" · 영어에서도 인형 고르기 · 고르기 전에 닫으면 다시 떠요',async()=>{
   let {page,ctx,errors}=await open({seed:null,wait:600});/* helpers가 세이지 인형을 골라요(새로 고침 없음) */
-  assert.equal(await page.evaluate(()=>CTWRoom.LK),'sage');assert.deepStrictEqual(await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k)),['doll']);
+  assert.equal(await page.evaluate(()=>CTWRoom.LK),'sage');assert.deepStrictEqual(await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k).sort()),['cd','chair','diary','doll','dresser','fish','game','lamp','memo','sagefloorlamp','sagerug','sagetable','window'],'처음 설치한 세이지 방은 지희가 꾸민 처음 배치로(2026-12-19)');
   await page.waitForSelector('.ctw-dollhi');
   await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS');await page.waitForTimeout(700);await page.click('#fuS .wx');
   await page.waitForFunction(()=>/필요할 때 언제든 저를 눌러요/.test((document.querySelector('.ctw-dollhi')||{}).textContent||''),null,{timeout:5000});
@@ -203,9 +203,9 @@ test('기존 사용자: 옮겨 둔 배치는 다시 열어도 그대로',async()
   r=await get();assert.deepStrictEqual([r.w.x,r.w.y,r.d.hid,r.m.z,r.dh],[10,12,1,1.3,true],'다시 열었더니 배치가 바뀌었어요');
   noErr(errors,'기존 배치');await ctx.close()});
 
-test('처음 설치: 다시 열어도 천사 인형만 그대로',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1000});
+test('처음 설치: 다시 열어도 처음 배치(2026-12-19 지희가 꾸민 세이지 방) 그대로',async()=>{const {page,ctx,errors}=await open({seed:null,wait:1000});
   await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(800);
-  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.deepStrictEqual(vis.sort(),['doll'],'다시 열었더니 물건이 나왔어요: '+vis);
+  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.deepStrictEqual(vis.sort(),['cd','chair','diary','doll','dresser','fish','game','lamp','memo','sagefloorlamp','sagerug','sagetable','window'],'다시 열었더니 배치가 달라졌어요: '+vis);
   noErr(errors,'처음 설치 다시 열기');await ctx.close()});
 
 test('곰 방 창문 이어받기(A5)는 한 번만, 자리 그대로',async()=>{const d=Object.assign({},DONE);delete d.bearWin;
