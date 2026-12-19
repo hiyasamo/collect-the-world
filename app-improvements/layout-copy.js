@@ -20,8 +20,11 @@ function show(){const t=text();if(!t)return;const old=document.getElementById('l
   o.querySelector('.cp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{ta.focus();ta.select();ok=document.execCommand('copy')}catch(x){}}say(ok?'배치를 복사했어요':'글을 길게 눌러 직접 복사해 주세요')};
   o.querySelector('.cl').onclick=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)o.remove()})}
 let tm=0,eat=0;
-document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('#fuBar .ok');if(!b)return;clearTimeout(tm);tm=setTimeout(()=>{eat=Date.now();show()},800)},true);
-['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>clearTimeout(tm),true));
+let pid=null,px=0,py=0;
+document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('#fuBar .ok');if(!b)return;pid=e.pointerId;px=e.clientX;py=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{eat=Date.now();show()},800)},true);
+/* 누른 그 손가락을 떼거나 많이 움직였을 때만 그만둬요(다른 것이 화면 위를 지나가도 안 끊기게: pointerleave 는 안 봐요) */
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(pid==null||e.pointerId===pid){clearTimeout(tm);pid=null}},true));
+document.addEventListener('pointermove',e=>{if(e.pointerId===pid&&Math.hypot(e.clientX-px,e.clientY-py)>14){clearTimeout(tm);pid=null}},true);
 /* 길게 눌러 창을 띄운 직후의 톡은 「완료」로 치지 않아요(꾸미기가 닫히지 않게) */
 document.addEventListener('click',e=>{if(Date.now()-eat<900&&e.target&&e.target.closest&&e.target.closest('#fuBar .ok')){e.stopImmediatePropagation();e.preventDefault()}},true);
 window.CTWLayoutCopy={text,show};
