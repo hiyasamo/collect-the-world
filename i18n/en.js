@@ -2656,4 +2656,8 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "꾸미는 소품이에요. 꾹 누르면 옮길 수 있어요": "This one is for decoration. Press and hold to move it",
  "저를 누르면 창고가 열려요<br>더 많은 기능과 꾸미기 소품이 있어요♡": "Tap me to open the storage<br>More features and decorations are inside♡",
  "어서오세요 세상수집가님♡<br>궁금한 물건을 눌러 보세요": "Welcome, World Collector♡<br>Tap anything you are curious about",
+ "다이어리와 일주일 플랜, 달력까지 하루를 기록해요": "Keep your days in a diary, a weekly plan and a calendar",
+ "우리 동네 날씨에 따라 창문 날씨가 변해요": "The window changes with the weather in your town",
+ "적고 그리고 보관하고 내보낼 수도 있어요": "Write, draw, keep and even export your notes",
+ "내가 가지고 있는 mp3 파일을 모아 들어요": "Collect and play the mp3 files you own",
 };

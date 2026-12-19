@@ -62,7 +62,7 @@ test('처음 설치: 방 고르기 → 고른 스킨의 처음 배치 → 창고
   /* 처음 누르는 물건은 설명 카드부터(2026-12-19 지희): 이름 · 한 줄 설명 · 닫기/구경하기, 첫 카드에만 꾹 누르기 안내 */
   await page.evaluate(()=>document.getElementById('hDiary').click());await page.waitForSelector('#ctwFt .cd');
   const cd=await page.evaluate(()=>{const c=document.querySelector('#ctwFt .cd'),r=c.getBoundingClientRect();return {b:c.querySelector('b').textContent,p:c.querySelector('p').textContent,bt:[...c.querySelectorAll('button')].map(x=>x.textContent),tip:(c.querySelector('small')||{}).textContent,ring:!!document.querySelector('#ctwFt .rg'),in:r.top>=0&&r.bottom<=innerHeight,sub:document.getElementById('sub').hidden,font:getComputedStyle(c).fontFamily}});
-  assert.deepStrictEqual([cd.b,cd.p,cd.bt],['일기장','하루의 기분과 날씨를 기록해요',['닫기','구경하기']]);assert.match(cd.tip,/꾹 누르면 옮기거나 크기를 바꿀 수 있어요/);assert.ok(cd.ring&&cd.in&&cd.sub,'카드가 화면 안에, 기능은 아직 안 열려요');assert.doesNotMatch(cd.font,/Gamja/);
+  assert.deepStrictEqual([cd.b,cd.p,cd.bt],['일기장','다이어리와 일주일 플랜, 달력까지 하루를 기록해요',['닫기','구경하기']]);assert.match(cd.tip,/꾹 누르면 옮기거나 크기를 바꿀 수 있어요/);assert.ok(cd.ring&&cd.in&&cd.sub,'카드가 화면 안에, 기능은 아직 안 열려요');assert.doesNotMatch(cd.font,/Gamja/);
   await page.click('#ctwFt .go');await page.waitForFunction(()=>curSub==='dm'||curSub==='dt');assert.equal(await page.locator('#ctwFt').count(),0);
   assert.equal(await page.$('.ctw-lkdlg'),null,'처음 열 때는 잠금을 묻지 않아요');
   await page.evaluate(()=>{window.dtFrom='room';window.dpDate=new Date();openSub('dt')});await page.waitForFunction(()=>curSub==='dt');
