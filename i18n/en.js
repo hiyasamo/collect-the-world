@@ -2649,5 +2649,11 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "살살": "Go gently",
  "반짝반짝": "Sparkling",
  "짠! 방을 미리 꾸며 뒀어요<br>저를 누르면 마음대로 바꿀 수 있어요♡": "Ta-da! I decorated the room for you<br>Tap me to change it any way you like♡",
- "어서오세요 세상수집가님♡<br>방을 미리 꾸며 뒀어요<br>저를 눌러 창고를 열어 보세요": "Welcome, World Collector♡<br>I decorated the room for you<br>Tap me to open the storage",
+ "나만의 방에 하루를 모아요": "Collect your days in a room of your own",
+ "마음에 드는 방을 골라요": "Pick a room you like",
+ "구경하기": "Take a look",
+ "물건을 꾹 누르면 옮기거나 크기를 바꿀 수 있어요": "Press and hold an item to move or resize it",
+ "꾸미는 소품이에요. 꾹 누르면 옮길 수 있어요": "This one is for decoration. Press and hold to move it",
+ "저를 누르면 창고가 열려요<br>더 많은 기능과 꾸미기 소품이 있어요♡": "Tap me to open the storage<br>More features and decorations are inside♡",
+ "어서오세요 세상수집가님♡<br>궁금한 물건을 눌러 보세요": "Welcome, World Collector♡<br>Tap anything you are curious about",
 };

@@ -155,7 +155,7 @@ function render(o){const A=API();const w=o.querySelector('.wc');if(!w)return;
     if(b.classList.contains('ctw-rest')){if(!armR){armR=1;render(o);setTimeout(()=>{armR=0},6000);return}armR=0;restore()}});
   if(!R.catSeen){R.catSeen=1;try{saveR()}catch(e){}hint(false)}
 }
-window.CTWCatalog={isCat,fill:render,place,carrier,_firstRun:firstRun};
+window.CTWCatalog={isCat,fill:render,place,carrier,info:id=>INFO[id]||null/* first-tap.js: 물건 이름·한 줄 설명 */,_firstRun:firstRun};
 
 /* ---------- 처음 안내 말풍선 ---------- */
 let bub=null;
