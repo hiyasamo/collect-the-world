@@ -21,9 +21,13 @@ function show(){const t=text();if(!t)return;const old=document.getElementById('l
   o.querySelector('.cl').onclick=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)o.remove()})}
 let tm=0,eat=0;
 let pid=null,px=0,py=0;
-document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('#fuBar .ok');if(!b)return;pid=e.pointerId;px=e.clientX;py=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{eat=Date.now();show()},800)},true);
+document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('#fuBar .ok');if(!b)return;pid=e.pointerId;px=e.clientX;py=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{if(!document.getElementById('lyCp')){eat=Date.now();show()}},800)},true);
 /* 누른 그 손가락을 떼거나 많이 움직였을 때만 그만둬요(다른 것이 화면 위를 지나가도 안 끊기게: pointerleave 는 안 봐요) */
-['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(pid==null||e.pointerId===pid){clearTimeout(tm);pid=null}},true));
+/* 폰에서는 길게 누르면 「완료」 글자가 선택되면서(복사·모두 선택 메뉴) 누르기가 끊겼어요(2026-12-19 지희 "안 나와").
+   ① 꾸미기 줄의 글자는 선택되지 않게 하고 ② 끊겨도(pointercancel) 기다리던 건 그대로 두고 ③ 길게 누르기 메뉴(contextmenu)가 뜨려 하면 그걸 신호로 바로 창을 띄워요 */
+document.addEventListener('pointerup',e=>{if(pid==null||e.pointerId===pid){clearTimeout(tm);pid=null}},true);
+document.addEventListener('contextmenu',e=>{if(!(e.target&&e.target.closest&&e.target.closest('#fuBar .ok')))return;e.preventDefault();e.stopPropagation();clearTimeout(tm);pid=null;if(!document.getElementById('lyCp')){eat=Date.now();show()}},true);
+(function(){const c=document.createElement('style');c.textContent='#fuBar,#fuBar *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}';document.head.appendChild(c)})();
 document.addEventListener('pointermove',e=>{if(e.pointerId===pid&&Math.hypot(e.clientX-px,e.clientY-py)>14){clearTimeout(tm);pid=null}},true);
 /* 길게 눌러 창을 띄운 직후의 톡은 「완료」로 치지 않아요(꾸미기가 닫히지 않게) */
 document.addEventListener('click',e=>{if(Date.now()-eat<900&&e.target&&e.target.closest&&e.target.closest('#fuBar .ok')){e.stopImmediatePropagation();e.preventDefault()}},true);
