@@ -63,6 +63,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){close(
 const fl=document.createElement('div');fl.id='ctwFloor';fl.setAttribute('aria-hidden','true');fl.innerHTML='<i></i>';
 const seam=document.createElement('b');seam.id='ctwFloorSeam';seam.setAttribute('aria-hidden','true');
 let flSrc='',flOk=false;
+const FLT=[['room2/bg.jpg','room2/floor-tile.jpg?v=1','room2/floor-seam.png?v=1',20/898]];/* [배경 그림, 이어 까는 띠, 맨 아래 덮개, 덮개 높이÷너비] */
 function flBuild(){
   /* 넓은 방이면 넓은 그림 바닥 띠로 만들어요: 좁은 그림을 옆으로 되풀이하면 이어진 자리에 세로 줄이 보였어요(2026-12-17 지희) */
   const rw=document.getElementById('rwide'),wd=document.documentElement.classList.contains('ctw-wide')&&rw&&rw.complete&&rw.naturalWidth>0;
@@ -71,6 +72,10 @@ function flBuild(){
   /* 바닥이 아래로 갈수록 커지는 무늬(유럽 공주 방 헤링본)는 뒤집어 붙이면 무늬가 어긋나요(2026-12-18 지희 "바닥무늬 안맞아").
      스킨에 flx:[무늬가 모이는 높이(그림 높이의 비율), 한 줄마다 커지는 비율]이 있으면, 그 비율대로 바닥을 늘여 가며 아래로 이어 그려요. */
   const FX=window.CTWRoom&&CTWRoom.XK&&CTWRoom.XK.flx;document.documentElement.classList.toggle('ctw-fl-x',!!FX);
+  /* 미리 만들어 둔 바닥 띠가 있는 배경(흑백 방 기본 그림, 2026-12-19 지희 "무늬만 고르게"): 맨 아래 띠를 뒤집어 붙이면 널빤지 줄과 이음매가 어긋나고 희끗한 띠가 생겨서,
+     널빤지 네 줄을 위아래가 이어지게 편 띠(floor-tile.jpg)를 그대로 되풀이하고, 그림 맨 아래 반쪽 줄은 덮개(floor-seam.png)로 가려요. tools/bw-floor-gen.py 가 만들어요 */
+  const PT=!wd&&!FX&&FLT.find(t=>src.indexOf(t[0])>=0);
+  if(PT){document.documentElement.classList.add('ctw-fl-x');const ab=u=>new URL(u,document.baseURI).href;/* 꾸밈 파일(css) 기준이 아니라 앱 주소 기준으로 */document.documentElement.style.setProperty('--fl-tile','url("'+ab(PT[1])+'")');document.documentElement.style.setProperty('--fl-seam','url("'+ab(PT[2])+'")');document.documentElement.style.setProperty('--fl-ar',String(PT[3]));flOk=true;return}
   if(FX){try{
     const W=im.naturalWidth,H=im.naturalHeight,yv=H*FX[0],r=FX[1],EH=Math.round(H*.36),B=Math.round(H*.05);
     const f=y=>yv+(y-yv)/r,lo=f(H),cl=y=>Math.max(0,Math.min(H-2,y)),sm=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};

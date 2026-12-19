@@ -782,6 +782,21 @@ test('이 방 배치 복사(2026-12-19 지희): 꾸미기에서 「완료」를 
   assert.equal(await page.evaluate(()=>CTWRoom.edit),false,'짧게 누르면 평소처럼 꾸미기가 끝나요');assert.equal(await page.evaluate(()=>!!document.getElementById('lyCp')),false);
   noErr(errors);await ctx.close();
 });
+test('흑백 방 기본 방 바닥(2026-12-19 지희 "무늬만 고르게"): 화면 아래 바닥을 미리 만든 널빤지 띠로 이어 깔아요(뒤집어 붙이지 않음). 넓은 방은 그대로 무늬 없이',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),wait:1800,h:940});
+  const r=await page.evaluate(()=>{const cs=getComputedStyle(document.documentElement),f=document.getElementById('ctwFloor'),s=document.getElementById('ctwFloorSeam'),ri=document.getElementById('rimg').getBoundingClientRect(),sr=s.getBoundingClientRect();
+    return {x:document.documentElement.classList.contains('ctw-fl-x'),tile:cs.getPropertyValue('--fl-tile'),seam:cs.getPropertyValue('--fl-seam'),fbg:getComputedStyle(f).backgroundImage,sbg:getComputedStyle(s).backgroundImage,fh:f.offsetHeight,edge:getComputedStyle(f.querySelector('i')).display,
+      seamH:sr.height/ri.width,seamBottom:Math.abs(sr.bottom-ri.bottom)}});
+  assert.ok(r.x);assert.match(r.tile,/\/room2\/floor-tile\.jpg/);assert.match(r.seam,/\/room2\/floor-seam\.png/);assert.ok(!/app-improvements\/room2/.test(r.tile+r.seam),'주소는 앱 기준');
+  assert.match(r.fbg,/floor-tile\.jpg/);assert.match(r.sbg,/floor-seam\.png/);assert.ok(r.fh>40,'이어 까는 바닥이 보여요');assert.equal(r.edge,'none','희끗한 가장자리 띠는 안 써요');
+  assert.ok(Math.abs(r.seamH-20/898)<.003,'덮개 높이');assert.ok(r.seamBottom<1.5,'덮개는 그림 맨 아래에');
+  assert.deepStrictEqual(await page.evaluate(async()=>{const o=[];for(const u of ['room2/floor-tile.jpg','room2/floor-seam.png']){const im=new Image();im.src=u;await im.decode();o.push(im.naturalWidth+'x'+im.naturalHeight)}return o}),['898x241','898x20']);
+  /* 넓은 방으로 바꾸면 예전처럼 무늬 없는 바닥 */
+  await page.evaluate(()=>{R.wide=1;saveR();if(window.CTWWide&&CTWWide.sync)CTWWide.sync()});await page.waitForTimeout(900);
+  const w=await page.evaluate(()=>({wide:document.documentElement.classList.contains('ctw-wide'),plain:document.documentElement.classList.contains('ctw-wide-plain')}));
+  if(w.wide)assert.ok(w.plain,'넓은 방은 무늬 없이');
+  noErr(errors);await ctx.close();
+});
 test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·며칠짜리 일정이 달력에 색 띠로, 일주일엔 글 쓰는 자리 위에 글자로. 더하기·고치기·지우기, 메모·글은 그대로',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{t:{},w:{'2026-12-21':['병원가자','','','','','','']},c:{goal:'',done:[]},cal:{'2026-12-12':'장보기'},
     ev:[{id:'a',n:'수업',c:1,t:'w',wd:[1,3]},{id:'b',n:'월급날',c:0,t:'m',md:25},{id:'e',n:'엄마 생일',c:2,t:'y',mo:12,md:5},{id:'f',n:'용자휴가',c:1,t:'p',d:'2026-12-23',e:'2027-01-03'},{id:'g',n:'검사',c:4,t:'d',d:'2026-12-21'},{id:'z',n:'말일',c:5,t:'m',md:31}]}},DONE),wait:1000});
