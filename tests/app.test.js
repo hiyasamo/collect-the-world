@@ -766,6 +766,22 @@ test('오늘의 운세 풀이(2026-12-19 지희): 십신·합충·십이운성�
   assert.ok(n.gz);assert.equal(n.dots,5);assert.equal(n.parts,3);assert.match(n.ms,/^오늘의 미션/);assert.equal(n.block,'block');assert.equal(n.v,3);assert.ok(n.sc>=1&&n.sc<=5);assert.ok(n.same);
   noErr(errors);await ctx.close();
 });
+test('이 방 배치 복사(2026-12-19 지희): 꾸미기에서 「완료」를 길게 누르면 배치 글이 떠요(소품 자리만, 일기 없음). 꾸미기는 안 닫히고, 짧게 누르면 평소처럼 끝나요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1,diary:{'2026-12-19':{t:'비밀 일기예요'}},furnBy:{cafe:{cafesofa:{x:12.345,y:66,z:1.2,r:15}}}},DONE),touch:true,wait:1500});
+  await page.evaluate(()=>CTWRoom.enter());await page.waitForSelector('#fuBar .ok');
+  const before=await page.evaluate(()=>JSON.stringify(CTWRoom.S));
+  const press=ms=>page.evaluate(ms=>new Promise(res=>{const b=document.querySelector('#fuBar .ok'),r=b.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:5,pointerType:'touch',isPrimary:true};b.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointerup',o));b.dispatchEvent(new MouseEvent('click',o));res()},ms)}),ms);
+  await press(1000);await page.waitForTimeout(150);
+  const r=await page.evaluate(()=>{const o=document.getElementById('lyCp'),t=o&&o.querySelector('textarea').value;return {open:!!o,t,edit:CTWRoom.edit}});
+  assert.ok(r.open,'배치 창이 떠요');assert.equal(r.edit,true,'꾸미기는 안 닫혀요');assert.match(r.t,/^CTW-LAYOUT \{/);
+  const j=JSON.parse(r.t.slice(11));assert.equal(j.skin,'cafe');assert.equal(j.bg,'bx_cafe');assert.deepStrictEqual(j.S.cafesofa,{x:12.35,y:66,z:1.2,r:15});assert.ok(j.n>20,'소품이 다 들어 있어요: '+j.n);
+  assert.ok(Object.values(j.S).some(v=>v.hid),'창고에 있는 것도 표시');assert.ok(!/비밀|diary|photo/.test(r.t),'일기·사진은 안 들어가요');
+  assert.equal(await page.evaluate(()=>JSON.stringify(CTWRoom.S)),before,'기록은 안 바꿔요');
+  await page.evaluate(()=>document.querySelector('#lyCp .cl').click());assert.equal(await page.evaluate(()=>!!document.getElementById('lyCp')),false);
+  await page.waitForTimeout(1000);await press(60);await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(()=>CTWRoom.edit),false,'짧게 누르면 평소처럼 꾸미기가 끝나요');assert.equal(await page.evaluate(()=>!!document.getElementById('lyCp')),false);
+  noErr(errors);await ctx.close();
+});
 test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·며칠짜리 일정이 달력에 색 띠로, 일주일엔 글 쓰는 자리 위에 글자로. 더하기·고치기·지우기, 메모·글은 그대로',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{t:{},w:{'2026-12-21':['병원가자','','','','','','']},c:{goal:'',done:[]},cal:{'2026-12-12':'장보기'},
     ev:[{id:'a',n:'수업',c:1,t:'w',wd:[1,3]},{id:'b',n:'월급날',c:0,t:'m',md:25},{id:'e',n:'엄마 생일',c:2,t:'y',mo:12,md:5},{id:'f',n:'용자휴가',c:1,t:'p',d:'2026-12-23',e:'2027-01-03'},{id:'g',n:'검사',c:4,t:'d',d:'2026-12-21'},{id:'z',n:'말일',c:5,t:'m',md:31}]}},DONE),wait:1000});
