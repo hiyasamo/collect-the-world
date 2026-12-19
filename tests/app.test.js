@@ -778,6 +778,14 @@ test('이 방 배치 복사(2026-12-19 지희): 꾸미기에서 「완료」를 
   assert.ok(Object.values(j.S).some(v=>v.hid),'창고에 있는 것도 표시');assert.ok(!/비밀|diary|photo/.test(r.t),'일기·사진은 안 들어가요');
   assert.equal(await page.evaluate(()=>JSON.stringify(CTWRoom.S)),before,'기록은 안 바꿔요');
   await page.evaluate(()=>document.querySelector('#lyCp .cl').click());assert.equal(await page.evaluate(()=>!!document.getElementById('lyCp')),false);
+  /* 폰: 길게 누르면 글자 선택 메뉴가 뜨면서 누르기가 끊겨요(pointercancel) → 그래도 창이 떠요. 길게 누르기 메뉴(contextmenu)도 신호로 써요. 글자는 선택 안 돼요 */
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#fuBar .ok')).userSelect),'none');
+  await page.waitForTimeout(1000);
+  await page.evaluate(()=>new Promise(res=>{const b=document.querySelector('#fuBar .ok'),r=b.getBoundingClientRect(),o={bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:6,pointerType:'touch',isPrimary:true};b.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>{b.dispatchEvent(new PointerEvent('pointercancel',o));setTimeout(res,600)},450)}));
+  assert.equal(await page.evaluate(()=>!!document.getElementById('lyCp')),true,'끊겨도 떠요');assert.equal(await page.evaluate(()=>CTWRoom.edit),true);await page.evaluate(()=>document.querySelector('#lyCp .cl').click());
+  await page.waitForTimeout(1000);
+  const cm=await page.evaluate(()=>{const b=document.querySelector('#fuBar .ok'),e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});b.dispatchEvent(e);return {prevented:e.defaultPrevented,open:!!document.getElementById('lyCp')}});
+  assert.deepStrictEqual(cm,{prevented:true,open:true},'길게 누르기 메뉴 대신 배치 창');await page.evaluate(()=>document.querySelector('#lyCp .cl').click());
   await page.waitForTimeout(1000);await press(60);await page.waitForTimeout(200);
   assert.equal(await page.evaluate(()=>CTWRoom.edit),false,'짧게 누르면 평소처럼 꾸미기가 끝나요');assert.equal(await page.evaluate(()=>!!document.getElementById('lyCp')),false);
   noErr(errors);await ctx.close();
