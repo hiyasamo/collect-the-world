@@ -142,7 +142,7 @@ function render(o){const A=API();const w=o.querySelector('.wc');if(!w)return;
   let h='<div class="ctw-cat">';
   if(!off.length)h+='<h4>'+IC.box+'넣어둔 기능</h4><div class="emb">'+IC.box+'<b>넣어둔 기능이 없어요</b><span>모든 기능이 방에 있어요</span></div>';
   else if(onlyBasic)h+='<div class="emb">'+IC.put+'<b>'+T('기본 기능 {n}개가 방에 있어요',{n:on.length})+'</b><span>아래에서 필요한 기능을 골라 방에 둘 수 있어요</span></div>';
-  h+='<h4><span>방에 있어요</span><i>'+T('{n}개',{n:on.length})+'</i></h4>'+(on.length?on.map(id=>card(id,true)).join(''):fr?'<div class="emb frt" role="status"><b>'+T('기능은 눌러서 쓰는 소품,')+'<br>'+T('장식은 방을 꾸미는 소품이에요')+'</b></div>':'<div class="emb"><span>방에 놓인 기능이 없어요</span></div>');
+  h+='<h4><span>방에 있어요</span><i>'+T('{n}개',{n:on.length})+'</i></h4>'+(()=>{const tip='<div class="emb frt" role="status"><b>'+T('기능은 눌러서 쓰는 소품,')+'<br>'+T('장식은 방을 꾸미는 소품이에요')+'</b></div>';/* 처음 배치로 시작한 방(2026-12-19)은 이미 기능이 놓여 있어요: 처음 온 사람에겐 설명을 목록 위에 그대로 보여 줘요 */return on.length?(fr?tip:'')+on.map(id=>card(id,true)).join(''):fr?tip:'<div class="emb"><span>방에 놓인 기능이 없어요</span></div>'})();
   /* 처음 설치한 사람: 「기능」·「장식」 칸을 반짝여요(첫 물건을 놓을 때까지) */
   w.querySelectorAll('.tb [data-t="fn"],.tb [data-t="dc"]').forEach(b=>b.classList.toggle('frg',fr));
   GROUPS.forEach(g=>{const a=g[2].filter(id=>off.indexOf(id)>=0);if(a.length)h+='<h4>'+IC[g[1]]+'<span>'+(g[1]==='g0'?T('추천 · 기본 기능'):g[0])+'</span></h4>'+a.map(id=>card(id,false)).join('')});

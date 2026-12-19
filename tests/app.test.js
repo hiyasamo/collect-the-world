@@ -33,7 +33,7 @@ test('처음 소개: 이미 쓰던 사람 · 영어로 쓰는 사람에게는 �
   let o=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1},wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'쓰던 사람에게 떴어요');await o.ctx.close();
   o=await open({seed:null,intro:true,query:'?lang=en',wait:400});assert.strictEqual(await o.page.locator('#ctwIntro').count(),0,'영어인데 한국어 소개가 떴어요');await o.ctx.close()});
 
-test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 없이 7개) → 고른 스킨의 빈 방에 천사만 → 창고 「기능」 안내·추천 → 첫 물건 칭찬',async()=>{
+test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 없이 7개) → 고른 스킨의 처음 배치 → 창고 「기능」 안내 → 첫 물건 칭찬',async()=>{
   const {page,ctx,errors}=await open({seed:null,intro:true,wait:500});
   for(let k=0;k<3;k++){await page.click('#ctwIntro button');await page.waitForTimeout(300)}
   await page.waitForSelector('#ctwPick');
@@ -46,8 +46,8 @@ test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 
   await page.click('#ctwPick [data-lk="cafe"]');
   await page.waitForFunction(()=>!document.getElementById('ctwPick')&&window.CTWRoom&&CTWRoom.ready&&CTWRoom.LK==='cafe',null,{timeout:15000});
   assert.equal(await page.locator('#ctwIntro').count(),0);
-  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));assert.deepStrictEqual(vis,['doll'],'천사 인형만 보여야 해요: '+vis);
-  await page.waitForSelector('.ctw-dollhi');assert.match(await page.textContent('.ctw-dollhi'),/저를 눌러 창고를 열어 보세요/);
+  const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k).sort());assert.deepStrictEqual(vis,['cafefloorlamp','cafeplaid','caferoundtable','cafesofa','cd','counter','diary','doll','dresser','fish','game','lamp','memo','pendant','window'],'지희가 꾸민 처음 배치(2026-12-19)로 시작해요: '+vis);
+  await page.waitForSelector('.ctw-dollhi');assert.match(await page.textContent('.ctw-dollhi'),/방을 미리 꾸며 뒀어요.*저를 눌러 창고를 열어 보세요/);
   /* 말풍선은 하나만: 둘러보기는 처음엔 안 떠요 */
   await page.waitForTimeout(2500);
   assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.ctw-bub,.ctw-onb-bub')].filter(e=>e.offsetWidth&&!e.hidden).length),0);
@@ -55,12 +55,13 @@ test('처음 설치(2026-12-18): 소개 3장 → 천사 인형 고르기(이름 
   await page.evaluate(()=>document.getElementById('hDoll').click());await page.waitForSelector('#fuS .ctw-cat');await page.waitForTimeout(700);
   const st=await page.evaluate(()=>({on:document.querySelector('#fuS .tb .on').dataset.t,glow:[...document.querySelectorAll('#fuS .tb .frg')].map(b=>b.dataset.t),tip:(document.querySelector('#fuS .emb.frt')||{}).textContent,h4:[...document.querySelectorAll('#fuS .ctw-cat h4')].map(h=>h.textContent),rc:[...document.querySelectorAll('#fuS .ctc')].filter(c=>c.querySelector('.bd.rc')).map(c=>c.querySelector('[data-put]').dataset.put)}));
   assert.equal(st.on,'fn');assert.deepStrictEqual(st.glow,['fn','dc']);assert.match(st.tip,/기능은 눌러서 쓰는 소품.*장식은 방을 꾸미는 소품/);
-  assert.ok(st.h4.some(t=>/추천 · 기본 기능/.test(t)),'묶음 제목: '+st.h4);assert.deepStrictEqual(st.rc.sort(),['hDiary','hNote','hTv','hWin']);
+  /* 처음 배치엔 기본 기능이 이미 방에 있어요(2026-12-19): 추천 묶음 대신 「방에 있어요」에 보여요. 설명은 그 위에 그대로 */
+  assert.ok(st.h4.some(t=>/방에 있어요\s*7개/.test(t)),'묶음 제목: '+st.h4);assert.deepStrictEqual(st.rc,[]);
   assert.equal(await page.$('.ctw-dollhi'),null,'창고를 열면 인사는 사라져요');
-  /* 일기장을 방에 두고 닫으면: 그 물건이 반짝이며 칭찬 한 번 */
-  await page.click('#fuS [data-put="hDiary"]');await page.waitForTimeout(300);await page.click('#fuS .wx');
+  /* 창고에 있던 책 수첩을 방에 두고 닫으면: 그 물건이 반짝이며 칭찬 한 번(처음부터 나와 있던 소품은 안 세요) */
+  await page.click('#fuS [data-put="hBook"]');await page.waitForTimeout(300);await page.click('#fuS .wx');
   await page.waitForSelector('.ctw-onb-bub.tip');assert.match(await page.textContent('.ctw-onb-bub.tip'),/잘했어요!♡.*톡 누르면 열리고.*꾹 누르면 옮길 수 있어요/);
-  assert.ok(await page.evaluate(()=>document.getElementById('hDiary').classList.contains('ctw-glow')),'놓은 물건이 안 반짝여요');
+  assert.ok(await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.p==='hBook')||{};const e=document.getElementById('hBook');return !!((f.el&&f.el.classList.contains('ctw-glow'))||(e&&e.classList.contains('ctw-glow'))||document.querySelector('.ctw-glow'))}),'놓은 물건이 안 반짝여요');
   /* 말풍선 색은 방마다: 고양이카페는 크림 바탕에 갈색 테두리 */
   assert.deepStrictEqual(await page.evaluate(()=>{const c=getComputedStyle(document.querySelector('.ctw-onb-bub.tip'));return [c.backgroundColor,c.borderTopColor]}),['rgb(255, 247, 234)','rgb(154, 107, 79)']);
   /* 첫 물건은 크게 놓인 천사 인형과 안 겹치게 비켜 놓아요 */
@@ -214,12 +215,12 @@ test('곰 방 창문 이어받기(A5)는 한 번만, 자리 그대로',async()=>
   assert.strictEqual(r.f,1);assert.deepStrictEqual(r.w,{x:2,y:16,z:1.6});assert.ok(r.x,'예전 기록은 지우지 않아요');
   noErr(errors,'곰 방 창문');await ctx.close()});
 
-test('처음 고른 스킨은 빈 방, 원래 방으로 돌아오면 배치 그대로',async()=>{const lay={window:{x:10,y:12}};
+test('처음 고른 스킨은 처음 배치로, 원래 방으로 돌아오면 배치 그대로',async()=>{const lay={window:{x:10,y:12}};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',furn:lay,furnBy:{sage:lay}},DONE)});
   const go=async s=>{await page.evaluate(()=>CTWRoom.open('set'));await page.click('#fuS button[data-s="'+s+'"]');await page.click('.ctw-skinpv .go, #fuS .go, button:has-text("이 스킨으로 바꾸기")');
     await page.waitForEvent('load');await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(600)};
   await go('s_cafe');const vis=await page.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)).map(f=>f.k));
-  assert.strictEqual(await page.evaluate(()=>R.look),'cafe');assert.ok(vis.every(k=>k==='doll'||k==='vase'),'새 스킨이 빈 방이 아니에요: '+vis);
+  assert.strictEqual(await page.evaluate(()=>R.look),'cafe');assert.deepStrictEqual(vis.slice().sort(),['cafefloorlamp','cafeplaid','caferoundtable','cafesofa','cd','counter','diary','doll','dresser','fish','game','lamp','memo','pendant','window'],'처음 고른 스킨은 지희가 꾸민 처음 배치로(2026-12-19): '+vis);
   await go('s_sage');const w=await page.evaluate(()=>CTWRoom.S.window);assert.deepStrictEqual([w.x,w.y],[10,12],'원래 방 배치가 바뀌었어요');
   noErr(errors,'스킨 바꾸기');await ctx.close()});
 
@@ -821,9 +822,10 @@ test('처음 배치(2026-12-19 지희): 흑백 방에 처음 들어오면 빈 �
   /* 이미 쓰던 방은 그대로 */
   {const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1,furnBy:{bw:{chair:{x:5,y:70},window:{hid:1}}}},DONE),wait:1500});
     assert.deepStrictEqual(await page.evaluate(()=>[CTWRoom.S.chair,CTWRoom.S.window]),[{x:5,y:70},{hid:1}]);noErr(errors);await ctx.close()}
-  /* 표에 없는 스킨(고양이카페)은 예전처럼 빈 방 */
-  {const {page,ctx,errors}=await open({seed:Object.assign({look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1,emptyNew:{cafe:1}},DONE),wait:1500});
-    assert.ok((await vis(page)).every(k=>k==='doll'||k==='vase'),'표에 없으면 빈 방');noErr(errors);await ctx.close()}
+  /* 일곱 스킨 모두 표에 있어요: 처음 들어오면 인형·창문·일기장이 나와 있고, 소품이 화면 밖으로 안 나가요 */
+  for(const [look,bg] of [['cat','b3'],['sage','b4'],['bear','bx_bear'],['warm','bx_warm'],['cafe','bx_cafe'],['eu','bx_eu']]){const {page,ctx,errors}=await open({seed:Object.assign({look,bg,cur:'s_'+look,goRoom:1,emptyNew:{[look]:1}},DONE),wait:1300});
+    const r=await page.evaluate(()=>{const V=CTWRoom.L.filter(f=>!CTWRoom.hid(f)&&!f.user),rr=CTWRoom.room.getBoundingClientRect();return {k:V.map(f=>f.k),out:V.filter(f=>{const b=f.el.getBoundingClientRect();return b.right<rr.left+4||b.left>rr.right-4||b.width<4}).map(f=>f.k),dl:R.dl&&R.dl[CTWRoom.LK]}});
+    assert.ok(r.k.length>=11&&r.k.length<=16,look+' 소품 수 '+r.k.length);for(const k of ['doll','window','diary','fish'])assert.ok(r.k.includes(k),look+'에 '+k+'가 없어요');assert.deepStrictEqual(r.out,[],look+' 화면 밖 소품');assert.equal(r.dl,1);noErr(errors,look);await ctx.close()}
 });
 test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·며칠짜리 일정이 달력에 색 띠로, 일주일엔 글 쓰는 자리 위에 글자로. 더하기·고치기·지우기, 메모·글은 그대로',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{t:{},w:{'2026-12-21':['병원가자','','','','','','']},c:{goal:'',done:[]},cal:{'2026-12-12':'장보기'},
