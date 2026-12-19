@@ -76,7 +76,11 @@ setTimeout(boot,1800);
 const HI={new:['어서오세요 세상수집가님♡<br>저를 누르고 방을 먼저 꾸며주세요!','doll'],skin:['짠! 아직 텅 빈 방이에요<br>저를 누르고 좋아하는 걸로 채워주세요♡','doll'],
   diary:['어서오세요 세상수집가님♡<br>일기장을 눌러 <b>오늘 한 줄</b> 남겨보세요','diary'],
   /* 처음 설치(2026-12-18 지희): 일기 대신 창고부터. hello → (창고를 그냥 닫으면) later 한 번 */
-  hello:['어서오세요 세상수집가님♡<br>아직 텅 빈 방이에요<br>저를 눌러 창고를 열어 보세요','doll'],later:['필요할 때 언제든 저를 눌러요','doll'],first:['첫 기록을 남겼어요! 잘했어요♡<br>이제 저를 누르면 방을 꾸밀 수 있어요','doll']};
+  hello:['어서오세요 세상수집가님♡<br>아직 텅 빈 방이에요<br>저를 눌러 창고를 열어 보세요','doll'],later:['필요할 때 언제든 저를 눌러요','doll'],first:['첫 기록을 남겼어요! 잘했어요♡<br>이제 저를 누르면 방을 꾸밀 수 있어요','doll'],
+  store:['저를 누르면 창고가 열려요<br>더 많은 기능과 꾸미기 소품이 있어요♡','doll']};
+/* 처음 배치가 있는 스킨(2026-12-19 지희: 빈 방 대신 꾸며진 방으로 시작, index 의 DL 표)은 "텅 빈 방" 대신 이 인사말 */
+const HID={skin:'짠! 방을 미리 꾸며 뒀어요<br>저를 누르면 마음대로 바꿀 수 있어요♡',hello:'어서오세요 세상수집가님♡<br>궁금한 물건을 눌러 보세요'};/* 처음 설치: 물건을 누르면 설명 카드가 떠요(first-tap.js). 창고는 두 개쯤 구경한 뒤 store 로 알려 줘요 */
+const hiText=m=>{try{const A=window.CTWRoom;if(HID[m]&&A&&R.dl&&R.dl[A.LK])return HID[m]}catch(e){}return HI[m][0]};
 let hiB=null,hiM='',glowEl=null;
 /* 말풍선 색은 방(스킨)마다(2026-12-18 지희): [바탕, 테두리, 글자, 버튼]. 새 스킨은 여기에 한 줄. 없으면 크림·갈색(onboarding.css 기본값) */
 const HIC={eu:['#fffaf5','#e7b8b0','#7a5c58','#f2a69a'],bw:['#ffffff','#2b2826','#2b2826','#2b2826'],cat:['#fff6e6','#2f8f83','#5a4444','#e0703f'],sage:['#fdfbf3','#8fa582','#4a4f40','#8fa582'],bear:['#f3fbff','#8fc7e8','#56708a','#f5a9c4'],warm:['#fff1e4','#f0a57e','#6e4a3a','#ef9468'],cafe:['#fff7ea','#9a6b4f','#5a4034','#9a6b4f']};
@@ -90,7 +94,9 @@ function frStore(){if(R.fr2!==1&&R.fr2!==2)return;
   /* 일기 잠금은 첫 일기를 쓰고 방으로 돌아오면 한 번 */
   if($('fuS')){frOpen=1;return}if(!frOpen)return;frOpen=0;
   const A=window.CTWRoom;if(!A||!A.ready)return;
-  const put=A.L.filter(f=>f.el&&!A.hid(f)&&f.k!=='doll'&&f.k!=='vase');
+  /* 처음 배치로 시작한 방은 처음부터 나와 있던 소품을 빼고 세요(안 그러면 아무것도 안 꺼냈는데 칭찬해요) */
+  const base=(R.dl&&R.dl[A.LK]&&window.CTWRoomDL)||{};
+  const put=A.L.filter(f=>f.el&&!A.hid(f)&&f.k!=='doll'&&f.k!=='vase'&&!base[f.k]);
   if(put.length){R.fr2=3;if(R.dollHi==='later'||R.dollHi==='hello')R.dollHi=0;save();
     const f=put.indexOf(window.__ctwFrLast)>=0?window.__ctwFrLast:put[0];
     setTimeout(()=>{try{f.el.classList.add('ctw-glow');setTimeout(()=>f.el&&f.el.classList.remove('ctw-glow'),4200);tip('firstput',f.el,'잘했어요!♡<br>톡 누르면 열리고,<br>꾹 누르면 옮길 수 있어요')}catch(e){}},500);return}
@@ -105,11 +111,11 @@ function dollHi(){
   /* 첫 기록을 남기고 방으로 돌아오면: 인형이 칭찬하고, 일기 잠금을 한 번 물어봐요 */
   if(mode==='diary'&&!inSub&&hasDiary()){mode=R.dollHi='first';save();setTimeout(askLock,700)}
   const f=A&&A.ready&&A.L&&A.L.find(q=>q.k===HI[mode][1]);
-  const off=!f||A.edit||A.hid(f)||inSub||(bm&&!bm.hidden)||document.documentElement.classList.contains('ctw-onb')||$('ctwPick')||$('ctwIntro');
+  const off=!f||A.edit||A.hid(f)||inSub||(bm&&!bm.hidden)||document.documentElement.classList.contains('ctw-onb')||$('ctwPick')||$('ctwIntro')||$('ctwFt');
   if(hiB&&hiM!==mode){hiB.remove();hiB=null}
-  if(!hiB){hiB=document.createElement('div');hiB.className='ctw-dollhi';hiB.setAttribute('role','status');hiB.innerHTML=T(HI[mode][0]);hiM=mode;document.body.appendChild(hiB)}
+  if(!hiB){hiB=document.createElement('div');hiB.className='ctw-dollhi';hiB.setAttribute('role','status');hiB.innerHTML=T(hiText(mode));hiM=mode;document.body.appendChild(hiB)}
   if(off){hiB.style.display='none';glow(null);return}
-  glow(mode==='diary'||mode==='hello'?f.el:null);
+  glow(mode==='diary'||mode==='store'||(mode==='hello'&&hiText(mode)===HI.hello[0])?f.el:null);/* 「궁금한 물건을 눌러 보세요」일 땐 인형을 반짝이지 않아요 */
   const r=f.el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight){hiB.style.display='none';return}
   hiB.style.display='';const W=hiB.offsetWidth,h=hiB.offsetHeight;
   const cx=Math.max(10+W/2,Math.min(innerWidth-10-W/2,r.left+r.width/2));

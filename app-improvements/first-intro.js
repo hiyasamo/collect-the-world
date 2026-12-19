@@ -5,6 +5,9 @@
    - 이미 쓰던 사람(기록이 있는 폰)에게는 안 떠요. 그림: intro/1.jpg ~ 3.jpg */
 (function(){
 'use strict';
+/* 2026-12-19 지희: 소개 그림은 없앴어요("처음 시작할 때 안내문도 없애고 기본 스킨 고르라고 하고"). 첫 화면은 방 고르기(doll-pick.js), 설명은 물건을 처음 누를 때(first-tap.js).
+   그림(intro/)과 아래 코드는 남겨 뒀어요. 되살리려면 이 줄만 지워요 */
+return;
 let lang='ko';try{lang=(window.CTWI18N&&window.CTWI18N.lang)||'ko'}catch(e){}
 if(lang!=='ko')return;
 let pend=false;try{const r=JSON.parse(localStorage.getItem('geulmoum.room.v1')||'null');pend=!!(r&&r.intro0&&!r.intro1)}catch(e){}

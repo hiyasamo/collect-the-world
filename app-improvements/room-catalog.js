@@ -21,7 +21,7 @@ const IC={
 };
 const BASIC=['hDiary','hWin','hNote','hTv'];
 const INFO={
-  hDiary:['일기장','하루의 기분과 날씨를 기록해요'],hWin:['창문','우리 동네의 실제 날씨를 보여줘요'],hNote:['메모지','떠오른 생각을 바로 적어요. 그림도 돼요'],hTv:['CD 플레이어','내가 모은 음악을 들어요'],
+  hDiary:['일기장','다이어리와 일주일 플랜, 달력까지 하루를 기록해요'],hWin:['창문','우리 동네 날씨에 따라 창문 날씨가 변해요'],hNote:['메모지','적고 그리고 보관하고 내보낼 수도 있어요'],hTv:['CD 플레이어','내가 가지고 있는 mp3 파일을 모아 들어요'],
   hBook:['글담기','마음에 드는 문장을 모아요'],hNovel:['소설','장면별로 글을 쓰고 책처럼 모아요'],hEssay:['시나리오','인물과 대사를 나눠 써요'],hWork:['Work','촬영 노트와 수업을 정리해요'],hClass:['수업','수업 요일·아이들·리뷰·수업료를 정리해요'],hFilm:['필름노트','촬영·연출 노트와 장면·콘티를 적어요'],hHealth:['바디노트','공복 체중·식단·운동을 적고 그래프로 봐요'],hTravel:['여행자 수첩','여행 준비물과 일정을 적고 여권에 도장을 모아요'],
   hPhoto:['그림 모음','내 그림을 모아 봐요'],hMovie:['영화 노트','본 영화를 기록해요'],hLinks:['링크 모음','자주 가는 사이트를 모아요'],hLamp:['스탠드','누르면 오르골 음악이 흘러요'],
   tvv:['TV','내가 넣은 짧은 영상이 소리 없이 반복돼요'],cbx:['카드 상자','빗길 우편배달에서 받은 편지를 봐요'],nsb:['스탬프북','냥고고 5연승 도장을 모아 봐요'],tcp:['타임캡슐','미래의 나에게 편지를 보내요'],dfr:['디지털 액자','내 사진이 몇 초마다 넘어가요'],
@@ -142,7 +142,7 @@ function render(o){const A=API();const w=o.querySelector('.wc');if(!w)return;
   let h='<div class="ctw-cat">';
   if(!off.length)h+='<h4>'+IC.box+'넣어둔 기능</h4><div class="emb">'+IC.box+'<b>넣어둔 기능이 없어요</b><span>모든 기능이 방에 있어요</span></div>';
   else if(onlyBasic)h+='<div class="emb">'+IC.put+'<b>'+T('기본 기능 {n}개가 방에 있어요',{n:on.length})+'</b><span>아래에서 필요한 기능을 골라 방에 둘 수 있어요</span></div>';
-  h+='<h4><span>방에 있어요</span><i>'+T('{n}개',{n:on.length})+'</i></h4>'+(on.length?on.map(id=>card(id,true)).join(''):fr?'<div class="emb frt" role="status"><b>'+T('기능은 눌러서 쓰는 소품,')+'<br>'+T('장식은 방을 꾸미는 소품이에요')+'</b></div>':'<div class="emb"><span>방에 놓인 기능이 없어요</span></div>');
+  h+='<h4><span>방에 있어요</span><i>'+T('{n}개',{n:on.length})+'</i></h4>'+(()=>{const tip='<div class="emb frt" role="status"><b>'+T('기능은 눌러서 쓰는 소품,')+'<br>'+T('장식은 방을 꾸미는 소품이에요')+'</b></div>';/* 처음 배치로 시작한 방(2026-12-19)은 이미 기능이 놓여 있어요: 처음 온 사람에겐 설명을 목록 위에 그대로 보여 줘요 */return on.length?(fr?tip:'')+on.map(id=>card(id,true)).join(''):fr?tip:'<div class="emb"><span>방에 놓인 기능이 없어요</span></div>'})();
   /* 처음 설치한 사람: 「기능」·「장식」 칸을 반짝여요(첫 물건을 놓을 때까지) */
   w.querySelectorAll('.tb [data-t="fn"],.tb [data-t="dc"]').forEach(b=>b.classList.toggle('frg',fr));
   GROUPS.forEach(g=>{const a=g[2].filter(id=>off.indexOf(id)>=0);if(a.length)h+='<h4>'+IC[g[1]]+'<span>'+(g[1]==='g0'?T('추천 · 기본 기능'):g[0])+'</span></h4>'+a.map(id=>card(id,false)).join('')});
@@ -155,7 +155,7 @@ function render(o){const A=API();const w=o.querySelector('.wc');if(!w)return;
     if(b.classList.contains('ctw-rest')){if(!armR){armR=1;render(o);setTimeout(()=>{armR=0},6000);return}armR=0;restore()}});
   if(!R.catSeen){R.catSeen=1;try{saveR()}catch(e){}hint(false)}
 }
-window.CTWCatalog={isCat,fill:render,place,carrier,_firstRun:firstRun};
+window.CTWCatalog={isCat,fill:render,place,carrier,info:id=>INFO[id]||null/* first-tap.js: 물건 이름·한 줄 설명 */,_firstRun:firstRun};
 
 /* ---------- 처음 안내 말풍선 ---------- */
 let bub=null;
