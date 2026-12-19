@@ -2648,4 +2648,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "쉬어가기": "Rest day",
  "살살": "Go gently",
  "반짝반짝": "Sparkling",
+ "짠! 방을 미리 꾸며 뒀어요<br>저를 누르면 마음대로 바꿀 수 있어요♡": "Ta-da! I decorated the room for you<br>Tap me to change it any way you like♡",
+ "어서오세요 세상수집가님♡<br>방을 미리 꾸며 뒀어요<br>저를 눌러 창고를 열어 보세요": "Welcome, World Collector♡<br>I decorated the room for you<br>Tap me to open the storage",
+ "소품은 톡 누르면 열리고,<br>꾹 누르면 옮길 수 있어요": "Tap an item to open it,<br>press and hold to move it",
 };

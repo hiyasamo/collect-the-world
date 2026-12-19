@@ -805,6 +805,26 @@ test('흑백 방 기본 방 바닥(2026-12-19 지희 "무늬만 고르게"): 화
   if(w.wide)assert.ok(w.plain,'넓은 방은 무늬 없이');
   noErr(errors);await ctx.close();
 });
+test('처음 배치(2026-12-19 지희): 흑백 방에 처음 들어오면 빈 방 대신 지희가 꾸민 배치로. 인형 인사말도 바뀌고, 「빈 방으로 시작」은 그대로 빈 방, 이미 쓰던 방·표에 없는 스킨은 그대로',async()=>{
+  const vis=p=>p.evaluate(()=>CTWRoom.L.filter(f=>!CTWRoom.hid(f)&&!f.user).map(f=>f.k).sort());
+  /* 흑백 방에 처음(emptyNew=1): 13개가 지희 자리에 */
+  {const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1,emptyNew:{bw:1}},DONE),wait:1500});
+    assert.deepStrictEqual(await vis(page),['bwplant','bwrug','cd','chair','diary','doll','dresser','fish','hscale','lamp','memo','pot','window']);
+    const r=await page.evaluate(()=>({w:CTWRoom.S.window,doll:CTWRoom.S.doll,tv:CTWRoom.S.tv,en:R.emptyNew&&R.emptyNew.bw,dl:R.dl&&R.dl.bw,hi:R.dollHi,saved:R.furnBy.bw.chair}));
+    assert.deepStrictEqual(r.w,{x:20.77,y:20.69,z:1.61,o:55});assert.deepStrictEqual(r.doll,{x:23.2,y:67.07,z:1.4,o:50});assert.deepStrictEqual(r.tv,{hid:1},'표에 없는 건 창고(자리는 안 적어요)');
+    assert.equal(r.en,undefined);assert.equal(r.dl,1);assert.equal(r.hi,'skin');assert.deepStrictEqual(r.saved,{x:27.17,y:74.25,o:60},'저장돼요');
+    await page.waitForFunction(()=>{const b=document.querySelector('.ctw-dollhi');return b&&/미리 꾸며/.test(b.textContent)},null,{timeout:5000});
+    noErr(errors);await ctx.close()}
+  /* 창고의 「빈 방으로 시작」(emptyNew=2)은 그대로 빈 방 */
+  {const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'',goRoom:1,emptyNew:{bw:2}},DONE),wait:1500});
+    assert.ok((await vis(page)).every(k=>k==='doll'||k==='vase'),'빈 방');assert.equal(await page.evaluate(()=>R.dl&&R.dl.bw),undefined);noErr(errors);await ctx.close()}
+  /* 이미 쓰던 방은 그대로 */
+  {const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1,furnBy:{bw:{chair:{x:5,y:70},window:{hid:1}}}},DONE),wait:1500});
+    assert.deepStrictEqual(await page.evaluate(()=>[CTWRoom.S.chair,CTWRoom.S.window]),[{x:5,y:70},{hid:1}]);noErr(errors);await ctx.close()}
+  /* 표에 없는 스킨(고양이카페)은 예전처럼 빈 방 */
+  {const {page,ctx,errors}=await open({seed:Object.assign({look:'cafe',bg:'bx_cafe',cur:'s_cafe',goRoom:1,emptyNew:{cafe:1}},DONE),wait:1500});
+    assert.ok((await vis(page)).every(k=>k==='doll'||k==='vase'),'표에 없으면 빈 방');noErr(errors);await ctx.close()}
+});
 test('달력 일정(2026-12-18 지희): 반복(매주·매달·매년)·하루·며칠짜리 일정이 달력에 색 띠로, 일주일엔 글 쓰는 자리 위에 글자로. 더하기·고치기·지우기, 메모·글은 그대로',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{t:{},w:{'2026-12-21':['병원가자','','','','','','']},c:{goal:'',done:[]},cal:{'2026-12-12':'장보기'},
     ev:[{id:'a',n:'수업',c:1,t:'w',wd:[1,3]},{id:'b',n:'월급날',c:0,t:'m',md:25},{id:'e',n:'엄마 생일',c:2,t:'y',mo:12,md:5},{id:'f',n:'용자휴가',c:1,t:'p',d:'2026-12-23',e:'2027-01-03'},{id:'g',n:'검사',c:4,t:'d',d:'2026-12-21'},{id:'z',n:'말일',c:5,t:'m',md:31}]}},DONE),wait:1000});
