@@ -64,7 +64,7 @@ function add(el,key,size,block=false){
  let x=new Image();x.src=art[key];x.width=x.height=size;x.alt='';x.className=block?'introArt':'il';el.prepend(x)
 }
 let hero={form:'bichonCase',pack:'gear06',book:'mail04',page:'mail02',food:'dish',trip:'gear05',deco:'mail05'}[v]
-add(b.querySelector('.tvh'),hero, v==='form'?43:40)
+add(b.querySelector('.tvh'),hero, v==='form'?64:40)
 add(b.querySelector('.tvnote'),{pass:'stamp',plan:'map',food:'food'}[v],v==='food'?70:100,true)
 b.querySelectorAll('.tvh3').forEach((e,i)=>{add(e,({'오늘 갈 곳':'route01','오늘의 베스트 사진':'gear03','오늘 쓴 돈':'wallet','쓴 돈 적기':'mail04','사진·스티커 붙이기':'gear03','키링 · 네임택':'mail05'})[e.textContent.trim()]||'mail01',26);e.style.setProperty('--tone',['#dfead8','#dcecf6','#ffebba'][i%3])})
 if(v==="money")add(b.firstElementChild,"coins",76,true);

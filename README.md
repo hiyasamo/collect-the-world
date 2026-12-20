@@ -592,4 +592,4 @@ python3 -m http.server 8000
 - 그림은 `travel/skin-v2/`(29개). 스타일은 `travel.css` 뒤쪽 `TravelDiarySkinV2` 묶음.
 - 입력 칸 이름(`.tvf>span`)의 초록 밑줄은 어수선해서 뺐어요(지희). 제목 형광펜은 그대로.
 - 글씨(2026-12-20 지희): 수첩 안(`#svTV`)은 프리텐다드(`loadTravelFont()`가 수첩을 처음 열 때 앱에 같이 넣은 `fonts/pretendard/`를 한 번 불러와요. 쓰는 글자 묶음만 받아요), 적는 칸(`input`·`textarea`)만 손글씨. 다른 화면 글씨는 그대로.
-- 비숑(지희 그림 `travel/skin-v2/bichon-pass·map·case.png`): 홈의 나의 여권·여행 지도·캐리어 꾸미기와 「어디로 갈까요?」 옆. 크기는 처음의 3분의 2(여권 67%, 지도·캐리어 67×62, 제목 옆 43).
+- 비숑(지희 그림 `travel/skin-v2/bichon-pass·map·case.png`): 홈의 나의 여권·여행 지도·캐리어 꾸미기와 「어디로 갈까요?」 옆. 칸 크기·간격은 그대로 두고 그림만 3분의 2(`background-size:67%`, 제목 옆은 64칸 안에 안쪽 여백 10).

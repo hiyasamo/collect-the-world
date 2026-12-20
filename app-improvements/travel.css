@@ -302,7 +302,10 @@
 @media(max-width:360px){#svTV #tvb .tvwx{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-/* 비숑(2026-12-20 지희): 홈의 여권·지도·캐리어와 「어디로 갈까요?」 그림. 크기는 처음의 3분의 2 */
-#svTV #tvb[data-view=home] .tvpass:before{background-image:url(../travel/skin-v2/bichon-pass.png);width:67%;justify-self:center;align-self:center}
-#svTV #tvb[data-view=home] .tvmini button:before{width:67px;height:62px;background-image:url(../travel/skin-v2/bichon-map.png)}
+/* 비숑(2026-12-20 지희): 홈의 여권·지도·캐리어와 「어디로 갈까요?」 그림. 자리(칸 크기)는 그대로 두고 그림만 3분의 2 */
+#svTV #tvb[data-view=home] .tvpass:before{background-image:url(../travel/skin-v2/bichon-pass.png);background-size:67%}
+#svTV #tvb[data-view=home] .tvmini button:before{background-image:url(../travel/skin-v2/bichon-map.png);background-size:67%}
+#svTV #tvb[data-view=form] .tvh img.il{box-sizing:border-box;padding:10px;object-fit:contain}
 #svTV #tvb[data-view=home] .tvmini button+button:before{background-image:url(../travel/skin-v2/bichon-case.png)}
+/* ＋ 단추(2026-12-20 지희): 글자 대신 선으로 그려서 어느 글씨에서도 동그라미 한가운데 */
+#svTV #tvb .tvplus{font-size:0;padding:0;background:linear-gradient(#fff,#fff) center/18px 2px no-repeat,linear-gradient(#fff,#fff) center/2px 18px no-repeat,#587873}
