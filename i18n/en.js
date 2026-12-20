@@ -2698,4 +2698,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "아직 날짜를 남기지 않았어요.": "No dates recorded yet.",
  "저장한 장소": "Saved places",
  "아직 저장한 장소가 없어요.": "No saved places yet.",
+ "표지에 사진·스티커 붙이기": "Photos & stickers on the cover",
+ "표지 사진은 세 장까지예요": "Up to three photos on the cover",
 };

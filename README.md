@@ -592,6 +592,8 @@ python3 -m http.server 8000
 - 그림은 `travel/skin-v2/`(29개). 스타일은 `travel.css` 뒤쪽 `TravelDiarySkinV2` 묶음.
 - 입력 칸 이름(`.tvf>span`)의 초록 밑줄은 어수선해서 뺐어요(지희). 제목 형광펜은 그대로.
 - 글씨(2026-12-20 지희): 수첩 안(`#svTV`)은 프리텐다드(`loadTravelFont()`가 수첩을 처음 열 때 앱에 같이 넣은 `fonts/pretendard/`를 한 번 불러와요. 쓰는 글자 묶음만 받아요), 적는 칸(`input`·`textarea`)만 손글씨. 다른 화면 글씨는 그대로.
+- 여권 꾸미기: 이름·표지 고르기에 더해 표지에 사진(3장까지)·스티커를 붙여요(모두 8개까지, 캐리어·일기와 같은 꾸미기 판). 저장은 새 칸 `R.travel.passport.deco`. 꾸민 표지는 홈 카드와 여권 머리에도 그대로(`passCov`).
+- 홈의 「나의 여권」 칸 그림은 내가 만든 여권 표지(`R.travel.passport`의 이름·표지)예요. 표지가 뜨기 전에만 `tv-pass.png`.
 - 그림(지희, `travel/skin-v2/tv-pass·tv-pack·tv-map·tv-case.png` — 처음엔 비숑 3종이었고 같은 날 바꿈): 홈의 나의 여권·여행 지도·캐리어 꾸미기와 「어디로 갈까요?」 옆. 칸 크기·간격은 그대로 두고 그림만 3분의 2(`background-size:67%`, 제목 옆은 64칸 안에 안쪽 여백 10).
 
 ## 여행자 수첩 날짜 고르기 (`app-improvements/travel-datepick.js`, 2026-12-20 지희)
