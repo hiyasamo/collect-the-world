@@ -1160,7 +1160,9 @@ test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
   await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(300);
   /* 4단계(2026-12-17): ＋ → 어디로 → 일정 → 예약 → 짐 → 여행 중 → 여행 끝! → 결산 엽서 */
-  await page.click('#tvnew');await page.fill('#tvci','오사카, 교토');await page.fill('#tvco','일본');
+  /* 여행이 없을 땐 위의 작은 ＋는 숨고 안내 칸의 큰 ＋로 시작해요(2026-12-20 지희) */
+  assert.deepEqual(await page.evaluate(()=>[getComputedStyle(document.getElementById('tvnew')).visibility,!!document.querySelector('#tvb .tvfirst .tvplus2'),/첫 여행/.test(document.querySelector('#tvb .tvfirst').textContent),!document.querySelector('#tvb .tvfirst img')]),['hidden',true,true,true]);
+  await page.click('#tvb .tvfirst .tvplus2');await page.fill('#tvci','오사카, 교토');await page.fill('#tvco','일본');
   await page.fill('#tvst','2027-04-03');await page.fill('#tven','2027-04-01');await page.click('#tvsv');assert.equal(await page.evaluate(()=>(R.travel.trips||[]).length),0,'도착일이 더 빠른데 저장됐어요');
   await page.fill('#tven','2027-04-05');await page.click('#tvcovb');await page.click('[data-cov="cover3"]');await page.fill('#tvti','오사카의 봄');await page.click('#tvsv');await page.waitForTimeout(400);
   const tr=await page.evaluate(()=>R.travel.trips[0]);assert.equal(tr.title,'오사카의 봄');assert.equal(tr.cover,'cover3');assert.equal(tr.end,'2027-04-05');assert.equal(tr.step,2,'새 여행은 일정 단계로 가요');
