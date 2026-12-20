@@ -1963,3 +1963,35 @@ test('여행자 수첩 2차 디자인(2026-12-20 동생·지희): 화면마다 �
   assert.equal(await page.evaluate(pick),before,'보기만 했는데 여행 기록이 바뀌었어요');
   noErr(errors);await ctx.close();
 });
+
+test('여행자 수첩 날짜 고르기(2026-12-20 지희): 날짜 칸을 누르면 내 달력 모양 창. 출발·도착은 한 번에(2박 3일), 하루짜리는 누르면 바로. 빨간 날·내 일정이 보이고 취소하면 그대로',async()=>{
+  const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카',start:'2027-04-03',end:'2027-04-05',done:false,pack:[],plan:{},book:[],diary:{}};
+  const ev=[{id:'e1',n:'미술수업',c:2,t:'w',wd:[1,3]},{id:'e2',n:'치과',c:1,t:'d',d:'2027-04-10'}];
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{ev},travel:{trips:[trip],wishes:[],passport:{}}},DONE),touch:true,wait:900,w:360,h:740});
+  await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(400);await page.evaluate(()=>CTWTravel.go({v:'form',id:'tA'}));await page.waitForTimeout(400);
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#tvb .tvdpb')].map(b=>b.textContent)),['2027. 4. 3 (토)','2027. 4. 5 (월)'],'날짜 단추 글자');
+  await page.tap('#tvb .tvdpb');await page.waitForSelector('#tvDp');
+  const s0=await page.evaluate(()=>({t:document.getElementById('tvDpT').textContent,a:document.querySelector('#tvDp .d.a').dataset.k,z:document.querySelector('#tvDp .d.z').dataset.k,inn:document.querySelectorAll('#tvDp .d.in').length,sum:document.getElementById('tvDpS').textContent,ev:[...document.querySelectorAll('#tvDp [data-k="2027-04-10"] em')].map(e=>e.textContent).join(),cls:[...document.querySelectorAll('#tvDp [data-k="2027-04-06"] em')].length,fit:document.querySelector('#tvDp .sheet').getBoundingClientRect().bottom<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth+1}));
+  assert.equal(s0.t,'2027년 4월');assert.deepEqual([s0.a,s0.z,s0.inn],['2027-04-03','2027-04-05',1],'지금 기간 표시');assert.ok(/2박 3일/.test(s0.sum),s0.sum);assert.equal(s0.ev,'치과');assert.equal(s0.cls,1,'매주 일정이 안 보여요');assert.ok(s0.fit,'창이 화면을 넘어요');
+  // 취소하면 그대로
+  await page.tap('#tvDp [data-k="2027-04-20"]');assert.equal(await page.evaluate(()=>document.getElementById('tvDpO').disabled),true,'끝 날을 고르기 전엔 못 눌러야 해요');
+  await page.tap('#tvDpX');assert.equal(await page.$('#tvDp'),null);assert.deepEqual(await page.evaluate(()=>[document.getElementById('tvst').value,document.getElementById('tven').value]),['2027-04-03','2027-04-05'],'취소했는데 바뀌었어요');
+  // 다음 달로 넘겨서 5/1 ~ 5/5, 빨간 날(어린이날)
+  await page.tap('#tvb .tvdpb');await page.tap('#tvDp [data-nv="1"]');assert.equal(await page.textContent('#tvDpT'),'2027년 5월');
+  assert.ok(await page.evaluate(()=>{const c=document.querySelector('#tvDp [data-k="2027-05-05"]');return c.classList.contains('s')&&/어린이날/.test(c.textContent)}),'어린이날이 빨간 날이 아니에요');
+  await page.tap('#tvDp [data-k="2027-05-05"]');await page.tap('#tvDp [data-k="2027-05-01"]');/* 더 이른 날을 누르면 거기서 다시 시작 */
+  assert.equal(await page.evaluate(()=>CTWTravelDate.state().s+'|'+CTWTravelDate.state().e),'2027-05-01|');
+  await page.tap('#tvDp [data-k="2027-05-05"]');assert.ok(/4박 5일/.test(await page.textContent('#tvDpS')));await page.tap('#tvDpO');
+  assert.deepEqual(await page.evaluate(()=>[document.getElementById('tvst').value,document.getElementById('tven').value,...[...document.querySelectorAll('#tvb .tvdpb')].map(b=>b.textContent)]),['2027-05-01','2027-05-05','2027. 5. 1 (토)','2027. 5. 5 (수)']);
+  await page.click('#tvsv');await page.waitForTimeout(300);assert.deepEqual(await page.evaluate(()=>[R.travel.trips[0].start,R.travel.trips[0].end]),['2027-05-01','2027-05-05'],'저장이 안 됐어요');
+  // 예약: 하루짜리는 누르면 바로
+  await page.evaluate(()=>CTWTravel.go({v:'book',id:'tA'}));await page.waitForTimeout(300);await page.click('#tvbadd');await page.waitForTimeout(300);
+  await page.tap('#tvb .tvdpb');assert.equal(await page.$('#tvDpO'),null,'하루짜리엔 「이 날짜로」가 없어야 해요');await page.tap('#tvDp [data-k="2027-05-03"]');
+  assert.equal(await page.$('#tvDp'),null);assert.equal(await page.evaluate(()=>document.getElementById('tvbd').value),'2027-05-03');
+  // 숙소: 체크인·체크아웃 한 번에
+  await page.click('[data-bk="stay"]');await page.waitForTimeout(300);await page.tap('#tvb .tvdpb');await page.tap('#tvDp [data-k="2027-05-02"]');await page.tap('#tvDp [data-k="2027-05-04"]');
+  assert.ok(/체크인.*체크아웃.*2박 3일/.test(await page.textContent('#tvDpS')));await page.tap('#tvDpO');
+  assert.deepEqual(await page.evaluate(()=>[document.getElementById('tvbd').value,document.getElementById('tvbd2').value]),['2027-05-02','2027-05-04']);
+  assert.equal(await page.evaluate(()=>JSON.stringify(R.dpg.ev)),JSON.stringify(ev),'달력 일정을 건드렸어요');
+  noErr(errors);await ctx.close();
+});
