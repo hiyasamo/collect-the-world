@@ -307,3 +307,5 @@
 #svTV #tvb[data-view=home] .tvmini button:before{background-image:url(../travel/skin-v2/bichon-map.png);background-size:67%}
 #svTV #tvb[data-view=form] .tvh img.il{box-sizing:border-box;padding:10px;object-fit:contain}
 #svTV #tvb[data-view=home] .tvmini button+button:before{background-image:url(../travel/skin-v2/bichon-case.png)}
+/* ＋ 단추(2026-12-20 지희): 글자 대신 선으로 그려서 어느 글씨에서도 동그라미 한가운데 */
+#svTV #tvb .tvplus{font-size:0;padding:0;background:linear-gradient(#fff,#fff) center/18px 2px no-repeat,linear-gradient(#fff,#fff) center/2px 18px no-repeat,#587873}
