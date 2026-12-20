@@ -24,6 +24,7 @@ function hits(e,d){const k=DK(d);
 const evOn=d=>{try{const L=(typeof R!=='undefined'&&R.dpg&&Array.isArray(R.dpg.ev))?R.dpg.ev:[];return L.filter(e=>e&&e.n&&hits(e,d))}catch(e){return []}};
 const hol=k=>{try{return window.CTWHoliday?(window.CTWHoliday.short?window.CTWHoliday.short(k):window.CTWHoliday(k))||window.CTWHoliday(k)||'':''}catch(e){return ''}};
 const nice=k=>{const d=PD(k);return d?T('{m}월 {d}일 ({w})',{m:d.getMonth()+1,d:d.getDate(),w:T(WD[d.getDay()])}):''};
+const brief=k=>{const d=PD(k);return d?(d.getMonth()+1)+'. '+d.getDate()+' ('+T(WD[d.getDay()])+')':''};
 const nights=(a,b)=>{const n=Math.round((PD(b)-PD(a))/864e5)+1;return n>1?T('{a}박 {b}일',{a:n-1,b:n}):T('당일')};
 
 /* ---- 날짜 칸을 단추로 ---- */
@@ -76,11 +77,12 @@ function pick(k){
 function draw(){const y=S.y,m=S.m,G=$('tvDpG');if(!G)return;
   $('tvDpT').textContent=T('{y}년 {m}월',{y,m:m+1});
   const sum=$('tvDpS');
-  if(S.b){sum.innerHTML=S.s&&S.e?'<span>'+esc(S.names[0])+' <b>'+esc(nice(S.s))+'</b> → '+esc(S.names[1])+' <b>'+esc(nice(S.e))+'</b></span><i>'+esc(nights(S.s,S.e))+'</i>'
+  if(S.b){sum.innerHTML=S.s&&S.e?'<span>'+esc(S.names[0])+' <b>'+esc(brief(S.s))+'</b> → '+esc(S.names[1])+' <b>'+esc(brief(S.e))+'</b></span><i>'+esc(nights(S.s,S.e))+'</i>'
       :S.s&&!S.first?'<span>'+esc(S.names[0])+' <b>'+esc(nice(S.s))+'</b> → '+esc(T('{n} 날을 눌러요',{n:S.names[1]}))+'</span>'
       :'<span>'+esc(T('{a} 날을 누르고 {b} 날을 눌러요',{a:S.names[0],b:S.names[1]}))+'</span>';
     const ok=$('tvDpO');if(ok)ok.disabled=!(S.s&&S.e)}
   else sum.innerHTML='<span>'+(S.s?'<b>'+esc(nice(S.s))+'</b>':esc(T('날짜를 누르면 바로 골라져요')))+'</span>';
+  const cellH=Math.max(54,Math.min(82,((window.innerHeight||700)-290)/6));
   const first=new Date(y,m,1),lead=first.getDay(),n=dim(y,m),tot=Math.ceil((lead+n)/7)*7,today=DK(new Date());let h='';
   for(let i=0;i<tot;i++){const d=new Date(y,m,1-lead+i),k=DK(d),out=d.getMonth()!==m,wd=d.getDay(),hn=hol(k);
     let c='d'+(out?' o':'')+(wd===0||hn?' s':wd===6?' t':'')+(k===today?' today':'');
@@ -88,12 +90,18 @@ function draw(){const y=S.y,m=S.m,G=$('tvDpG');if(!G)return;
     if(S.s&&k===S.s)c+=' a'+(single||!S.e||S.e===S.s?' one':'');
     if(S.e&&k===S.e&&S.e!==S.s)c+=' z';
     if(S.s&&S.e&&k>S.s&&k<S.e)c+=' in';
-    let x='';if(hn)x+='<small>'+esc(hn)+'</small>';
     const tag=S.b&&S.s&&k===S.s?S.names[0]:S.b&&S.e&&k===S.e&&S.e!==S.s?S.names[1]:'';
-    const room=Math.max(0,(hn?1:2)-(tag?1:0));/* 출발·도착 글자가 붙는 칸은 한 줄 덜 보여요 */
-    const L=evOn(d);L.slice(0,room).forEach(e=>{const cc=COL[(+e.c||0)%COL.length];x+='<em style="background:'+cc[0]+';color:'+cc[1]+'">'+esc(e.n)+'</em>'});
-    const more=tag?0:L.length-room;if(more>0)x+='<small class="more">+'+more+'</small>';
-    h+='<button type="button" class="'+c+'" data-k="'+k+'" aria-label="'+esc(nice(k)+(hn?' '+hn:'')+(tag?' '+tag:''))+'"><n>'+d.getDate()+'</n>'+x+(tag?'<u>'+esc(tag)+'</u>':'')+'</button>'}
+    /* 일정: 며칠짜리는 다이어리 달력처럼 띠 하나로 잇고 이름은 시작 날과 줄 첫 칸에만. 날마다 도배하지 않아요 */
+    const Ev=evOn(d),Pp=Ev.filter(e=>e.t==='p').slice(0,2),Oo=Ev.filter(e=>e.t!=='p');
+    /* 며칠짜리 띠는 칸 맨 아래 같은 높이에(칸마다 들쭉날쭉하지 않게), 나머지는 날짜 아래로. 칸 높이에 들어가는 만큼만 */
+    let lines=Math.max(0,Math.floor((cellH-32-(Pp.length?Pp.length*14+5:0))/13)),x='';
+    if(tag&&lines>0){x+='<u>'+esc(tag)+'</u>';lines--}
+    if(hn&&lines>0){x+='<small>'+esc(hn)+'</small>';lines--}/* 자리가 없으면 이름은 빼고 날짜만 빨갛게 */
+    const room=lines;
+    Oo.slice(0,room).forEach(e=>{const cc=COL[(+e.c||0)%COL.length];x+='<em style="background:'+cc[0]+';color:'+cc[1]+'">'+esc(e.n)+'</em>'});
+    if(Pp.length)x+='<span class="pb">'+Pp.map(e=>{const cc=COL[(+e.c||0)%COL.length],st=k===e.d,en=k===e.e,nm=st||wd===0||i===0;
+      return '<em class="p'+(st?' st':'')+(en?' en':'')+'" style="background:'+cc[0]+';color:'+cc[1]+'">'+(nm?esc(e.n):'&nbsp;')+'</em>'}).join('')+'</span>';
+    h+='<button type="button" class="'+c+'" data-k="'+k+'" aria-label="'+esc(nice(k)+(hn?' '+hn:'')+(tag?' '+tag:''))+'"><n>'+d.getDate()+'</n>'+x+'</button>'}
   G.innerHTML=h}
 window.CTWTravelDate={open:id=>{const i=sv.querySelector('#'+id);if(i)open(i)},close,state:()=>S?{s:S.s,e:S.e,y:S.y,m:S.m,range:!!S.b}:null};
 })();

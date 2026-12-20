@@ -1966,13 +1966,17 @@ test('여행자 수첩 2차 디자인(2026-12-20 동생·지희): 화면마다 �
 
 test('여행자 수첩 날짜 고르기(2026-12-20 지희): 날짜 칸을 누르면 내 달력 모양 창. 출발·도착은 한 번에(2박 3일), 하루짜리는 누르면 바로. 빨간 날·내 일정이 보이고 취소하면 그대로',async()=>{
   const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카',start:'2027-04-03',end:'2027-04-05',done:false,pack:[],plan:{},book:[],diary:{}};
-  const ev=[{id:'e1',n:'미술수업',c:2,t:'w',wd:[1,3]},{id:'e2',n:'치과',c:1,t:'d',d:'2027-04-10'}];
+  const ev=[{id:'e1',n:'미술수업',c:2,t:'w',wd:[1,3]},{id:'e2',n:'치과',c:1,t:'d',d:'2027-04-10'},{id:'e3',n:'가족 휴가',c:2,t:'p',d:'2027-04-14',e:'2027-04-20'}];
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,dpg:{ev},travel:{trips:[trip],wishes:[],passport:{}}},DONE),touch:true,wait:900,w:360,h:740});
   await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(400);await page.evaluate(()=>CTWTravel.go({v:'form',id:'tA'}));await page.waitForTimeout(400);
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#tvb .tvdpb')].map(b=>b.textContent)),['2027. 4. 3 (토)','2027. 4. 5 (월)'],'날짜 단추 글자');
   await page.tap('#tvb .tvdpb');await page.waitForSelector('#tvDp');
   const s0=await page.evaluate(()=>({t:document.getElementById('tvDpT').textContent,a:document.querySelector('#tvDp .d.a').dataset.k,z:document.querySelector('#tvDp .d.z').dataset.k,inn:document.querySelectorAll('#tvDp .d.in').length,sum:document.getElementById('tvDpS').textContent,ev:[...document.querySelectorAll('#tvDp [data-k="2027-04-10"] em')].map(e=>e.textContent).join(),cls:[...document.querySelectorAll('#tvDp [data-k="2027-04-06"] em')].length,fit:document.querySelector('#tvDp .sheet').getBoundingClientRect().bottom<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth+1}));
   assert.equal(s0.t,'2027년 4월');assert.deepEqual([s0.a,s0.z,s0.inn],['2027-04-03','2027-04-05',1],'지금 기간 표시');assert.ok(/2박 3일/.test(s0.sum),s0.sum);assert.equal(s0.ev,'치과');assert.equal(s0.cls,1,'매주 일정이 안 보여요');assert.ok(s0.fit,'창이 화면을 넘어요');
+  // 며칠짜리 일정(2026-12-20 지희)은 띠 하나로, 이름은 시작 날과 줄 첫 칸(일요일)에만
+  const pb=await page.evaluate(()=>['14','15','16','17','18','19','20','21'].map(d=>{const e=document.querySelector('#tvDp [data-k="2027-04-'+d+'"] em.p');return e?e.textContent.trim():null}));
+  assert.deepEqual(pb,['가족 휴가','','','','가족 휴가','','',null],'며칠짜리 일정 띠 '+JSON.stringify(pb));
+  assert.ok(await page.evaluate(()=>{const a=document.querySelector('#tvDp [data-k="2027-04-15"] em.p').getBoundingClientRect(),b=document.querySelector('#tvDp [data-k="2027-04-16"] em.p').getBoundingClientRect();return Math.abs(a.top-b.top)<1&&Math.abs(a.right-b.left)<1.5}),'띠가 이어지지 않아요');
   // 취소하면 그대로
   await page.tap('#tvDp [data-k="2027-04-20"]');assert.equal(await page.evaluate(()=>document.getElementById('tvDpO').disabled),true,'끝 날을 고르기 전엔 못 눌러야 해요');
   await page.tap('#tvDpX');assert.equal(await page.$('#tvDp'),null);assert.deepEqual(await page.evaluate(()=>[document.getElementById('tvst').value,document.getElementById('tven').value]),['2027-04-03','2027-04-05'],'취소했는데 바뀌었어요');
