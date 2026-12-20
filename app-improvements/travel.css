@@ -309,3 +309,36 @@
 #svTV #tvb[data-view=home] .tvmini button+button:before{background-image:url(../travel/skin-v2/bichon-case.png)}
 /* ＋ 단추(2026-12-20 지희): 글자 대신 선으로 그려서 어느 글씨에서도 동그라미 한가운데 */
 #svTV #tvb .tvplus{font-size:0;padding:0;background:linear-gradient(#fff,#fff) center/18px 2px no-repeat,linear-gradient(#fff,#fff) center/2px 18px no-repeat,#587873}
+
+/* 날짜 고르기(travel-datepick.js, 2026-12-20 지희): 날짜 칸은 단추로, 누르면 내 달력 모양 창 */
+#svTV #tvb input[type=date][data-dp]{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
+#svTV #tvb .tvdpb{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:8px 12px;border:1px solid #dfcdbb;border-radius:12px;background:#fffdf8;color:#4a3b36;text-align:left;font-family:"Gamja Flower","Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:19px;line-height:1.3;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#svTV #tvb .tvdpb.emp{color:#a89a8c}
+#tvDp{position:fixed;inset:0;z-index:2147481000;background:rgba(60,50,40,.32);display:flex;align-items:flex-end;justify-content:center;font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:#4a3b36;-webkit-user-select:none;user-select:none}
+#tvDp *{font-family:inherit;box-sizing:border-box}
+#tvDp .sheet{width:100%;max-width:480px;max-height:100%;overflow:auto;background:#fffaf3;border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.15)}
+#tvDp .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#tvDp .top b{font-size:21px;font-weight:500}
+#tvDp .nv{width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:#587873;cursor:pointer}
+#tvDp .sum{min-height:44px;background:#eef3ea;border-radius:14px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14.5px;line-height:1.35;margin-bottom:8px;word-break:keep-all}
+#tvDp .sum b{font-weight:600;color:#3f5f5a}
+#tvDp .sum i{flex:none;font-style:normal;background:#587873;color:#fff;border-radius:99px;padding:3px 10px;font-size:13px}
+#tvDp .wk,#tvDp .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#tvDp .wk span{font-size:13px;color:#8a7a6d;text-align:center;padding:5px 0}
+#tvDp .wk .s{color:#d2604f}#tvDp .wk .t{color:#5b7fb3}
+#tvDp .d{position:relative;height:60px;padding:5px 0 0;border:0;border-top:1px solid #f0e5d8;border-radius:0;background:none;color:#4a3b36;font-size:16px;line-height:1;text-align:center;cursor:pointer;overflow:hidden;display:block}
+#tvDp .d n{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;margin-top:-3px}
+#tvDp .d.s{color:#d2604f}#tvDp .d.t{color:#5b7fb3}#tvDp .d.o{color:#cfc3b6}
+#tvDp .d.o em,#tvDp .d.o small{opacity:.45}
+#tvDp .d small{display:block;font-size:9.5px;line-height:11px;white-space:nowrap;overflow:hidden}
+#tvDp .d small.more{color:#8a7a6d}
+#tvDp .d em{display:block;margin:1px 2px 0;font-style:normal;font-size:9.5px;line-height:12px;border-radius:4px;white-space:nowrap;overflow:hidden}
+#tvDp .d.today n{box-shadow:inset 0 0 0 1.5px #587873}
+#tvDp .d.in,#tvDp .d.a,#tvDp .d.z{background:#e3eee0}
+#tvDp .d.a{border-radius:14px 0 0 14px}#tvDp .d.z{border-radius:0 14px 14px 0}#tvDp .d.a.one{border-radius:14px}
+#tvDp .d.a n,#tvDp .d.z n{background:#587873;color:#fff;box-shadow:none}
+#tvDp .d u{position:absolute;left:0;right:0;bottom:2px;text-decoration:none;font-size:10px;font-weight:600;color:#3f5f5a;background:#e3eee0}
+#tvDp .bt{display:flex;gap:10px;margin-top:12px}
+#tvDp .bt button{flex:1;min-height:48px;border-radius:14px;border:1px solid #dccfc2;background:#fff;font-size:16px;font-weight:500;color:#4a3b36;cursor:pointer}
+#tvDp .bt .ok{background:#587873;color:#fff;border:0}
+#tvDp .bt .ok:disabled{opacity:.4}

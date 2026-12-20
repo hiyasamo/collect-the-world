@@ -2660,4 +2660,11 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "우리 동네 날씨에 따라 창문 날씨가 변해요": "The window changes with the weather in your town",
  "적고 그리고 보관하고 내보낼 수도 있어요": "Write, draw, keep and even export your notes",
  "내가 가지고 있는 mp3 파일을 모아 들어요": "Collect and play the mp3 files you own",
+ "날짜 고르기": "Pick a date",
+ "이 날짜로": "Use these dates",
+ "{m}월 {d}일 ({w})": "{m}/{d} ({w})",
+ "{y}년 {m}월": "{y} / {m}",
+ "{n} 날을 눌러요": "now tap the {n} day",
+ "{a} 날을 누르고 {b} 날을 눌러요": "Tap the {a} day, then the {b} day",
+ "날짜를 누르면 바로 골라져요": "Tap a day to pick it",
 };
