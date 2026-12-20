@@ -428,3 +428,9 @@
 #svTV .tvcov.tvpcl button{padding:4px}
 #svTV .tvcov.tvpcl .tvpcov{width:100%}
 #svTV .tvstage.pass{max-width:240px;background:none}
+
+/* 여행이 없을 때(2026-12-20 지희): 엽서 대신 큰 ＋, 위의 작은 ＋는 숨겨요 */
+#svTV #tvb .tvfirst{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 16px 22px;text-align:center}
+#svTV #tvb .tvfirst p{margin:0}
+#svTV #tvb .tvfirst .tvplus2{width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;box-shadow:0 3px 8px rgba(70,60,50,.18);background:linear-gradient(#fff,#fff) center/26px 3px no-repeat,linear-gradient(#fff,#fff) center/3px 26px no-repeat,#587873}
+#svTV #tvb[data-view=home] .tvhd:has(+.tvgrid:empty) .tvplus{visibility:hidden}

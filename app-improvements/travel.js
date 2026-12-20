@@ -86,7 +86,7 @@ if(v==='trip')b.querySelectorAll('.tvr span').forEach(e=>{
 })
 if(v==='page')add(b.querySelector('.tvf span'),'nature08',24)
 if(v==='plan')add(b.querySelector('.tvnote'),'move01',28)
-if(v==='home')add(b.querySelector('.tvnote'),'mail02',70,true)
+/* 2026-12-20 지희: 빈 안내의 엽서 그림은 빼고 그 자리에 ＋ */
 }
 
 function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=({home:rHome,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map'&&V.m==='p'){if(window.CTWPlaces)window.CTWPlaces.mount($('tvql'))}else{if(window.CTWPlaces)window.CTWPlaces.leave();if(V.v==='map')paintMap()}decorateTravelV2(V.v==='diary'&&V.pg?'page':V.v)}
@@ -116,7 +116,7 @@ function rHome(){const t=TV(),done=t.trips.filter(x=>x.done),cs=new Set(),ct=new
   return '<button type="button" class="tvpass" data-go=\'{"v":"pass"}\'>'+passCov(pp,'tvpassc')+'<span>'+T('나의 여권')+'</span><small>'+T('{a}번의 여행 · {b}개국 · {c}개 도시',{a:done.length,b:ct.size,c:cs.size})+' · '+T('도장 {n}개',{n:stamps().length})+'</small><i>›</i></button>'
     +'<div class="tvhd"><b>'+T('나의 여행')+'</b><button type="button" class="tvplus" id="tvnew" data-go=\'{"v":"form"}\' aria-label="'+T('새 여행 만들기')+'">＋</button></div>'
     +'<div class="tvgrid">'+L.map(tripCard).join('')+'</div>'
-    +(L.length?'':'<p class="tvnote">'+T('＋를 누르고 첫 여행을 시작해 볼까요?')+'</p>')
+    +(L.length?'':'<div class="tvnote tvfirst"><button type="button" class="tvplus tvplus2" data-go=\'{"v":"form"}\' aria-label="'+T('새 여행 만들기')+'"></button><p>'+T('＋를 누르고 첫 여행을 시작해 볼까요?')+'</p></div>')
     +'<div class="tvmini"><button type="button" data-go=\'{"v":"map"}\'>'+T('여행 지도')+'</button><button type="button" data-go=\'{"v":"deco"}\'>'+T('캐리어 꾸미기')+'</button></div>'}
 function caseSrc(){try{const A=window.CTWRoom,f=A&&A.L.find(q=>q.k==='tcase');if(f){const im=f.el&&f.el.querySelector('img');return (im&&im.src)||f.src||''}}catch(e){}return ''}
 function rForm(){const t=V.id?trip(V.id):null,f=edit||(edit=t?JSON.parse(JSON.stringify(t)):{title:'',country:'',cities:'',start:key(new Date()),end:key(addD(new Date(),2)),people:'',cover:''});
