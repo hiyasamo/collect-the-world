@@ -525,7 +525,8 @@ function bindBoard(o){const b=B(),st=b.querySelector('.tvstage'),tool=$('tvtool'
   const restyle=it=>{const e=elOf(it.id);if(e)e.setAttribute('style',skStyle(it,o))};
   let lt=0;
   const tl=()=>{const it=find();if(!tool)return;if(!it){tool.innerHTML='<p class="tvsub l">'+T(o.hint)+'</p>';return}
-    const isF=it.s&&/^form/.test(it.s)&&!it.link,isR=it.s==='form4'&&o.ctx;
+    /* 2026-12-20 지희: 「N번째 줄」 글자 칸과 「가계부 숫자 넣기」 단추는 일단 숨겨 둬요(뭔지 알기 어려워서). 적어 둔 글자·가계부 연결은 그대로 남고, 다시 켜려면 window.CTW_FORM_TOOLS=1 */
+    const FT=!!window.CTW_FORM_TOOLS,isF=FT&&it.s&&/^form/.test(it.s)&&!it.link,isR=FT&&it.s==='form4'&&o.ctx;
     tool.innerHTML='<div class="tvtl"><button type="button" data-tl="l" aria-label="'+T('왼쪽으로 돌리기')+'">↺</button><button type="button" data-tl="r" aria-label="'+T('오른쪽으로 돌리기')+'">↻</button><button type="button" data-tl="m" aria-label="'+T('작게')+'">－</button><button type="button" data-tl="p" aria-label="'+T('크게')+'">＋</button><button type="button" data-tl="f">'+T('맨 앞으로')+'</button><span></span><button type="button" class="tvdel" data-tl="x">'+T('떼기')+'</button></div>'
       +(isR?'<div class="tvrow tvrc"><button type="button" class="'+(it.link?'tvcn':'tvok')+'" data-tl="rc">'+(it.link?T('가계부와 잇기 끊기'):T('가계부 숫자 넣기'))+'</button>'+(it.link?'<small>'+T('가계부 숫자로 저절로 바뀌어요')+'</small>':'')+'</div>':'')
       +(isF?'<div class="tvform">'+[1,2,3].map(i=>'<label class="tvf"><span>'+T('{n}번째 줄',{n:i})+'</span><input data-ln="line'+i+'" maxlength="24" value="'+esc((it.f||{})['line'+i]||'')+'" placeholder="'+T('비워 두면 예시 글자')+'"></label>').join('')+'</div>':'')

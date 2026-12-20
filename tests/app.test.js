@@ -1250,7 +1250,8 @@ test('여행자 수첩 3단계: 캐리어 꾸미기(스티커·키링/네임택,
   const bx=await page.locator('#tvb .tvsk[data-sk="'+id+'"]').boundingBox();await page.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await page.mouse.down();await page.mouse.move(bx.x+bx.width/2-60,bx.y+bx.height/2+10,{steps:6});await page.mouse.up();
   assert.ok(await page.evaluate(x=>R.travel.deco.st[0].x<x,s1.x),'끌어도 안 움직여요');
   /* 기록 양식: 세 줄 글자 */
-  await page.click('[data-pc="form"]');await page.click('[data-add="form1"]');await page.fill('[data-ln="line1"]','ICN · KIX');await page.waitForTimeout(700);
+  await page.click('[data-pc="form"]');await page.click('[data-add="form1"]');assert.equal(await page.$('[data-ln="line1"]'),null,'글자 칸은 숨겨 두기로 했어요(2026-12-20)');
+  await page.evaluate(()=>{window.CTW_FORM_TOOLS=1;CTWTravel.go({v:'deco'})});await page.locator('#tvb .tvsk').nth(1).dispatchEvent('pointerdown',{bubbles:true,pointerId:1,clientX:0,clientY:0});await page.locator('#tvb .tvstage').dispatchEvent('pointerup',{pointerId:1});await page.fill('[data-ln="line1"]','ICN · KIX');await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>R.travel.deco.st[1].f.line1),'ICN · KIX');await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line1"]')].some(x=>x.textContent==='ICN · KIX'),null,{timeout:5000});
   /* 네임택: 별명 → 방의 캐리어에도, 원래 장식은 빼요 */
   await page.click('[data-ch="tag3"]');await page.fill('#tvtg','지희의 가방');await page.waitForTimeout(600);assert.deepEqual(await page.evaluate(()=>[R.travel.deco.charm,R.travel.deco.tag]),['tag3','지희의 가방']);
@@ -1426,6 +1427,7 @@ test('남은 것: 영수증 스티커는 가계부 숫자로 · TODAY 사진에�
   await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent==='합계 60,000원'),null,{timeout:5000});
   /* 끊으면 그때 숫자 그대로 남고 직접 고칠 수 있어요 */
   await page.locator('#tvb .tvsk').first().dispatchEvent('pointerdown',{bubbles:true,pointerId:1,clientX:0,clientY:0});await page.locator('#tvb .tvstage').dispatchEvent('pointerup',{pointerId:1});
+  assert.equal(await page.$('[data-tl="rc"]'),null,'가계부 단추는 숨겨 두기로 했어요(2026-12-20)');await page.evaluate(()=>{window.CTW_FORM_TOOLS=1});await page.locator('#tvb .tvstage').dispatchEvent('pointerdown',{bubbles:true,pointerId:2,clientX:0,clientY:0});await page.locator('#tvb .tvsk').first().dispatchEvent('pointerdown',{bubbles:true,pointerId:1,clientX:0,clientY:0});await page.locator('#tvb .tvstage').dispatchEvent('pointerup',{pointerId:1});
   await page.click('[data-tl="rc"]');const f=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0]);assert.equal(f.link,undefined);assert.equal(f.f.line3,'합계 60,000원');assert.ok(await page.$('[data-ln="line1"]'),'끊었는데 직접 고칠 칸이 없어요');
   /* 캐리어: 지금 여행(가장 최근)의 합계, 방에도 */
   await page.evaluate(()=>{window.CTW_OLD_STICKERS=1;CTWTravel.go({v:'deco'})});await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');assert.deepEqual(await page.evaluate(()=>R.travel.deco.st[0].link),{t:'tA'});
