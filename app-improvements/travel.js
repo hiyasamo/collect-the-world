@@ -116,7 +116,7 @@ function rHome(){const t=TV(),done=t.trips.filter(x=>x.done),cs=new Set(),ct=new
   return '<button type="button" class="tvpass" data-go=\'{"v":"pass"}\'>'+passCov(pp,'tvpassc')+'<span>'+T('나의 여권')+'</span><small>'+T('{a}번의 여행 · {b}개국 · {c}개 도시',{a:done.length,b:ct.size,c:cs.size})+' · '+T('도장 {n}개',{n:stamps().length})+'</small><i>›</i></button>'
     +'<div class="tvhd"><b>'+T('나의 여행')+'</b><button type="button" class="tvplus" id="tvnew" data-go=\'{"v":"form"}\' aria-label="'+T('새 여행 만들기')+'">＋</button></div>'
     +'<div class="tvgrid">'+L.map(tripCard).join('')+'</div>'
-    +(L.length?'':'<p class="tvnote">'+T('＋를 누르면 어디로 갈지부터 차례로 물어봐요.')+'</p>')
+    +(L.length?'':'<p class="tvnote">'+T('＋를 누르고 첫 여행을 시작해 볼까요?')+'</p>')
     +'<div class="tvmini"><button type="button" data-go=\'{"v":"map"}\'>'+T('여행 지도')+'</button><button type="button" data-go=\'{"v":"deco"}\'>'+T('캐리어 꾸미기')+'</button></div>'}
 function caseSrc(){try{const A=window.CTWRoom,f=A&&A.L.find(q=>q.k==='tcase');if(f){const im=f.el&&f.el.querySelector('img');return (im&&im.src)||f.src||''}}catch(e){}return ''}
 function rForm(){const t=V.id?trip(V.id):null,f=edit||(edit=t?JSON.parse(JSON.stringify(t)):{title:'',country:'',cities:'',start:key(new Date()),end:key(addD(new Date(),2)),people:'',cover:''});

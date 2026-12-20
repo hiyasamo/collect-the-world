@@ -2708,4 +2708,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "하늘색 곰돌이방": "Sky-blue bear room",
  "고양이 카페": "Cat café",
  "공주방": "Princess room",
+ "＋를 누르고 첫 여행을 시작해 볼까요?": "Tap ＋ to start your first trip!",
 };
