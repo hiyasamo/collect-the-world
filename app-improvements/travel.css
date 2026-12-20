@@ -246,7 +246,7 @@
 #svTV #tvb .tvh3{font-size:18px}
 #svTV #tvb .tvsteps{margin:6px 0 20px}
 #svTV #tvb .tvsteps span{font-size:14px}
-#svTV #tvb .tvf>span{width:fit-content;padding:0 4px;background:linear-gradient(transparent 58%,#deecdf 58%)}
+/* 입력 칸 이름의 초록 밑줄은 뺐어요(2026-12-20 지희: 어수선해서) */
 #svTV #tvb .tvf input{background:#fffdf8;border-color:#decfbf;border-radius:11px}
 #svTV #tvb .tvnext{border-radius:16px}
 #svTV #tvb .tvnext:not(.fin):not(.sub){background:#567d74}
@@ -265,7 +265,7 @@
 #svTV #tvb #tvmap{background:#dff3fa}
 
 #svTV #tvb[data-view=form] .tvf{margin:8px 0 12px}
-#svTV #tvb[data-view=form] .tvf span{min-width:64px;line-height:1.6}
+#svTV #tvb[data-view=form] .tvf span{line-height:1.6}
 #svTV #tvb[data-view=page] .tvf{position:relative}
 #svTV #tvb[data-view=page] .tvf:after{content:"";position:absolute;top:18px;right:24px;transform:rotate(6deg);width:72px;height:19px;background:repeating-linear-gradient(90deg,#97cbb54a 0 6px,transparent 6px 12px),repeating-linear-gradient(#97cbb54a 0 6px,#fffaf1a8 6px 12px);pointer-events:none}
 #svTV #tvb[data-view=diary] .tvh3{margin:18px 0 8px}
