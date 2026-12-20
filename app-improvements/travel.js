@@ -51,8 +51,11 @@ const B=()=>$('tvb');
 /* 뒤로가기는 맨 위 머리줄 하나로(5단계) — 예전 화면의 ‹ 줄은 그리지 않아요 */
 const bk=()=>'';
 /* TravelDiarySkinV2 */
+/* 수첩 글씨: 프리텐다드(fonts/pretendard, 앱에 같이 들어 있음)를 수첩을 처음 열 때 한 번만 불러와요 */
+function loadTravelFont(){if(document.getElementById('tvFont'))return;const l=document.createElement('link');l.id='tvFont';l.rel='stylesheet';l.href='fonts/pretendard/pretendard.css?v=1';document.head.appendChild(l)}
 function decorateTravelV2(v){
-const art={'case': 'travel/skin-v2/case.png', 'coins': 'travel/skin-v2/coins.svg', 'dish': 'travel/skin-v2/dish.svg', 'food': 'travel/skin-v2/food.svg', 'gear03': 'travel/skin-v2/gear03.svg', 'gear05': 'travel/skin-v2/gear05.svg', 'gear06': 'travel/skin-v2/gear06.svg', 'mail01': 'travel/skin-v2/mail01.svg', 'mail02': 'travel/skin-v2/mail02.svg', 'mail04': 'travel/skin-v2/mail04.svg', 'mail05': 'travel/skin-v2/mail05.svg', 'map': 'travel/skin-v2/map.png', 'med': 'travel/skin-v2/med.svg', 'move01': 'travel/skin-v2/move01.svg', 'move02': 'travel/skin-v2/move02.svg', 'nature04': 'travel/skin-v2/nature04.svg', 'nature05': 'travel/skin-v2/nature05.svg', 'nature08': 'travel/skin-v2/nature08.svg', 'passport': 'travel/skin-v2/passport.png', 'place01': 'travel/skin-v2/place01.svg', 'plug': 'travel/skin-v2/plug.svg', 'rain': 'travel/skin-v2/rain.svg', 'route01': 'travel/skin-v2/route01.svg', 'route03': 'travel/skin-v2/route03.svg', 'shirt': 'travel/skin-v2/shirt.svg', 'snow': 'travel/skin-v2/snow.svg', 'stamp': 'travel/skin-v2/stamp.svg', 'wallet': 'travel/skin-v2/wallet.svg', 'wash': 'travel/skin-v2/wash.svg'};
+loadTravelFont();
+const art={'bichonCase':'travel/skin-v2/bichon-case.png','case': 'travel/skin-v2/case.png', 'coins': 'travel/skin-v2/coins.svg', 'dish': 'travel/skin-v2/dish.svg', 'food': 'travel/skin-v2/food.svg', 'gear03': 'travel/skin-v2/gear03.svg', 'gear05': 'travel/skin-v2/gear05.svg', 'gear06': 'travel/skin-v2/gear06.svg', 'mail01': 'travel/skin-v2/mail01.svg', 'mail02': 'travel/skin-v2/mail02.svg', 'mail04': 'travel/skin-v2/mail04.svg', 'mail05': 'travel/skin-v2/mail05.svg', 'map': 'travel/skin-v2/map.png', 'med': 'travel/skin-v2/med.svg', 'move01': 'travel/skin-v2/move01.svg', 'move02': 'travel/skin-v2/move02.svg', 'nature04': 'travel/skin-v2/nature04.svg', 'nature05': 'travel/skin-v2/nature05.svg', 'nature08': 'travel/skin-v2/nature08.svg', 'passport': 'travel/skin-v2/passport.png', 'place01': 'travel/skin-v2/place01.svg', 'plug': 'travel/skin-v2/plug.svg', 'rain': 'travel/skin-v2/rain.svg', 'route01': 'travel/skin-v2/route01.svg', 'route03': 'travel/skin-v2/route03.svg', 'shirt': 'travel/skin-v2/shirt.svg', 'snow': 'travel/skin-v2/snow.svg', 'stamp': 'travel/skin-v2/stamp.svg', 'wallet': 'travel/skin-v2/wallet.svg', 'wash': 'travel/skin-v2/wash.svg'};
 
 let b=document.querySelector('#tvb');b.dataset.view=v;
 b.style.setProperty('--tone',({form:'#ffe9b6',pack:'#dfead8',book:'#ffdfd3',page:'#f6dede',money:'#fff0ba',deco:'#dbeaf1',food:'#fbe2ce'})[v]||'#dcecf6')
@@ -60,8 +63,8 @@ function add(el,key,size,block=false){
  if(!el||!Object.hasOwn(art,key))return;
  let x=new Image();x.src=art[key];x.width=x.height=size;x.alt='';x.className=block?'introArt':'il';el.prepend(x)
 }
-let hero={form:'case',pack:'gear06',book:'mail04',page:'mail02',food:'dish',trip:'gear05',deco:'mail05'}[v]
-add(b.querySelector('.tvh'),hero, v==='form'?64:40)
+let hero={form:'bichonCase',pack:'gear06',book:'mail04',page:'mail02',food:'dish',trip:'gear05',deco:'mail05'}[v]
+add(b.querySelector('.tvh'),hero, v==='form'?43:40)
 add(b.querySelector('.tvnote'),{pass:'stamp',plan:'map',food:'food'}[v],v==='food'?70:100,true)
 b.querySelectorAll('.tvh3').forEach((e,i)=>{add(e,({'오늘 갈 곳':'route01','오늘의 베스트 사진':'gear03','오늘 쓴 돈':'wallet','쓴 돈 적기':'mail04','사진·스티커 붙이기':'gear03','키링 · 네임택':'mail05'})[e.textContent.trim()]||'mail01',26);e.style.setProperty('--tone',['#dfead8','#dcecf6','#ffebba'][i%3])})
 if(v==="money")add(b.firstElementChild,"coins",76,true);
