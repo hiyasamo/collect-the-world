@@ -2022,7 +2022,7 @@ test('여행자 수첩 장소 지도(2026-12-20 동생·지희): 가평·수원 
   await page.tap('#tvqav');await page.selectOption('#tvqtr','tB');await page.tap('#tvqsv');
   await page.tap('#tvqav');await page.selectOption('#tvqtr','tB');await page.tap('#tvqsv');
   // 길게 눌러 수원(끌기와 상관없는 contextmenu), 가고 싶은 곳 하나
-  await page.evaluate(()=>CTWPlaces.map().fire('contextmenu',{latlng:L.latLng(37.287,127.012)}));await page.fill('#tvqnm','수원 화성');await page.tap('#tvqsv');
+  await page.evaluate(()=>CTWPlaces.map().fire('contextmenu',{latlng:L.latLng(37.287,127.012)}));assert.deepEqual(await page.evaluate(()=>{const c=CTWPlaces.map().getCenter();return [+c.lat.toFixed(3),+c.lng.toFixed(3)]}),[37.287,127.012],'길게 누른 자리가 가운데로 와야 해요');await page.fill('#tvqnm','수원 화성');await page.tap('#tvqsv');
   await page.tap('#tvqadd');await page.evaluate(()=>CTWPlaces.map().setView([37.535,127.316],11,{animate:false}));await page.fill('#tvqnm','두물머리');await page.tap('#tvqs [data-pw="1"]');assert.equal(await page.$('#tvqdt'),null,'가고 싶은 곳엔 날짜 칸이 없어요');await page.tap('#tvqsv');
   const d=await page.evaluate(()=>({pl:R.travel.places.map(p=>[p.name,p.lat,p.lng,p.wish]),vs:R.travel.visits.map(v=>[R.travel.places.find(p=>p.id===v.place).name,v.date,v.trip||'']),marks:R.travel.marks.kr}));
   assert.deepEqual(d.pl,[['가평',37.83,127.51,false],['수원 화성',37.287,127.012,false],['두물머리',37.535,127.316,true]]);

@@ -84,7 +84,7 @@ function pins(){if(!map||!layer)return;layer.clearLayers();const P=places(),G=[]
     else{const b=L.latLngBounds(g.items.map(p=>[p.lat,p.lng])),allW=g.items.every(p=>p.wish);
       const m=L.marker(b.getCenter(),{icon:L.divIcon({className:'tvqcl'+(allW?' w':''),html:'<b>'+g.items.length+'</b>',iconSize:[42,42],iconAnchor:[21,21]}),title:T('장소 {n}곳',{n:g.items.length})});
       m.on('click',e=>{L.DomEvent.stopPropagation(e);if(mode==='add')return;map.fitBounds(b.pad(.3),{maxZoom:Math.min(TILES.maxZoom,map.getZoom()+3)})});m.addTo(layer)}})}
-function pick(id,fly){sel=id;mode='';form=null;const p=places().find(x=>x.id===id);if(p&&map&&fly)map.setView([p.lat,p.lng],Math.max(map.getZoom(),11));pins();panel();hint();
+function pick(id,fly){sel=id;mode='';form=null;const p=places().find(x=>x.id===id);if(p&&map&&fly)map.setView([p.lat,p.lng],Math.max(map.getZoom(),11),{animate:false});pins();panel();hint();
   if(fly&&host){const w=host.querySelector('.tvqw');if(w&&w.scrollIntoView)try{w.scrollIntoView({block:'nearest'})}catch(e){}}}
 function startAdd(ll){if(!host)return;sel='';mode='add';form={name:'',wish:false,date:'',trip:''};if(map&&ll)map.panTo(ll,{animate:false});pins();panel();hint();
   const i=host.querySelector('#tvqnm');if(i&&!('ontouchstart' in window))try{i.focus()}catch(e){}}
@@ -97,7 +97,7 @@ const whenRow=(d,t)=>'<div class="tvf2"><label class="tvf"><span>'+esc(T('언제
   +'<label class="tvf"><span>'+esc(T('어느 여행 (안 골라도 돼요)'))+'</span><select id="tvqtr">'+tripOpts(t)+'</select></label></div>';
 function panel(){const box=host&&host.querySelector('#tvqs');if(!box)return;
   /* 아래에 칸이 열리면 지도를 조금 낮춰서 둘 다 보이게 */
-  const w=host.querySelector('.tvqw'),sm=!!(mode||sel);if(w&&w.classList.contains('sm')!==sm){w.classList.toggle('sm',sm);if(map)setTimeout(()=>{if(map)map.invalidateSize({pan:false})},0)}
+  const w=host.querySelector('.tvqw'),sm=!!(mode||sel);if(w&&w.classList.contains('sm')!==sm){const c=map&&map.getCenter();w.classList.toggle('sm',sm);if(map){map.invalidateSize({pan:false});map.setView(c,map.getZoom(),{animate:false})}/* 높이가 바뀌어도 보던 가운데는 그대로 */}
   if(mode==='add'){const f=form,sug=[];trips().forEach(t=>t.cities.forEach(c=>{if(sug.indexOf(c)<0&&!places().some(p=>p.name===c))sug.push(c)}));
     box.innerHTML='<div class="tvform tvqf"><h3 class="tvh3">'+esc(T('새 장소'))+'</h3>'
       +'<label class="tvf"><span>'+esc(T('장소 이름'))+'</span><input id="tvqnm" maxlength="40" value="'+esc(f.name)+'" placeholder="'+esc(T('예: 가평 아침고요수목원'))+'"></label>'
