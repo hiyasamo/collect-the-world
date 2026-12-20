@@ -1235,7 +1235,7 @@ test('여행자 수첩 2단계: 예약 정보 · 여행 일기 · 가계부(환�
   await page.click('#tvb [data-sh1]');assert.ok(await page.$('#tvb .tvshare [data-shh="pdf"]'),'공유 고르기가 안 열려요');
   await page.evaluate(()=>{R.travel.trips[0].done=false});
   /* 지도: 마친 여행(서귀포 → 제주)은 저절로, 가고 싶은 곳은 직접 */
-  await page.evaluate(()=>CTWTravel.go({v:'map'}));await page.waitForSelector('#tvmap path[data-name="제주"].v',{timeout:5000});
+  await page.evaluate(()=>CTWTravel.go({v:'map',m:'kr'}));await page.waitForSelector('#tvmap path[data-name="제주"].v',{timeout:5000});
   await page.click('#tvmap path[data-name="강원"]',{force:true});await page.click('[data-mk="2"]');assert.equal(await page.evaluate(()=>R.travel.marks.kr['강원']),2);assert.ok(await page.$('#tvmap path[data-name="강원"].w'));
   await page.click('[data-mp="w"]');await page.waitForSelector('#tvmap path[data-name="대한민국"].v',{timeout:8000,state:'attached'});await page.selectOption('#tvmsel','일본');await page.click('[data-mk="1"]');
   assert.ok(await page.$('#tvmap path[data-name="일본"].v'));assert.match(await page.textContent('#tvmct'),/다녀온 곳 2/);
@@ -1945,7 +1945,7 @@ test('여행자 수첩 2차 디자인(2026-12-20 동생·지희): 화면마다 �
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[trip],wishes:[],passport:{}}},DONE),wait:900,w:320,h:640});
   const pick=()=>{const t=R.travel.trips[0];return JSON.stringify([R.travel.trips.length,t.title,t.country,t.cities,t.start,t.end,t.done,t.pack,t.plan,t.book,t.diary])};const before=await page.evaluate(pick);
   await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(500);
-  for(const a of [{v:'home'},{v:'form'},{v:'trip',id:'tA'},{v:'pack',id:'tA'},{v:'plan',id:'tA'},{v:'book',id:'tA'},{v:'money',id:'tA'},{v:'pass'},{v:'map'},{v:'deco'}]){
+  for(const a of [{v:'home'},{v:'form'},{v:'trip',id:'tA'},{v:'pack',id:'tA'},{v:'plan',id:'tA'},{v:'book',id:'tA'},{v:'money',id:'tA'},{v:'pass'},{v:'map',m:'kr'},{v:'deco'}]){
     await page.evaluate(a=>CTWTravel.go(a),a);await page.waitForTimeout(450);
     const r=await page.evaluate(()=>{const b=document.querySelector('#tvb');return {view:b.dataset.view,bad:[...b.querySelectorAll('img')].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src')),wide:document.documentElement.scrollWidth>innerWidth+1,ul:[...b.querySelectorAll('.tvf>span')].filter(s=>getComputedStyle(s).backgroundImage!=='none').length}});
     assert.equal(r.view,a.v,a.v+': 화면 이름표가 안 붙었어요');assert.deepEqual(r.bad,[],a.v+': 안 뜨는 그림');assert.equal(r.wide,false,a.v+': 320px에서 옆으로 넘쳐요');assert.equal(r.ul,0,a.v+': 입력 칸 이름에 밑줄이 남았어요');
@@ -1998,4 +1998,59 @@ test('여행자 수첩 날짜 고르기(2026-12-20 지희): 날짜 칸을 누르
   assert.deepEqual(await page.evaluate(()=>[document.getElementById('tvbd').value,document.getElementById('tvbd2').value]),['2027-05-02','2027-05-04']);
   assert.equal(await page.evaluate(()=>JSON.stringify(R.dpg.ev)),JSON.stringify(ev),'달력 일정을 건드렸어요');
   noErr(errors);await ctx.close();
+});
+
+test('여행자 수첩 장소 지도(2026-12-20 동생·지희): 가평·수원 핀이 따로, 가평 두 번 방문과 일지 연결, 묶음, 지역 기록 그대로, 여행을 지워도 핀은 남고, 지도 그림이 안 와도 목록은 돼요',async()=>{
+  const trips=[{id:'tA',title:'가평 여름',country:'',cities:'가평',start:'2026-08-14',end:'2026-08-15',done:true,pack:[],plan:{},book:[],diary:{}},{id:'tB',title:'가평 단풍',country:'',cities:'가평, 춘천',start:'2026-10-03',end:'2026-10-03',done:true,pack:[],plan:{},book:[],diary:{}}];
+  const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips,wishes:[],passport:{},marks:{kr:{'경기':1},w:{}}}},DONE),touch:true,wait:900,w:320,h:640});
+  let tiles=0,fail=false;const hosts=new Set();
+  await page.route('**/tile.openstreetmap.org/**',r=>{tiles++;hosts.add(r.request().url());return fail?r.abort():r.fulfill({body:PNG,contentType:'image/png'})});
+  await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(300);await page.tap('#tvb [data-go*="map"]');
+  await page.waitForFunction(()=>window.CTWPlaces&&CTWPlaces.map()&&CTWPlaces.state().tileOk>0,null,{timeout:8000});
+  // 첫 방문: 가짜 핀 없이 안내만. 출처는 작은 화면에서도 보여요
+  const s0=await page.evaluate(()=>{const a=document.querySelector('#tvqm .leaflet-control-attribution'),r=a.getBoundingClientRect(),m=document.getElementById('tvqm').getBoundingClientRect();return {hint:document.getElementById('tvqh').textContent,pins:document.querySelectorAll('#tvqm .tvqin').length,att:a.textContent,link:a.querySelector('a').href,in:r.width>0&&r.left>=m.left-1&&r.right<=m.right+1&&r.bottom<=m.bottom+1,wide:document.documentElement.scrollWidth>innerWidth+1}});
+  assert.match(s0.hint,/길게 누르거나/);assert.equal(s0.pins,0);assert.match(s0.att,/OpenStreetMap contributors/);assert.equal(s0.link,'https://www.openstreetmap.org/copyright');assert.ok(s0.in&&!s0.wide,'출처 표시가 잘리거나 화면이 넘쳐요');
+  // ＋ → 지도 가운데에 가평(다녀온 곳, 여행 tA) 저장
+  await page.tap('#tvqadd');await page.evaluate(()=>CTWPlaces.map().setView([37.83,127.51],10,{animate:false}));
+  assert.ok(await page.evaluate(()=>!document.getElementById('tvqx').hidden&&/움직여/.test(document.getElementById('tvqh').textContent)),'위치 맞추기 표시');
+  await page.tap('#tvqsv');assert.equal(await page.evaluate(()=>(R.travel.places||[]).length),0,'이름 없이 저장됐어요');
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#tvqs [data-sg]')].map(b=>b.textContent)),['가평','춘천'],'여행에 적은 도시가 후보로 안 떠요');
+  await page.tap('#tvqs [data-sg="가평"]');await page.selectOption('#tvqtr','tA');assert.equal(await page.evaluate(()=>document.getElementById('tvqdt').value),'2026-08-14','여행을 고르면 첫날이 들어가야 해요');
+  await page.tap('#tvqsv');
+  // 가평 다시 방문(tB), 같은 걸 또 넣어도 한 번만
+  await page.tap('#tvqav');await page.selectOption('#tvqtr','tB');await page.tap('#tvqsv');
+  await page.tap('#tvqav');await page.selectOption('#tvqtr','tB');await page.tap('#tvqsv');
+  // 길게 눌러 수원(끌기와 상관없는 contextmenu), 가고 싶은 곳 하나
+  await page.evaluate(()=>CTWPlaces.map().fire('contextmenu',{latlng:L.latLng(37.287,127.012)}));await page.fill('#tvqnm','수원 화성');await page.tap('#tvqsv');
+  await page.tap('#tvqadd');await page.evaluate(()=>CTWPlaces.map().setView([37.535,127.316],11,{animate:false}));await page.fill('#tvqnm','두물머리');await page.tap('#tvqs [data-pw="1"]');assert.equal(await page.$('#tvqdt'),null,'가고 싶은 곳엔 날짜 칸이 없어요');await page.tap('#tvqsv');
+  const d=await page.evaluate(()=>({pl:R.travel.places.map(p=>[p.name,p.lat,p.lng,p.wish]),vs:R.travel.visits.map(v=>[R.travel.places.find(p=>p.id===v.place).name,v.date,v.trip||'']),marks:R.travel.marks.kr}));
+  assert.deepEqual(d.pl,[['가평',37.83,127.51,false],['수원 화성',37.287,127.012,false],['두물머리',37.535,127.316,true]]);
+  assert.deepEqual(d.vs,[['가평','2026-08-14','tA'],['가평','2026-10-03','tB'],['수원 화성','','']],'방문 기록');assert.deepEqual(d.marks,{'경기':1},'예전 지역 표시가 바뀌었어요');
+  // 확대하면 따로, 멀리서는 묶음
+  await page.evaluate(()=>{CTWPlaces.pick('');CTWPlaces.map().setView([37.6,127.3],9,{animate:false})});await page.waitForTimeout(200);
+  assert.deepEqual(await page.evaluate(()=>[document.querySelectorAll('#tvqm .tvqin.v').length,document.querySelectorAll('#tvqm .tvqin.w').length,document.querySelectorAll('#tvqm .tvqcl').length]),[2,1,0],'핀 셋이 따로 보여야 해요');
+  await page.evaluate(()=>CTWPlaces.map().setView([37.6,127.3],5,{animate:false}));await page.waitForTimeout(200);
+  assert.deepEqual(await page.evaluate(()=>[document.querySelectorAll('#tvqm .tvqin').length,document.querySelector('#tvqm .tvqcl b').textContent]),[0,'3'],'멀리서는 개수로 묶여야 해요');
+  await page.evaluate(()=>CTWPlaces.map().setView([37.6,127.3],9,{animate:false}));await page.waitForTimeout(200);
+  // 목록에서 가평 → 두 번, 두 번째 방문의 일지로 → 돌아오면 보던 자리 그대로
+  await page.tap('#tvqli [data-pl]');assert.match(await page.textContent('#tvqs .tvh3'),/가평.*다녀온 곳.*2번/);
+  const before=await page.evaluate(()=>{const m=CTWPlaces.map(),c=m.getCenter();return [+c.lat.toFixed(3),+c.lng.toFixed(3),m.getZoom()]});
+  await page.evaluate(()=>document.querySelectorAll('#tvqs [data-vg]')[1].click());await page.waitForTimeout(300);assert.deepEqual(await page.evaluate(()=>CTWTravel.view()),{v:'diary',id:'tB',d:0});
+  await page.evaluate(()=>CTWTravel.go({v:'map'}));await page.waitForFunction(()=>CTWPlaces.map());
+  assert.deepEqual(await page.evaluate(()=>{const m=CTWPlaces.map(),c=m.getCenter();return [+c.lat.toFixed(3),+c.lng.toFixed(3),m.getZoom()]}),before,'지도 자리·배율이 바뀌었어요');
+  // 지역 기록: 예전 색칠 지도 그대로
+  await page.tap('#tvb [data-mt="kr"]');await page.waitForSelector('#tvmap path[data-name="경기"].v',{timeout:6000});assert.equal(await page.evaluate(()=>!!CTWPlaces.map()),false,'지도를 떠나면 정리돼야 해요');
+  // 여행을 지우면 연결만 풀려요
+  await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tB'}));await page.waitForSelector('#tvdl');await page.click('#tvdl');await page.click('#tvdl');await page.waitForTimeout(300);
+  assert.deepEqual(await page.evaluate(()=>[R.travel.trips.length,R.travel.places.length,R.travel.visits.map(v=>v.trip||'')]),[1,3,['tA','','']],'여행을 지웠을 때');
+  // 지도 그림이 안 와도: 안내가 뜨고 목록·핀은 그대로
+  fail=true;await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.evaluate(()=>CTWTravel.go({v:'map'}));await page.waitForFunction(()=>CTWPlaces.map());await page.evaluate(()=>CTWPlaces.map().setView([35.1,129.0],12,{animate:false}));
+  await page.waitForFunction(()=>!document.getElementById('tvqn').hidden,null,{timeout:9000});
+  assert.match(await page.textContent('#tvqn'),/받아 오지 못했어요/);assert.equal(await page.evaluate(()=>document.querySelectorAll('#tvqli [data-pl]').length),3);
+  await page.evaluate(()=>document.querySelector('#tvqli [data-pl]').click());assert.ok(await page.$('#tvqs [data-vg]'),'지도 그림 없이도 일지 연결이 돼야 해요');
+  for(const u of hosts)assert.ok(/^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/.test(u),'타일 주소에 다른 게 붙었어요 '+u);
+  // 옛 백업(장소·방문 칸이 없음)도 그대로 열려요
+  await page.evaluate(()=>{delete R.travel.places;delete R.travel.visits;CTWTravel.go({v:'home'});CTWTravel.go({v:'map'})});await page.waitForFunction(()=>CTWPlaces.map());assert.match(await page.textContent('#tvqli'),/아직 저장한 장소가 없어요/);
+  noErr(errors.filter(e=>!/tile\.openstreetmap|ERR_FAILED|net::/.test(e)));await ctx.close();
 });

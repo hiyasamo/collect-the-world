@@ -89,7 +89,7 @@ if(v==='plan')add(b.querySelector('.tvnote'),'move01',28)
 if(v==='home')add(b.querySelector('.tvnote'),'mail02',70,true)
 }
 
-function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=({home:rHome,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map')paintMap();decorateTravelV2(V.v==='diary'&&V.pg?'page':V.v)}
+function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=({home:rHome,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map'&&V.m==='p'){if(window.CTWPlaces)window.CTWPlaces.mount($('tvql'))}else{if(window.CTWPlaces)window.CTWPlaces.leave();if(V.v==='map')paintMap()}decorateTravelV2(V.v==='diary'&&V.pg?'page':V.v)}
 function go(v){diaryFlush();V=v;edit=null;BD.sel=null;if(v.v==='plan')dayI=v.d||0;if(v.v==='diary'){const t=trip(v.id);dayI=v.d!=null?v.d:t?todayI(t):0}if(v.v==='map')mSel='';render();const s=$('sub')&&$('sub').querySelector('.sbody');if(s)s.scrollTop=0}
 /* 맨 위 줄 하나로(5단계): 앱 머리줄의 ‹ 와 제목을 여행에 맞게 바꾸고, ⋯(전체 메뉴)를 오른쪽에 둬요 */
 function head(){const h=document.querySelector('#svTV .record-header');if(!h)return;const t=V.id&&trip(V.id),bb=h.querySelector('.record-back'),ti=h.querySelector('.record-title');
@@ -425,8 +425,11 @@ function autoVisited(mp,names){const o=new Set(),has=n=>names.indexOf(n)>=0;
   return o}
 const MAPC={};let mSel='';
 function mapNames(mp){return MAPC[mp]?MAPC[mp].names:[]}
-function rMap(){const mp=V.m==='w'?'w':'kr';
-  return bk(T('수첩'),{v:'home'})+'<div class="tvtabs"><button type="button" data-mp="kr" class="'+(mp==='kr'?'on':'')+'">'+T('국내 지도')+'</button><button type="button" data-mp="w" class="'+(mp==='w'?'on':'')+'">'+T('세계 지도')+'</button></div>'
+/* 장소 지도(2026-12-20, travel-places.js): 여행 지도 첫 화면은 핀을 꽂는 실제 지도. 예전 시도·나라 색칠 지도는 「지역 기록」에 그대로 */
+const mapTop=m=>'<div class="tvtabs tvmtop"><button type="button" data-mt="p" class="'+(m==='p'?'on':'')+'">'+T('장소 지도')+'</button><button type="button" data-mt="kr" class="'+(m!=='p'?'on':'')+'">'+T('지역 기록')+'</button></div>';
+function rMap(){if(V.m!=='kr'&&V.m!=='w')V.m='p';if(V.m==='p')return bk(T('수첩'),{v:'home'})+mapTop('p')+'<div id="tvql"></div>';
+  const mp=V.m==='w'?'w':'kr';
+  return bk(T('수첩'),{v:'home'})+mapTop(mp)+'<div class="tvtabs"><button type="button" data-mp="kr" class="'+(mp==='kr'?'on':'')+'">'+T('국내 지도')+'</button><button type="button" data-mp="w" class="'+(mp==='w'?'on':'')+'">'+T('세계 지도')+'</button></div>'
     +'<div class="tvmap'+(mp==='w'?' w':'')+(V.z?' z':'')+'" id="tvmap"></div>'
     +(mp==='w'?'<div class="tvrow"><span></span><button type="button" class="tvcn" id="tvmz">'+(V.z?T('작게 보기'):T('크게 보기'))+'</button></div>':'')
     +'<div class="tvf"><select id="tvmsel" aria-label="'+T('지역 고르기')+'"><option value="">'+T('지역 고르기')+'</option></select></div>'
@@ -575,7 +578,7 @@ function bind(){const b=B();
   if(V.v==='trip'){const t=trip(V.id);
     if($('tvfin'))$('tvfin').onclick=e=>arm(e.currentTarget,()=>finish(t),T('한 번 더 누르면 여행을 마쳐요'));
     if($('tvun'))$('tvun').onclick=()=>{t.done=false;delete t.doneAt;save();render()};
-    $('tvdl').onclick=e=>arm(e.currentTarget,()=>{const tv=TV();tripPhs(t).forEach(delTvPh);tv.trips=tv.trips.filter(x=>x.id!==t.id);save();go({v:'home'})})}
+    $('tvdl').onclick=e=>arm(e.currentTarget,()=>{const tv=TV();tripPhs(t).forEach(delTvPh);tv.trips=tv.trips.filter(x=>x.id!==t.id);(Array.isArray(tv.visits)?tv.visits:[]).forEach(v=>{if(v&&v.trip===t.id)delete v.trip});save();go({v:'home'})})}
   if(V.v==='pack'){const t=trip(V.id),pk=t.pack;
     b.querySelectorAll('[data-ck]').forEach(x=>x.onclick=()=>{const it=pk.find(y=>y.id===x.dataset.ck);if(it){it.ok=!it.ok;save();render()}});
     b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{t.pack=pk.filter(y=>y.id!==x.dataset.rm);save();render()});
@@ -623,7 +626,8 @@ function bind(){const b=B();
     $('tvbest').addEventListener('input',()=>{clearTimeout(bt);bt=setTimeout(sb,500)});$('tvbest').addEventListener('change',sb)}
   if(V.v==='pass')b.querySelectorAll('[data-pg]').forEach(x=>x.onclick=()=>go({v:'pass',id:x.dataset.pg}));
   bindShare();bindFood();
-  if(V.v==='map'){
+  if(V.v==='map')b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{const m=x.dataset.mt;if((V.m==='p')!==(m==='p')){V={v:'map',m};mSel='';render()}});
+  if(V.v==='map'&&V.m!=='p'){
     b.querySelectorAll('[data-mp]').forEach(x=>x.onclick=()=>{if((V.m||'kr')!==x.dataset.mp){V={v:'map',m:x.dataset.mp};mSel='';render()}});
     if($('tvmz'))$('tvmz').onclick=()=>{V.z=!V.z;render()};
     $('tvmap').onclick=e=>{const p=e.target.closest&&e.target.closest('path[data-name]');if(p){mSel=p.getAttribute('data-name');paintMap()}};
@@ -665,5 +669,5 @@ window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id&&trip(
 window.addEventListener('pagehide',diaryFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)diaryFlush()});
 window.tvOpen=()=>{TV();V={v:'home'};edit=null;render()};
 /* 새로 고침 뒤 보던 화면으로 돌아가기(resume.js): 지금 화면 알려 주기 · 그 화면으로 가기 */
-window.CTWTravel={view:()=>{const o={v:V.v};if(V.id)o.id=V.id;if(V.m)o.m=V.m;if(V.v==='plan'||V.v==='diary')o.d=dayI;return o},has:id=>!!trip(id),data:TV,stamps,go,settle,people,autoVisited,caseDeco,sharePages:(id,w)=>sharePages(trip(id),w),pdfOf,jpeg,foods:id=>foods(trip(id))};
+window.CTWTravel={trips:()=>TV().trips.map(t=>({id:t.id,title:t.title||T('나의 여행'),start:t.start,end:t.end||t.start,cities:cities(t),days:days(t)})),view:()=>{const o={v:V.v};if(V.id)o.id=V.id;if(V.m)o.m=V.m;if(V.v==='plan'||V.v==='diary')o.d=dayI;return o},has:id=>!!trip(id),data:TV,stamps,go,settle,people,autoVisited,caseDeco,sharePages:(id,w)=>sharePages(trip(id),w),pdfOf,jpeg,foods:id=>foods(trip(id))};
 })();

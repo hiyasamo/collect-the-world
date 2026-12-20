@@ -346,3 +346,48 @@
 #tvDp .bt button{flex:1;min-height:48px;border-radius:14px;border:1px solid #dccfc2;background:#fff;font-size:16px;font-weight:500;color:#4a3b36;cursor:pointer}
 #tvDp .bt .ok{background:#587873;color:#fff;border:0}
 #tvDp .bt .ok:disabled{opacity:.4}
+
+/* 장소 지도(travel-places.js, 2026-12-20) */
+#svTV .tvmtop{margin-bottom:10px}
+#svTV .tvqw{position:relative;isolation:isolate;border-radius:18px;overflow:hidden;border:1px solid #e3d5c5;background:#eef0e6}
+#svTV .tvqm{height:clamp(280px,52vh,520px);width:100%;background:#eef0e6;font-family:inherit}
+#svTV .tvqm .leaflet-control-attribution{font-size:10.5px;line-height:1.5;background:rgba(255,255,255,.88);color:#555;padding:1px 6px}
+#svTV .tvqm .leaflet-control-attribution a{color:#3f6f8f}
+#svTV .tvqm .leaflet-bar a{width:36px;height:36px;line-height:36px;font-size:20px;color:#4a3b36}
+#svTV .tvqadd{position:absolute;right:12px;bottom:30px;z-index:1000;width:54px;height:54px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3);background:linear-gradient(#fff,#fff) center/22px 2.5px no-repeat,linear-gradient(#fff,#fff) center/2.5px 22px no-repeat,#587873}
+#svTV .tvqh2{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1000;max-width:calc(100% - 100px);background:rgba(74,59,54,.86);color:#fff;font-size:13px;line-height:1.35;border-radius:16px;padding:6px 14px;text-align:center;pointer-events:none;word-break:keep-all}
+#svTV .tvqx{position:absolute;left:50%;top:50%;z-index:1000;pointer-events:none}
+#svTV .tvqx i,#svTV .tvqin s{display:block;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);background:#ee7d67;box-sizing:border-box}
+#svTV .tvqx i{position:absolute;left:-15px;top:-36px}
+#svTV .tvqin{background:none;border:0}
+#svTV .tvqin s{text-decoration:none;position:relative}
+#svTV .tvqin s:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;transform:rotate(45deg);color:#fff;font-size:14px;font-weight:700;line-height:1}
+#svTV .tvqin.w s{background:#5fbfa3}#svTV .tvqin.w s:after{content:"★";font-size:13px}
+#svTV .tvqin.on s{outline:3px solid #587873;outline-offset:2px}
+#svTV .tvqin em{position:absolute;left:50%;top:36px;transform:translateX(-50%);font-style:normal;font-size:12.5px;font-weight:600;line-height:1.3;color:#4a3b36;background:rgba(255,255,255,.93);border-radius:8px;padding:2px 7px;box-shadow:0 1px 3px rgba(0,0,0,.2);white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+#svTV .tvqcl{border-radius:50%;background:#ee7d67;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:grid;place-items:center;box-sizing:border-box}
+#svTV .tvqcl.w{background:#5fbfa3}
+#svTV .tvqcl b{color:#fff;font-size:15px;font-weight:700}
+#svTV .tvqn{margin:10px 0 0}
+#svTV .tvqf{margin-top:12px}
+#svTV .tvqf .tvh3{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#svTV .tvqf .tvh3 i{font-style:normal;font-size:12.5px;font-weight:500;border-radius:99px;padding:3px 10px;background:#fde3dc;color:#a8442f}
+#svTV .tvqf .tvh3 i.w{background:#dcf3ec;color:#2f7a63}
+#svTV .tvqsg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#svTV .tvqsg button{border:1px solid #dccfc2;background:#fff;border-radius:99px;padding:5px 12px;font-size:14px;color:#6b5a4d;cursor:pointer}
+#svTV .tvqk{margin:0 0 10px}
+#svTV .tvqk button.on{background:#fde3dc;border-color:#ee7d67;color:#a8442f}
+#svTV .tvqk button[data-pw="1"].on{background:#dcf3ec;border-color:#5fbfa3;color:#2f7a63}
+#svTV .tvqv{display:flex;align-items:center;gap:8px;border-top:1px solid #f0e5d8;padding:10px 0}
+#svTV .tvqv>div{flex:1;min-width:0}
+#svTV .tvqv b{font-weight:500;font-size:16px}
+#svTV .tvqv small{display:block;font-size:13px;color:#8a7a6d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#svTV .tvqgo{flex:none;border:0;border-radius:10px;background:#587873;color:#fff;font-size:13.5px;padding:8px 11px;cursor:pointer}
+#svTV .tvqvx{flex:none;width:34px;height:34px;border:1px solid #e3d5c5;border-radius:50%;background:#fff;color:#a08e80;font-size:17px;line-height:1;padding:0;cursor:pointer}
+#svTV .tvqvx.arm{width:auto;border-radius:10px;padding:0 10px;font-size:13px;color:#b6503c;border-color:#ee7d67}
+#svTV .tvqlh{margin-top:18px}
+#svTV .tvqlr span{display:flex;align-items:center;gap:8px;min-width:0}
+#svTV .tvqlr i{flex:none;width:11px;height:11px;border-radius:50%;background:#ee7d67}
+#svTV .tvqlr i.w{background:#5fbfa3}
+#svTV .tvqprv{margin-top:14px;font-size:12.5px;color:#9a8a7c}
+#svTV .tvqw.sm .tvqm{height:clamp(220px,38vh,400px)}
