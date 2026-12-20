@@ -237,3 +237,65 @@
 #svTV .tvrow2 button.pri{background:#587873;border-color:#587873;color:#fff}
 #svTV .tvrow2 button.pri small{color:#dfe9e6}
 #svTV .tvrow2 button:disabled{opacity:.5}
+
+/* TravelDiarySkinV2 */
+#svTV #tvb{color:#503d32;--tone:#fff0b9}
+#svTV #tvb .tvnote{background:#f6eddf;border-radius:16px;line-height:1.6;word-break:keep-all;color:#664f40}
+#svTV #tvb .tvh,#svTV #tvb .tvh3{width:fit-content;max-width:100%;background:linear-gradient(transparent 58%,var(--tone) 58% 92%,transparent 92%);padding:0 4px;line-height:1.45;color:#503e35}
+#svTV #tvb .tvh{font-size:23px}
+#svTV #tvb .tvh3{font-size:18px}
+#svTV #tvb .tvsteps{margin:6px 0 20px}
+#svTV #tvb .tvsteps span{font-size:14px}
+/* 입력 칸 이름의 초록 밑줄은 뺐어요(2026-12-20 지희: 어수선해서) */
+#svTV #tvb .tvf input{background:#fffdf8;border-color:#decfbf;border-radius:11px}
+#svTV #tvb .tvnext{border-radius:16px}
+#svTV #tvb .tvnext:not(.fin):not(.sub){background:#567d74}
+#svTV #tvb .tvnote img.il,#svTV #tvb img.il{display:inline-block;vertical-align:middle;object-fit:contain;margin:0 7px 2px 0;pointer-events:none}
+#svTV #tvb .introArt{display:block;margin:0 auto 10px;object-fit:contain}
+#svTV #tvb[data-view=plan] .tvnote,#svTV #tvb[data-view=food] .tvnote,#svTV #tvb[data-view=pass] .tvnote{padding:24px 16px;text-align:center;background:#faf1e6}
+#svTV #tvb[data-view=plan] .tvnote{background:#eaf2f5}
+#svTV #tvb[data-view=pass] .tvnote{background:#eef2e8}
+#svTV #tvb .tvr{border-color:#e9dfd4}
+#svTV #tvb #tvmap{background:#e7f2f7;border-radius:18px}
+
+#svTV #tvb #tvmst{background:#edf2e5}
+#svTV #tvb[data-view=deco] .tvcase{filter:opacity(.89)}
+#svTV #tvb[data-view=money] .tvnote{background:#fff3d8}
+#svTV #tvb .tvstage.case{width:85%!important;margin-inline:auto}
+#svTV #tvb #tvmap{background:#dff3fa}
+
+#svTV #tvb[data-view=form] .tvf{margin:8px 0 12px}
+#svTV #tvb[data-view=form] .tvf span{line-height:1.6}
+#svTV #tvb[data-view=page] .tvf{position:relative}
+#svTV #tvb[data-view=page] .tvf:after{content:"";position:absolute;top:18px;right:24px;transform:rotate(6deg);width:72px;height:19px;background:repeating-linear-gradient(90deg,#97cbb54a 0 6px,transparent 6px 12px),repeating-linear-gradient(#97cbb54a 0 6px,#fffaf1a8 6px 12px);pointer-events:none}
+#svTV #tvb[data-view=diary] .tvh3{margin:18px 0 8px}
+#svTV #tvb[data-view=plan] .tvnote{position:relative}
+#svTV #tvb[data-view=plan] .tvnote .il{position:absolute;top:19px;left:60%}
+#svTV #tvb[data-view=home] .tvnote{margin:20px auto!important;padding:22px 14px!important;text-align:center!important}
+#svTV #tvb[data-view=home] .tvpass{grid-template-columns:37% 1fr auto!important}
+#svTV #tvb[data-view=home] .tvmini{margin-top:34px!important}
+#svTV #tvb .tvwx{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#svTV #tvb .tvwx button{padding:7px 0!important;font-size:15px;white-space:nowrap}
+#svTV #tvb .tvwx button img.il{margin-right:3px}
+#svTV #tvb #tvpgb{color:#fff!important;background:#50756c!important}
+
+#svTV #tvb #tvmap path[data-name]:not(.v):not(.w):not(.sel):not(:hover){fill:#add7be;stroke:#fffdf8}
+#svTV #tvb #tvmst:before{content:"";display:inline-block;vertical-align:middle;width:26px;height:26px;background:url(../travel/skin-v2/route01.svg) center/contain no-repeat;margin-right:5px}
+#svTV #tvb[data-view=home] .tvpass{grid-template-columns:30% 1fr auto;background:transparent;border:1px solid #dfcdbb;padding:8px 10px;margin:12px auto 26px;row-gap:3px}
+#svTV #tvb[data-view=home] .tvpass:before{content:"";grid-area:1/1/3/2;aspect-ratio:1;background:url(../travel/skin-v2/passport.png) center/contain no-repeat;width:100%}
+#svTV #tvb[data-view=home] .tvpass span{align-self:end;font-size:22px}
+#svTV #tvb[data-view=home] .tvpass small{grid-column:2;align-self:start;color:#624f43;line-height:1.4;word-break:keep-all}
+#svTV #tvb[data-view=home] .tvpass i{grid-column:3}
+#svTV #tvb[data-view=home] .tvhd b,#svTV #tvb[data-view=home] .tvmini button{background:linear-gradient(#fff0bc,#fff0bc) center 86%/100% 42% no-repeat;padding:0 6px}
+#svTV #tvb[data-view=home] .tvmini{justify-content:space-around;border-top:1px solid #e9daca;padding-top:18px;margin-top:22px}
+#svTV #tvb[data-view=home] .tvmini button{border:0;border-radius:0;background:linear-gradient(#dfebd9,#dfebd9) center bottom/100% 12px no-repeat;color:#503e32;font-size:19px}
+#svTV #tvb[data-view=home] .tvmini button:before{content:"";display:block;width:100px;height:93px;background:url(../travel/skin-v2/map.png) center/contain no-repeat;margin:auto}
+#svTV #tvb[data-view=home] .tvmini button+button:before{background-image:url(../travel/skin-v2/case.png)}
+
+#svTV #tvb[data-view=home] .tvpass{grid-template-columns:37% 1fr auto!important;background:transparent!important;border:1px solid #dfcdbb!important;padding:16px 10px!important}
+#svTV #tvb[data-view=home] .tvpass small{max-width:145px;text-wrap:balance}
+#svTV #tvb[data-view=home] .tvmini button:before{width:min(134px,32vw);height:120px}
+#svTV #tvb[data-view=home] .tvmini button{font-size:18px!important;padding:0 5px!important}
+#svTV #tvb .tvplus{min-width:44px;min-height:44px}
+@media(max-width:360px){#svTV #tvb .tvwx{grid-template-columns:repeat(2,minmax(0,1fr))}}
+

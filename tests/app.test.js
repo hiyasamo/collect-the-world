@@ -1939,3 +1939,17 @@ test('내 그림 불러오기: 사진(JPG)도 받아서 흰 배경을 지우고,
   await page.click('#upH [data-u="ai"]');await page.waitForTimeout(300);
   const clip=await page.evaluate(()=>navigator.clipboard.readText().catch(()=>''));if(clip)assert.match(clip,/898×1752/);
   noErr(errors,'불러오기');await ctx.close()});
+
+test('여행자 수첩 2차 디자인(2026-12-20 동생·지희): 화면마다 그림 머리와 색, 그림은 다 뜨고 입력 칸 이름엔 밑줄이 없어요. 기록은 그대로',async()=>{
+  const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카, 교토',start:'2027-04-03',end:'2027-04-05',done:false,pack:[{t:'지갑',ok:true}],plan:{},book:[],diary:{}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[trip],wishes:[],passport:{}}},DONE),wait:900,w:320,h:640});
+  const pick=()=>{const t=R.travel.trips[0];return JSON.stringify([R.travel.trips.length,t.title,t.country,t.cities,t.start,t.end,t.done,t.pack,t.plan,t.book,t.diary])};const before=await page.evaluate(pick);
+  await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(500);
+  for(const a of [{v:'home'},{v:'form'},{v:'trip',id:'tA'},{v:'pack',id:'tA'},{v:'plan',id:'tA'},{v:'book',id:'tA'},{v:'money',id:'tA'},{v:'pass'},{v:'map'},{v:'deco'}]){
+    await page.evaluate(a=>CTWTravel.go(a),a);await page.waitForTimeout(450);
+    const r=await page.evaluate(()=>{const b=document.querySelector('#tvb');return {view:b.dataset.view,bad:[...b.querySelectorAll('img')].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src')),wide:document.documentElement.scrollWidth>innerWidth+1,ul:[...b.querySelectorAll('.tvf>span')].filter(s=>getComputedStyle(s).backgroundImage!=='none').length}});
+    assert.equal(r.view,a.v,a.v+': 화면 이름표가 안 붙었어요');assert.deepEqual(r.bad,[],a.v+': 안 뜨는 그림');assert.equal(r.wide,false,a.v+': 320px에서 옆으로 넘쳐요');assert.equal(r.ul,0,a.v+': 입력 칸 이름에 밑줄이 남았어요');
+  }
+  assert.equal(await page.evaluate(pick),before,'보기만 했는데 여행 기록이 바뀌었어요');
+  noErr(errors);await ctx.close();
+});
