@@ -2700,4 +2700,12 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "아직 저장한 장소가 없어요.": "No saved places yet.",
  "표지에 사진·스티커 붙이기": "Photos & stickers on the cover",
  "표지 사진은 세 장까지예요": "Up to three photos on the cover",
+ "방 소품": "Room things",
+ "감성 꾸미기": "Cute bits",
+ "흑백방": "Black & white room",
+ "포근한 고양이방": "Cozy cat room",
+ "세이지방": "Sage room",
+ "하늘색 곰돌이방": "Sky-blue bear room",
+ "고양이 카페": "Cat café",
+ "공주방": "Princess room",
 };
