@@ -1190,7 +1190,7 @@ test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 
   assert.equal(await page.evaluate(()=>R.travel.trips[0].done),true);assert.ok(await page.$('#tvb .tvfinb'),'여권 새 쪽 안내가 안 떠요');assert.ok(await page.$('#tvb .tvppg.fin'));assert.equal(await page.$('#tvb .tvpc'),null,'엽서가 남아 있어요');
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#tvb .tvst>div').length),2,'도시 두 곳 도장이 아니에요');
   await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvst [data-field="city"]')].map(x=>x.textContent).join()==='오사카,교토',null,{timeout:5000});
-  await page.click('#tvpe2');await page.fill('#tvnk','지희');await page.click('[data-pp="passport2"]');await page.waitForTimeout(300);assert.deepEqual(await page.evaluate(()=>R.travel.passport),{nick:'지희',design:'passport2'});
+  await page.click('#tvpe2');await page.fill('#tvnk','지희');await page.click('[data-pp="pp-cover-02"]');await page.waitForTimeout(300);assert.deepEqual(await page.evaluate(()=>R.travel.passport),{nick:'지희',design:'pp-cover-02'});
   /* 다녀온 여행 카드는 여행 일지로 */
   await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.click('#tvb .tvpp:has-text("오사카의 봄")');assert.ok(await page.$('#tvdl1'));assert.equal(await page.$('#tvb .tvsteps'),null,'다녀온 여행에 단계 길이 보여요');
   /* 제목을 비우면 도시 이름 · 이전 목록 불러오기: 체크는 비워요 */
@@ -1243,14 +1243,15 @@ test('여행자 수첩 2단계: 예약 정보 · 여행 일기 · 가계부(환�
 test('여행자 수첩 3단계: 캐리어 꾸미기(스티커·키링/네임택, 방 캐리어에도) · 여행 일기 사진 프레임·스티커',async()=>{
   const trip={id:'tA',title:'오사카의 봄',country:'일본',cities:'오사카',start:'2027-04-12',end:'2027-04-13',cover:'cover3',done:false,pack:[],plan:{}};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{tcase:{hid:0}}},travel:{trips:[trip],wishes:[],passport:{nick:'지희'}}},DONE),wait:1000});
-  await page.evaluate(()=>openSub('tv'));await page.click('#tvb [data-go*="deco"]');
+  await page.evaluate(()=>{window.CTW_OLD_STICKERS=1;openSub('tv')});await page.click('#tvb [data-go*="deco"]');
   /* 스티커 붙이기 → 고르기 → 돌리기·크기·끌기 */
   await page.click('[data-add="move01"]');assert.equal(await page.evaluate(()=>R.travel.deco.st.length),1);const id=await page.evaluate(()=>R.travel.deco.st[0].id);
   await page.click('[data-tl="r"]');await page.click('[data-tl="p"]');const s1=await page.evaluate(()=>R.travel.deco.st[0]);assert.equal(s1.r,15);assert.ok(s1.w>.3);
   const bx=await page.locator('#tvb .tvsk[data-sk="'+id+'"]').boundingBox();await page.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await page.mouse.down();await page.mouse.move(bx.x+bx.width/2-60,bx.y+bx.height/2+10,{steps:6});await page.mouse.up();
   assert.ok(await page.evaluate(x=>R.travel.deco.st[0].x<x,s1.x),'끌어도 안 움직여요');
   /* 기록 양식: 세 줄 글자 */
-  await page.click('[data-pc="form"]');await page.click('[data-add="form1"]');await page.fill('[data-ln="line1"]','ICN · KIX');await page.waitForTimeout(700);
+  await page.click('[data-pc="form"]');await page.click('[data-add="form1"]');assert.equal(await page.$('[data-ln="line1"]'),null,'글자 칸은 숨겨 두기로 했어요(2026-12-20)');
+  await page.evaluate(()=>{window.CTW_FORM_TOOLS=1;CTWTravel.go({v:'deco'})});await page.locator('#tvb .tvsk').nth(1).dispatchEvent('pointerdown',{bubbles:true,pointerId:1,clientX:0,clientY:0});await page.locator('#tvb .tvstage').dispatchEvent('pointerup',{pointerId:1});await page.fill('[data-ln="line1"]','ICN · KIX');await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>R.travel.deco.st[1].f.line1),'ICN · KIX');await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line1"]')].some(x=>x.textContent==='ICN · KIX'),null,{timeout:5000});
   /* 네임택: 별명 → 방의 캐리어에도, 원래 장식은 빼요 */
   await page.click('[data-ch="tag3"]');await page.fill('#tvtg','지희의 가방');await page.waitForTimeout(600);assert.deepEqual(await page.evaluate(()=>[R.travel.deco.charm,R.travel.deco.tag]),['tag3','지희의 가방']);
@@ -1426,9 +1427,10 @@ test('남은 것: 영수증 스티커는 가계부 숫자로 · TODAY 사진에�
   await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent==='합계 60,000원'),null,{timeout:5000});
   /* 끊으면 그때 숫자 그대로 남고 직접 고칠 수 있어요 */
   await page.locator('#tvb .tvsk').first().dispatchEvent('pointerdown',{bubbles:true,pointerId:1,clientX:0,clientY:0});await page.locator('#tvb .tvstage').dispatchEvent('pointerup',{pointerId:1});
+  assert.equal(await page.$('[data-tl="rc"]'),null,'가계부 단추는 숨겨 두기로 했어요(2026-12-20)');await page.evaluate(()=>{window.CTW_FORM_TOOLS=1});await page.locator('#tvb .tvstage').dispatchEvent('pointerdown',{bubbles:true,pointerId:2,clientX:0,clientY:0});await page.locator('#tvb .tvsk').first().dispatchEvent('pointerdown',{bubbles:true,pointerId:1,clientX:0,clientY:0});await page.locator('#tvb .tvstage').dispatchEvent('pointerup',{pointerId:1});
   await page.click('[data-tl="rc"]');const f=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0]);assert.equal(f.link,undefined);assert.equal(f.f.line3,'합계 60,000원');assert.ok(await page.$('[data-ln="line1"]'),'끊었는데 직접 고칠 칸이 없어요');
   /* 캐리어: 지금 여행(가장 최근)의 합계, 방에도 */
-  await page.evaluate(()=>CTWTravel.go({v:'deco'}));await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');assert.deepEqual(await page.evaluate(()=>R.travel.deco.st[0].link),{t:'tA'});
+  await page.evaluate(()=>{window.CTW_OLD_STICKERS=1;CTWTravel.go({v:'deco'})});await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');assert.deepEqual(await page.evaluate(()=>R.travel.deco.st[0].link),{t:'tA'});
   await page.evaluate(()=>CTWTravel.caseDeco());await page.waitForFunction(()=>{const e=CTWRoom.L.find(q=>q.k==='tcase').el.querySelector('.tvroomdeco [data-field="line3"]');return e&&e.textContent==='합계 66,000원'},null,{timeout:5000});
   await page.evaluate(()=>closeSub());await page.evaluate(()=>closeSub());
   /* TODAY 사진 프레임 */
@@ -1960,8 +1962,8 @@ test('여행자 수첩 2차 디자인(2026-12-20 동생·지희): 화면마다 �
   const hb=await page.evaluate(()=>{const g=(q)=>{const c=getComputedStyle(document.querySelector(q),':before');return [c.backgroundImage.replace(/.*\//,'').replace(/["')]+$/,''),parseFloat(c.width),c.backgroundSize]};return [g('#tvb .tvpass'),g('#tvb .tvmini button'),g('#tvb .tvmini button+button')]});
   assert.deepEqual(hb.map(x=>x[0]),['tv-pass.png','tv-map.png','tv-case.png'],'홈 그림');assert.ok(hb[1][1]>=95&&hb[2][1]>=95&&hb.every(x=>/^67%/.test(x[2])),'홈 비숑 크기 '+JSON.stringify(hb));
   // 홈의 「나의 여권」 그림은 내가 만든 여권 표지(이름·표지 고른 대로)
-  await page.evaluate(()=>{R.travel.passport={nick:'JIHEE',design:'passport3'};CTWTravel.go({v:'trip',id:'tA'});CTWTravel.go({v:'home'})});await page.waitForSelector('#tvb .tvpass .tvpassc svg',{timeout:6000});
-  assert.deepEqual(await page.evaluate(()=>{const c=document.querySelector('#tvb .tvpass .tvpassc');return [c.querySelector('.tvsv').dataset.svg,/JIHEE/.test(c.textContent),getComputedStyle(document.querySelector('#tvb .tvpass'),':before').display,c.getBoundingClientRect().width>40]}),['passport3',true,'none',true],'홈 여권 표지');
+  await page.evaluate(()=>{R.travel.passport={nick:'JIHEE',design:'pp-cover-05'};CTWTravel.go({v:'trip',id:'tA'});CTWTravel.go({v:'home'})});await page.waitForSelector('#tvb .tvpass .tvpassc .tvpci',{timeout:6000});
+  assert.deepEqual(await page.evaluate(()=>{const c=document.querySelector('#tvb .tvpass .tvpassc');return [c.dataset.cov,c.querySelector('.tvpcw').textContent,c.querySelector('.tvpcn').textContent,getComputedStyle(document.querySelector('#tvb .tvpass'),':before').display,c.getBoundingClientRect().width>40]}),['pp-cover-05','PASSPORT','JIHEE','none',true],'홈 여권 표지');
   for(const f of ['pass','pack','map','case'])assert.equal((await page.request.get(new URL('travel/skin-v2/tv-'+f+'.png',page.url()).href)).status(),200,f+' 비숑 그림이 없어요');
   assert.equal(await page.evaluate(pick),before,'보기만 했는데 여행 기록이 바뀌었어요');
   noErr(errors);await ctx.close();
@@ -2062,10 +2064,11 @@ test('여행자 수첩 여권 꾸미기(2026-12-20 지희): 표지에 사진·�
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[],wishes:[],passport:{nick:'JIHEE',design:'passport2'}}},DONE),touch:true,wait:900,w:360,h:900});
   await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(300);await page.evaluate(()=>CTWTravel.go({v:'pass'}));await page.waitForSelector('#tvpe2');
   assert.equal(await page.evaluate(()=>'deco' in R.travel.passport),false);
-  await page.tap('#tvpe2');await page.waitForSelector('#tvb .tvstage.pass .tvpbg svg');assert.equal(await page.evaluate(()=>'deco' in R.travel.passport),false,'보기만 했는데 빈 칸이 생겼어요');
+  await page.tap('#tvpe2');await page.waitForSelector('#tvb .tvstage.pass .tvpbg .tvpci');assert.equal(await page.evaluate(()=>'deco' in R.travel.passport),false,'보기만 했는데 빈 칸이 생겼어요');
   // 이름을 고치다가 스티커를 붙여도 이름이 안 날아가요
-  await page.fill('#tvnk','LEE');await page.tap('#tvpalt');await page.tap('#tvb [data-add="move01"]');await page.waitForSelector('#tvb .tvstage.pass .tvsk svg');
-  assert.deepEqual(await page.evaluate(()=>[R.travel.passport.nick,R.travel.passport.design,R.travel.passport.deco.length,R.travel.passport.deco[0].s,document.getElementById('tvnk').value]),['LEE','passport2',1,'move01','LEE']);
+  await page.fill('#tvnk','LEE');await page.tap('#tvpalt');assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#tvb [data-pc]')].map(b=>b.dataset.pc)),['pp-room','pp-travel','pp-deco'],'여권 스티커는 새 90종만');await page.tap('#tvb [data-add="pp-room-01"]');await page.waitForSelector('#tvb .tvstage.pass .tvsk img.tvpng');
+  assert.deepEqual(await page.evaluate(()=>[R.travel.passport.nick,R.travel.passport.design,R.travel.passport.deco.length,R.travel.passport.deco[0].s,document.getElementById('tvnk').value]),['LEE','passport2',1,'pp-room-01','LEE']);/* 예전 표지 값은 새 표지를 고르기 전까진 그대로 두고, 지금 방(세이지)에 맞는 표지로 보여요 */
+  assert.deepEqual(await page.evaluate(()=>[document.querySelector('#tvb .tvpasshd .tvpcov').dataset.cov,document.querySelectorAll('#tvb .tvpcl [data-pp]').length,[...document.querySelectorAll('#tvb .tvpcn')].every(x=>x.textContent==='LEE')]),['pp-cover-03',7,true]);
   // 사진
   const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAFUlEQVR42mP8z8Dwn4EIwDiqkL4KAV6SCAFjRjFhAAAAAElFTkSuQmCC','base64');
   const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.tap('#tvaddph')]);await fc.setFiles({name:'a.png',mimeType:'image/png',buffer:png});
@@ -2076,17 +2079,25 @@ test('여행자 수첩 여권 꾸미기(2026-12-20 지희): 표지에 사진·�
   await page.evaluate(([x,y])=>{const st=document.querySelector('#tvb .tvstage.pass'),el=st.querySelector('.tvsk'),ev=(t,X,Y)=>new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,pointerType:'touch',clientX:X,clientY:Y,isPrimary:true});el.dispatchEvent(ev('pointerdown',x,y));st.dispatchEvent(ev('pointermove',x+30,y+40));st.dispatchEvent(ev('pointerup',x+30,y+40))},bx);
   const moved=await page.evaluate(()=>R.travel.passport.deco[0]);assert.ok(moved.x>=0&&moved.x<=1&&moved.y>=0&&moved.y<=1);
   // 표지 바꾸기: 붙인 것은 그대로
-  await page.tap('#tvb [data-pp="passport4"]');await page.waitForTimeout(300);assert.deepEqual(await page.evaluate(()=>[R.travel.passport.design,R.travel.passport.deco.length]),['passport4',2]);
-  await page.tap('#tvpsv');await page.waitForSelector('#tvb .tvpasshd .tvpcov .tvsk svg');
-  assert.deepEqual(await page.evaluate(()=>[document.querySelectorAll('#tvb .tvpasshd .tvpcov .tvsk').length,document.querySelector('#tvb .tvpasshd .tvpcov>.tvsv').dataset.svg,!!document.getElementById('tvtool')]),[2,'passport4',false]);
+  await page.tap('#tvb [data-pp="pp-cover-06"]');await page.waitForTimeout(300);assert.deepEqual(await page.evaluate(()=>[R.travel.passport.design,R.travel.passport.deco.length]),['pp-cover-06',2]);
+  await page.tap('#tvpsv');await page.waitForSelector('#tvb .tvpasshd .tvpcov .tvsk img.tvpng');
+  assert.deepEqual(await page.evaluate(()=>[document.querySelectorAll('#tvb .tvpasshd .tvpcov .tvsk').length,document.querySelector('#tvb .tvpasshd .tvpcov').dataset.cov,!!document.getElementById('tvtool')]),[2,'pp-cover-06',false]);
   // 홈에도 그대로, 바로 서 있고(기울이지 않음) 스티커가 표지 안에
-  await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.waitForSelector('#tvb .tvpass .tvpassc .tvsk svg');
+  await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.waitForSelector('#tvb .tvpass .tvpassc .tvsk img.tvpng');
   const h=await page.evaluate(()=>{const c=document.querySelector('#tvb .tvpass .tvpassc'),r=c.getBoundingClientRect(),l=c.querySelector('.tvlay').getBoundingClientRect();return {tf:getComputedStyle(c).transform,lay:Math.abs(l.height-r.height)<1&&Math.abs(l.top-r.top)<1,inn:[...c.querySelectorAll('.tvsk')].every(k=>{const b=k.getBoundingClientRect(),cy=b.top+b.height/2,cx=b.left+b.width/2;return cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom}),n:c.querySelectorAll('.tvsk').length}});
   assert.deepEqual(h,{tf:'none',lay:true,inn:true,n:2},'홈 여권 '+JSON.stringify(h));
+  // 작은 여권에서도 PASSPORT·이름 글자가 보이고 표지 밖으로 안 나가요. 스티커 층은 글자 자리를 가려요
+  const tx=await page.evaluate(()=>{const c=document.querySelector('#tvb .tvpass .tvpassc'),r=c.getBoundingClientRect(),q=s=>{const e=c.querySelector(s),b=e.getBoundingClientRect();return b.height>3&&b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top&&b.bottom<=r.bottom&&e.scrollWidth<=e.clientWidth+1};return [q('.tvpcw'),q('.tvpcn'),getComputedStyle(c.querySelector('.tvlay')).clipPath!=='none']});
+  assert.deepEqual(tx,[true,true,true],'홈 여권 글자 '+JSON.stringify(tx));
+  // 그림 파일 97개가 다 있어요, 캐리어 꾸미기에도 새 스티커
+  const miss=await page.evaluate(async()=>{const L=[];for(let i=1;i<=7;i++)L.push('cover-0'+i);for(const [c,n] of [['room',40],['travel',25],['deco',25]])for(let i=1;i<=n;i++)L.push(c+'-'+String(i).padStart(2,'0'));const bad=[];await Promise.all(L.map(f=>fetch('travel/pp/'+f+'.webp').then(r=>{if(!r.ok)bad.push(f)}).catch(()=>bad.push(f))));return bad});
+  assert.deepEqual(miss,[],'없는 그림');
+  await page.evaluate(()=>CTWTravel.go({v:'deco'}));await page.waitForSelector('#tvb [data-pc="pp-room"]');assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#tvb [data-pc]')].map(b=>b.dataset.pc)),['pp-room','pp-travel','pp-deco']);
+  await page.tap('#tvb [data-pc="pp-travel"]');await page.tap('#tvb [data-add="pp-travel-03"]');await page.waitForSelector('#tvb .tvstage.case .tvsk img.tvpng');assert.equal(await page.evaluate(()=>R.travel.deco.st[0].s),'pp-travel-03');
   // 사진을 떼면(두 번 눌러야) 폰에서도 지워져요
   await page.evaluate(()=>CTWTravel.go({v:'pass'}));await page.tap('#tvpe2');await page.waitForSelector('#tvb .tvstage.pass .tvsk');
   await page.evaluate(()=>{const st=document.querySelector('#tvb .tvstage.pass'),el=st.querySelectorAll('.tvsk')[1],r=el.getBoundingClientRect(),ev=t=>new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:6,pointerType:'touch',clientX:r.left+3,clientY:r.top+3,isPrimary:true});el.dispatchEvent(ev('pointerdown'));st.dispatchEvent(ev('pointerup'))});
   await page.tap('#tvtool [data-tl="x"]');assert.equal(await page.evaluate(()=>R.travel.passport.deco.length),2,'사진은 한 번에 안 떼져야 해요');await page.tap('#tvtool [data-tl="x"]');await page.waitForTimeout(300);
-  assert.deepEqual(await page.evaluate(()=>R.travel.passport.deco.map(x=>x.s||'ph')),['move01']);
+  assert.deepEqual(await page.evaluate(()=>R.travel.passport.deco.map(x=>x.s||'ph')),['pp-room-01']);
   noErr(errors);await ctx.close();
 });

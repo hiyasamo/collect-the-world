@@ -177,17 +177,23 @@ function planForm(x,i,n){return '<div class="tvform"><div class="tvf2"><label cl
   +'<div class="tvrow">'+(x.id!=='new'?'<button type="button" class="tvdel" id="tvpd">'+T('지우기')+'</button>'+(i>0?'<button type="button" class="tvcn" id="tvpup" aria-label="'+T('위로')+'">↑</button>':'')+(i<n-1?'<button type="button" class="tvcn" id="tvpdn" aria-label="'+T('아래로')+'">↓</button>':''):'')+(x.url&&/^https:\/\//.test(x.url)?'<a class="tvcn" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+T('지도 열기')+'</a>':'')+'<span></span><button type="button" class="tvcn" id="tvpc">'+T('취소')+'</button><button type="button" class="tvok" id="tvps">'+T('저장')+'</button></div></div>'}
 /* 여권(6단계): 표지 + 여행마다 한 쪽(도장 · 대표 사진 · 요약 · 가장 기억에 남는 순간). 「여행 끝!」 → 새 쪽에 도장 쾅 */
 /* 여권 표지 꾸미기(2026-12-20 지희): 표지 위에 사진·스티커. 캐리어·일기와 같은 꾸미기 판을 써요. 저장은 R.travel.passport.deco(새 칸) */
-const PASSO={W:240,H:320,area:[12,12,216,296]},MAXCV=8,MAXPP=3;
-const passCov=(p,cls)=>'<span class="tvpcov '+(cls||'')+'">'+svg((p&&p.design)||'passport1',{nickname:(p&&p.nick)||T('여행자')},'tvsv')+'<span class="tvlay">'+((p&&Array.isArray(p.deco))?p.deco:[]).map(it=>itemHtml(it,PASSO)).join('')+'</span></span>';
+/* 표지 7종(2026-12-20 동생, 방마다 하나 · travel/pp/cover-0N.webp 340×476). 예전 선 그림 표지 5종(passport1~5)은 안 써요:
+   저장된 값은 그대로 두고, 새 표지를 고르기 전까지는 지금 방에 맞는 표지로 보여요.
+   PASSPORT 와 이름은 그림이 아니라 글자 층(항상 보임). 스티커는 가운데(위 20% · 아래 18% · 양옆 8% 비움)에만 */
+const PASSO={W:340,H:476,area:[27,95,286,295]},MAXCV=8,MAXPP=3;
+const PCOV=[['pp-cover-01','흑백방','bw'],['pp-cover-02','포근한 고양이방','cat'],['pp-cover-03','세이지방','sage'],['pp-cover-04','하늘색 곰돌이방','bear'],['pp-cover-05','따뜻한 방','warm'],['pp-cover-06','고양이 카페','cafe'],['pp-cover-07','공주방','eu']];
+const pcovId=p=>{const d=p&&p.design;if(PCOV.some(c=>c[0]===d))return d;let lk='';try{lk=(typeof R!=='undefined'&&R&&R.look)||''}catch(e){}return (PCOV.find(c=>c[2]===lk)||PCOV[2])[0]};
+const pcovFace=(id,nick)=>'<img class="tvpci" alt="" draggable="false" src="travel/pp/'+id.slice(3)+'.webp?v=1"><b class="tvpcw" aria-hidden="true">PASSPORT</b><b class="tvpcn">'+esc(nick||T('여행자'))+'</b>';
+const passCov=(p,cls)=>{const id=pcovId(p);return '<span class="tvpcov '+id+' '+(cls||'')+'" data-cov="'+id+'">'+pcovFace(id,p&&p.nick)+'<span class="tvlay">'+((p&&Array.isArray(p.deco))?p.deco:[]).map(it=>itemHtml(it,PASSO)).join('')+'</span></span>'};
 function passDeco(p){const L=Array.isArray(p.deco)?p.deco:[];return '<h3 class="tvh3">'+T('표지에 사진·스티커 붙이기')+' <small>'+L.length+' / '+MAXCV+'</small></h3>'
-  +boardHtml(PASSO,svg(p.design||'passport1',{nickname:p.nick||T('여행자')},'tvsv tvpbg'),L,'pass')+'<div id="tvtool"></div>'
+  +boardHtml(PASSO,'<span class="tvpbg '+pcovId(p)+'">'+pcovFace(pcovId(p),p.nick)+'</span>',L,'pass '+pcovId(p))+'<div id="tvtool"></div>'
   +'<div class="tvrow"><button type="button" class="tvcn" id="tvaddph">+ '+T('사진')+'</button><button type="button" class="tvcn" id="tvpalt">'+(V.pal?T('스티커 닫기'):'+ '+T('스티커'))+'</button></div>'+(V.pal?'<div class="tvpwrap">'+palette()+'</div>':'')}
 function rPass(){const tv=TV(),p=tv.passport,st=stamps(),cs=new Set(st.map(x=>x.city)),ct=new Set(st.map(x=>x.country).filter(Boolean));
   const L=tv.trips.filter(x=>x.done).sort((a,b)=>(a.end||a.start).localeCompare(b.end||b.start));let pi=L.findIndex(x=>x.id===V.id);if(pi<0)pi=L.length-1;const t=L[pi];if(t)V.id=t.id;
   let s=(V.fin?'<div class="tvfinb"><b>✈ '+T('여권에 새 쪽이 생겼어요!')+'</b><small>'+T('여행 끝! 수고했어요')+'</small></div>':'')
     +'<div class="tvpasshd">'+passCov(p)+'<div><b>'+esc(p.nick||T('여행자'))+'</b><small>'+T('{b}개국 · {c}개 도시 · 도장 {n}개',{b:ct.size,c:cs.size,n:st.length})+'</small>'
     +(edit==='pass'?'':'<button type="button" class="tvcn" id="tvpe2">'+T('여권 꾸미기')+'</button>')+'</div></div>'
-    +(edit==='pass'?'<div class="tvform"><label class="tvf"><span>'+T('여권 이름')+'</span><input id="tvnk" maxlength="16" value="'+esc(p.nick||'')+'" placeholder="'+T('여행자')+'"></label><div class="tvcov">'+[1,2,3,4,5].map(i=>'<button type="button" data-pp="passport'+i+'" class="'+((p.design||'passport1')==='passport'+i?'on':'')+'">'+svg('passport'+i,{nickname:p.nick||T('여행자')},'tvsv')+'</button>').join('')+'</div>'+passDeco(p)+'<div class="tvrow"><span></span><button type="button" class="tvok" id="tvpsv">'+T('저장')+'</button></div></div>':'');
+    +(edit==='pass'?'<div class="tvform"><label class="tvf"><span>'+T('여권 이름')+'</span><input id="tvnk" maxlength="16" value="'+esc(p.nick||'')+'" placeholder="'+T('여행자')+'"></label><div class="tvcov tvpcl">'+PCOV.map(c=>'<button type="button" data-pp="'+c[0]+'" aria-label="'+esc(T(c[1]))+'" class="'+(pcovId(p)===c[0]?'on':'')+'"><span class="tvpcov '+c[0]+'">'+pcovFace(c[0],p.nick)+'</span></button>').join('')+'</div>'+passDeco(p)+'<div class="tvrow"><span></span><button type="button" class="tvok" id="tvpsv">'+T('저장')+'</button></div></div>':'');
   if(!t)return s+'<p class="tvnote">'+T('여행을 마치면 여권에 그 여행의 쪽이 생기고 도시마다 도장이 찍혀요.')+'</p>';
   const ms=st.filter(x=>x.trip===t.id),vn=visitedN(t),dn=diaryN(t),tot=total(t);
   s+='<div class="tvn"><button type="button"'+(pi?' data-pg="'+esc(L[pi-1].id)+'"':' disabled')+'>‹ '+T('이전')+'</button><b>'+T('{a} / {b}쪽',{a:pi+1,b:L.length})+'</b><button type="button"'+(pi<L.length-1?' data-pg="'+esc(L[pi+1].id)+'"':' disabled')+'>'+T('다음')+' ›</button></div>'
@@ -460,9 +466,14 @@ function paintMap(){const mp=V.m==='w'?'w':'kr',host=$('tvmap');if(!host)return;
    저장은 원본 파일 이름 · 글자 칸 · 좌표 · 회전 · 크기만. 캐리어 좌표는 도안(168×164)의 스티커 자리 safe 안 비율이라 방을 바꿔도 그대로예요. */
 const CW=168,CH=164,SAFE=[43,61,76,60],CASE={W:CW,H:CH,area:SAFE};
 const STK=[['move','탈것',8],['gear','여행 소지품',8],['nature','자연',8],['place','장소',6],['route','길·표지',5],['mail','우편',5],['form','기록 양식',10],['food','음식',20],['table','식기',10]];
-const stIds=c=>{const g=STK.find(x=>x[0]===c)||STK[0];return Array.from({length:g[2]},(_,i)=>c+(c==='form'?String(i+1):P2(i+1)))};
+/* 그림 스티커 90종(2026-12-20 동생 passport-lettered, travel/pp/*.webp): 여권·캐리어는 이것만, 일기는 예전 그대로 */
+const PPK=[['pp-room','방 소품',40],['pp-travel','여행',25],['pp-deco','감성 꾸미기',25]];
+const isPP=s=>/^pp-(room|travel|deco)-\d\d$/.test(s||'');
+/* 예전 선 그림 스티커는 여권·캐리어 고르는 칸에서 뺐어요(이미 붙인 건 그대로 보이고 뗄 수 있어요). 다시 보려면 window.CTW_OLD_STICKERS=1 */
+const palCats=()=>V.v==='pass'?PPK:V.v==='deco'?(window.CTW_OLD_STICKERS?PPK.concat(STK):PPK):STK;
+const stIds=c=>{const g=PPK.concat(STK).find(x=>x[0]===c)||STK[0];return Array.from({length:g[2]},(_,i)=>/^pp-/.test(c)?c+'-'+P2(i+1):c+(c==='form'?String(i+1):P2(i+1)))};
 const stName=s=>/^(food|table|frame)/.test(s)?'deco/'+s:'st/'+s;
-const stFile=s=>(/^(food|table|frame)/.test(s)?'deco/':'travel/st/')+s+'.svg?v=1';
+const stFile=s=>isPP(s)?'travel/pp/'+s.slice(3)+'.webp?v=1':(/^(food|table|frame)/.test(s)?'deco/':'travel/st/')+s+'.svg?v=1';
 const CHARMS=['charm1','charm2','charm3','charm4','charm5','charm6','charm7','charm8','tag1','tag2','tag3','tag4','tag5'];
 const DECO=()=>{const t=TV();if(!t.deco||typeof t.deco!=='object')t.deco={};if(!Array.isArray(t.deco.st))t.deco.st=[];return t.deco};
 const MAXC=12,MAXD=10;
@@ -475,7 +486,7 @@ function receiptF(it){const L=it&&it.s==='form4'&&it.link;if(!L)return null;cons
   return {line1:t.title||T('나의 여행'),line2:nights(t)+' · '+T('{n}건',{n:ex.length}),line3:T('합계')+' '+won(sum)}}
 /* 캐리어 영수증이 이어질 여행: 지금 여행 중인 것, 없으면 가장 최근에 떠난 것 */
 function curTrip(){const L=TV().trips;if(!L.length)return null;const td=key(new Date()),now=L.filter(t=>!t.done&&t.start<=td&&td<=(t.end||t.start));const t=now[0]||L.slice().sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0];return t?{t:t.id}:null}
-const itemHtml=(it,o)=>'<div class="tvsk'+(BD.sel===it.id?' on':'')+'" data-sk="'+esc(it.id)+'" style="'+skStyle(it,o)+'">'+(it.ph?'<span class="tvph" data-ph="'+esc(it.ph)+'" data-fr="'+esc(it.fr||'frame5')+'"></span>':svg(stName(it.s),receiptF(it)||it.f||{},'tvsv'))+'</div>';
+const itemHtml=(it,o)=>'<div class="tvsk'+(BD.sel===it.id?' on':'')+'" data-sk="'+esc(it.id)+'" style="'+skStyle(it,o)+'">'+(it.ph?'<span class="tvph" data-ph="'+esc(it.ph)+'" data-fr="'+esc(it.fr||'frame5')+'"></span>':isPP(it.s)?'<img class="tvpng" alt="" draggable="false" src="'+stFile(it.s)+'">':svg(stName(it.s),receiptF(it)||it.f||{},'tvsv'))+'</div>';
 /* 키링·네임택: 위 고리 가운데를 손잡이 오른쪽(116,18)에, 폭 40 (동생 가이드 35~45) */
 const charmHtml=d=>d.charm&&CHARMS.indexOf(d.charm)>=0?'<div class="tvcharm" style="left:'+(96/CW*100).toFixed(2)+'%;top:'+(16/CH*100).toFixed(2)+'%;width:'+(40/CW*100).toFixed(2)+'%">'+svg(d.charm,{name:d.tag||TV().passport.nick||T('나의 가방')},'tvsv')+'</div>':'';
 const caseImg=on=>{const s=caseSrc()||'room2/tcase.png';return s.replace(/tcase0?\.png/,on?'tcase0.png':'tcase.png')};
@@ -507,14 +518,15 @@ function framePhotos(host){host.querySelectorAll('.tvph[data-ph]').forEach(el=>{
     ['x','y','width','height'].forEach(k=>im.setAttribute(k,bb[k]));im.setAttribute('clip-path','url(#'+cid+')');sv.insertBefore(im,sv.firstChild);sv.insertBefore(defs,sv.firstChild)})})}
 /* 꾸미기 판 */
 function boardHtml(o,bg,items,cls){return '<div class="tvstage '+(cls||'')+'" style="aspect-ratio:'+o.W+'/'+o.H+'">'+bg+'<div class="tvlay">'+items.map(it=>itemHtml(it,o)).join('')+'</div></div>'}
-function palette(){const c=BD.pc;return '<div class="tvtabs tvpct">'+STK.map(([q,n])=>'<button type="button" data-pc="'+q+'" class="'+(c===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div><div class="tvpal">'+stIds(c).map(s=>'<button type="button" data-add="'+s+'" aria-label="'+T('스티커 붙이기')+'"><img alt="" loading="lazy" src="'+stFile(s)+'"></button>').join('')+'</div>'}
+function palette(){const C=palCats();if(!C.some(x=>x[0]===BD.pc))BD.pc=C[0][0];const c=BD.pc;return '<div class="tvtabs tvpct">'+C.map(([q,n])=>'<button type="button" data-pc="'+q+'" class="'+(c===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div><div class="tvpal">'+stIds(c).map(s=>'<button type="button" data-add="'+s+'" aria-label="'+T('스티커 붙이기')+'"><img alt="" loading="lazy" src="'+stFile(s)+'"></button>').join('')+'</div>'}
 function bindBoard(o){const b=B(),st=b.querySelector('.tvstage'),tool=$('tvtool');if(!st)return;
   const find=()=>o.items().find(x=>x.id===BD.sel),elOf=id=>st.querySelector('.tvsk[data-sk="'+id+'"]');
   const mark=()=>st.querySelectorAll('.tvsk').forEach(x=>x.classList.toggle('on',x.dataset.sk===BD.sel));
   const restyle=it=>{const e=elOf(it.id);if(e)e.setAttribute('style',skStyle(it,o))};
   let lt=0;
   const tl=()=>{const it=find();if(!tool)return;if(!it){tool.innerHTML='<p class="tvsub l">'+T(o.hint)+'</p>';return}
-    const isF=it.s&&/^form/.test(it.s)&&!it.link,isR=it.s==='form4'&&o.ctx;
+    /* 2026-12-20 지희: 「N번째 줄」 글자 칸과 「가계부 숫자 넣기」 단추는 일단 숨겨 둬요(뭔지 알기 어려워서). 적어 둔 글자·가계부 연결은 그대로 남고, 다시 켜려면 window.CTW_FORM_TOOLS=1 */
+    const FT=!!window.CTW_FORM_TOOLS,isF=FT&&it.s&&/^form/.test(it.s)&&!it.link,isR=FT&&it.s==='form4'&&o.ctx;
     tool.innerHTML='<div class="tvtl"><button type="button" data-tl="l" aria-label="'+T('왼쪽으로 돌리기')+'">↺</button><button type="button" data-tl="r" aria-label="'+T('오른쪽으로 돌리기')+'">↻</button><button type="button" data-tl="m" aria-label="'+T('작게')+'">－</button><button type="button" data-tl="p" aria-label="'+T('크게')+'">＋</button><button type="button" data-tl="f">'+T('맨 앞으로')+'</button><span></span><button type="button" class="tvdel" data-tl="x">'+T('떼기')+'</button></div>'
       +(isR?'<div class="tvrow tvrc"><button type="button" class="'+(it.link?'tvcn':'tvok')+'" data-tl="rc">'+(it.link?T('가계부와 잇기 끊기'):T('가계부 숫자 넣기'))+'</button>'+(it.link?'<small>'+T('가계부 숫자로 저절로 바뀌어요')+'</small>':'')+'</div>':'')
       +(isF?'<div class="tvform">'+[1,2,3].map(i=>'<label class="tvf"><span>'+T('{n}번째 줄',{n:i})+'</span><input data-ln="line'+i+'" maxlength="24" value="'+esc((it.f||{})['line'+i]||'')+'" placeholder="'+T('비워 두면 예시 글자')+'"></label>').join('')+'</div>':'')
@@ -609,6 +621,7 @@ function bind(){const b=B();
     if($('tvpe2'))$('tvpe2').onclick=()=>{edit='pass';render()};
     b.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>{p.nick=$('tvnk').value.trim();p.design=x.dataset.pp;save();render()});
     if($('tvpsv'))$('tvpsv').onclick=()=>{p.nick=$('tvnk').value.trim();save();edit=null;BD.sel=null;V.pal=0;render()};
+    if($('tvnk'))$('tvnk').addEventListener('input',()=>{const v=$('tvnk').value.trim()||T('여행자');b.querySelectorAll('.tvpcn').forEach(x=>{x.textContent=v})});
     if(edit==='pass'&&$('tvtool')){let tmp=null;/* 보기만 해서는 빈 칸을 만들지 않아요 */
       const items=()=>Array.isArray(p.deco)?p.deco:(tmp||(tmp=[])),keep=()=>{const L=items();if(L.length)p.deco=L;else delete p.deco};
       const rr=()=>{if($('tvnk'))p.nick=$('tvnk').value.trim();keep();save();render()};
