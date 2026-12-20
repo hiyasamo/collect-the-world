@@ -1959,6 +1959,9 @@ test('여행자 수첩 2차 디자인(2026-12-20 동생·지희): 화면마다 �
   await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.waitForTimeout(400);
   const hb=await page.evaluate(()=>{const g=(q)=>{const c=getComputedStyle(document.querySelector(q),':before');return [c.backgroundImage.replace(/.*\//,'').replace(/["')]+$/,''),parseFloat(c.width),c.backgroundSize]};return [g('#tvb .tvpass'),g('#tvb .tvmini button'),g('#tvb .tvmini button+button')]});
   assert.deepEqual(hb.map(x=>x[0]),['tv-pass.png','tv-map.png','tv-case.png'],'홈 그림');assert.ok(hb[1][1]>=95&&hb[2][1]>=95&&hb.every(x=>/^67%/.test(x[2])),'홈 비숑 크기 '+JSON.stringify(hb));
+  // 홈의 「나의 여권」 그림은 내가 만든 여권 표지(이름·표지 고른 대로)
+  await page.evaluate(()=>{R.travel.passport={nick:'JIHEE',design:'passport3'};CTWTravel.go({v:'trip',id:'tA'});CTWTravel.go({v:'home'})});await page.waitForSelector('#tvb .tvpass .tvpassc svg',{timeout:6000});
+  assert.deepEqual(await page.evaluate(()=>{const c=document.querySelector('#tvb .tvpass .tvpassc');return [c.dataset.svg,/JIHEE/.test(c.textContent),getComputedStyle(document.querySelector('#tvb .tvpass'),':before').display,c.getBoundingClientRect().width>40]}),['passport3',true,'none',true],'홈 여권 표지');
   for(const f of ['pass','pack','map','case'])assert.equal((await page.request.get(new URL('travel/skin-v2/tv-'+f+'.png',page.url()).href)).status(),200,f+' 비숑 그림이 없어요');
   assert.equal(await page.evaluate(pick),before,'보기만 했는데 여행 기록이 바뀌었어요');
   noErr(errors);await ctx.close();

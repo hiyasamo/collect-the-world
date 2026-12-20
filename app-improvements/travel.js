@@ -112,7 +112,8 @@ function tripCard(x){const c=x.done?CARDC[1+hash(x.id)%4]:CARDC[0];
     +'<b>'+esc(x.title||T('나의 여행'))+'</b><span>'+esc(range(x))+'</span>'+(x.people?'<span>'+esc(x.people)+'</span>':'')+'</button>'}
 function rHome(){const t=TV(),done=t.trips.filter(x=>x.done),cs=new Set(),ct=new Set();done.forEach(x=>{if(x.country)ct.add(x.country.trim());cities(x).forEach(c=>cs.add(c))});
   const L=t.trips.slice().sort((a,b)=>(a.done-b.done)||(b.start||'').localeCompare(a.start||''));
-  return '<button type="button" class="tvpass" data-go=\'{"v":"pass"}\'><span>'+T('나의 여권')+'</span><small>'+T('{a}번의 여행 · {b}개국 · {c}개 도시',{a:done.length,b:ct.size,c:cs.size})+' · '+T('도장 {n}개',{n:stamps().length})+'</small><i>›</i></button>'
+  const pp=t.passport||{};/* 홈 카드 그림은 내가 만든 여권(이름·표지) 그대로 — 2026-12-20 지희 */
+  return '<button type="button" class="tvpass" data-go=\'{"v":"pass"}\'>'+svg(pp.design||'passport1',{nickname:pp.nick||T('여행자')},'tvsv tvpassc')+'<span>'+T('나의 여권')+'</span><small>'+T('{a}번의 여행 · {b}개국 · {c}개 도시',{a:done.length,b:ct.size,c:cs.size})+' · '+T('도장 {n}개',{n:stamps().length})+'</small><i>›</i></button>'
     +'<div class="tvhd"><b>'+T('나의 여행')+'</b><button type="button" class="tvplus" id="tvnew" data-go=\'{"v":"form"}\' aria-label="'+T('새 여행 만들기')+'">＋</button></div>'
     +'<div class="tvgrid">'+L.map(tripCard).join('')+'</div>'
     +(L.length?'':'<p class="tvnote">'+T('＋를 누르면 어디로 갈지부터 차례로 물어봐요.')+'</p>')
