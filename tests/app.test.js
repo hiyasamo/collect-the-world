@@ -1958,8 +1958,8 @@ test('여행자 수첩 2차 디자인(2026-12-20 동생·지희): 화면마다 �
   assert.ok(/tv-pack\.png/.test(ff.src)&&ff.w===64&&ff.ok,'「어디로 갈까요?」 비숑 '+JSON.stringify(ff));
   await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.waitForTimeout(400);
   const hb=await page.evaluate(()=>{const g=(q)=>{const c=getComputedStyle(document.querySelector(q),':before');return [c.backgroundImage.replace(/.*\//,'').replace(/["')]+$/,''),parseFloat(c.width),c.backgroundSize]};return [g('#tvb .tvpass'),g('#tvb .tvmini button'),g('#tvb .tvmini button+button')]});
-  assert.deepEqual(hb.map(x=>x[0]),['tv-pack.png','tv-map.png','tv-case.png'],'홈 그림');assert.ok(hb[1][1]>=95&&hb[2][1]>=95&&hb.every(x=>/^67%/.test(x[2])),'홈 비숑 크기 '+JSON.stringify(hb));
-  for(const f of ['pack','map','case'])assert.equal((await page.request.get(new URL('travel/skin-v2/tv-'+f+'.png',page.url()).href)).status(),200,f+' 비숑 그림이 없어요');
+  assert.deepEqual(hb.map(x=>x[0]),['tv-pass.png','tv-map.png','tv-case.png'],'홈 그림');assert.ok(hb[1][1]>=95&&hb[2][1]>=95&&hb.every(x=>/^67%/.test(x[2])),'홈 비숑 크기 '+JSON.stringify(hb));
+  for(const f of ['pass','pack','map','case'])assert.equal((await page.request.get(new URL('travel/skin-v2/tv-'+f+'.png',page.url()).href)).status(),200,f+' 비숑 그림이 없어요');
   assert.equal(await page.evaluate(pick),before,'보기만 했는데 여행 기록이 바뀌었어요');
   noErr(errors);await ctx.close();
 });
