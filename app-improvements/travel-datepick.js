@@ -82,7 +82,7 @@ function draw(){const y=S.y,m=S.m,G=$('tvDpG');if(!G)return;
       :'<span>'+esc(T('{a} 날을 누르고 {b} 날을 눌러요',{a:S.names[0],b:S.names[1]}))+'</span>';
     const ok=$('tvDpO');if(ok)ok.disabled=!(S.s&&S.e)}
   else sum.innerHTML='<span>'+(S.s?'<b>'+esc(nice(S.s))+'</b>':esc(T('날짜를 누르면 바로 골라져요')))+'</span>';
-  const cellH=Math.max(54,Math.min(82,((window.innerHeight||700)-304)/6));
+  const cellH=Math.max(54,Math.min(82,((window.innerHeight||700)-332)/6));
   const first=new Date(y,m,1),lead=first.getDay(),n=dim(y,m),tot=Math.ceil((lead+n)/7)*7,today=DK(new Date());let h='';
   for(let i=0;i<tot;i++){const d=new Date(y,m,1-lead+i),k=DK(d),out=d.getMonth()!==m,wd=d.getDay(),hn=hol(k);
     let c='d'+(out?' o':'')+(wd===0||hn?' s':wd===6?' t':'')+(k===today?' today':'');
