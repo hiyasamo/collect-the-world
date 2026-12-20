@@ -113,7 +113,7 @@ function tripCard(x){const c=x.done?CARDC[1+hash(x.id)%4]:CARDC[0];
 function rHome(){const t=TV(),done=t.trips.filter(x=>x.done),cs=new Set(),ct=new Set();done.forEach(x=>{if(x.country)ct.add(x.country.trim());cities(x).forEach(c=>cs.add(c))});
   const L=t.trips.slice().sort((a,b)=>(a.done-b.done)||(b.start||'').localeCompare(a.start||''));
   const pp=t.passport||{};/* 홈 카드 그림은 내가 만든 여권(이름·표지) 그대로 — 2026-12-20 지희 */
-  return '<button type="button" class="tvpass" data-go=\'{"v":"pass"}\'>'+svg(pp.design||'passport1',{nickname:pp.nick||T('여행자')},'tvsv tvpassc')+'<span>'+T('나의 여권')+'</span><small>'+T('{a}번의 여행 · {b}개국 · {c}개 도시',{a:done.length,b:ct.size,c:cs.size})+' · '+T('도장 {n}개',{n:stamps().length})+'</small><i>›</i></button>'
+  return '<button type="button" class="tvpass" data-go=\'{"v":"pass"}\'>'+passCov(pp,'tvpassc')+'<span>'+T('나의 여권')+'</span><small>'+T('{a}번의 여행 · {b}개국 · {c}개 도시',{a:done.length,b:ct.size,c:cs.size})+' · '+T('도장 {n}개',{n:stamps().length})+'</small><i>›</i></button>'
     +'<div class="tvhd"><b>'+T('나의 여행')+'</b><button type="button" class="tvplus" id="tvnew" data-go=\'{"v":"form"}\' aria-label="'+T('새 여행 만들기')+'">＋</button></div>'
     +'<div class="tvgrid">'+L.map(tripCard).join('')+'</div>'
     +(L.length?'':'<p class="tvnote">'+T('＋를 누르면 어디로 갈지부터 차례로 물어봐요.')+'</p>')
@@ -176,12 +176,18 @@ function planForm(x,i,n){return '<div class="tvform"><div class="tvf2"><label cl
   +(x.id!=='new'?'<label class="tvchk"><input type="checkbox" id="tvpok"'+(x.ok?' checked':'')+'> '+T('다녀왔어요')+'</label>':'')
   +'<div class="tvrow">'+(x.id!=='new'?'<button type="button" class="tvdel" id="tvpd">'+T('지우기')+'</button>'+(i>0?'<button type="button" class="tvcn" id="tvpup" aria-label="'+T('위로')+'">↑</button>':'')+(i<n-1?'<button type="button" class="tvcn" id="tvpdn" aria-label="'+T('아래로')+'">↓</button>':''):'')+(x.url&&/^https:\/\//.test(x.url)?'<a class="tvcn" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+T('지도 열기')+'</a>':'')+'<span></span><button type="button" class="tvcn" id="tvpc">'+T('취소')+'</button><button type="button" class="tvok" id="tvps">'+T('저장')+'</button></div></div>'}
 /* 여권(6단계): 표지 + 여행마다 한 쪽(도장 · 대표 사진 · 요약 · 가장 기억에 남는 순간). 「여행 끝!」 → 새 쪽에 도장 쾅 */
+/* 여권 표지 꾸미기(2026-12-20 지희): 표지 위에 사진·스티커. 캐리어·일기와 같은 꾸미기 판을 써요. 저장은 R.travel.passport.deco(새 칸) */
+const PASSO={W:240,H:320,area:[12,12,216,296]},MAXCV=8,MAXPP=3;
+const passCov=(p,cls)=>'<span class="tvpcov '+(cls||'')+'">'+svg((p&&p.design)||'passport1',{nickname:(p&&p.nick)||T('여행자')},'tvsv')+'<span class="tvlay">'+((p&&Array.isArray(p.deco))?p.deco:[]).map(it=>itemHtml(it,PASSO)).join('')+'</span></span>';
+function passDeco(p){const L=Array.isArray(p.deco)?p.deco:[];return '<h3 class="tvh3">'+T('표지에 사진·스티커 붙이기')+' <small>'+L.length+' / '+MAXCV+'</small></h3>'
+  +boardHtml(PASSO,svg(p.design||'passport1',{nickname:p.nick||T('여행자')},'tvsv tvpbg'),L,'pass')+'<div id="tvtool"></div>'
+  +'<div class="tvrow"><button type="button" class="tvcn" id="tvaddph">+ '+T('사진')+'</button><button type="button" class="tvcn" id="tvpalt">'+(V.pal?T('스티커 닫기'):'+ '+T('스티커'))+'</button></div>'+(V.pal?'<div class="tvpwrap">'+palette()+'</div>':'')}
 function rPass(){const tv=TV(),p=tv.passport,st=stamps(),cs=new Set(st.map(x=>x.city)),ct=new Set(st.map(x=>x.country).filter(Boolean));
   const L=tv.trips.filter(x=>x.done).sort((a,b)=>(a.end||a.start).localeCompare(b.end||b.start));let pi=L.findIndex(x=>x.id===V.id);if(pi<0)pi=L.length-1;const t=L[pi];if(t)V.id=t.id;
   let s=(V.fin?'<div class="tvfinb"><b>✈ '+T('여권에 새 쪽이 생겼어요!')+'</b><small>'+T('여행 끝! 수고했어요')+'</small></div>':'')
-    +'<div class="tvpasshd">'+svg(p.design||'passport1',{nickname:p.nick||T('여행자')},'tvsv')+'<div><b>'+esc(p.nick||T('여행자'))+'</b><small>'+T('{b}개국 · {c}개 도시 · 도장 {n}개',{b:ct.size,c:cs.size,n:st.length})+'</small>'
+    +'<div class="tvpasshd">'+passCov(p)+'<div><b>'+esc(p.nick||T('여행자'))+'</b><small>'+T('{b}개국 · {c}개 도시 · 도장 {n}개',{b:ct.size,c:cs.size,n:st.length})+'</small>'
     +(edit==='pass'?'':'<button type="button" class="tvcn" id="tvpe2">'+T('여권 꾸미기')+'</button>')+'</div></div>'
-    +(edit==='pass'?'<div class="tvform"><label class="tvf"><span>'+T('여권 이름')+'</span><input id="tvnk" maxlength="16" value="'+esc(p.nick||'')+'" placeholder="'+T('여행자')+'"></label><div class="tvcov">'+[1,2,3,4,5].map(i=>'<button type="button" data-pp="passport'+i+'" class="'+((p.design||'passport1')==='passport'+i?'on':'')+'">'+svg('passport'+i,{nickname:p.nick||T('여행자')},'tvsv')+'</button>').join('')+'</div><div class="tvrow"><span></span><button type="button" class="tvok" id="tvpsv">'+T('저장')+'</button></div></div>':'');
+    +(edit==='pass'?'<div class="tvform"><label class="tvf"><span>'+T('여권 이름')+'</span><input id="tvnk" maxlength="16" value="'+esc(p.nick||'')+'" placeholder="'+T('여행자')+'"></label><div class="tvcov">'+[1,2,3,4,5].map(i=>'<button type="button" data-pp="passport'+i+'" class="'+((p.design||'passport1')==='passport'+i?'on':'')+'">'+svg('passport'+i,{nickname:p.nick||T('여행자')},'tvsv')+'</button>').join('')+'</div>'+passDeco(p)+'<div class="tvrow"><span></span><button type="button" class="tvok" id="tvpsv">'+T('저장')+'</button></div></div>':'');
   if(!t)return s+'<p class="tvnote">'+T('여행을 마치면 여권에 그 여행의 쪽이 생기고 도시마다 도장이 찍혀요.')+'</p>';
   const ms=st.filter(x=>x.trip===t.id),vn=visitedN(t),dn=diaryN(t),tot=total(t);
   s+='<div class="tvn"><button type="button"'+(pi?' data-pg="'+esc(L[pi-1].id)+'"':' disabled')+'>‹ '+T('이전')+'</button><b>'+T('{a} / {b}쪽',{a:pi+1,b:L.length})+'</b><button type="button"'+(pi<L.length-1?' data-pg="'+esc(L[pi+1].id)+'"':' disabled')+'>'+T('다음')+' ›</button></div>'
@@ -602,7 +608,14 @@ function bind(){const b=B();
   if(V.v==='pass'){const p=TV().passport;
     if($('tvpe2'))$('tvpe2').onclick=()=>{edit='pass';render()};
     b.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>{p.nick=$('tvnk').value.trim();p.design=x.dataset.pp;save();render()});
-    if($('tvpsv'))$('tvpsv').onclick=()=>{p.nick=$('tvnk').value.trim();save();edit=null;render()}}
+    if($('tvpsv'))$('tvpsv').onclick=()=>{p.nick=$('tvnk').value.trim();save();edit=null;BD.sel=null;V.pal=0;render()};
+    if(edit==='pass'&&$('tvtool')){let tmp=null;/* 보기만 해서는 빈 칸을 만들지 않아요 */
+      const items=()=>Array.isArray(p.deco)?p.deco:(tmp||(tmp=[])),keep=()=>{const L=items();if(L.length)p.deco=L;else delete p.deco};
+      const rr=()=>{if($('tvnk'))p.nick=$('tvnk').value.trim();keep();save();render()};
+      bindBoard({W:PASSO.W,H:PASSO.H,area:PASSO.area,max:MAXCV,ws:.3,wf:.62,hint:'사진이나 스티커를 붙이고, 눌러 고른 뒤 끌어 옮겨요.',items,save:()=>{keep();save()},redraw:rr});
+      $('tvaddph').onclick=()=>pick(async fl=>{try{const L=items();if(L.filter(x=>x.ph).length>=MAXPP){toast(T('표지 사진은 세 장까지예요'));return}if(L.length>=MAXCV){toast(T('스티커는 {n}개까지 붙일 수 있어요',{n:MAXCV}));return}
+        const id=await addTvPh(fl),it={id:uid(),ph:id,fr:'frame3',x:.5,y:.4,w:.5,r:0};L.push(it);BD.sel=it.id;rr()}catch(e){toast(T('사진을 못 읽었어요'))}});
+      $('tvpalt').onclick=()=>{V.pal=!V.pal;rr()}}}
   const dnav=()=>{if($('tvdp'))$('tvdp').onclick=()=>{diaryFlush();dayI--;edit=null;render()};if($('tvdn'))$('tvdn').onclick=()=>{diaryFlush();dayI++;edit=null;render()}};
   if(V.v==='book'){const t=trip(V.id);if(!Array.isArray(t.book))t.book=[];
     const rd=()=>{const d=edit.d,v=i=>$(i)?$(i).value.trim():undefined;d.name=v('tvbn');d.date=v('tvbd');d.t1=v('tvb1');d.memo=v('tvbm');['from','to','date2','t2'].forEach((k,i)=>{const x=v(['tvbf','tvbt','tvbd2','tvb2'][i]);if(x!==undefined)d[k]=x;else delete d[k]})};
