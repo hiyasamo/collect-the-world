@@ -50,7 +50,43 @@ let V={v:'home'},edit=null,dayI=0;
 const B=()=>$('tvb');
 /* 뒤로가기는 맨 위 머리줄 하나로(5단계) — 예전 화면의 ‹ 줄은 그리지 않아요 */
 const bk=()=>'';
-function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=({home:rHome,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map')paintMap()}
+/* TravelDiarySkinV2 */
+function decorateTravelV2(v){
+const art={'case': 'travel/skin-v2/case.png', 'coins': 'travel/skin-v2/coins.svg', 'dish': 'travel/skin-v2/dish.svg', 'food': 'travel/skin-v2/food.svg', 'gear03': 'travel/skin-v2/gear03.svg', 'gear05': 'travel/skin-v2/gear05.svg', 'gear06': 'travel/skin-v2/gear06.svg', 'mail01': 'travel/skin-v2/mail01.svg', 'mail02': 'travel/skin-v2/mail02.svg', 'mail04': 'travel/skin-v2/mail04.svg', 'mail05': 'travel/skin-v2/mail05.svg', 'map': 'travel/skin-v2/map.png', 'med': 'travel/skin-v2/med.svg', 'move01': 'travel/skin-v2/move01.svg', 'move02': 'travel/skin-v2/move02.svg', 'nature04': 'travel/skin-v2/nature04.svg', 'nature05': 'travel/skin-v2/nature05.svg', 'nature08': 'travel/skin-v2/nature08.svg', 'passport': 'travel/skin-v2/passport.png', 'place01': 'travel/skin-v2/place01.svg', 'plug': 'travel/skin-v2/plug.svg', 'rain': 'travel/skin-v2/rain.svg', 'route01': 'travel/skin-v2/route01.svg', 'route03': 'travel/skin-v2/route03.svg', 'shirt': 'travel/skin-v2/shirt.svg', 'snow': 'travel/skin-v2/snow.svg', 'stamp': 'travel/skin-v2/stamp.svg', 'wallet': 'travel/skin-v2/wallet.svg', 'wash': 'travel/skin-v2/wash.svg'};
+
+let b=document.querySelector('#tvb');b.dataset.view=v;
+b.style.setProperty('--tone',({form:'#ffe9b6',pack:'#dfead8',book:'#ffdfd3',page:'#f6dede',money:'#fff0ba',deco:'#dbeaf1',food:'#fbe2ce'})[v]||'#dcecf6')
+function add(el,key,size,block=false){
+ if(!el||!Object.hasOwn(art,key))return;
+ let x=new Image();x.src=art[key];x.width=x.height=size;x.alt='';x.className=block?'introArt':'il';el.prepend(x)
+}
+let hero={form:'case',pack:'gear06',book:'mail04',page:'mail02',food:'dish',trip:'gear05',deco:'mail05'}[v]
+add(b.querySelector('.tvh'),hero, v==='form'?64:40)
+add(b.querySelector('.tvnote'),{pass:'stamp',plan:'map',food:'food'}[v],v==='food'?70:100,true)
+b.querySelectorAll('.tvh3').forEach((e,i)=>{add(e,({'오늘 갈 곳':'route01','오늘의 베스트 사진':'gear03','오늘 쓴 돈':'wallet','쓴 돈 적기':'mail04','사진·스티커 붙이기':'gear03','키링 · 네임택':'mail05'})[e.textContent.trim()]||'mail01',26);e.style.setProperty('--tone',['#dfead8','#dcecf6','#ffebba'][i%3])})
+if(v==="money")add(b.firstElementChild,"coins",76,true);
+
+if(v==='book'||v==='diary'){
+ b.querySelectorAll('.tvslot>span,button[data-wx]').forEach(el=>{
+ const n=el.firstChild
+ if(!n||n.nodeType!==3)return
+ for(const [s,k] of Object.entries({'✈️':'move01','🏨':'place01','🚆':'move02','☀️':'nature04','☁️':'nature05','☔':'rain','❄️':'snow'})){
+ if(n.data.startsWith(s)){n.data=n.data.slice(s.length);add(el,k,v==='book'?32:21);break}
+ }
+ })
+}
+if(v==='pack')b.querySelectorAll('.tvck span').forEach(e=>add(e,{'지갑':'wallet','휴대폰 충전기':'plug','여벌 옷':'shirt','세면도구':'wash','상비약':'med'}[e.textContent.trim()],27))
+if(v==='trip')b.querySelectorAll('.tvr span').forEach(e=>{
+ const t=e.textContent.trim()
+ if(t.includes('✈'))return
+ add(e,{'이어서 하기':'route03','짐 꾸리기':'gear06','날짜별 일정':'route01','예약 정보':'mail04','여행 일지':'mail02','가계부':'wallet','먹은 것':'dish','공유하기':'mail01'}[t]||'move01',26)
+})
+if(v==='page')add(b.querySelector('.tvf span'),'nature08',24)
+if(v==='plan')add(b.querySelector('.tvnote'),'move01',28)
+if(v==='home')add(b.querySelector('.tvnote'),'mail02',70,true)
+}
+
+function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=({home:rHome,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map')paintMap();decorateTravelV2(V.v==='diary'&&V.pg?'page':V.v)}
 function go(v){diaryFlush();V=v;edit=null;BD.sel=null;if(v.v==='plan')dayI=v.d||0;if(v.v==='diary'){const t=trip(v.id);dayI=v.d!=null?v.d:t?todayI(t):0}if(v.v==='map')mSel='';render();const s=$('sub')&&$('sub').querySelector('.sbody');if(s)s.scrollTop=0}
 /* 맨 위 줄 하나로(5단계): 앱 머리줄의 ‹ 와 제목을 여행에 맞게 바꾸고, ⋯(전체 메뉴)를 오른쪽에 둬요 */
 function head(){const h=document.querySelector('#svTV .record-header');if(!h)return;const t=V.id&&trip(V.id),bb=h.querySelector('.record-back'),ti=h.querySelector('.record-title');
