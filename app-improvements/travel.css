@@ -326,8 +326,8 @@
 #tvDp .wk,#tvDp .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 #tvDp .wk span{font-size:13px;color:#8a7a6d;text-align:center;padding:5px 0}
 #tvDp .wk .s{color:#d2604f}#tvDp .wk .t{color:#5b7fb3}
-#tvDp .d{position:relative;height:clamp(54px,calc((100vh - 290px)/6),82px);height:clamp(54px,calc((100dvh - 290px)/6),82px);padding:6px 0 0;border:0;border-top:1px solid #f0e5d8;border-radius:0;background:none;color:#4a3b36;font-size:16px;line-height:1;text-align:center;cursor:pointer;overflow:hidden;display:block}
-#tvDp .d n{display:block;width:28px;height:28px;line-height:28px;border-radius:50%;margin:-3px auto 0}
+#tvDp .d{position:relative;height:clamp(54px,calc((100vh - 304px)/6),82px);height:clamp(54px,calc((100dvh - 304px)/6),82px);padding:6px 0 0;border:0;border-top:1px solid #f0e5d8;border-radius:0;background:none;color:#4a3b36;font-size:16px;line-height:1;text-align:center;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+#tvDp .d n{display:block;flex:none;width:28px;height:28px;line-height:28px;border-radius:50%;margin:-2px auto 1px}
 #tvDp .d.s{color:#d2604f}#tvDp .d.t{color:#5b7fb3}#tvDp .d.o{color:#cfc3b6}
 #tvDp .d.o em,#tvDp .d.o small{opacity:.45}
 #tvDp .d small{display:block;font-size:10px;line-height:13px;white-space:nowrap;overflow:hidden}
@@ -341,7 +341,8 @@
 #tvDp .d.a{border-radius:14px 0 0 14px}#tvDp .d.z{border-radius:0 14px 14px 0}#tvDp .d.a.one{border-radius:14px}
 #tvDp .d.a n,#tvDp .d.z n{background:#587873;color:#fff;box-shadow:none}
 #tvDp .d u{display:block;text-decoration:none;font-size:10.5px;line-height:13px;font-weight:600;color:#3f5f5a}
-#tvDp .bt{display:flex;gap:10px;margin-top:16px}
+#tvDp .g{border-bottom:1px solid #f0e5d8}
+#tvDp .bt{display:flex;gap:10px;margin-top:28px}
 #tvDp .bt button{flex:1;min-height:48px;border-radius:14px;border:1px solid #dccfc2;background:#fff;font-size:16px;font-weight:500;color:#4a3b36;cursor:pointer}
 #tvDp .bt .ok{background:#587873;color:#fff;border:0}
 #tvDp .bt .ok:disabled{opacity:.4}
