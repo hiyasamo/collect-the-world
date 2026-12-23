@@ -2,7 +2,7 @@
    - 방 소품 k xtree, 누르는 자리 #xtr. 처음엔 창고에 들어 있어요(천사 인형 창고 → 놀기·마음 → 방에 두기).
    - 그림은 스킨마다 다른 트리: room2(흑백)·room3(고양이)·room4(세이지)·room6(따뜻한)·room7(곰)·room9(카페)·room10(공주)/xtree.png
      (동생 PNG를 배경 지운 분홍 자국만 빼서 그대로)
-   - 짧게 누르면 오르골 징글벨(xmas/jingle-bells.mp3, 8.4초)이 한 번 흐르고, 트리 위 전구가 음마다 차례로 켜졌다 흐려져요.
+   - 짧게 누르면 오르골 징글벨(xmas/jingle-bells.mp3, 18초 — 2026-12-23 동생이 후렴 끝까지·끝음 잦아들게 다시 만듦)이 한 번 흐르고, 트리 위 전구가 음마다 차례로 켜졌다 흐려져요.
      다시 누르면 바로 멈춰요. 길게 누르기·끌기는 다른 소품처럼 꾸미기.
    - 꾸미기를 켜거나, 스킨을 바꾸거나, 다른 화면을 열거나, 앱을 내리거나, 트리를 창고에 넣으면 소리와 불빛을 멈춰요.
    - 배경음악이 켜져 있었으면 캐럴 동안만 쉬었다가 다시 켜요.
@@ -17,7 +17,7 @@ let D=null,au=null,ov=null,raf=0,ci=0,bgWas=false,playing=false,look='';
 const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const tree=()=>{const A=window.CTWRoom;return A&&A.L?A.L.find(q=>q.k==='xtree'):null};
 function skin(f){const src=(f&&f.el&&(f.el.getAttribute('src')||(f.el.querySelector&&f.el.querySelector('img')&&f.el.querySelector('img').getAttribute('src'))))||'';const m=src.match(/(room\d+\/)xtree\.png/);return m&&SK[m[1]]||((typeof R!=='undefined'&&R.look&&D&&D.lights[R.look])?R.look:'sage')}
-function data(){if(D)return Promise.resolve(D);return fetch('xmas/tree.json?v=1').then(r=>r.json()).then(j=>D=j)}
+function data(){if(D)return Promise.resolve(D);return fetch('xmas/tree.json?v=2').then(r=>r.json()).then(j=>D=j)}
 function box(f){const el=f.el,rm=el&&el.offsetParent;if(!el||!rm)return null;return {l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight,rm,tf:getComputedStyle(el).transform}}
 function lightsOn(f){const b=box(f);if(!b||!D)return null;const L=D.lights[skin(f)]||D.lights.sage;
   const o=document.createElement('div');o.className='xtl';o.setAttribute('aria-hidden','true');
@@ -40,7 +40,7 @@ function tick(){if(!playing||!au)return;const A=window.CTWRoom,f=tree();
   raf=requestAnimationFrame(tick)}
 function play(){const f=tree();if(!f)return;
   /* 소리는 누른 순간에 바로 시작해요(폰에서 막히지 않게). 전구 자리는 그다음에 */
-  au=new Audio('xmas/jingle-bells.mp3?v=1');au.preload='auto';
+  au=new Audio('xmas/jingle-bells.mp3?v=2');au.preload='auto';
   try{if(typeof musicOn!=='undefined'&&musicOn&&typeof musicStop==='function'){bgWas=true;musicStop()}}catch(e){}
   const p=au.play();playing=true;ci=0;look=typeof R!=='undefined'?R.look:'';
   const h=$('xtr');if(h)h.setAttribute('aria-pressed','true');
