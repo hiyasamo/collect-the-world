@@ -694,7 +694,8 @@ test('단발이 일정 스티커 7종(2026-12-18 지희): 소품 탭의 단발�
 test('나의 일주일: 오늘 요일에 연한 동그라미(2026-12-18 지희), 다른 주에서는 없어요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
   await page.evaluate(()=>openSub('dw'));await page.waitForTimeout(600);
-  const r=await page.evaluate(()=>{const rows=[...document.querySelectorAll('#dww .ctw-week-row')],i=rows.findIndex(x=>x.classList.contains('ctw-today')),want=(new Date().getDay()+6)%7,s=rows[i]&&getComputedStyle(rows[i].querySelector('.ctw-day-label strong'));return {n:rows.filter(x=>x.classList.contains('ctw-today')).length,i,want,br:s&&s.borderRadius,bg:s&&s.backgroundColor}});
+  const r=await page.evaluate(()=>{const rows=[...document.querySelectorAll('#dww .ctw-week-row')],i=rows.findIndex(x=>x.classList.contains('ctw-today')),want=(new Date().getDay()+6)%7,s=rows[i]&&getComputedStyle(rows[i].querySelector('.ctw-day-label strong'),'::before');return {n:rows.filter(x=>x.classList.contains('ctw-today')).length,i,want,br:s&&s.borderRadius,bg:s&&s.backgroundColor,same:new Set(rows.map(x=>Math.round(x.getBoundingClientRect().height))).size===1}});
+  assert.ok(r.same,'오늘 줄만 높아지면 안 돼요');
   assert.equal(r.n,1);assert.equal(r.i,r.want,'오늘 요일 줄이 아니에요');assert.equal(r.br,'50%');assert.notEqual(r.bg,'rgba(0, 0, 0, 0)');
   await page.evaluate(()=>{const d=new Date();d.setDate(d.getDate()+7);window.ctwWeekDate=d;window.dpW()});await page.waitForTimeout(300);
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#dww .ctw-week-row.ctw-today').length),0,'다음 주에는 표시가 없어야 해요');
@@ -2101,5 +2102,28 @@ test('여행자 수첩 여권 꾸미기(2026-12-20 지희): 표지에 사진·�
   await page.evaluate(()=>{const st=document.querySelector('#tvb .tvstage.pass'),el=st.querySelectorAll('.tvsk')[1],r=el.getBoundingClientRect(),ev=t=>new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:6,pointerType:'touch',clientX:r.left+3,clientY:r.top+3,isPrimary:true});el.dispatchEvent(ev('pointerdown'));st.dispatchEvent(ev('pointerup'))});
   await page.tap('#tvtool [data-tl="x"]');assert.equal(await page.evaluate(()=>R.travel.passport.deco.length),2,'사진은 한 번에 안 떼져야 해요');await page.tap('#tvtool [data-tl="x"]');await page.waitForTimeout(300);
   assert.deepEqual(await page.evaluate(()=>R.travel.passport.deco.map(x=>x.s||'ph')),['pp-room-01']);
+  noErr(errors);await ctx.close();
+});
+
+test('게임기 냥똥땅(2026-12-23 동생·지희): 세 번째 카드로 열리고, 보통 난이도·이름 없음, 기록은 R.game.piano에, 닫으면 멈추고 게임기로, 카드 그림 세 장',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,game:{streak:2}},DONE),touch:true,wait:900,w:360,h:740});
+  await page.evaluate(()=>document.getElementById('hGame').click());await page.waitForSelector('#svGS .gs-card[data-g="piano"]');
+  const cards=await page.evaluate(()=>[...document.querySelectorAll('#svGS .gs-card')].map(c=>[c.dataset.g,c.querySelector('img').getAttribute('src').split('?')[0]]));
+  assert.deepEqual(cards,[['game','rain/select-nyanggogo.webp'],['rain','rain/select-rain-post.webp'],['piano','rain/select-nyang-piano.webp']]);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#svGS .gs-card img')].every(i=>i.complete&&i.naturalWidth===720));
+  await page.tap('#svGS .gs-card[data-g="piano"]');await page.waitForSelector('#npFr iframe');
+  const fr=page.frameLocator('#npFr iframe');await fr.locator('#p-list button').first().waitFor();
+  const f=page.frames().find(x=>/games\/nyang-piano\.html/.test(x.url()));
+  assert.deepEqual(await f.evaluate(()=>[playerTier,document.getElementById('p-player').textContent,document.querySelectorAll('#p-list button').length,document.querySelectorAll('#p-list button:not(:disabled)').length]),[1,'',53,1],'보통 난이도·이름 없음·53곡·첫 곡만 열림');
+  // 기록은 앱의 R.game.piano 에(백업에 같이), 예전 칸은 그대로
+  await f.evaluate(()=>PS.set('catGarden.piano.best',JSON.stringify({'01_Bori':900})));
+  assert.deepEqual(await page.evaluate(()=>[R.game.streak,R.game.piano.best]),[2,{'01_Bori':900}]);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).game.piano.best['01_Bori']),900,'저장이 안 됐어요');
+  assert.ok(!(await f.evaluate(()=>Object.keys(localStorage).some(k=>/piano/.test(k)))),'게임이 따로 저장소에 쓰면 안 돼요');
+  // 축하송 빠짐
+  assert.ok(await f.evaluate(()=>/if\(false&&progress\.celebrate\)/.test(document.documentElement.innerHTML)));
+  // 뒤로: 게임기로, 게임은 닫혀요(소리 멈춤)
+  await page.tap('#svNP [data-record-back]');await page.waitForTimeout(300);
+  assert.deepEqual(await page.evaluate(()=>[curSub,document.querySelectorAll('#npFr iframe').length]),['gsel',0]);
   noErr(errors);await ctx.close();
 });
