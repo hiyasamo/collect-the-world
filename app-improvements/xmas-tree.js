@@ -22,8 +22,12 @@ function box(f){const el=f.el,rm=el&&el.offsetParent;if(!el||!rm)return null;ret
 function lightsOn(f){const b=box(f);if(!b||!D)return null;const L=D.lights[skin(f)]||D.lights.sage;
   const o=document.createElement('div');o.className='xtl';o.setAttribute('aria-hidden','true');
   Object.assign(o.style,{left:b.l+'px',top:b.t+'px',width:b.w+'px',height:b.h+'px',transform:b.tf==='none'?'':b.tf,zIndex:(+getComputedStyle(f.el).zIndex||1)+1});
-  L.forEach(p=>{const s=document.createElement('i');s.style.left=(p.x*100)+'%';s.style.top=(p.y*100)+'%';s.style.setProperty('--c',p.color);o.appendChild(s)});
+  L.forEach((p,k)=>{const s=document.createElement('i');s.style.left=(p.x*100)+'%';s.style.top=(p.y*100)+'%';s.style.setProperty('--c',p.color);s.style.setProperty('--tw',(0.9+((k*37)%7)/10)+'s');s.style.setProperty('--dl',(-((k*53)%11)/10)+'s');o.appendChild(s)});o._pts=L;
   b.rm.appendChild(o);return o}
+/* 반짝이 가루 하나: 트리 모양 안쪽 아무 데서나(전구 자리 근처) */
+function dust(o,n,k){const P=o._pts||[];if(!P.length)return;if(!k)setTimeout(()=>{if(o.isConnected)dust(o,n+5,1)},140);const p=P[(n*3+1)%P.length],b=document.createElement('b');
+  b.style.left=Math.max(8,Math.min(92,p.x*100+((n*29)%21-10)))+'%';b.style.top=Math.max(4,p.y*100-4+((n*17)%9-4))+'%';b.style.setProperty('--c',n%2?p.color:'#fff3c4');
+  o.appendChild(b);setTimeout(()=>b.remove(),1300)}
 function stop(fade){playing=false;cancelAnimationFrame(raf);raf=0;
   if(au){try{au.pause()}catch(e){}au.onended=null;au=null}
   const o=ov;ov=null;if(o){if(fade){o.classList.add('end');setTimeout(()=>o.remove(),380)}else o.remove()}
@@ -32,7 +36,7 @@ function stop(fade){playing=false;cancelAnimationFrame(raf);raf=0;
 function tick(){if(!playing||!au)return;const A=window.CTWRoom,f=tree();
   if(!f||(A&&(A.edit||A.hid(f)))||document.hidden||(typeof curSub!=='undefined'&&curSub)||(typeof R!=='undefined'&&R.look!==look)){stop(false);return}
   const ms=au.currentTime*1000,cues=D.cues.notesMs;
-  while(ci<cues.length&&ms>=cues[ci]){const L=ov?ov.children:[];if(L.length&&!reduced()){const s=L[ci%L.length];s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}ci++}
+  while(ci<cues.length&&ms>=cues[ci]){const L=ov?ov.querySelectorAll('i'):[];if(L.length&&!reduced()){if(!ov.classList.contains('go'))ov.classList.add('go');const s=L[ci%L.length];s.classList.remove('on');void s.offsetWidth;s.classList.add('on');dust(ov,ci)}ci++}
   raf=requestAnimationFrame(tick)}
 function play(){const f=tree();if(!f)return;
   /* 소리는 누른 순간에 바로 시작해요(폰에서 막히지 않게). 전구 자리는 그다음에 */
@@ -47,12 +51,26 @@ function boot(){const h=$('xtr');if(!h||!window.CTWRoom||!CTWRoom.ready){setTime
   if(!h._xt){h._xt=1;h.setAttribute('aria-pressed','false');h.addEventListener('click',e=>{e.stopPropagation();const A=window.CTWRoom;if(A&&A.edit)return;if(playing)stop(false);else play()})}
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop(false)})}
 const st=document.createElement('style');st.textContent=`
-.xtl{position:absolute;pointer-events:none}
+.xtl{position:absolute;pointer-events:none;overflow:visible}
 .xtl i{position:absolute;width:15%;min-width:11px;aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 16%,var(--c) 30%,color-mix(in srgb,var(--c) 55%,transparent) 50%,transparent 70%)}
-.xtl i.on{animation:xtl 1.1s ease-out forwards}
-@keyframes xtl{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}40%{opacity:.95;transform:translate(-50%,-50%) scale(1)}100%{opacity:.45;transform:translate(-50%,-50%) scale(.9)}}
-.xtl.calm i{opacity:.8;transform:translate(-50%,-50%);transition:opacity .5s}
-.xtl.end i{transition:opacity .35s;opacity:0!important;animation:none}`;
+/* 켜진 전구는 계속 깜빡깜빡(전구마다 박자 다르게) */
+.xtl.go i{opacity:.55;transform:translate(-50%,-50%) scale(.85);animation:xtw var(--tw,1.3s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes xtw{0%{opacity:.35;transform:translate(-50%,-50%) scale(.75)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+/* 음이 울릴 때: 크게 번쩍 + 십자 별빛이 돌며 퍼져요 */
+.xtl i.on{animation:xtl .9s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes xtl{0%{opacity:.5;transform:translate(-50%,-50%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.6)}100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}}
+.xtl i::after{content:"";position:absolute;left:50%;top:50%;width:260%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(0) scale(0);opacity:0;
+ background:conic-gradient(from 0deg,transparent 0 40deg,#fff 45deg,transparent 50deg 130deg,#fff 135deg,transparent 140deg 220deg,#fff 225deg,transparent 230deg 310deg,#fff 315deg,transparent 320deg);
+ -webkit-mask:radial-gradient(circle,#000 0 12%,rgba(0,0,0,.8) 30%,transparent 62%);mask:radial-gradient(circle,#000 0 12%,rgba(0,0,0,.8) 30%,transparent 62%)}
+.xtl i.on::after{animation:xts .9s ease-out forwards}
+@keyframes xts{0%{opacity:0;transform:translate(-50%,-50%) rotate(-20deg) scale(.2)}25%{opacity:1;transform:translate(-50%,-50%) rotate(10deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.6)}}
+/* 반짝이 가루: 음마다 트리 둘레에서 하나씩 피어올라요 */
+.xtl b{position:absolute;width:12%;min-width:9px;aspect-ratio:1;transform:translate(-50%,-50%);color:var(--c,#ffe9a8);opacity:0;animation:xtp 1.2s ease-out forwards}
+.xtl b::before{content:"";position:absolute;inset:0;background:currentColor;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px currentColor)}
+@keyframes xtp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}25%{opacity:1;transform:translate(-50%,-80%) scale(1.1) rotate(30deg)}100%{opacity:0;transform:translate(-50%,-260%) scale(.5) rotate(90deg)}}
+.xtl.calm i{opacity:.8;transform:translate(-50%,-50%);animation:none;transition:opacity .5s}
+.xtl.calm b{display:none}
+.xtl.end i,.xtl.end b{transition:opacity .35s;opacity:0!important;animation:none}`;
 document.head.appendChild(st);
 boot();
 window.CTWXmas={play,stop,playing:()=>playing,data:()=>data()};
