@@ -20,7 +20,7 @@ function skin(f){const src=(f&&f.el&&(f.el.getAttribute('src')||(f.el.querySelec
 function data(){if(D)return Promise.resolve(D);return fetch('xmas/tree.json?v=2').then(r=>r.json()).then(j=>D=j)}
 function box(f){const el=f.el,rm=el&&el.offsetParent;if(!el||!rm)return null;return {l:el.offsetLeft,t:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight,rm,tf:getComputedStyle(el).transform}}
 function lightsOn(f){const b=box(f);if(!b||!D)return null;const L=D.lights[skin(f)]||D.lights.sage;
-  const o=document.createElement('div');o.className='xtl';o.setAttribute('aria-hidden','true');
+  const o=document.createElement('div');o.className='xtl';if(skin(f)==='sage')o.style.setProperty('--lw','7%');o.setAttribute('aria-hidden','true');
   Object.assign(o.style,{left:b.l+'px',top:b.t+'px',width:b.w+'px',height:b.h+'px',transform:b.tf==='none'?'':b.tf,zIndex:(+getComputedStyle(f.el).zIndex||1)+1});
   L.forEach((p,k)=>{const s=document.createElement('i');s.style.left=(p.x*100)+'%';s.style.top=(p.y*100)+'%';s.style.setProperty('--c',p.color);s.style.setProperty('--tw',(0.9+((k*37)%7)/10)+'s');s.style.setProperty('--dl',(-((k*53)%11)/10)+'s');o.appendChild(s)});o._pts=L;
   b.rm.appendChild(o);return o}
@@ -52,20 +52,21 @@ function boot(){const h=$('xtr');if(!h||!window.CTWRoom||!CTWRoom.ready){setTime
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop(false)})}
 const st=document.createElement('style');st.textContent=`
 .xtl{position:absolute;pointer-events:none;overflow:visible}
-.xtl i{position:absolute;width:15%;min-width:11px;aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 16%,var(--c) 30%,color-mix(in srgb,var(--c) 55%,transparent) 50%,transparent 70%)}
-/* 켜진 전구는 계속 깜빡깜빡(전구마다 박자 다르게) */
+.xtl i{position:absolute;width:var(--lw,9%);min-width:7px;aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 16%,var(--c) 30%,color-mix(in srgb,var(--c) 55%,transparent) 50%,transparent 70%)}
+/* 전구 크기: 트리 너비의 9%(세이지 7%) — 2026-12-23 지희 「줄여야 할 듯」
+   켜진 전구는 계속 깜빡깜빡(전구마다 박자 다르게) */
 .xtl.go i{opacity:.55;transform:translate(-50%,-50%) scale(.85);animation:xtw var(--tw,1.3s) ease-in-out var(--dl,0s) infinite alternate}
 @keyframes xtw{0%{opacity:.35;transform:translate(-50%,-50%) scale(.75)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
 /* 음이 울릴 때: 크게 번쩍 + 십자 별빛이 돌며 퍼져요 */
 .xtl i.on{animation:xtl .9s cubic-bezier(.2,.9,.3,1) forwards}
-@keyframes xtl{0%{opacity:.5;transform:translate(-50%,-50%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.6)}100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}}
-.xtl i::after{content:"";position:absolute;left:50%;top:50%;width:260%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(0) scale(0);opacity:0;
+@keyframes xtl{0%{opacity:.5;transform:translate(-50%,-50%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}}
+.xtl i::after{content:"";position:absolute;left:50%;top:50%;width:220%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(0) scale(0);opacity:0;
  background:conic-gradient(from 0deg,transparent 0 40deg,#fff 45deg,transparent 50deg 130deg,#fff 135deg,transparent 140deg 220deg,#fff 225deg,transparent 230deg 310deg,#fff 315deg,transparent 320deg);
  -webkit-mask:radial-gradient(circle,#000 0 12%,rgba(0,0,0,.8) 30%,transparent 62%);mask:radial-gradient(circle,#000 0 12%,rgba(0,0,0,.8) 30%,transparent 62%)}
 .xtl i.on::after{animation:xts .9s ease-out forwards}
 @keyframes xts{0%{opacity:0;transform:translate(-50%,-50%) rotate(-20deg) scale(.2)}25%{opacity:1;transform:translate(-50%,-50%) rotate(10deg) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.6)}}
 /* 반짝이 가루: 음마다 트리 둘레에서 하나씩 피어올라요 */
-.xtl b{position:absolute;width:12%;min-width:9px;aspect-ratio:1;transform:translate(-50%,-50%);color:var(--c,#ffe9a8);opacity:0;animation:xtp 1.2s ease-out forwards}
+.xtl b{position:absolute;width:8%;min-width:7px;aspect-ratio:1;transform:translate(-50%,-50%);color:var(--c,#ffe9a8);opacity:0;animation:xtp 1.2s ease-out forwards}
 .xtl b::before{content:"";position:absolute;inset:0;background:currentColor;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 2px currentColor)}
 @keyframes xtp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0)}25%{opacity:1;transform:translate(-50%,-80%) scale(1.1) rotate(30deg)}100%{opacity:0;transform:translate(-50%,-260%) scale(.5) rotate(90deg)}}
 .xtl.calm i{opacity:.8;transform:translate(-50%,-50%);animation:none;transition:opacity .5s}
