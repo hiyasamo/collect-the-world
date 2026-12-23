@@ -9,8 +9,10 @@
 'use strict';
 const SILL={room2:{y:0.925,x:[.16,.52]},room3:{y:0.94,x:[.22,.76]},room4:{y:0.94,x:[.26,.64]},room6:{y:0.95,x:[.3,.7]},
   room7:{y:0.895,x:[.32,.68]},room9:{y:0.93,x:[.12,.88]},room10:{y:0.97,x:[.32,.68]}};
-const IMG=k=>'sparrow/sparrow-'+k+'.webp?v=1',FR=['fly1','fly2','sit','look','hop'];
-FR.forEach(k=>{const i=new Image();i.src=IMG(k)});
+/* 2026-12-24 지희·동생: 방마다 다른 참새(그림: 동생). sparrow/<방>-<자세>.webp, 표에 없는 창문은 기본 참새 */
+const KIND={room2:'bw',room3:'cat',room4:'sage',room6:'warm',room7:'bear',room9:'cafe',room10:'eu'};let kind='';
+const IMG=k=>kind?'sparrow/'+kind+'-'+k+'.webp?v=1':'sparrow/sparrow-'+k+'.webp?v=1',FR=['fly1','fly2','sit','look','hop'];
+const preload=()=>FR.forEach(k=>{const i=new Image();i.src=IMG(k)});
 const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let timer=0,bird=null,raf=0;
@@ -38,7 +40,7 @@ function fly(b,from,to,dur,done){const im=b.firstChild,t0=performance.now(),flip
 function topZ(rm){let z=1;for(const c of rm.children){const v=parseInt(getComputedStyle(c).zIndex);if(v>z&&v<1e5)z=v}return z}
 function chirp(){try{const a=new Audio('sparrow/chirp.mp3?v=1');a.volume=.8;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function come(){const f=win();if(!f||bird){sched();return}
-  const el=f.el,rm=el.offsetParent,S=SILL[dirOf(f)]||SILL.room2,W=el.offsetWidth,H=el.offsetHeight,L=el.offsetLeft,T=el.offsetTop;
+  kind=KIND[dirOf(f)]||'';const el=f.el,rm=el.offsetParent,S=SILL[dirOf(f)]||SILL.room2,W=el.offsetWidth,H=el.offsetHeight,L=el.offsetLeft,T=el.offsetTop;
   const bw=Math.max(24,Math.min(56,W*.15)),fx=bw*.5,fy=bw*232/256;/* 발끝 기준점 */
   const sx=L+W*rnd(S.x[0],S.x[1]),sy=T+H*S.y,fromRight=Math.random()<.5;
   const b=document.createElement('button');b.type='button';b.className='ctw-sparrow';b.setAttribute('aria-label','참새');
@@ -70,7 +72,7 @@ function come(){const f=win();if(!f||bird){sched();return}
 const st=document.createElement('style');st.textContent='.ctw-sparrow{position:absolute;left:0;top:0;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transform-origin:50% 90%}.ctw-sparrow img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;user-select:none}';
 document.head.appendChild(st);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bird)gone();clearTimeout(timer)}else if(!bird)soon()});
-function boot(){if(!window.CTWRoom||!CTWRoom.ready){setTimeout(boot,500);return}soon()}
+function boot(){if(!window.CTWRoom||!CTWRoom.ready){setTimeout(boot,500);return}try{const f=CTWRoom.L.find(q=>q.k==='window');kind=KIND[dirOf(f)]||''}catch(e){}preload();soon()}
 boot();
 window.CTWSparrow={come:()=>{if(canCome()){gone();come();return true}return false},bird:()=>bird,leave:()=>{if(bird)bird.click()},can:canCome};
 })();
