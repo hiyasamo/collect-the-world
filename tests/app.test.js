@@ -2148,6 +2148,8 @@ test('크리스마스 트리(2026-12-23 동생·지희): 창고에서 꺼내면 
   // 다른 화면을 열면 멈춰요
   await page.evaluate(()=>document.getElementById('xtr').click());await page.waitForTimeout(300);await page.evaluate(()=>openSub('gsel'));await page.waitForTimeout(300);
   assert.equal(await page.evaluate(()=>CTWXmas.playing()),false,'다른 화면에선 멈춰야 해요');
+  // 18초 캐럴(2026-12-23 동생 다시 만듦)·세이지 새 트리 전구 8개
+  assert.deepEqual(await page.evaluate(()=>CTWXmas.data().then(d=>[d.cues.durationMs,d.cues.notesMs.length,d.lights.sage.length])),[18014,50,8]);
   // 그림 일곱 장과 소리·전구 자료
   const bad=await page.evaluate(async()=>{const L=['room2','room3','room4','room6','room7','room9','room10'].map(d=>d+'/xtree.png').concat(['xmas/jingle-bells.mp3','xmas/tree.json']);const b=[];await Promise.all(L.map(u=>fetch(u).then(r=>{if(!r.ok)b.push(u)})));return b});
   assert.deepEqual(bad,[]);
