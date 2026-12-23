@@ -2161,7 +2161,7 @@ test('창가 참새(2026-12-23 지희·동생): 창틀에 앉고, 누르면 날�
   await page.waitForFunction(()=>window.CTWSparrow&&CTWRoom.ready);
   assert.equal(await page.evaluate(()=>CTWSparrow.come()),true);await page.waitForTimeout(1700);
   const s=await page.evaluate(()=>{const b=CTWSparrow.bird(),r=b.getBoundingClientRect(),w=CTWRoom.L.find(q=>q.k==='window').el.getBoundingClientRect(),im=b.querySelector('img');
-    return {in:r.left+r.width/2>=w.left&&r.left+r.width/2<=w.right,feet:Math.abs((r.top+r.height*232/256)-(w.top+w.height*.93))<3,img:/sparrow-(sit|look|hop)\.webp/.test(im.src),top:document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6)===b}});
+    return {in:r.left+r.width/2>=w.left&&r.left+r.width/2<=w.right,feet:Math.abs((r.top+r.height*232/256)-(w.top+w.height*.93))<3,img:/sparrow\/cafe-(sit|look|hop)\.webp/.test(im.src),top:document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6)===b}});
   assert.deepEqual(s,{in:true,feet:true,img:true,top:true},'창틀에 앉기 '+JSON.stringify(s));
   // 누르면 날아가고, 창문 날씨 창은 안 열려요
   const c=await page.evaluate(()=>{const r=CTWSparrow.bird().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
@@ -2178,7 +2178,7 @@ test('창가 참새(2026-12-23 지희·동생): 창틀에 앉고, 누르면 날�
   // 2026-12-24: 다른 화면에서 돌아오면 금방 다시 오고, 누를 때까지 안 가요
   await page.evaluate(()=>closeSub());await page.waitForFunction(()=>!!CTWSparrow.bird(),null,{timeout:12000});
   await page.waitForTimeout(14000);assert.equal(await page.evaluate(()=>!!CTWSparrow.bird()),true,'누르기 전엔 안 가요');
-  const bad=await page.evaluate(async()=>{const b=[];for(const f of ['fly1','fly2','sit','look','hop'])await fetch('sparrow/sparrow-'+f+'.webp').then(r=>{if(!r.ok)b.push(f)});await fetch('sparrow/chirp.mp3').then(r=>{if(!r.ok)b.push('chirp')});return b});
+  const bad=await page.evaluate(async()=>{const b=[];for(const r of ['sparrow','bw','cat','sage','warm','bear','cafe','eu'])for(const f of ['fly1','fly2','sit','look','hop'])await fetch('sparrow/'+r+'-'+f+'.webp').then(x=>{if(!x.ok)b.push(r+f)});await fetch('sparrow/chirp.mp3').then(r=>{if(!r.ok)b.push('chirp')});return b});
   assert.deepEqual(bad,[]);
   noErr(errors);await ctx.close();
 });
