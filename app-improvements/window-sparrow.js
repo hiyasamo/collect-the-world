@@ -1,6 +1,6 @@
 /* 창가 참새 (2026-12-23 지희 「창문에 참새가 간헐적으로 나와서 창틀에 앉게」, 그림·소리: 동생 sparrow-assets)
-   - 방을 보고 있으면 2~6분에 한 번(처음엔 40~90초 뒤) 참새가 창밖 하늘에서 작게 나타나 다가와 창틀에 앉아요(떠날 땐 다시 창밖으로 작아지며).
-     두리번(갸웃)·콩콩 하며 8~12초 있다가 날아가요. 누르면 「짹」 하고 바로 날아가요.
+   - 앱을 켜면 2~5초 뒤 참새가 창밖 하늘에서 작게 나타나 다가와 창틀에 앉아요(떠날 땐 다시 창밖으로 작아지며).
+     두리번(갸웃)·콩콩 하며 누를 때까지 있어요. 누르면 「짹」 하고 날아가고, 2~6분 뒤 다시 와요.
    - 밤낮없이 와요(지희). 창밖이 비·눈(winCond: rain·snow)인 날, 꾸미기 중, 다른 화면, 앱을 내렸을 때, 창문을 창고에 넣었을 때는 안 와요.
    - 그림: sparrow/sparrow-{fly1,fly2,sit,look,hop}.webp (256×256, 오른쪽을 봄, 앉은 발끝 y=232). 왼쪽으로 갈 땐 좌우 뒤집기.
    - 창틀 자리: 스킨(창문 그림 폴더)마다 SILL[dir]={y: 창 높이 중 창틀 윗면, x:[앉을 수 있는 왼쪽, 오른쪽]} (창 너비 비율).
@@ -13,14 +13,18 @@ const IMG=k=>'sparrow/sparrow-'+k+'.webp?v=1',FR=['fly1','fly2','sit','look','ho
 FR.forEach(k=>{const i=new Image();i.src=IMG(k)});
 const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const rnd=(a,b)=>a+Math.random()*(b-a);
-let timer=0,bird=null,raf=0,first=true;
+let timer=0,bird=null,raf=0;
 const win=()=>{const A=window.CTWRoom;return A&&A.L?A.L.find(q=>q.k==='window'):null};
 function dirOf(f){const im=f&&f.el&&f.el.querySelector('img');const m=im&&(im.getAttribute('src')||'').match(/(room\d+)\//);return m?m[1]:'room2'}
 function canCome(){const A=window.CTWRoom,f=win();if(!A||!A.ready||!f||!f.el||!f.el.offsetParent)return false;
   if(A.edit||A.hid(f)||document.hidden)return false;if(typeof curSub!=='undefined'&&curSub)return false;
   let c='clear';try{c=window.winCond?window.winCond():'clear'}catch(e){}if(c==='rain'||c==='snow')return false;
   const r=f.el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return false;return true}
-function sched(){clearTimeout(timer);const ms=first?rnd(40e3,90e3):rnd(120e3,360e3);first=false;timer=setTimeout(()=>{if(canCome())come();else sched()},ms)}
+/* 2026-12-24 지희: 앱을 켜면 거의 바로(2~5초) 날아오고, 누를 때까지 안 가요.
+   눌러서 보낸 뒤에만 2~6분 쉬었다 와요. 다른 화면·꾸미기·비 때문에 잠깐 사라졌으면 돌아오는 대로 2~5초 뒤 다시 와요 */
+function wait(ms){clearTimeout(timer);timer=setTimeout(function t(){if(bird)return;if(canCome())come();else timer=setTimeout(t,3000)},ms)}
+const soon=()=>wait(rnd(2e3,5e3)),later=()=>wait(rnd(120e3,360e3));
+function sched(){later()}
 function gone(){cancelAnimationFrame(raf);raf=0;if(bird){bird.remove();bird=null}}
 /* 날기: from→to 를 dur 동안, 날개 위·아래를 번갈아 */
 /* 날기: from→to 를 dur 동안. s 는 크기(멀리 창밖 하늘에선 작게), o 는 투명도. 날개 위·아래를 번갈아 */
@@ -52,8 +56,8 @@ function come(){const f=win();if(!f||bird){sched();return}
   b.addEventListener('pointerdown',e=>e.stopPropagation());
   b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();leave(true)});
   /* 앉아 있는 동안: 두리번·콩콩, 가끔 반대쪽 보기. 방 상태가 바뀌면 바로 날아가요 */
-  const stay=()=>{const im=b.firstChild,end=performance.now()+rnd(8e3,12e3);im.src=IMG('sit');
-    const beat=()=>{if(bird!==b||leaving)return;if(!canCome()){gone();sched();return}if(performance.now()>end){leave(false);return}
+  const stay=()=>{const im=b.firstChild;im.src=IMG('sit');
+    const beat=()=>{if(bird!==b||leaving)return;if(!canCome()){gone();soon();return}
       const r=Math.random();
       if(r<.38){im.src=IMG('look');tick=setTimeout(()=>{if(!leaving&&bird===b)im.src=IMG('sit');tick=setTimeout(beat,rnd(500,1100))},rnd(700,1300));return}
       if(r<.66&&!reduced()){im.src=IMG('hop');const nx=Math.max(L+W*S.x[0],Math.min(L+W*S.x[1],parseFloat(b.style.left)+fx+(Math.random()<.5?-1:1)*bw*.35))-fx;
@@ -65,8 +69,8 @@ function come(){const f=win();if(!f||bird){sched();return}
   else fly(b,enter,sit,1500,()=>{b.style.opacity='1';b.style.transform=Math.random()<.5?'scaleX(-1)':'';stay()})}
 const st=document.createElement('style');st.textContent='.ctw-sparrow{position:absolute;left:0;top:0;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transform-origin:50% 90%}.ctw-sparrow img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;user-select:none}';
 document.head.appendChild(st);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&bird)gone()});
-function boot(){if(!window.CTWRoom||!CTWRoom.ready){setTimeout(boot,500);return}sched()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(bird)gone();clearTimeout(timer)}else if(!bird)soon()});
+function boot(){if(!window.CTWRoom||!CTWRoom.ready){setTimeout(boot,500);return}soon()}
 boot();
 window.CTWSparrow={come:()=>{if(canCome()){gone();come();return true}return false},bird:()=>bird,leave:()=>{if(bird)bird.click()},can:canCome};
 })();
