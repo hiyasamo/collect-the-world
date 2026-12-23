@@ -694,7 +694,8 @@ test('단발이 일정 스티커 7종(2026-12-18 지희): 소품 탭의 단발�
 test('나의 일주일: 오늘 요일에 연한 동그라미(2026-12-18 지희), 다른 주에서는 없어요',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
   await page.evaluate(()=>openSub('dw'));await page.waitForTimeout(600);
-  const r=await page.evaluate(()=>{const rows=[...document.querySelectorAll('#dww .ctw-week-row')],i=rows.findIndex(x=>x.classList.contains('ctw-today')),want=(new Date().getDay()+6)%7,s=rows[i]&&getComputedStyle(rows[i].querySelector('.ctw-day-label strong'));return {n:rows.filter(x=>x.classList.contains('ctw-today')).length,i,want,br:s&&s.borderRadius,bg:s&&s.backgroundColor}});
+  const r=await page.evaluate(()=>{const rows=[...document.querySelectorAll('#dww .ctw-week-row')],i=rows.findIndex(x=>x.classList.contains('ctw-today')),want=(new Date().getDay()+6)%7,s=rows[i]&&getComputedStyle(rows[i].querySelector('.ctw-day-label strong'),'::before');return {n:rows.filter(x=>x.classList.contains('ctw-today')).length,i,want,br:s&&s.borderRadius,bg:s&&s.backgroundColor,same:new Set(rows.map(x=>Math.round(x.getBoundingClientRect().height))).size===1}});
+  assert.ok(r.same,'오늘 줄만 높아지면 안 돼요');
   assert.equal(r.n,1);assert.equal(r.i,r.want,'오늘 요일 줄이 아니에요');assert.equal(r.br,'50%');assert.notEqual(r.bg,'rgba(0, 0, 0, 0)');
   await page.evaluate(()=>{const d=new Date();d.setDate(d.getDate()+7);window.ctwWeekDate=d;window.dpW()});await page.waitForTimeout(300);
   assert.equal(await page.evaluate(()=>document.querySelectorAll('#dww .ctw-week-row.ctw-today').length),0,'다음 주에는 표시가 없어야 해요');
