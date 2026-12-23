@@ -2155,3 +2155,28 @@ test('크리스마스 트리(2026-12-23 동생·지희): 창고에서 꺼내면 
   assert.deepEqual(bad,[]);
   noErr(errors);await ctx.close();
 });
+
+test('창가 참새(2026-12-23 지희·동생): 창틀에 앉고, 누르면 날아가며 창문은 안 열리고, 비·눈·꾸미기·다른 화면에선 안 와요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'cafe',bg:'b9',cur:'s_cafe',goRoom:1},DONE),wait:1200,w:390,h:844});
+  await page.waitForFunction(()=>window.CTWSparrow&&CTWRoom.ready);
+  assert.equal(await page.evaluate(()=>CTWSparrow.come()),true);await page.waitForTimeout(1700);
+  const s=await page.evaluate(()=>{const b=CTWSparrow.bird(),r=b.getBoundingClientRect(),w=CTWRoom.L.find(q=>q.k==='window').el.getBoundingClientRect(),im=b.querySelector('img');
+    return {in:r.left+r.width/2>=w.left&&r.left+r.width/2<=w.right,feet:Math.abs((r.top+r.height*232/256)-(w.top+w.height*.86))<3,img:/sparrow-(sit|look|hop)\.webp/.test(im.src),top:document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6)===b}});
+  assert.deepEqual(s,{in:true,feet:true,img:true,top:true},'창틀에 앉기 '+JSON.stringify(s));
+  // 누르면 날아가고, 창문 날씨 창은 안 열려요
+  const c=await page.evaluate(()=>{const r=CTWSparrow.bird().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
+  await page.mouse.click(c[0],c[1]);await page.waitForTimeout(1000);
+  assert.deepEqual(await page.evaluate(()=>[!!CTWSparrow.bird(),!!document.getElementById('wxO'),typeof curSub==='undefined'?null:curSub]),[false,false,null]);
+  // 비·눈 오는 날엔 안 와요
+  await page.evaluate(()=>{window.__wc=window.winCond;window.winCond=()=>'rain'});
+  assert.equal(await page.evaluate(()=>CTWSparrow.come()),false,'비 오는 날');
+  await page.evaluate(()=>{window.winCond=()=>'snow'});assert.equal(await page.evaluate(()=>CTWSparrow.come()),false,'눈 오는 날');
+  await page.evaluate(()=>{window.winCond=window.__wc});
+  // 앉아 있다가 다른 화면을 열면 사라져요
+  assert.equal(await page.evaluate(()=>CTWSparrow.come()),true);await page.waitForTimeout(1600);
+  await page.evaluate(()=>openSub('gsel'));await page.waitForTimeout(1800);assert.equal(await page.evaluate(()=>!!CTWSparrow.bird()),false,'다른 화면에선 사라져요');
+  await page.evaluate(()=>closeSub());await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>CTWSparrow.come()),true);
+  const bad=await page.evaluate(async()=>{const b=[];for(const f of ['fly1','fly2','sit','look','hop'])await fetch('sparrow/sparrow-'+f+'.webp').then(r=>{if(!r.ok)b.push(f)});await fetch('sparrow/chirp.mp3').then(r=>{if(!r.ok)b.push('chirp')});return b});
+  assert.deepEqual(bad,[]);
+  noErr(errors);await ctx.close();
+});
