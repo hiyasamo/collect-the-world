@@ -10,7 +10,7 @@ const d=document.createElement('div');d.className='sw np-sw';d.id='svNP';d.hidde
 SUBS.piano=['svNP','냥똥땅'];
 const T_=(s)=>typeof T==='function'?T(s):s;
 d.innerHTML='<header class="record-header np-hd"><button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> '+T_('게임기')+'</button><b class="record-title">'+T_('냥똥땅')+'</b></header><div class="np-fr" id="npFr"></div>';
-const SRC='games/nyang-piano.html?v=1';
+const SRC='games/nyang-piano.html?v=2';
 function show(){const f=$('npFr');if(f.firstChild)return;const i=document.createElement('iframe');i.src=SRC;i.title=T_('냥똥땅');i.setAttribute('allow','autoplay');f.appendChild(i)}
 function hide(){const f=$('npFr');if(f)f.replaceChildren()}
 const oo=openSub;openSub=function(k){const r=oo.apply(this,arguments);if(k==='piano'){try{$('sub').style.background='#535e3b'}catch(e){}show()}else hide();return r};

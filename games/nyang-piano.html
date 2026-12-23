@@ -129,7 +129,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <section id="p-menu"><p>바가 선에 닿으면 건반을 누르세요. 긴 바는 끝까지 꾹!</p><div id="p-list"></div></section>
 <section id="p-game" hidden=""><div class="p-stats"><span id="p-points"></span><span id="p-feedback"></span></div><div id="p-field"><canvas aria-label="네 줄로 내려오는 피아노 바" id="p-notes"></canvas></div><div id="p-keys"></div></section>
 <section id="p-result" hidden=""><div id="p-encore" hidden=""><p id="p-encore-title"></p><canvas id="p-encore-cat" width="420" height="190" role="img" aria-label="피아노를 치며 노래하는 마당 고양이"></canvas></div><p id="p-summary"></p><p id="p-streak"></p><p id="p-unlock"></p><div class="p-actions"><button id="p-next" hidden="">다음 곡 연주</button><button id="p-replay">다시 연주</button><button id="p-select">곡 선택</button></div></section></div></dialog><script>
-/* 세상수집가 게임기 안에서(2026-12-23): 난이도는 보통 하나, 이름 없음, 3곡 연속 축하송 없음. 기록은 앱의 R.game.piano(백업에 들어감)에.
+/* 세상수집가 게임기 안에서(2026-12-23): 난이도는 보통 하나, 이름 없음, 3곡 연속 축하송 없음, 소리 시계가 멈추면 화면 시계로. 기록은 앱의 R.game.piano(백업에 들어감)에.
    혼자 열면(앱 밖) 이 브라우저 저장소에 'ctw.piano.'로 */
 const PS=(()=>{const M={'catGarden.piano.best':'best','catGarden.piano.streak':'streak','catGarden.piano.medium.best':'mbest','catGarden.piano.hard.best':'hbest'};
  const box=()=>{try{const P=window.parent;if(P&&P!==window&&P.CTWPiano&&P.CTWPiano.box)return P.CTWPiano.box()}catch(e){}return null};
@@ -466,17 +466,24 @@ function setupPiano(){
   return gain;
  }
  let wave;
+  /* 2026-12-23 앱 게임기: 폰에서 소리 시계(audio.currentTime)가 멈춰 바가 안 내려오는 일이 있어서,
+     0.35초 동안 안 움직이면 화면 시계로 이어 가요 */
+  let ck={a:0,p:0,off:null};
+  function clockReset(){ck={a:audio.currentTime,p:performance.now()/1000,off:null};return ck.a;}
+  function clock(){const a=audio.currentTime,p=performance.now()/1000;
+   if(ck.off===null){if(a>ck.a+1e-4){ck.a=a;ck.p=p;return a;}if(p-ck.p>.35){ck.off=ck.a-ck.p;try{audio.resume();}catch{}}else return a;}
+   return p+ck.off;}
  async function start(choice){
   if(pianoSongs.indexOf(choice)>=unlockedCount(records()))return;
   $('p-next').hidden=true;$('p-unlock').textContent='';$('p-streak').textContent='';
   silence();const token=round;song=choice;
   try{
-   if(!audio){audio=new AudioContext({latencyHint:'interactive'});wave=audio.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.48,.27,.11,.06,.025]));}
+   if(!audio){audio=new AudioContext({latencyHint:'interactive'});try{const u=audio.createBufferSource();u.buffer=audio.createBuffer(1,1,22050);u.connect(audio.destination);u.start(0);}catch{}wave=audio.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.48,.27,.11,.06,.025]));}
    await audio.resume();
   }catch{if(token===round){$('p-summary').textContent='소리를 시작하지 못했어요. 다시 연주를 눌러 주세요.';screen('result');}return;}
   if(token!==round||!dialog.open)return;
   bus=audio.createGain();bus.gain.value=.62;bus.connect(audio.destination);
-  run={...pianoArrangement(song,tier),start:audio.currentTime+travel,back:0,points:0,hits:0,combo:0};
+  run={...pianoArrangement(song,tier),start:clockReset()+travel,back:0,points:0,hits:0,combo:0};
   dialog.style.setProperty('--note',song.color);$('p-title').textContent=song.title;
   $('p-feedback').textContent='준비';$('p-points').textContent='0점';screen('game');draw();
  }
@@ -490,7 +497,8 @@ function setupPiano(){
  function press(lane,id){
   if(!run||active.has(id))return;
   keys[lane].classList.add('held');
-  const now=audio.currentTime-run.start;
+  if(audio.state!=='running')audio.resume().catch(()=>{});
+  const now=clock()-run.start;
   const n=run.notes.find(n=>!n.state&&n.lane===lane&&Math.abs(now-n.time)<=windowSec);
   active.set(id,{lane,n});
   if(!n){judge(lane,'BAD');return;}
@@ -505,7 +513,7 @@ function setupPiano(){
   const entry=active.get(id);if(!entry)return;active.delete(id);
   if(![...active.values()].some(e=>e.lane===entry.lane))keys[entry.lane].classList.remove('held');
   const n=entry.n;if(!run||n?.state!=='holding')return;
-  const complete=audio.currentTime-run.start>=n.time+n.duration-windowSec;
+  const complete=clock()-run.start>=n.time+n.duration-windowSec;
   if(!complete){n.voice.gain.cancelScheduledValues(audio.currentTime);n.voice.gain.setTargetAtTime(.0001,audio.currentTime,.02);}
   finishNote(n,complete?n.value:0);
  }
@@ -531,7 +539,7 @@ function setupPiano(){
  }
  function draw(){
   if(!run)return;
-  const now=audio.currentTime-run.start;
+  const now=clock()-run.start;
   while(run.back<run.backing.length&&run.backing[run.back].time<=now+.15){
    const b=run.backing[run.back++];if(b.time>=now-.12)tone(b.pitch,Math.max(audio.currentTime,run.start+b.time),b.duration,b.volume);
   }
