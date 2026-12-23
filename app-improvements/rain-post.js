@@ -30,8 +30,9 @@ SUBS.gsel=['svGS','게임기'];SUBS.rain=['svRP','빗길 우편배달'];
 const BACK=t=>'<button type="button" class="record-back" data-record-back><span aria-hidden="true">‹</span> '+t+'</button>';
 svS.innerHTML='<header class="record-header rp-hd">'+BACK('방')+'<b class="record-title">게임기</b></header>'+
   '<div class="gs-list">'+
-  '<button type="button" class="gs-card" data-g="game"><img src="'+A+'select-nyanggogo.svg" alt=""><span class="gs-tx"><b>냥고고</b><small>울타리를 두고 도착선까지</small></span><i>'+ICO.go+'</i></button>'+
-  '<button type="button" class="gs-card" data-g="rain"><img src="'+A+'select-rain-post.svg" alt=""><span class="gs-tx"><b>빗길 우편배달</b><small>골목을 건너 엽서 한 장</small></span><i>'+ICO.go+'</i></button>'+
+  '<button type="button" class="gs-card" data-g="game"><img src="'+A+'select-nyanggogo.webp?v=1" alt=""><span class="gs-tx"><b>냥고고</b><small>울타리를 두고 도착선까지</small></span><i>'+ICO.go+'</i></button>'+
+  '<button type="button" class="gs-card" data-g="rain"><img src="'+A+'select-rain-post.webp?v=1" alt=""><span class="gs-tx"><b>빗길 우편배달</b><small>골목을 건너 엽서 한 장</small></span><i>'+ICO.go+'</i></button>'+
+  '<button type="button" class="gs-card" data-g="piano"><img src="'+A+'select-nyang-piano.webp?v=1" alt=""><span class="gs-tx"><b>냥똥땅</b><small>건반을 눌러 53곡 연주</small></span><i>'+ICO.go+'</i></button>'+
   '</div>';
 svP.innerHTML='<header class="record-header rp-hd">'+BACK('게임기')+'<b class="record-title">빗길 우편배달</b><div class="record-actions"><button type="button" class="rp-ib" id="rpSnd"></button></div></header>'+
   '<div class="rp-top"><span id="rpLv"></span><span class="rp-time" id="rpTime"></span><button type="button" class="rp-mail" id="rpMail"><img data-src="'+J+'mailbox-hud.png" alt=""><b id="rpMailN">0</b></button></div>'+
@@ -497,7 +498,7 @@ closeSub=function(){
   if(was==='rain'){stop();eng=null}
   const r=oc.apply(this,arguments);
   /* 게임에서 뒤로 가면 방이 아니라 게임 고르는 화면으로 */
-  if((was==='game'||was==='rain')&&(typeof curSub==='undefined'||curSub===null)){direct=false;oo.call(this,'gsel')}
+  if((was==='game'||was==='rain'||was==='piano')&&(typeof curSub==='undefined'||curSub===null)){direct=false;oo.call(this,'gsel')}
   return r};
 window.CTWRain={state:()=>eng?{st:eng.st,idx:eng.idx,t:eng.t,mv:!!eng.mv,wet:eng.wet,why:eng.why,lv:cur,limit:L.limit,target:L.target,tut}:{st:'idle',lv:cur},
   _set:o=>{if(!eng)return;if('t' in o)eng.t=o.t;if('idx' in o){eng.idx=o.idx;eng.mv=null}},step,safeNext:()=>!!eng&&eng.safe(),urgent:()=>!!eng&&eng.urgent(),

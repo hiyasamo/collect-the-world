@@ -2103,3 +2103,26 @@ test('여행자 수첩 여권 꾸미기(2026-12-20 지희): 표지에 사진·�
   assert.deepEqual(await page.evaluate(()=>R.travel.passport.deco.map(x=>x.s||'ph')),['pp-room-01']);
   noErr(errors);await ctx.close();
 });
+
+test('게임기 냥똥땅(2026-12-23 동생·지희): 세 번째 카드로 열리고, 보통 난이도·이름 없음, 기록은 R.game.piano에, 닫으면 멈추고 게임기로, 카드 그림 세 장',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,game:{streak:2}},DONE),touch:true,wait:900,w:360,h:740});
+  await page.evaluate(()=>document.getElementById('hGame').click());await page.waitForSelector('#svGS .gs-card[data-g="piano"]');
+  const cards=await page.evaluate(()=>[...document.querySelectorAll('#svGS .gs-card')].map(c=>[c.dataset.g,c.querySelector('img').getAttribute('src').split('?')[0]]));
+  assert.deepEqual(cards,[['game','rain/select-nyanggogo.webp'],['rain','rain/select-rain-post.webp'],['piano','rain/select-nyang-piano.webp']]);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#svGS .gs-card img')].every(i=>i.complete&&i.naturalWidth===720));
+  await page.tap('#svGS .gs-card[data-g="piano"]');await page.waitForSelector('#npFr iframe');
+  const fr=page.frameLocator('#npFr iframe');await fr.locator('#p-list button').first().waitFor();
+  const f=page.frames().find(x=>/games\/nyang-piano\.html/.test(x.url()));
+  assert.deepEqual(await f.evaluate(()=>[playerTier,document.getElementById('p-player').textContent,document.querySelectorAll('#p-list button').length,document.querySelectorAll('#p-list button:not(:disabled)').length]),[1,'',53,1],'보통 난이도·이름 없음·53곡·첫 곡만 열림');
+  // 기록은 앱의 R.game.piano 에(백업에 같이), 예전 칸은 그대로
+  await f.evaluate(()=>PS.set('catGarden.piano.best',JSON.stringify({'01_Bori':900})));
+  assert.deepEqual(await page.evaluate(()=>[R.game.streak,R.game.piano.best]),[2,{'01_Bori':900}]);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).game.piano.best['01_Bori']),900,'저장이 안 됐어요');
+  assert.ok(!(await f.evaluate(()=>Object.keys(localStorage).some(k=>/piano/.test(k)))),'게임이 따로 저장소에 쓰면 안 돼요');
+  // 축하송 빠짐
+  assert.ok(await f.evaluate(()=>/if\(false&&progress\.celebrate\)/.test(document.documentElement.innerHTML)));
+  // 뒤로: 게임기로, 게임은 닫혀요(소리 멈춤)
+  await page.tap('#svNP [data-record-back]');await page.waitForTimeout(300);
+  assert.deepEqual(await page.evaluate(()=>[curSub,document.querySelectorAll('#npFr iframe').length]),['gsel',0]);
+  noErr(errors);await ctx.close();
+});

@@ -44,3 +44,8 @@
 /* 첫 배달 카드 (한 판도 안 깬 사람) */
 #svRP .rp-first p small{display:block;margin-top:6px;font-size:.82em;color:#a8958c}
 #svRP .rp-first .rp-row button.pri{min-width:72%}
+/* 냥똥땅(nyang-piano.js) */
+#svNP{display:flex;flex-direction:column;height:100%;min-height:100%;background:#535e3b}
+#svNP .np-hd{background:#faf7f0}
+#svNP .np-fr{flex:1;min-height:0;display:flex}
+#svNP .np-fr iframe{flex:1;width:100%;height:calc(100dvh - 64px);border:0;display:block;background:#535e3b}

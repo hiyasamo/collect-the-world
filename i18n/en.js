@@ -2709,4 +2709,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "고양이 카페": "Cat café",
  "공주방": "Princess room",
  "＋를 누르고 첫 여행을 시작해 볼까요?": "Tap ＋ to start your first trip!",
+ "냥고고, 빗길 우편배달, 냥똥땅을 해요": "Play Nyang-Go-Go, Rainy Mail and Nyang Piano",
+ "냥똥땅": "Nyang Piano",
+ "건반을 눌러 53곡 연주": "Play 53 songs on the keys",
 };
