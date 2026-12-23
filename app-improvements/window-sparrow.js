@@ -1,5 +1,5 @@
 /* 창가 참새 (2026-12-23 지희 「창문에 참새가 간헐적으로 나와서 창틀에 앉게」, 그림·소리: 동생 sparrow-assets)
-   - 방을 보고 있으면 2~6분에 한 번(처음엔 40~90초 뒤) 참새가 창 위쪽 바깥에서 날아와 창틀에 앉아요.
+   - 방을 보고 있으면 2~6분에 한 번(처음엔 40~90초 뒤) 참새가 창밖 하늘에서 작게 나타나 다가와 창틀에 앉아요(떠날 땐 다시 창밖으로 작아지며).
      두리번(갸웃)·콩콩 하며 8~12초 있다가 날아가요. 누르면 「짹」 하고 바로 날아가요.
    - 밤낮없이 와요(지희). 창밖이 비·눈(winCond: rain·snow)인 날, 꾸미기 중, 다른 화면, 앱을 내렸을 때, 창문을 창고에 넣었을 때는 안 와요.
    - 그림: sparrow/sparrow-{fly1,fly2,sit,look,hop}.webp (256×256, 오른쪽을 봄, 앉은 발끝 y=232). 왼쪽으로 갈 땐 좌우 뒤집기.
@@ -23,10 +23,12 @@ function canCome(){const A=window.CTWRoom,f=win();if(!A||!A.ready||!f||!f.el||!f
 function sched(){clearTimeout(timer);const ms=first?rnd(40e3,90e3):rnd(120e3,360e3);first=false;timer=setTimeout(()=>{if(canCome())come();else sched()},ms)}
 function gone(){cancelAnimationFrame(raf);raf=0;if(bird){bird.remove();bird=null}}
 /* 날기: from→to 를 dur 동안, 날개 위·아래를 번갈아 */
-function fly(b,from,to,dur,done){const im=b.firstChild,t0=performance.now();b.style.transform=(to.x<from.x?'scaleX(-1)':'');
-  const step=t=>{if(!bird||bird!==b)return;const p=Math.min(1,(t-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,arc=Math.sin(p*Math.PI)*-0.18*b._w;
-    b.style.left=(from.x+(to.x-from.x)*e)+'px';b.style.top=(from.y+(to.y-from.y)*e+arc)+'px';b.style.opacity=String(Math.min(1,Math.min(p,1-p)*6+(to.o!=null&&p>.5?0:0)));
-    if(from.fade)b.style.opacity=String(Math.min(1,p*5));if(to.fade)b.style.opacity=String(Math.min(1,(1-p)*5));
+/* 날기: from→to 를 dur 동안. s 는 크기(멀리 창밖 하늘에선 작게), o 는 투명도. 날개 위·아래를 번갈아 */
+function fly(b,from,to,dur,done){const im=b.firstChild,t0=performance.now(),flip=to.x<from.x?-1:1;
+  const fs=from.s||1,ts=to.s||1,fo=from.o!=null?from.o:1,to_=to.o!=null?to.o:1;
+  const step=t=>{if(!bird||bird!==b)return;const p=Math.min(1,(t-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,arc=Math.sin(p*Math.PI)*-0.12*b._w,sc=fs+(ts-fs)*e;
+    b.style.left=(from.x+(to.x-from.x)*e)+'px';b.style.top=(from.y+(to.y-from.y)*e+arc)+'px';
+    b.style.opacity=String(fo+(to_-fo)*Math.min(1,p*2.2));b.style.transform='scale('+(sc*flip)+','+sc+')';
     im.src=IMG(Math.floor((t-t0)/90)%2?'fly2':'fly1');if(p<1)raf=requestAnimationFrame(step);else done()};raf=requestAnimationFrame(step)}
 /* 방 안에서 제일 위(창문 누르는 자리·다른 소품보다 위)에 */
 function topZ(rm){let z=1;for(const c of rm.children){const v=parseInt(getComputedStyle(c).zIndex);if(v>z&&v<1e5)z=v}return z}
@@ -39,12 +41,14 @@ function come(){const f=win();if(!f||bird){sched();return}
   b.innerHTML='<img alt="" draggable="false" src="'+IMG('fly1')+'">';b._w=bw;
   Object.assign(b.style,{width:bw+'px',height:bw+'px',zIndex:String(topZ(rm)+1)});
   rm.appendChild(b);bird=b;
-  const sit={x:sx-fx,y:sy-fy},enter={x:(fromRight?L+W*1.02:L-W*.02)-fx,y:T-bw*.6,fade:1};
+  /* 창밖 하늘(창 안쪽 위)에서 작게 나타나 다가오며 커져요 — 2026-12-23 지희 「창문 밖에서 날아와야지」 */
+  const skyX=()=>L+W*rnd(S.x[0],S.x[1]),skyY=T+H*rnd(.18,.34);
+  const sit={x:sx-fx,y:sy-fy},enter={x:skyX()-fx,y:skyY-fy*.5,s:.3,o:0};
   let leaving=false,tick=0;
   const leave=(tap)=>{if(leaving||bird!==b)return;leaving=true;clearTimeout(tick);if(tap)chirp();
     if(reduced()){b.style.transition='opacity .4s';b.style.opacity='0';setTimeout(()=>{if(bird===b)gone();sched()},450);return}
-    const toRight=Math.random()<.5,x0=parseFloat(b.style.left),y0=parseFloat(b.style.top);
-    fly(b,{x:x0,y:y0},{x:(toRight?L+W*1.05:L-W*.05)-fx,y:T-bw*1.1,fade:1},tap?700:1100,()=>{if(bird===b)gone();sched()})};
+    const x0=parseFloat(b.style.left),y0=parseFloat(b.style.top);
+    fly(b,{x:x0,y:y0},{x:skyX()-fx,y:T+H*rnd(.1,.24)-fy*.5,s:.25,o:0},tap?800:1200,()=>{if(bird===b)gone();sched()})};
   b.addEventListener('pointerdown',e=>e.stopPropagation());
   b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();leave(true)});
   /* 앉아 있는 동안: 두리번·콩콩, 가끔 반대쪽 보기. 방 상태가 바뀌면 바로 날아가요 */
@@ -58,7 +62,7 @@ function come(){const f=win();if(!f||bird){sched();return}
       tick=setTimeout(beat,rnd(700,1400))};
     tick=setTimeout(beat,rnd(600,1000))};
   if(reduced()){Object.assign(b.style,{left:sit.x+'px',top:sit.y+'px',opacity:'0',transition:'opacity .5s'});b.firstChild.src=IMG('sit');requestAnimationFrame(()=>{b.style.opacity='1'});setTimeout(()=>{b.style.transition='';stay()},500)}
-  else fly(b,enter,sit,1300,()=>{b.style.opacity='1';b.style.transform=Math.random()<.5?'scaleX(-1)':'';stay()})}
+  else fly(b,enter,sit,1500,()=>{b.style.opacity='1';b.style.transform=Math.random()<.5?'scaleX(-1)':'';stay()})}
 const st=document.createElement('style');st.textContent='.ctw-sparrow{position:absolute;left:0;top:0;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transform-origin:50% 90%}.ctw-sparrow img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;user-select:none}';
 document.head.appendChild(st);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&bird)gone()});
