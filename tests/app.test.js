@@ -2120,6 +2120,11 @@ test('게임기 냥똥땅(2026-12-23 동생·지희): 세 번째 카드로 열�
   assert.deepEqual(await page.evaluate(()=>[R.game.streak,R.game.piano.best]),[2,{'01_Bori':900}]);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).game.piano.best['01_Bori']),900,'저장이 안 됐어요');
   assert.ok(!(await f.evaluate(()=>Object.keys(localStorage).some(k=>/piano/.test(k)))),'게임이 따로 저장소에 쓰면 안 돼요');
+  // 폰에서 소리 시계가 멈춰도(2026-12-23 지희: 바도 안 내려오고 노래도 안 나옴) 화면 시계로 이어 가요
+  await f.evaluate(()=>{const d=Object.getOwnPropertyDescriptor(BaseAudioContext.prototype,'currentTime');Object.defineProperty(BaseAudioContext.prototype,'currentTime',{configurable:true,get(){return 0.5}});window.__ct=d});
+  await fr.locator('#p-list button').first().tap();await page.waitForTimeout(2600);
+  const fb=await f.evaluate(()=>document.getElementById('p-feedback').textContent);assert.ok(!/^준비/.test(fb),'시계가 멈췄어요: '+fb);
+  await f.evaluate(()=>{Object.defineProperty(BaseAudioContext.prototype,'currentTime',window.__ct);document.getElementById('p-exit').click()});
   // 축하송 빠짐
   assert.ok(await f.evaluate(()=>/if\(false&&progress\.celebrate\)/.test(document.documentElement.innerHTML)));
   // 뒤로: 게임기로, 게임은 닫혀요(소리 멈춤)
