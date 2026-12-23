@@ -2712,4 +2712,8 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "냥고고, 빗길 우편배달, 냥똥땅을 해요": "Play Nyang-Go-Go, Rainy Mail and Nyang Piano",
  "냥똥땅": "Nyang Piano",
  "건반을 눌러 53곡 연주": "Play 53 songs on the keys",
+ "크리스마스 트리": "Christmas tree",
+ "누르면 오르골 캐럴과 전구가 반짝여요": "Tap for a music-box carol and twinkling lights",
+ "누르면 오르골 캐럴이 흐르고 전구가 음에 맞춰 반짝여요. 한 번 더 누르면 멈춰요. 방마다 트리 모양이 달라요.": "Tap to play a music-box carol while the lights twinkle with each note. Tap again to stop. Each room has its own tree.",
+ "소리를 켜지 못했어요. 한 번 더 눌러 주세요": "Could not start the sound. Please tap again.",
 };

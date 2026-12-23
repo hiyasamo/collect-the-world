@@ -2132,3 +2132,24 @@ test('게임기 냥똥땅(2026-12-23 동생·지희): 세 번째 카드로 열�
   assert.deepEqual(await page.evaluate(()=>[curSub,document.querySelectorAll('#npFr iframe').length]),['gsel',0]);
   noErr(errors);await ctx.close();
 });
+
+test('크리스마스 트리(2026-12-23 동생·지희): 창고에서 꺼내면 방마다 다른 트리, 누르면 캐럴과 전구, 다시 누르면 멈춤, 꾸미기·다른 화면에서 멈춤',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'cafe',bg:'b9',cur:'s_cafe',goRoom:1},DONE),wait:1200,w:390,h:844});
+  assert.equal(await page.evaluate(()=>CTWRoom.hid(CTWRoom.L.find(q=>q.k==='xtree'))),true,'처음엔 창고에 있어요');
+  await page.evaluate(()=>CTWCatalog.place('xtr'));await page.waitForTimeout(400);
+  const f=await page.evaluate(()=>{const t=CTWRoom.L.find(q=>q.k==='xtree'),im=t.el.querySelector('img')||t.el;return [CTWRoom.hid(t),(im.getAttribute('src')||'').split('?')[0]]});
+  assert.deepEqual(f,[false,'room9/xtree.png']);
+  await page.waitForFunction(()=>{const t=CTWRoom.L.find(q=>q.k==='xtree'),im=t.el.querySelector('img');return im&&im.complete&&im.naturalWidth>0});
+  await page.evaluate(()=>document.getElementById('xtr').click());await page.waitForTimeout(1500);
+  const s=await page.evaluate(()=>({p:CTWXmas.playing(),n:document.querySelectorAll('.xtl i').length,on:document.querySelectorAll('.xtl i.on').length,pr:document.getElementById('xtr').getAttribute('aria-pressed')}));
+  assert.equal(s.p,true);assert.equal(s.n,5);assert.ok(s.on>=2,'전구가 음에 맞춰 켜져야 해요 '+JSON.stringify(s));assert.equal(s.pr,'true');
+  await page.evaluate(()=>document.getElementById('xtr').click());await page.waitForTimeout(100);
+  assert.deepEqual(await page.evaluate(()=>[CTWXmas.playing(),document.querySelectorAll('.xtl').length]),[false,0],'다시 누르면 멈춰요');
+  // 다른 화면을 열면 멈춰요
+  await page.evaluate(()=>document.getElementById('xtr').click());await page.waitForTimeout(300);await page.evaluate(()=>openSub('gsel'));await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>CTWXmas.playing()),false,'다른 화면에선 멈춰야 해요');
+  // 그림 일곱 장과 소리·전구 자료
+  const bad=await page.evaluate(async()=>{const L=['room2','room3','room4','room6','room7','room9','room10'].map(d=>d+'/xtree.png').concat(['xmas/jingle-bells.mp3','xmas/tree.json']);const b=[];await Promise.all(L.map(u=>fetch(u).then(r=>{if(!r.ok)b.push(u)})));return b});
+  assert.deepEqual(bad,[]);
+  noErr(errors);await ctx.close();
+});
