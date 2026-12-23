@@ -7,8 +7,8 @@
    - 움직임 줄이기면 날지 않고 창틀에 살며시 나타났다 사라져요. 기록은 남기지 않아요. */
 (function(){
 'use strict';
-const SILL={room2:{y:.90,x:[.16,.52]},room3:{y:.89,x:[.22,.76]},room4:{y:.885,x:[.26,.64]},room6:{y:.895,x:[.3,.7]},
-  room7:{y:.80,x:[.32,.68]},room9:{y:.86,x:[.12,.88]},room10:{y:.935,x:[.32,.68]}};
+const SILL={room2:{y:0.925,x:[.16,.52]},room3:{y:0.94,x:[.22,.76]},room4:{y:0.94,x:[.26,.64]},room6:{y:0.95,x:[.3,.7]},
+  room7:{y:0.895,x:[.32,.68]},room9:{y:0.93,x:[.12,.88]},room10:{y:0.97,x:[.32,.68]}};
 const IMG=k=>'sparrow/sparrow-'+k+'.webp?v=1',FR=['fly1','fly2','sit','look','hop'];
 FR.forEach(k=>{const i=new Image();i.src=IMG(k)});
 const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};

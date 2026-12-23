@@ -2161,7 +2161,7 @@ test('창가 참새(2026-12-23 지희·동생): 창틀에 앉고, 누르면 날�
   await page.waitForFunction(()=>window.CTWSparrow&&CTWRoom.ready);
   assert.equal(await page.evaluate(()=>CTWSparrow.come()),true);await page.waitForTimeout(1700);
   const s=await page.evaluate(()=>{const b=CTWSparrow.bird(),r=b.getBoundingClientRect(),w=CTWRoom.L.find(q=>q.k==='window').el.getBoundingClientRect(),im=b.querySelector('img');
-    return {in:r.left+r.width/2>=w.left&&r.left+r.width/2<=w.right,feet:Math.abs((r.top+r.height*232/256)-(w.top+w.height*.86))<3,img:/sparrow-(sit|look|hop)\.webp/.test(im.src),top:document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6)===b}});
+    return {in:r.left+r.width/2>=w.left&&r.left+r.width/2<=w.right,feet:Math.abs((r.top+r.height*232/256)-(w.top+w.height*.93))<3,img:/sparrow-(sit|look|hop)\.webp/.test(im.src),top:document.elementFromPoint(r.left+r.width/2,r.top+r.height*.6)===b}});
   assert.deepEqual(s,{in:true,feet:true,img:true,top:true},'창틀에 앉기 '+JSON.stringify(s));
   // 누르면 날아가고, 창문 날씨 창은 안 열려요
   const c=await page.evaluate(()=>{const r=CTWSparrow.bird().getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]});
