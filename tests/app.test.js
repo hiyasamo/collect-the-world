@@ -2182,3 +2182,25 @@ test('창가 참새(2026-12-23 지희·동생): 창틀에 앉고, 누르면 날�
   assert.deepEqual(bad,[]);
   noErr(errors);await ctx.close();
 });
+
+test('꾸미기 도형(2026-12-24 지희): 문구 칸에 도형 8개, 고르면 색·굵기·채우기·높이를 바꾸고 다시 열어도 그대로',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000,w:390});
+  const TR='.dtray:not([hidden])',openTray=async()=>{await page.click('.wm-bar:not([hidden]) [aria-label="스티커 고르기"]');await page.waitForSelector(TR);await page.click(TR+' .tabs button:nth-child(3)')};
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);await page.click('.wm-bar:not([hidden]) [aria-label="스티커로 꾸미기"]');await openTray();
+  const ks=await page.$$eval(TR+' .grid button',b=>b.map(x=>x.dataset.k).filter(k=>/^p-shp/.test(k)));
+  assert.deepEqual(ks,['p-shp-line','p-shp-sq','p-shp-rect','p-shp-ci','p-shp-el','p-shp-star','p-shp-heart','p-shp-tri']);
+  await page.click(TR+' .grid button[data-k="p-shp-rect"]');await page.waitForTimeout(300);
+  assert.equal(await page.$eval('.ctw-shp',b=>b.hidden),false,'도형을 고르면 도형 줄이 떠요');
+  await page.click('.ctw-shp [aria-label="파랑"]');await page.click('.ctw-shp [aria-label="굵게"]');await page.click('.ctw-shp [aria-label="채우기"]');
+  await page.$eval('.ctw-shp input',i=>{i.value=10;i.dispatchEvent(new Event('input'))});await page.waitForTimeout(200);
+  const k=await page.evaluate(()=>Object.values(R.dpg.t).flatMap(e=>e.ob||[]).pop().k);assert.match(k,/^p-shp-rect~c5w2f1a\d+$/);
+  const im=await page.evaluate(()=>{const i=[...document.querySelectorAll('#svDT .dob img')].pop();return [i.naturalWidth,i.naturalHeight,decodeURIComponent(i.src).includes('#6b9bd2')]});
+  assert.equal(im[0],100);assert.ok(im[1]<20,'높이를 낮추면 납작해져요 '+im[1]);assert.ok(im[2]);
+  /* 다른 스티커를 고르면 도형 줄이 사라져요 */
+  await openTray();await page.click(TR+' .grid button[data-k="p0"]');await page.waitForTimeout(300);assert.equal(await page.$eval('.ctw-shp',b=>b.hidden),true);
+  /* 다시 열어도 그대로(키만 저장) */
+  await page.waitForTimeout(900);await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready,null,{timeout:15000});await page.waitForTimeout(800);
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(600);
+  assert.ok(await page.evaluate(k=>[...document.querySelectorAll('#svDT .dob img')].some(i=>i.naturalWidth===100&&MSK[k]===i.getAttribute('src')),k),'다시 열었을 때 도형이 안 보여요');
+  noErr(errors);await ctx.close();
+});
