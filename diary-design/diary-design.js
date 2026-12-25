@@ -20,7 +20,8 @@
       star:'<path d="m12 2 2.8 6.5 7.2.7-5.5 4.7 1.7 7.1-6.2-3.7-6.2 3.7 1.7-7.1L2 9.2l7.2-.7Z"/>',
       sun:'<circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
       cloud:'<path d="M6 19h12a4 4 0 0 0 0-8h-1A6 6 0 0 0 5 10a4.5 4.5 0 0 0 1 9Z"/>',
-      rain:'<path d="M6 15h12a3.5 3.5 0 0 0 0-7h-1A5 5 0 0 0 7 7a4 4 0 0 0-1 8Zm2 3-1 3m6-3-1 3m6-3-1 3"/>'
+      rain:'<path d="M6 15h12a3.5 3.5 0 0 0 0-7h-1A5 5 0 0 0 7 7a4 4 0 0 0-1 8Zm2 3-1 3m6-3-1 3m6-3-1 3"/>',
+      snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5"/>'
     };
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.book)+'</svg>';
   };
@@ -76,7 +77,7 @@
     const fields=make('div','ctw-date-inputs');[['dty','년'],['dtm','월'],['dtd','일']].forEach(([id,label])=>{const nk=window.CTWI18N&&CTWI18N.lang!=='ko';const sp=make('span','',nk?T('날짜칸 '+label):label);if(nk)sp.setAttribute('data-noi18n','');move(fields,$(id),sp);});move(details,fields);today.appendChild(details);
     const weekdays=make('div','ctw-weekday-strip');[...today.querySelectorAll('.dwd')].forEach((el,i)=>{el.textContent='월화수목금토일'[i];move(weekdays,el);});today.appendChild(weekdays);
     const weather=make('div','ctw-weather');weather.appendChild(make('span','ctw-field-label','오늘의 날씨'));
-    [...today.querySelectorAll('.dwx')].forEach((el,i)=>{const label=el.getAttribute('aria-label');el.innerHTML=icon(['sun','cloud','rain'][i])+'<span>'+label+'</span>';move(weather,el);});today.appendChild(weather);
+    [...today.querySelectorAll('.dwx')].forEach((el,i)=>{const label=el.getAttribute('aria-label');el.innerHTML=icon(['sun','cloud','rain','snow'][i])+'<span>'+label+'</span>';move(weather,el);});today.appendChild(weather);
     $('dtx').setAttribute('aria-label','오늘의 일기');move(today,$('dtx'));
     const memo=make('label','ctw-one-line');memo.appendChild(make('span','ctw-field-label','오늘의 한 줄'));move(memo,$('dtl'));today.appendChild(memo);toolbar(today);
   }
