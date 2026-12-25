@@ -2844,5 +2844,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
 "루피아":"IDR",
 "스위스 프랑":"CHF",
 "뉴질랜드 달러":"NZD",
-"파타카":"MOP"
+"파타카":"MOP",
+"새 여행":"New trip"
 };
