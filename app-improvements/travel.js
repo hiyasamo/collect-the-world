@@ -163,7 +163,7 @@ function rForm(){const t=V.id?trip(V.id):null,f=edit||(edit=t?JSON.parse(JSON.st
     +(V.cov?'<div class="tvf"><span>'+T('표지')+'</span><div class="tvcov">'+[1,2,3,4,5,6,7,8].map(i=>'<button type="button" data-cov="cover'+i+'" class="'+(f.cover==='cover'+i?'on':'')+'">'+svg('cover'+i,coverF(f),'tvsv')+'</button>').join('')+'</div></div>'
       :'<div class="tvrow"><button type="button" class="tvcn" id="tvcovb">'+T('표지 고르기')+'</button><small class="tvsm">'+T('안 고르면 저절로 정해져요')+'</small></div>')
     +(t&&f.ask?'<div class="tvask2" id="tvshq"><b>'+T('적어 둔 일정도 같이 옮길까요?')+'</b><small>'+T('갈 곳 · 일기 · 쓴 돈 · 예약이 1일차는 새 1일차로 옮겨가요. 여행이 짧아지면 남는 날은 마지막 날로 모아요.')+'</small><div class="tvrow"><button type="button" class="tvcn" data-sh="n">'+T('그대로 두기')+'</button><span></span><button type="button" class="tvok" data-sh="y">'+T('같이 옮기기')+'</button></div></div>':'')
-    +(t?'<div class="tvrow"><span></span><button type="button" class="tvok" id="tvsv">'+T('저장')+'</button></div>':'<button type="button" class="tvnext" id="tvsv">'+T('다음: 일정 짜기')+' →</button>')}
+    +'<div class="tvrow"><span></span><button type="button" class="tvok" id="tvsv">'+T('저장')+'</button></div>'}/* 새 여행도 「저장」 → 여행 메뉴(2026-12-26 지희) */
 /* 여행 카드 → 이 여행 메뉴(2026-12-25 지희 손그림): 어디로·예약·일정·짐 싸기·여행 일기·가계부, 맨 아래 「여행 끝」. ⋯ 를 누르면 먹은 것·공유·고치기·지우기 */
 const IC={where:'<path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',book:'<path d="M4 6h16v14H4zM4 10h16M8 4v4m8-4v4"/>',plan:'<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/>',pack:'<path d="M5 7h14v14H5zM9 7V4h6v3M9 12v5m6-5v5"/>',diary:'<path d="M12 6C9 3 5 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/>',money:'<path d="M5 3h15v18H5zM8 3v18m4-13h5m-5 4h5m-5 4h3"/>'};
 const ic=k=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
@@ -206,7 +206,7 @@ function rPack(bag){bag=bag===1;const t=trip(V.id);if(!t){V={v:'home'};return rH
     +'<div class="tvbar"><i style="width:'+(pk.length?ok/pk.length*100:0)+'%"></i></div><p class="tvsub l">'+T('{a} / {b} 준비 완료',{a:ok,b:pk.length})+'</p>'
     +pk.map(x=>'<div class="tvck"><button type="button" class="ck'+(x.ok?' on':'')+'" data-ck="'+x.id+'" aria-pressed="'+!!x.ok+'" aria-label="'+esc(x.t)+'"></button><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span><button type="button" class="x" data-rm="'+x.id+'" aria-label="'+T('빼기')+'">✕</button></div>').join('')
     +'<div class="tvadd"><input id="tvpi" maxlength="40" placeholder="'+T('챙길 것')+'"><button type="button" class="tvok" id="tvpa">'+T('더하기')+'</button></div>'
-    +'<div class="tvrow">'+(pk.length?'':'<button type="button" class="tvcn" id="tvpb">'+T('기본 목록 넣기')+'</button>')+(prev?'<button type="button" class="tvcn" id="tvpp">'+T('이전 목록 불러오기')+'</button>':'')+'</div>'+(t.done||bag?'':nextBtn(t,5,T('여행 시작')))}
+    +'<div class="tvrow">'+(pk.length?'':'<button type="button" class="tvcn" id="tvpb">'+T('기본 목록 넣기')+'</button>')+(prev?'<button type="button" class="tvcn" id="tvpp">'+T('이전 목록 불러오기')+'</button>':'')+'</div>'/* 「여행 시작 →」은 뺐어요(2026-12-26 지희) */}
 function rPlan(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds=days(t);dayI=Math.max(0,Math.min(ds.length-1,dayI));const k=ds[dayI],L=(t.plan&&t.plan[k])||[];const d=dOf(k);
   let s=stepTop(t,2)+'<div class="tvn"><button type="button" id="tvdp"'+(dayI?'':' disabled')+'>'+T('이전')+'</button><b>'+fmtD(k)+' ('+esc(wday(d))+')<small>'+T('{a}일차 / {b}일',{a:dayI+1,b:ds.length})+'</small></b><button type="button" id="tvdn"'+(dayI<ds.length-1?'':' disabled')+'>'+T('다음')+'</button></div>';
   s+=L.map((x,i)=>edit&&edit.id===x.id?planForm(x,i,L.length):'<div class="tvplw"><button type="button" class="tvr tvpl'+(x.ok?' ok':'')+'" data-pe="'+x.id+'"><span><b>'+esc(x.time||'')+'</b> '+esc(x.t)+(x.memo?'<small class="tvplm">'+esc(x.memo)+'</small>':'')+'</span><em>'+T(kindN(x.kind))+'</em></button>'+(x.url&&/^https:\/\//.test(x.url)?'<a class="tvpin" href="'+esc(x.url)+'" target="_blank" rel="noopener" aria-label="'+T('지도 열기')+'">'+PIN+'</a>':'')+'</div>').join('');
@@ -452,7 +452,7 @@ function rBook(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const L=b
     +(bookOrd?'':SLOT.map(([k,n])=>edit&&edit.id==='new'&&edit.slot===k?bookForm(t):'<button type="button" class="tvr tvslot" data-bnew="'+k+'"><span>'+T(n)+'</span><em>'+T('눌러서 적기')+'</em><i>›</i></button>').join(''))
     +(edit&&edit.id==='new'&&!edit.slot?bookForm(t):'')
     +(edit?'':'<div class="tvrow">'+(L.length>1?'<button type="button" class="tvcn'+(bookOrd?' on':'')+'" id="tvbord">'+(bookOrd?T('순서 다 바꿨어요'):'↕ '+T('순서 바꾸기'))+'</button>':'<span></span>')+(bookOrd?'':'<button type="button" class="tvcn" id="tvbadd">+ '+T('다른 예약')+'</button>')+'</div>')
-    +'<p class="tvnote">'+T('예약 번호나 결제 정보 대신 필요한 시간과 장소만 남겨요.')+'</p>'+(t.done?'':nextBtn(t,2,T('다음: 일정')))}
+    /* 안내 문구·「다음: 일정」은 뺐어요(2026-12-26 지희) */}
 /* 여행 일기: 날마다 날씨 · 오늘 기억할 장면 · 오늘 한 줄 (적는 대로 저장) */
 function rDiary(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds=days(t);dayI=Math.max(0,Math.min(ds.length-1,dayI));const k=ds[dayI],d=(t.diary&&t.diary[k])||{};
   /* 오늘 페이지: 기억할 장면 글 + 사진(5장)·스티커 붙이기 */
@@ -812,7 +812,7 @@ function bind(){const b=B();
       if(!isNew&&(x.start!==f.start||(x.end||x.start)!==(f.end||f.start))&&hasDated(x)&&!f.shift){f.ask=1;render();const q=$('tvshq');if(q)q.scrollIntoView({block:'center'});return}
       if(!isNew&&f.shift==='y')shiftTrip(x,f.start,f.end||f.start);
       if(!x){x={id:'t'+uid(),pack:[],plan:{},done:false,step:2};t.trips.push(x)}
-      x.title=ti;x.country=f.country.trim();x.cities=f.cities.trim();x.start=f.start;x.end=f.end||f.start;x.people=f.people.trim();x.cover=f.cover||x.cover||'cover'+(1+hash(x.id)%8);save();go(isNew?stepV(x,3):{v:'trip',id:x.id})}}
+      x.title=ti;x.country=f.country.trim();x.cities=f.cities.trim();x.start=f.start;x.end=f.end||f.start;x.people=f.people.trim();x.cover=f.cover||x.cover||'cover'+(1+hash(x.id)%8);save();go({v:'trip',id:x.id})}}
   if(V.v==='trip'){const t=trip(V.id);
     if($('tvfin'))$('tvfin').onclick=e=>arm(e.currentTarget,()=>finish(t),T('한 번 더 누르면 여행을 마쳐요'));
     if($('tvun'))$('tvun').onclick=()=>{t.done=false;delete t.doneAt;save();render()};
