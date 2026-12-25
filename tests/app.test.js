@@ -2304,6 +2304,7 @@ test('여행 카드 → 여행 메뉴(2026-12-25 지희 손그림): 어디로·�
 test('여행비 개편(2026-12-25 동생 시안): 환전율로 동→원, 과거 지출 그대로, 여행 전 결제, 카드 확정, 환율 없으면 미확정, 정산은 켠 여행만, 날짜·항목 합 같음',async()=>{
   const old={id:'e0',date:'2099-04-12',cat:'food',memo:'옛 지출',amt:100000,cur:'VND',rate:.055,krw:5500};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[{id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:'2099-04-12',end:'2099-04-15',people:'용자',done:false,pack:[],plan:{},book:[],money:{ex:[old],rates:{}}}],wishes:[],passport:{}}},DONE),wait:1000});
+  /* 자동 환율은 막아요(CI는 인터넷이 돼서 바트 환율이 생겨요) */await page.route(/open\.er-api\.com/,r=>r.abort());await page.evaluate(()=>{if(R.travel.fx)delete R.travel.fx});
   await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'money',id:'tA'})});await page.waitForTimeout(200);
   assert.equal(await page.$('#tvb .tvh3'),null,'정산은 기본 꺼짐');
   /* 환전: 150,000원 → 100 USD → 2,500,000동 = 100동당 6원 */
