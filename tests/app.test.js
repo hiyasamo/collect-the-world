@@ -1220,7 +1220,7 @@ test('여행자 수첩 2단계: 예약 정보 · 여행 일기 · 가계부(환�
   await add('air',320000,'KRW',0,'');await add('stay',210000,'KRW',0,'용자');await add('food',6000,'JPY',900,'아인');
   await page.evaluate(()=>CTWTravel.go({v:'mx',id:'tA',e:'new'}));await page.selectOption('#mxc','JPY');await page.click('#mxdet');await page.click('[data-src="manual"]');assert.equal(await page.inputValue('#mxr'),'900','엔화 환율을 기억 못 해요');await page.click('[data-cat="move"]');await page.fill('#mxa','4000');await page.click('#mxs');await page.waitForTimeout(150);
   const ex=await page.evaluate(()=>R.travel.trips[0].money.ex);assert.deepEqual(ex.map(e=>e.krw),[320000,210000,54000,36000]);assert.equal(ex[2].rate,9);
-  assert.match(await page.textContent('.tvbbud'),/180,000원/,'남은 예산이 틀려요');
+  assert.match(await page.textContent('.tvbud2'),/180,000원/,'남은 예산이 틀려요');
   const st=await page.evaluate(()=>CTWTravel.settle(R.travel.trips[0]));const sh=Object.values(st.share).reduce((a,b)=>a+b,0);assert.equal(sh,620000,'몫을 다 더하면 총지출이어야 해요');
   const bal={};st.P.forEach(p=>bal[p]=st.paid[p]-st.share[p]);st.tr.forEach(([a,b,n])=>{bal[a]+=n;bal[b]-=n});assert.ok(Object.values(bal).every(v=>v===0),'정산하고 나면 다 0이어야 해요');
   /* 따로 쓴 돈: 아인만 */
@@ -2319,11 +2319,33 @@ test('여행비 개편(2026-12-25 동생 시안): 환전율로 동→원, 과거
   assert.deepEqual(ex.map(e=>e.krw),[5500,15000,370000,27500,null],'원화: 옛 지출 그대로 · 환전율 · 원화 · 카드 확정 · 미확정');
   assert.equal(ex[2].date,'2099-04-11','여행 전 결제는 출발 전날로');
   await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>CTWTravel.view().v),'money');
-  const d=await page.evaluate(()=>({tot:document.querySelector('.tvbsum .big').textContent,un:document.querySelector('.tvbsum .un').textContent,g:[...document.querySelectorAll('.tvbgh span')].map(x=>x.textContent),gs:[...document.querySelectorAll('.tvbgh b')].map(x=>+x.textContent.replace(/[^0-9]/g,''))}));
-  assert.equal(d.tot,'418,000원');assert.match(d.un,/1건/);assert.equal(d.g[d.g.length-1],'여행 전 결제');assert.equal(d.gs.reduce((a,b)=>a+b,0),418000,'날짜별 합 = 전체');
+  const d=await page.evaluate(()=>({tot:document.querySelector('.tvbud2 b').textContent,un:document.querySelector('.tvbud2 .un').textContent,g:[...document.querySelectorAll('.tvbgh span')].map(x=>x.textContent),gs:[...document.querySelectorAll('.tvbgh b')].map(x=>+x.textContent.replace(/[^0-9]/g,''))}));
+  assert.equal(d.tot,'418,000원');assert.match(d.un,/1건/);assert.equal(d.g[d.g.length-1],'미리 낸 돈');assert.equal(d.gs.reduce((a,b)=>a+b,0),418000,'날짜별 합 = 전체');
   await page.click('[data-mt="c"]');const cs=await page.$$eval('.tvbc b',e=>e.map(x=>+x.textContent.replace(/[^0-9]/g,'')));assert.equal(cs.reduce((a,b)=>a+b,0),418000,'항목별 합 = 전체');
   /* 정산은 ⋯ 에서 켠 여행만 */
   await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tA'}));await page.click('#svTV .tvhm');await page.click('#tvdutch');
-  await page.evaluate(()=>CTWTravel.go({v:'money',id:'tA'}));assert.match(await page.textContent('#tvb'),/함께 쓴 돈 나누기/);
+  await page.evaluate(()=>CTWTravel.go({v:'money',id:'tA'}));assert.match(await page.textContent('#tvb .tvbqd'),/더치페이 2명/);
+  noErr(errors);await ctx.close();
+});
+
+test('한 페이지 가계부(2026-12-26 지희): 내 환율 정하기 → 동으로 바로 적으면 원화, 미리 낸 돈은 원화로, 더치페이 켜면 낸 사람, 다른 화면으로 안 넘어감',async()=>{
+  const K=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[{id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:K(-1),end:K(2),people:'용자',done:false,pack:[],plan:{},book:[],money:{ex:[],rates:{},budget:1000000}}],wishes:[],passport:{}}},DONE),wait:1000,h:1700});
+  await page.route(/open\.er-api\.com/,r=>r.abort());await page.evaluate(()=>{if(R.travel.fx)delete R.travel.fx});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'money',id:'tA'})});await page.waitForTimeout(200);
+  await page.click('[data-mf="r"]');await page.fill('#tvxk','50000');await page.fill('#tvxu','100');await page.fill('#tvxa','2500000');await page.selectOption('#tvxc','VND');
+  assert.equal(await page.textContent('#tvxr'),'→ 100 ₫당 2원');await page.click('#tvxs');await page.waitForTimeout(120);
+  assert.equal(await page.inputValue('#tvqc'),'VND','베트남 여행이면 동으로 시작');await page.fill('#tvqa','250000');assert.match(await page.textContent('#tvqk'),/^= 5,000원 · 내 환율/);
+  await page.fill('#tvqm','쌀국수');await page.click('#tvqs');await page.waitForTimeout(120);
+  assert.equal(await page.evaluate(()=>CTWTravel.view().v),'money','적어도 다른 화면으로 안 넘어가요');assert.equal(await page.inputValue('#tvqa'),'','적으면 칸이 비어요');
+  await page.click('[data-mf="p"]');await page.click('[data-pc="stay"]');await page.fill('#tvpa','160000');await page.click('#tvps');await page.waitForTimeout(120);
+  await page.click('[data-mf="d"]');await page.click('#tvdu');await page.waitForTimeout(120);
+  await page.click('[data-qc="move"]');await page.click('[data-qp="용자"]');await page.fill('#tvqa','200000');await page.click('#tvqs');await page.waitForTimeout(120);
+  const ex=await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).travel.trips[0].money.ex);
+  assert.deepEqual(ex.map(e=>[e.cat,e.krw,e.cur]),[['food',5000,'VND'],['stay',160000,'KRW'],['move',4000,'VND']]);
+  assert.equal(ex[0].memo,'쌀국수');assert.ok(ex[1].date<K(-1),'미리 낸 돈은 여행 전 날짜');assert.equal(ex[2].payer,'용자');assert.match(ex[0].src,/^xr:/);
+  assert.match(await page.textContent('#tvb .tvbud2'),/831,000원/);assert.match(await page.textContent('#tvb .tvbqd'),/더치페이 2명/);
+  await page.click('[data-mt="c"]');assert.equal(await page.$$eval('.tvbc',e=>e.length),3);
+  await page.screenshot({path:'/tmp/budget2.png'});await page.click('[data-mt="d"]');await page.evaluate(()=>document.querySelectorAll('#svTV *').forEach(e=>{if(e.scrollTop)e.scrollTop=0}));await page.waitForTimeout(150);await page.screenshot({path:'/tmp/budget1.png'});
   noErr(errors);await ctx.close();
 });
