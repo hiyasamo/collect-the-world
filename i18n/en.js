@@ -2861,5 +2861,9 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
 "내 환율":"My rate",
 "혼자":"Solo",
 "항공 · 숙소 · 보험 · 렌트 · 예약비 · 유심처럼 한국에서 미리 낸 돈을 원으로 적어요.":"Enter money paid in advance (flights, stay, insurance, rental, booking fees, SIM) in KRW.",
-"여행지":"Destination"
+"여행지":"Destination",
+"{x} 공유하기":"Share {x}",
+"{x} 보내기":"Send {x}",
+"아직 적은 돈이 없어요.":"No spending yet.",
+"아직 적은 게 없어요.":"Nothing here yet."
 };

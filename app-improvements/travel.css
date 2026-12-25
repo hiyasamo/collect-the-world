@@ -707,3 +707,10 @@
 #svTV #tvb[data-view=trip] .tvmfin.arm{background:#587873;color:#fff}
 /* 제목 글꼴 하나로: 머리 제목 · 여행 이름 · 형광펜 제목 · 카드 이름 */
 #sub #svTV.tvfh .record-title,#svTV.tvfh .tvdh h2,#svTV.tvfh .tvdl span,#svTV.tvfh .tvdc b,#svTV.tvfh .tvdr b,#svTV.tvfh .tvbh,#svTV.tvfh .tvbgh span,#svTV.tvfh .tvbpreh span,#svTV.tvfh .tvbic b,#svTV.tvfh .tvnewc b,#svTV.tvfh .tvbtab button,#svTV.tvfh .tvdd small{font-family:var(--tvh),"Pretendard Variable",Pretendard,sans-serif}
+/* ⋯ 대신 공유 아이콘 · 먹은 것은 일기에서(2026-12-26 지희) */
+#svTV .record-header .tvhs{grid-column:3;grid-row:1;justify-self:end;min-width:44px;min-height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+#svTV .record-header:has(.tvhs) .tvhg{margin-right:44px}
+#svTV .tvshare1{margin:4px 0 14px}
+#svTV #tvb .tvdfood{display:inline-flex;align-items:center;gap:6px;margin:6px 0 10px;border:1.5px solid #ecd8cb;background:#fbeee6;border-radius:18px;padding:7px 14px;font:inherit;font-size:15px;color:#4a3b36;cursor:pointer}
+#svTV .tvdfood svg{width:18px;height:18px;fill:none;stroke:#a0605a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#svTV .tvdfood small{color:#8a7d70;font-size:13px}

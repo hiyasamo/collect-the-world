@@ -90,13 +90,16 @@ if(v==='plan')add(b.querySelector('.tvnote'),'move01',28)
 /* 2026-12-20 지희: 빈 안내의 엽서 그림은 빼고 그 자리에 ＋ */
 }
 
-function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=({home:rHome,stamps:rStamps,bag:rBag,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,mx:rMx,fx:rFx,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map'&&V.m==='p'){if(window.CTWPlaces)window.CTWPlaces.mount($('tvql'))}else{if(window.CTWPlaces)window.CTWPlaces.leave();if(V.v==='map')paintMap()}decorateTravelV2(V.v==='diary'&&V.pg?'page':V.v)}
+function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=shTop()+({home:rHome,stamps:rStamps,bag:rBag,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,mx:rMx,fx:rFx,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map'&&V.m==='p'){if(window.CTWPlaces)window.CTWPlaces.mount($('tvql'))}else{if(window.CTWPlaces)window.CTWPlaces.leave();if(V.v==='map')paintMap()}decorateTravelV2(V.v==='diary'&&V.pg?'page':V.v)}
 function go(v){diaryFlush();V=v;edit=null;bookOrd=false;BD.sel=null;if(v.v==='plan')dayI=v.d||0;if(v.v==='diary'){const t=trip(v.id);dayI=v.d!=null?v.d:t?todayI(t):0}if(v.v==='map')mSel='';render();const s=$('sub')&&$('sub').querySelector('.sbody');if(s)s.scrollTop=0}
 /* 맨 위 줄 하나로(5단계): 앱 머리줄의 ‹ 와 제목을 여행에 맞게 바꾸고, ⋯(전체 메뉴)를 오른쪽에 둬요 */
+const SHV={book:'예약',plan:'일정',pack:'짐 싸기',money:'가계부'};
 function head(){const h=document.querySelector('#svTV .record-header');if(!h)return;const t=V.id&&trip(V.id),bb=h.querySelector('.record-back'),ti=h.querySelector('.record-title');
   const lab=V.v==='home'?T('방'):V.v==='mx'||V.v==='fx'?T('여행비'):V.v==='diary'&&V.pg?T('오늘'):t&&V.v!=='trip'&&V.v!=='pass'?(t.title||T('나의 여행')):V.v==='trip'?T('여행자 수첩'):T('수첩');
   if(bb)bb.innerHTML='<span aria-hidden="true">‹</span> '+esc(lab);if(ti)ti.textContent=V.v==='trip'?'':V.v==='pass'?T('나의 여권'):V.v==='stamps'?T('도장 모음'):V.v==='bag'?T('나의 캐리어'):t?(t.title||T('나의 여행')):T('여행자 수첩');
-  let m=h.querySelector('.tvhm');if(t&&V.v!=='pass'){if(!m){m=document.createElement('button');m.type='button';m.className='tvhm';m.textContent='⋯';h.appendChild(m)}m.setAttribute('aria-label',V.v==='trip'?T('더 보기'):T('여행 메뉴'));m.onclick=()=>{if(V.v==='trip'){V.more=!V.more;render();if(V.more){const x=document.querySelector('#svTV .tvmore');if(x)x.scrollIntoView({block:'nearest'})}}else go({v:'trip',id:V.id})}}else if(m)m.remove();
+  /* ⋯ 는 없앴어요. 예약·일정·짐 싸기·가계부엔 그 페이지만 보내는 공유 아이콘(2026-12-26 지희) */
+  const om=h.querySelector('.tvhm');if(om)om.remove();
+  let m=h.querySelector('.tvhs');if(t&&SHV[V.v]){if(!m){m=document.createElement('button');m.type='button';m.className='tvhs';m.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#6f6b67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';h.appendChild(m)}m.setAttribute('aria-label',T('{x} 공유하기',{x:T(SHV[V.v])}));m.onclick=()=>{V.sh=V.id;V.shw=V.v;render();const y=document.querySelector('#svTV .sbody,#sub .sbody');if(y)y.scrollTop=0}}else if(m)m.remove();
   let g=h.querySelector('.tvhg');if(true){/* 톱니바퀴는 수첩 모든 페이지에(2026-12-26 지희) */if(!g){g=document.createElement('button');g.type='button';g.className='tvhg';g.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6f6b67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';h.appendChild(g)}g.setAttribute('aria-label',T('여행자 수첩 설정'));g.onclick=fontSheet}else if(g)g.remove();tvFont()}
 /* 여행자 수첩 글꼴(2026-12-25 지희 「제목·일기 내용 폰트 바꿀 수 있게, 다이어리처럼」): R.travel.font={h:제목, b:내용}. 목록은 다이어리와 같은 CTWFonts */
 function tvFont(){const w=document.getElementById('svTV');if(!w)return;const f=TV().font||{},F=window.CTWFonts;
@@ -183,9 +186,7 @@ function rTrip(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const pk=
     +card('diary',T('여행 일기'),dn?T('{n}편',{n:dn})+' ›':T('첫 일기 쓰기')+' ›',{v:'diary',id:t.id})
     +card('money',T('가계부'),tt?won(tt)+' ›':T('첫 지출 적기')+' ›',{v:'money',id:t.id})+'</div>'
     +(t.done?'<button type="button" class="tvmfin done" data-go=\''+esc(JSON.stringify({v:'pass',id:t.id}))+'\'>'+T('여권에서 보기')+'</button>':empty?'':'<button type="button" class="tvmfin" id="tvfin">'+T('여행 끝')+'</button>')
-    +(V.more?'<div class="tvmore">'+row(T('먹은 것'),foodN(t)?T('{n}개',{n:foodN(t)}):'',{v:'food',id:t.id})+shareBox(t)
-      /* 더치페이 켜기는 가계부 아래 아이콘에서만(2026-12-26 지희) */
-      +'<div class="tvrow"><button type="button" class="tvdel" id="tvdl">'+T('여행 지우기')+'</button><span></span>'+(t.done?'<button type="button" class="tvcn" id="tvun">'+T('다시 여행 중으로')+'</button>':'')+'</div></div>':'')}
+}
 /* 날짜 옮기기: 예전 n일차 → 새 n일차(짧아지면 마지막 날), 여행 밖 날짜는 출발일이 바뀐 만큼 */
 const hasDated=x=>Object.keys(x.plan||{}).some(k=>(x.plan[k]||[]).length)||Object.keys(x.diary||{}).length>0||((x.money&&x.money.ex)||[]).length>0||(x.book||[]).some(b=>b.date);
 function shiftTrip(x,ns,ne){const od=days(x),nd=days({start:ns,end:ne}),dl=Math.round((dOf(ns)-dOf(x.start))/864e5);
@@ -286,6 +287,7 @@ function bindFood(){if(V.v!=='food')return;const t=trip(V.id),b=B();if(!t)return
   if($('tvfdx'))$('tvfdx').onclick=e=>arm(e.currentTarget,()=>{const isX=/^x:/.test(edit.key),exId=isX?edit.key.slice(2):'';let o=isX?t.food.find(y=>y.ex===exId):t.food.find(y=>y.id===edit.key);
     if(f.ph&&f.ph!==f._ph0)delTvPh(f.ph);const old=o&&o.ph;if(isX){if(!o){o={id:'f'+uid(),ex:exId};t.food.push(o)}o.hide=1;delete o.ph}else t.food=t.food.filter(y=>y!==o);save();if(old)dropPh(t,old);edit=null;render()},T('한 번 더 누르면 지워요'))}
 /* ---------- 공유하기(6단계): 여행 안내문 / 여행 결산 → 이미지(카톡) 또는 PDF(프린트). 일기·사진·먹은 것은 넣지 않아요 ---------- */
+function shTop(){if(!V.sh||V.sh!==V.id||!SHV[V.v]||V.shw!==V.v)return '';return '<div class="tvshare tvshare1"><b>'+T('{x} 보내기',{x:T(SHV[V.v])})+'</b><div class="tvrow2"><button type="button" class="pri" data-shh="img">'+T('이미지')+'<small>'+T('카톡으로 보기')+'</small></button><button type="button" data-shh="pdf">PDF<small>'+T('프린트하기')+'</small></button></div><button type="button" class="tvcn" id="tvshx">'+T('닫기')+'</button></div>'}
 function shareBox(t){if(V.sh!==t.id)return '<button type="button" class="tvr tvshr" data-sh1="'+esc(t.id)+'"><span>'+T('공유하기')+'</span><em>'+T('여행 안내문 · 여행 결산')+'</em><i>›</i></button>';
   const w=V.shw||(t.done?'sum':'guide');
   return '<div class="tvshare"><b>'+T('무엇을 보낼까요?')+'</b><div class="tvrow2"><button type="button" data-shw="guide" class="'+(w==='guide'?'on':'')+'">'+T('여행 안내문')+'<small>'+T('갈 곳 · 예약 · 짐')+'</small></button><button type="button" data-shw="sum" class="'+(w==='sum'?'on':'')+'">'+T('여행 결산')+'<small>'+T('도장 · 쓴 돈 · 정산')+'</small></button></div>'
@@ -295,8 +297,8 @@ function bindShare(){const b=B();if(!b)return;
   b.querySelectorAll('[data-sh1]').forEach(x=>x.onclick=()=>{V.sh=x.dataset.sh1;V.shw=null;render();const el=b.querySelector('.tvshare');if(el)el.scrollIntoView({block:'center'})});
   b.querySelectorAll('[data-shw]').forEach(x=>x.onclick=()=>{V.shw=x.dataset.shw;render()});
   if($('tvshx'))$('tvshx').onclick=()=>{V.sh=null;render()};
-  b.querySelectorAll('[data-shh]').forEach(x=>x.onclick=async()=>{const t=trip(V.sh);if(!t)return;const w=V.shw||(t.done?'sum':'guide');x.disabled=true;
-    try{const pg=await sharePages(t,w),nm=fname(t.title||T('여행'))+' '+(w==='sum'?T('여행 결산'):T('여행 안내문'));let files;
+  b.querySelectorAll('[data-shh]').forEach(x=>x.onclick=async()=>{const t=trip(V.sh);if(!t)return;const w=V.shw||(t.done?'sum':'guide');x.disabled=true;/* 새 공유: 그 페이지만 */
+    try{const pg=await sharePages(t,w),nm=fname(t.title||T('여행'))+' '+(SHV[w]?T(SHV[w]):w==='sum'?T('여행 결산'):T('여행 안내문'));let files;
       if(x.dataset.shh==='pdf'){const J=await Promise.all(pg.map(c=>jpeg(c)));files=[new File([pdfOf(J)],nm+'.pdf',{type:'application/pdf'})]}
       else files=await Promise.all(pg.map((c,i)=>new Promise(ok=>c.toBlob(bl=>ok(new File([bl],nm+(pg.length>1?' '+(i+1):'')+'.jpg',{type:'image/jpeg'})),'image/jpeg',.92))));
       await shareOut(files,nm)}catch(e){toast(T('만들지 못했어요. 다시 해 주세요'))}x.disabled=false})}
@@ -313,6 +315,10 @@ function guideRows(t){const o=[['h1',t.title||T('나의 여행')],['sub',[t.coun
   if(pl.length){o.push(['h2',T('날짜별 갈 곳')]);ds.forEach((k,i)=>{const L=(t.plan||{})[k]||[];if(!L.length)return;o.push(['h3',T('{a}일차',{a:i+1})+' · '+fmtD(k)+' ('+wday(dOf(k))+')']);L.forEach(x=>o.push(['li',(x.time?x.time+'  ':'')+x.t]))})}
   const pk=t.pack||[];if(pk.length){o.push(['h2',T('짐')]);pk.forEach(x=>o.push(['ck',x.t,!!x.ok]))}
   return o}
+/* 한 페이지만(2026-12-26): 머리(제목·여행지·날짜) + 그 페이지 내용. 일기·사진은 안 넣어요 */
+function pageRows(t,w){const hd=guideRows(t).slice(0,3);if(w==='money'){const r=sumRows(t),i=r.findIndex(x=>x[0]==='h2');return hd.concat(i<0?[['li',T('아직 적은 돈이 없어요.')]]:r.slice(i))}
+  const g=guideRows(t).slice(3),lab={book:T('예약'),plan:T('날짜별 갈 곳'),pack:T('짐')}[w],i=g.findIndex(x=>x[0]==='h2'&&x[1]===lab);if(i<0)return hd.concat([['h2',T(SHV[w]||'')],['li',T('아직 적은 게 없어요.')]]);
+  let j=g.findIndex((x,n)=>n>i&&x[0]==='h2');if(j<0)j=g.length;return hd.concat(g.slice(i,j))}
 function sumRows(t){const tot=total(t),ds=days(t),o=[['h1',t.title||T('나의 여행')],['sub',[t.country,cities(t).join(' · ')].filter(Boolean).join(' · ')],['sub',range(t)+' · '+nights(t)+(t.people?' · '+t.people:'')],['stamps',t.id]];
   o.push(['kv',T('다녀온 곳'),T('{n}곳',{n:visitedN(t)})],['kv',T('일기 쓴 날'),T('{n}일',{n:diaryN(t)})]);
   if(t.best)o.push(['quote',t.best]);
@@ -324,7 +330,7 @@ async function stampImgs(id){const st=stamps().filter(x=>x.trip===id);return Pro
   sv.querySelectorAll('script,foreignObject').forEach(n=>n.remove());const f={country:(x.country||'').toUpperCase(),city:x.city.toUpperCase(),date:x.date};sv.querySelectorAll('[data-field]').forEach(n=>{const k=n.getAttribute('data-field');if(f[k]!=null)n.textContent=f[k];
     /* 내보내기에서도 긴 도시 이름은 도장 폭(118)에 맞춰 줄여요 */if(k==='city'){try{const fs=+n.getAttribute('font-size')||20,c=document.createElement('canvas').getContext('2d');c.font=(n.getAttribute('font-weight')||'700')+' '+fs+'px system-ui, sans-serif';const w=c.measureText(n.textContent).width;if(w>118)n.setAttribute('font-size',Math.max(6,fs*118/w).toFixed(1))}catch(e){}}});
   const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(sv)],{type:'image/svg+xml'}));const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});return im}catch(e){return null}})).then(a=>a.filter(Boolean))}
-async function sharePages(t,w){const rows=w==='sum'?sumRows(t):guideRows(t),W=1080,H=1527,M0=84,pages=[];let c,g,y=0;
+async function sharePages(t,w){const rows=w==='sum'?sumRows(t):w==='guide'?guideRows(t):pageRows(t,w),W=1080,H=1527,M0=84,pages=[];let c,g,y=0;
   const SANS='"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif',HAND='"Gamja Flower",'+SANS;
   try{if(document.fonts&&document.fonts.load)await document.fonts.load('48px "Gamja Flower"','여행')}catch(e){}
   const page=()=>{c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fffaf2';g.fillRect(0,0,W,H);g.fillStyle='#587873';g.fillRect(0,0,W,18);
@@ -428,6 +434,7 @@ function rDiary(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds
     +diaryDeco(t,k)+'<button type="button" class="tvnext sub" id="tvpgb">‹ '+T('오늘로 돌아가기')+'</button>';
   const pl=(t.plan&&t.plan[k])||[],last=key(new Date())>=(t.end||t.start)||dayI===ds.length-1,dn=(d.deco||[]).length,ph=(d.deco||[]).filter(x=>x.ph).length;
   return stepTop(t,5)+(t.done?'<h2 class="tvh">'+T('여행 일지')+'</h2>':'')+dayNav(t,ds)
+    +'<button type="button" class="tvdfood" data-go=\''+esc(JSON.stringify({v:'food',id:t.id}))+'\'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v6a2 2 0 0 1-2 2M7 3v6M17 21V3c-2 1-3 4-3 7h3"/></svg>'+T('먹은 것')+(foodN(t)?' <small>'+T('{n}개',{n:foodN(t)})+'</small>':'')+' ›</button>'
     +'<div class="tvkinds tvwx">'+WX.map(([q,n])=>'<button type="button" data-wx="'+q+'" class="'+(d.w===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div>'
     +'<h3 class="tvh3">'+T('오늘 갈 곳')+(pl.length?' <small>'+T('{a} / {b} 다녀옴',{a:pl.filter(x=>x.ok).length,b:pl.length})+'</small>':'')+'</h3>'
     +(pl.length?'<div class="tvgo2">'+pl.map(x=>'<div class="tvck"><button type="button" class="ck'+(x.ok?' on':'')+'" data-vk="'+x.id+'" aria-pressed="'+!!x.ok+'" aria-label="'+esc(x.t)+'"></button><span class="'+(x.ok?'done':'')+'">'+(x.time?'<b>'+esc(x.time)+'</b> ':'')+esc(x.t)+'</span></div>').join('')+'</div>':'')
@@ -877,7 +884,7 @@ function bind(){const b=B();
     if($('tvun'))$('tvun').onclick=()=>{t.done=false;delete t.doneAt;t.step=5;save();render()}}
 }
 /* 방 화면 위 「‹ 방」: 수첩 안쪽 화면이면 한 칸씩 돌아가요 */
-window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id&&trip(V.id);go(t&&(V.v==='mx'||V.v==='fx')?{v:'money',id:t.id}:t&&V.v==='diary'&&V.pg?{v:'diary',id:t.id,d:dayI}:t&&['form','plan','book','pack','diary','money','food'].indexOf(V.v)>=0?{v:'trip',id:t.id}:{v:'home'});return true};/* 여행 안 화면에서 ‹ 는 그 여행 메뉴로(2026-12-25) */
+window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id&&trip(V.id);go(t&&(V.v==='mx'||V.v==='fx')?{v:'money',id:t.id}:t&&V.v==='food'?{v:'diary',id:t.id}:t&&V.v==='diary'&&V.pg?{v:'diary',id:t.id,d:dayI}:t&&['form','plan','book','pack','diary','money','food'].indexOf(V.v)>=0?{v:'trip',id:t.id}:{v:'home'});return true};/* 여행 안 화면에서 ‹ 는 그 여행 메뉴로(2026-12-25) */
 window.addEventListener('pagehide',diaryFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)diaryFlush()});
 window.tvOpen=()=>{TV();V={v:'home'};edit=null;render()};
 /* 새로 고침 뒤 보던 화면으로 돌아가기(resume.js): 지금 화면 알려 주기 · 그 화면으로 가기 */
