@@ -2235,3 +2235,20 @@ test('일기 날씨 눈(2026-12-25 지희): 오늘의 기록 날씨에 눈이 �
   assert.ok(await page.$eval('.dwx[aria-label="눈"]',b=>b.classList.contains('on')&&!!b.querySelector('svg')));
   noErr(errors);await ctx.close();
 });
+
+test('여행 카드 꾹 누르기(2026-12-25 지희): 지울까요? 묻고, 그만두기면 그대로, 지우기면 사라져요. 짧게 누르면 그대로 열려요',async()=>{
+  const tr=(id,title,s,e)=>({id,title,country:'',cities:title,start:s,end:e,done:true,pack:[],plan:{}});
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[tr('tA','부산','2026-12-20','2026-12-22'),tr('tB','제주','2026-07-20','2026-07-21')],wishes:[],passport:{}}},DONE),wait:1000,touch:true});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'home'})});await page.waitForTimeout(300);
+  const press=async(id,ms)=>{const b=await page.$('.tvpp[data-tid="'+id+'"]');const r=await b.boundingBox();await page.mouse.move(r.x+r.width/2,r.y+r.height/2);await page.mouse.down();await page.waitForTimeout(ms);await page.mouse.up();await page.waitForTimeout(250)};
+  await press('tA',900);
+  assert.match(await page.$eval('.tvdlg b',e=>e.textContent),/부산/);
+  await page.click('.tvdlg [data-x]');await page.waitForTimeout(150);
+  assert.equal(await page.$$eval('.tvpp[data-tid]',e=>e.length),2,'그만두면 그대로');assert.equal(await page.$('.tvdlg'),null);
+  await press('tA',900);await page.click('.tvdlg [data-ok]');await page.waitForTimeout(250);
+  assert.deepEqual(await page.$$eval('.tvpp[data-tid]',e=>e.map(x=>x.dataset.tid)),['tB']);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).travel.trips.map(t=>t.id)),['tB']);
+  await page.click('.tvpp[data-tid="tB"]');await page.waitForTimeout(300);assert.equal(await page.$('.tvdlg'),null,'짧게 누르면 열려요');
+  assert.notEqual(await page.evaluate(()=>CTWTravel.view&&CTWTravel.view().v),'home');
+  noErr(errors);await ctx.close();
+});
