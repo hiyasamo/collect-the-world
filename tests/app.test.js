@@ -1167,8 +1167,8 @@ test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 
   await page.click('#tvb .tvfirst .tvplus2');await page.fill('#tvci','오사카, 교토');await page.fill('#tvco','일본');
   await page.fill('#tvst','2027-04-03');await page.fill('#tven','2027-04-01');await page.click('#tvsv');assert.equal(await page.evaluate(()=>(R.travel.trips||[]).length),0,'도착일이 더 빠른데 저장됐어요');
   await page.fill('#tven','2027-04-05');await page.click('#tvcovb');await page.click('[data-cov="cover3"]');await page.fill('#tvti','오사카의 봄');await page.click('#tvsv');await page.waitForTimeout(400);
-  const tr=await page.evaluate(()=>R.travel.trips[0]);assert.equal(tr.title,'오사카의 봄');assert.equal(tr.cover,'cover3');assert.equal(tr.end,'2027-04-05');assert.equal(tr.step,2,'새 여행은 일정 단계로 가요');
-  assert.equal(await page.textContent('#tvb .tvsteps .cur'),'일정');
+  const tr=await page.evaluate(()=>R.travel.trips[0]);assert.equal(tr.title,'오사카의 봄');assert.equal(tr.cover,'cover3');assert.equal(tr.end,'2027-04-05');assert.equal(tr.step,3,'새 여행은 예약으로 가요(2026-12-25 메뉴 순서)');
+  assert.equal(await page.evaluate(()=>CTWTravel.view().v),'book');assert.equal(await page.$('#tvb .tvsteps'),null,'단계 줄 없음');await page.evaluate(()=>CTWTravel.go({v:'plan',id:R.travel.trips[0].id}));
   /* 일정: 둘째 날, https 아닌 지도 링크는 막아요 */
   await page.click('#tvdn');assert.match(await page.textContent('.tvn'),/2일차 \/ 3일/);
   await page.click('#tvpn');await page.fill('#tvpt','10:00');await page.fill('#tvpx','도톤보리 산책');await page.fill('#tvpu','javascript:alert(1)');await page.click('#tvps');
@@ -1176,7 +1176,7 @@ test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 
   await page.fill('#tvpu','https://maps.app.goo.gl/x');await page.click('#tvps');await page.click('#tvpn');await page.fill('#tvpt','08:30');await page.fill('#tvpx','호텔 조식');await page.click('[data-kind="eat"]');await page.click('#tvps');
   const pl=await page.evaluate(()=>R.travel.trips[0].plan['2027-04-04']);assert.deepEqual(pl.map(x=>x.t),['호텔 조식','도톤보리 산책'],'시간순이 아니에요');assert.equal(pl[0].kind,'eat');
   /* 다음 → 예약 → 짐 */
-  await page.click('#tvb .tvnext');assert.equal(await page.textContent('#tvb .tvsteps .cur'),'예약');await page.click('#tvb .tvnext');assert.equal(await page.textContent('#tvb .tvsteps .cur'),'짐');
+  await page.click('#tvb .tvnext');assert.equal(await page.evaluate(()=>CTWTravel.view().v),'pack','일정 다음은 짐');
   /* 5단계: 처음 들어오면 기본 짐이 미리(해외라 여권·어댑터까지 7개) */
   assert.equal(await page.evaluate(()=>R.travel.trips[0].pack.length),7,'기본 짐이 미리 안 들어 있어요');await page.fill('#tvpi','우산, 선크림');await page.click('#tvpa');
   assert.equal(await page.evaluate(()=>R.travel.trips[0].pack.length),9);await page.click('[data-ck]');assert.match(await page.textContent('#tvb'),/1 \/ 9 준비 완료/);
@@ -1184,7 +1184,7 @@ test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 
   /* ‹ 방 → 첫 화면(여권 카드), 카드를 누르면 멈춘 단계(짐)로 */
   /* 2026-12-25: 여행 안 쪽 ‹ → 그 여행 메뉴 → ‹ → 첫 화면 */await page.evaluate(()=>closeSub());assert.ok(await page.$('#tvb .tvmenu'),'‹ 가 여행 메뉴로');await page.evaluate(()=>closeSub());assert.equal(await page.evaluate(()=>!document.getElementById('svTV').hidden&&!!document.querySelector('#tvb .tvpp')),true,'‹ 방 이 첫 화면으로 안 돌아가요');
   assert.match(await page.textContent('#tvb .tvpp'),/오사카의 봄[\s\S]*2027\. 4\. 3 — 5/);
-  await page.click('#tvb .tvpp:has-text("오사카의 봄")');assert.ok(await page.$('#tvb .tvmenu'),'카드 → 여행 메뉴');await page.click('#tvb .tvmn[data-go*="pack"]');assert.equal(await page.textContent('#tvb .tvsteps .cur'),'짐','짐 싸기로 안 가요');
+  await page.click('#tvb .tvpp:has-text("오사카의 봄")');assert.ok(await page.$('#tvb .tvmenu'),'카드 → 여행 메뉴');await page.click('#tvb .tvmn[data-go*="pack"]');assert.equal(await page.evaluate(()=>CTWTravel.view().v),'pack','짐 싸기로 안 가요');
   /* 여행 시작 → 일지 → 여행 끝!(두 번) → 결산 엽서 → 여권에 도시마다 도장 */
   await page.click('#tvb .tvnext');assert.ok(await page.$('#tvdl1'),'여행 중 단계가 일지가 아니에요');
   /* 5단계: 「여행 끝!」은 마지막 날부터 */
@@ -1958,7 +1958,7 @@ test('여행자 수첩 2차 디자인(2026-12-20 동생·지희): 화면마다 �
   }
   // 글씨·비숑(2026-12-20 지희): 수첩 안은 프리텐다드, 적는 칸만 손글씨. 홈·새 여행 그림은 비숑, 크기는 3분의 2
   await page.evaluate(()=>CTWTravel.go({v:'form'}));await page.waitForTimeout(400);
-  const ff=await page.evaluate(()=>{const g=e=>getComputedStyle(e).fontFamily,b=document.querySelector('#tvb'),im=b.querySelector('.tvh img');return {body:g(b),lab:g(b.querySelector('.tvf>span')),inp:g(b.querySelector('input')),back:g(document.querySelector('#svTV .record-back')),btn:g(b.querySelector('button')),link:!!document.getElementById('tvFont'),src:im.getAttribute('src'),w:im.offsetWidth,ok:im.naturalWidth>0}});
+  const ff=await page.evaluate(()=>{const g=e=>getComputedStyle(e).fontFamily,b=document.querySelector('#tvb'),im=b.querySelector('.tvh img');return {body:g(b),lab:g(b.querySelector('.tvf>span')),inp:g(b.querySelector('input')),back:g(document.querySelector('#svTV .record-back')),btn:g(b.querySelector('button:not(.tvdpb)')),link:!!document.getElementById('tvFont'),src:im.getAttribute('src'),w:im.offsetWidth,ok:im.naturalWidth>0}});
   for(const k of ['body','lab','back','btn'])assert.ok(/^"?Pretendard/.test(ff[k]),k+': 프리텐다드가 아니에요 '+ff[k]);
   assert.ok(/^"?Gamja Flower/.test(ff.inp),'적는 칸은 손글씨여야 해요 '+ff.inp);assert.ok(ff.link,'글씨를 안 불러와요');assert.equal(await page.evaluate(async()=>{await document.fonts.load('16px "Pretendard Variable"','가나');return document.fonts.check('16px "Pretendard Variable"','가나')}),true,'프리텐다드 파일이 안 열려요');
   assert.ok(/tv-pack\.png/.test(ff.src)&&ff.w===64&&ff.ok,'「어디로 갈까요?」 비숑 '+JSON.stringify(ff));
