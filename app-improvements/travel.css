@@ -612,3 +612,26 @@
 #svTV #tvb .tvbqr input{width:42%;border:1.5px solid #eadfd2;border-radius:10px;padding:7px 8px;font:inherit;font-size:15px;text-align:right;background:#fff;color:#4a3b36}
 #svTV .tvbqr em{font-style:normal;font-size:14px;color:#7e6a5c;min-width:28px}
 #svTV .tvbqb .tvkinds{margin:0 0 6px}
+/* 「새 여행 ＋」 카드 · 여권 그림 작게 (2026-12-26 지희) */
+#svTV #tvb .tvnewc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:200px;border:1.5px dashed #d6c6b5;border-radius:18px;background:#fffaf4;color:#6d6155;font:inherit;cursor:pointer;padding:16px}
+#svTV #tvb .tvnewc b{font-size:19px;font-weight:500}
+#svTV #tvb .tvnewc i{width:44px;height:44px;border-radius:50%;background:linear-gradient(#fff,#fff) center/18px 2px no-repeat,linear-gradient(#fff,#fff) center/2px 18px no-repeat,#587873}
+#svTV .tvtci .tvpassc{height:92px}
+/* 여행자 수첩 첫 화면 최종 시안(2026-12-26 동생 travel-notebook-home) */
+#svTV .tvtc{position:relative;padding:18px 8px 16px}
+#svTV .tvtc-p{background:#fbeee6;border-color:#ecd8cb}
+#svTV .tvtc-c{background:#edf0e7;border-color:#dbe0d2}
+#svTV .tvtc small{margin-bottom:0}
+#svTV #tvb .tvspk{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;padding:6px;cursor:pointer;color:#a0605a}
+#svTV #tvb .tvtc-c .tvspk{color:#6e7a68}
+#svTV .tvspk svg{width:100%;height:100%;display:block}
+#svTV #tvb .tvpp{align-items:center;text-align:center;color:#4a3b36;border:1px solid rgba(74,59,54,.12);padding:12px 12px 14px;gap:0}
+#svTV #tvb .tvpp small{opacity:1;color:#5c6670;letter-spacing:.03em}
+#svTV #tvb .tvpp b{font-size:22px;margin:4px 0 8px;padding:0!important}
+#svTV #tvb .tvpp span{font-size:14px;opacity:1;color:#5a5048;line-height:1.5}
+#svTV #tvb .tvppi{display:block;width:100%;aspect-ratio:200/130;border-radius:6px;overflow:hidden;border:1px solid rgba(74,59,54,.15);margin:0 0 8px;background:#e3e0d6}
+#svTV #tvb .tvppi .tvcph,#svTV #tvb .tvppi .tvcph0{position:static;display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;background:none}
+#svTV #tvb .tvpp .tvask{color:#a0605a;margin-top:6px;padding:0}
+#svTV #tvb .tvnewc{border-color:#c9c2b8;background:#f3f2ec;min-height:0}
+#svTV #tvb .tvnewc b{color:#5c6670}
+#svTV #tvb .tvnewc i{background:linear-gradient(#5c6670,#5c6670) center/26px 1.5px no-repeat,linear-gradient(#5c6670,#5c6670) center/1.5px 26px no-repeat}

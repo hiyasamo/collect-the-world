@@ -122,19 +122,23 @@ function stepTop(t,n){if(!t.done&&t.step!==n){t.step=n;save()}
   return (t.done?'':'<div class="tvsteps">'+STEPS.map(([i,nm])=>'<button type="button" class="'+(i<n?'on':i===n?'on cur':'')+'" data-go=\''+esc(JSON.stringify(stepV(t,i)))+'\'><i></i><span>'+T(nm)+'</span></button>').join('')+'</div>')}
 const nextBtn=(t,n,lab)=>'<button type="button" class="tvnext" data-go=\''+esc(JSON.stringify(stepV(t,n)))+'\'>'+lab+' →</button>';
 const CARDC=['#587873','#a5765a','#6d6a95','#8f5d6b','#7d8a55'];
-function tripCard(x){const c=x.done?CARDC[1+hash(x.id)%4]:CARDC[0];
-  return '<button type="button" class="tvpp'+(x.cph?' ph':'')+'" data-tid="'+esc(x.id)+'" style="background:'+c+'" data-go=\''+esc(JSON.stringify({v:'trip',id:x.id}))+'\'><small>PASSPORT · '+esc(status(x))+'</small>'+(over(x)?'<em class="tvask">'+T('다녀왔어요? 도장 받기')+' ›</em>':'')+(x.cph?'<img alt="" class="tvcph" data-tph="'+esc(x.cph)+'">':'')
-    +'<b>'+esc(x.title||T('나의 여행'))+'</b><span>'+esc(range(x))+'</span>'+(x.people?'<span>'+esc(x.people)+'</span>':'')+'</button>'}
+/* 2026-12-26 동생 시안(travel-notebook-home): 위 상태·제목, 가운데 네모 대표사진(없으면 바다 그림), 아래 날짜·동행 */
+const CARDL=['#e8eef0','#f4e7dd','#eae8f3','#f3e4e8','#edefe1'];
+const SEA='<svg class="tvcph0" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tvsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9cfd3"/><stop offset="1" stop-color="#e3e0d6"/></linearGradient></defs><rect width="200" height="130" fill="url(#tvsky)"/><circle cx="148" cy="30" r="12" fill="#f6ead0"/><path d="M0 88 L200 50 L200 82 L0 122Z" fill="#70988f"/><path d="M0 122 L200 82 L200 130 L0 130Z" fill="#dcbf9d"/></svg>';
+function tripCard(x){const c=x.done?CARDL[1+hash(x.id)%4]:CARDL[0];
+  return '<button type="button" class="tvpp'+(x.cph?' ph':'')+'" data-tid="'+esc(x.id)+'" style="background:'+c+'" data-go=\''+esc(JSON.stringify({v:'trip',id:x.id}))+'\'><small>PASSPORT · '+esc(status(x))+'</small>'
+    +'<b>'+esc(x.title||T('나의 여행'))+'</b><i class="tvppi">'+(x.cph?'<img alt="" class="tvcph" data-tph="'+esc(x.cph)+'">':SEA)+'</i><span>'+esc(range(x))+'</span>'+(x.people?'<span>'+esc(x.people)+'</span>':'')+(over(x)?'<em class="tvask">'+T('다녀왔어요? 도장 받기')+' ›</em>':'')+'</button>'}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4l1.6 4.4L16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M18 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z" fill="currentColor"/></svg>';/* 반짝이 = 꾸미기(2026-12-26 동생 시안) */
 function rHome(){const t=TV(),done=t.trips.filter(x=>x.done),cs=new Set(),ct=new Set();done.forEach(x=>{if(x.country)ct.add(x.country.trim());cities(x).forEach(c=>cs.add(c))});
   const L=t.trips.slice().sort((a,b)=>(a.done-b.done)||(b.start||'').localeCompare(a.start||''));
   const pp=t.passport||{};/* 홈 카드 그림은 내가 만든 여권(이름·표지) 그대로 — 2026-12-20 지희 */
   /* 2026-12-25 지희: 여권·캐리어 나란히(지도는 첫 화면에서 빼요). 여권 → 도장 모음, 캐리어 → 짐 목록, 밑 버튼으로 꾸미기 */
   const nt=bagTrips()[0],npk=nt&&nt.pack||[];
-  return '<div class="tvtop2"><div class="tvtc"><button type="button" class="tvtci" data-go=\'{"v":"stamps"}\' aria-label="'+T('도장 모음')+'">'+passCov(pp,'tvpassc')+'</button><b>'+T('나의 여권')+'</b><small>'+T('도장 {n}개',{n:stamps().length})+' · '+T('{c}개 도시',{c:cs.size})+'</small><button type="button" class="tvcn" id="tvhpe">'+T('여권 꾸미기')+'</button></div>'
-    +'<div class="tvtc"><button type="button" class="tvtci" data-go=\'{"v":"bag"}\' aria-label="'+T('짐 목록')+'">'+caseThumb()+'</button><b>'+T('나의 캐리어')+'</b><small>'+(nt?esc(nt.title||T('나의 여행'))+' '+T('짐 {a} / {b}',{a:npk.filter(x=>x.ok).length,b:npk.length}):T('짐 목록'))+'</small><button type="button" class="tvcn" data-go=\'{"v":"deco"}\'>'+T('캐리어 꾸미기')+'</button></div></div>'
-    +'<div class="tvhd"><b>'+T('나의 여행')+'</b><button type="button" class="tvplus" id="tvnew" data-go=\'{"v":"form"}\' aria-label="'+T('새 여행 만들기')+'">＋</button></div>'
-    +'<div class="tvgrid">'+L.map(tripCard).join('')+'</div>'
-    +(L.length?'':'<div class="tvnote tvfirst"><button type="button" class="tvplus tvplus2" data-go=\'{"v":"form"}\' aria-label="'+T('새 여행 만들기')+'"></button><p>'+T('＋를 누르고 첫 여행을 시작해 볼까요?')+'</p></div>')
+  return '<div class="tvtop2"><div class="tvtc tvtc-p"><button type="button" class="tvtci" data-go=\'{"v":"stamps"}\' aria-label="'+T('도장 모음')+'">'+passCov(pp,'tvpassc')+'</button><b>'+T('나의 여권')+'</b><small>'+T('도장 {n}개',{n:stamps().length})+' · '+T('{c}개 도시',{c:cs.size})+'</small><button type="button" class="tvspk" id="tvhpe" aria-label="'+T('여권 꾸미기')+'">'+SPK+'</button></div>'
+    +'<div class="tvtc tvtc-c"><button type="button" class="tvtci" data-go=\'{"v":"bag"}\' aria-label="'+T('짐 목록')+'">'+caseThumb()+'</button><b>'+T('나의 캐리어')+'</b><small>'+(nt?esc(nt.title||T('나의 여행'))+' '+T('짐 {a} / {b}',{a:npk.filter(x=>x.ok).length,b:npk.length}):T('짐 목록'))+'</small><button type="button" class="tvspk" data-go=\'{"v":"deco"}\' aria-label="'+T('캐리어 꾸미기')+'">'+SPK+'</button></div></div>'
+    +'<div class="tvhd"><b>'+T('나의 여행')+'</b></div>'
+    /* 2026-12-26 지희: 위 ＋ 대신 여행 카드 옆에 「새 여행 ＋」 카드 */
+    +'<div class="tvgrid">'+L.map(tripCard).join('')+'<button type="button" class="tvnewc" id="tvnew" data-go=\'{"v":"form"}\' aria-label="'+T('새 여행 만들기')+'"><b>'+T('새 여행')+'</b><i></i></button></div>'
 }
 /* 캐리어 그림: 방에 놓인 캐리어(스킨) + 꾸민 스티커·키링 그대로 */
 function caseThumb(){const d=DECO(),keep=BD.sel;BD.sel=null;const h=boardHtml(CASE,'<img class="tvcase" alt="" src="'+esc(caseImg(!!d.charm))+'">'+charmHtml(d),d.st,'case tvthumb');BD.sel=keep;return h}

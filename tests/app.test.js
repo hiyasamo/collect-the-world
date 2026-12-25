@@ -1162,9 +1162,9 @@ test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:1000});
   await page.evaluate(()=>openSub('tv'));await page.waitForTimeout(300);
   /* 4단계(2026-12-17): ＋ → 어디로 → 일정 → 예약 → 짐 → 여행 중 → 여행 끝! → 결산 엽서 */
-  /* 여행이 없을 땐 위의 작은 ＋는 숨고 안내 칸의 큰 ＋로 시작해요(2026-12-20 지희) */
-  assert.deepEqual(await page.evaluate(()=>[getComputedStyle(document.getElementById('tvnew')).visibility,!!document.querySelector('#tvb .tvfirst .tvplus2'),/첫 여행/.test(document.querySelector('#tvb .tvfirst').textContent),!document.querySelector('#tvb .tvfirst img')]),['hidden',true,true,true]);
-  await page.click('#tvb .tvfirst .tvplus2');await page.fill('#tvci','오사카, 교토');await page.fill('#tvco','일본');
+  /* 여행이 없을 땐 「새 여행 ＋」 카드 하나로 시작해요(2026-12-26 지희) */
+  assert.equal(await page.evaluate(()=>document.querySelectorAll('#tvb .tvgrid > *').length===1&&!!document.querySelector('#tvb .tvgrid .tvnewc')&&!document.querySelector('#tvb .tvhd .tvplus')),true);
+  await page.click('#tvb #tvnew');await page.fill('#tvci','오사카, 교토');await page.fill('#tvco','일본');
   await page.fill('#tvst','2027-04-03');await page.fill('#tven','2027-04-01');await page.click('#tvsv');assert.equal(await page.evaluate(()=>(R.travel.trips||[]).length),0,'도착일이 더 빠른데 저장됐어요');
   await page.fill('#tven','2027-04-05');await page.click('#tvcovb');await page.click('[data-cov="cover3"]');await page.fill('#tvti','오사카의 봄');await page.click('#tvsv');await page.waitForTimeout(400);
   const tr=await page.evaluate(()=>R.travel.trips[0]);assert.equal(tr.title,'오사카의 봄');assert.equal(tr.cover,'cover3');assert.equal(tr.end,'2027-04-05');assert.equal(tr.step,3,'새 여행은 예약으로 가요(2026-12-25 메뉴 순서)');
@@ -2347,5 +2347,14 @@ test('한 페이지 가계부(2026-12-26 지희): 내 환율 정하기 → 동�
   assert.match(await page.textContent('#tvb .tvbud2'),/831,000원/);assert.match(await page.textContent('#tvb .tvbqd'),/더치페이 2명/);
   await page.click('[data-mt="c"]');assert.equal(await page.$$eval('.tvbc',e=>e.length),3);
   await page.screenshot({path:'/tmp/budget2.png'});await page.click('[data-mt="d"]');await page.evaluate(()=>document.querySelectorAll('#svTV *').forEach(e=>{if(e.scrollTop)e.scrollTop=0}));await page.waitForTimeout(150);await page.screenshot({path:'/tmp/budget1.png'});
+  noErr(errors);await ctx.close();
+});
+
+test('여행자 수첩: 위 ＋ 대신 여행 카드 옆 「새 여행 ＋」 카드, 여권 그림 작게(2026-12-26 지희)',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[{id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:'2099-04-12',end:'2099-04-15',people:'가족',done:false,pack:[],plan:{},book:[],money:{ex:[],rates:{}}}],wishes:[],passport:{}}},DONE),wait:1000,h:1100});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'home'})});await page.waitForTimeout(300);
+  assert.equal(await page.$('#tvb .tvhd .tvplus'),null);const g=await page.$$eval('#tvb .tvgrid > *',e=>e.map(x=>x.className));assert.equal(g.length,2);assert.match(g[1],/tvnewc/);
+  assert.ok(await page.$eval('#tvb .tvpassc',e=>e.getBoundingClientRect().height)<=96,'여권 그림이 커요');
+  await page.screenshot({path:'/tmp/tvnew.png'});await page.click('#tvnew');await page.waitForTimeout(150);assert.equal(await page.evaluate(()=>CTWTravel.view().v),'form');
   noErr(errors);await ctx.close();
 });
