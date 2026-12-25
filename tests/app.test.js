@@ -2210,12 +2210,12 @@ test('일기 글꼴(2026-12-25 지희): 톱니바퀴로 열고, 새 글꼴 18개
   await page.evaluate(()=>openSub('dm'));await page.waitForTimeout(700);
   assert.ok(await page.$eval('#dthB',b=>b.innerHTML.includes('M19.4 15')),'톱니바퀴 아이콘');
   await page.click('#dthB');await page.waitForSelector('#dthS');
-  const g=await page.$$eval('#dthS .fgt',e=>e.map(x=>x.textContent));assert.deepEqual(g,['반듯한 글씨','나눔손글씨','지금 있던 글꼴']);
+  const g=await page.$$eval('#dthS .fgt',e=>e.map(x=>x.textContent));assert.deepEqual(g,['기본','반듯한 글씨','손글씨','동글동글 귀여운 글씨']);
   assert.equal(await page.$$eval('#dthS [data-fn]',e=>e.length),28);
   /* 앱 안 글꼴 파일이 다 있어요 */
   const bad=await page.evaluate(async()=>{const b=[];for(const n of ['maruburi','nanumsquareround','hw-ttobagttobag','hw-somiche','hw-sonpyeonjiche']){const r=await fetch('fonts/diary/'+n+'.css');if(!r.ok){b.push(n);continue}const c=await r.text();const u=c.match(/url\(([^)]+)\)/);const f=await fetch('fonts/diary/'+u[1]);if(!f.ok)b.push(u[1])}return b});
   assert.deepEqual(bad,[]);
-  await page.click('#dthS [data-fn="NanumHW ttobagttobag"]');await page.click('#dthS .ok');await page.waitForTimeout(300);
+  await page.click('#dthS [data-fn="NanumHW ttobagttobag"]');assert.equal(await page.$eval('#dthS [data-fn="NanumHW ttobagttobag"]',e=>e.textContent),'또박또박');await page.click('#dthS .ok');await page.waitForTimeout(300);
   assert.equal(await page.evaluate(()=>R.dthm.font),'NanumHW ttobagttobag');
   await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);
   await page.evaluate(()=>{const e=document.querySelector('#dtx');e.focus();document.execCommand('insertText',false,'오늘은 산책')});
