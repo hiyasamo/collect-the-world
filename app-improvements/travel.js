@@ -78,7 +78,7 @@ if(v==='book'||v==='diary'){
  }
  })
 }
-if(v==='pack')b.querySelectorAll('.tvck span').forEach(e=>add(e,{'지갑':'wallet','휴대폰 충전기':'plug','여벌 옷':'shirt','세면도구':'wash','상비약':'med'}[e.textContent.trim()],27))
+/* 짐 목록 글자 앞 작은 그림은 빼요(2026-12-25 지희) */
 if(v==='trip')b.querySelectorAll('.tvr span').forEach(e=>{
  const t=e.textContent.trim()
  if(t.includes('✈'))return
