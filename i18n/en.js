@@ -2845,5 +2845,15 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
 "스위스 프랑":"CHF",
 "뉴질랜드 달러":"NZD",
 "파타카":"MOP",
-"새 여행":"New trip"
+"새 여행":"New trip",
+"시간":"Time",
+"예약 번호, 가는 길 등":"Booking number, directions, etc.",
+"지도 링크 추가":"Add map link",
+"지도 링크":"Map link",
+"원 ↔ {c}":"KRW ↔ {c}",
+"현지에서 쓴 돈":"Spent locally",
+"아직 현지에서 쓴 돈이 없어요.":"Nothing spent locally yet.",
+"현지 지출":"Local spending",
+"총 지출":"Total spent",
+"환율을 먼저 정해요":"Set your exchange rate first"
 };

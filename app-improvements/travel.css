@@ -635,3 +635,35 @@
 #svTV #tvb .tvnewc{border-color:#c9c2b8;background:#f3f2ec;min-height:0}
 #svTV #tvb .tvnewc b{color:#5c6670}
 #svTV #tvb .tvnewc i{background:linear-gradient(#5c6670,#5c6670) center/26px 1.5px no-repeat,linear-gradient(#5c6670,#5c6670) center/1.5px 26px no-repeat}
+/* 2026-12-26 지희: 원↔현지 돈 · 환율 띠 · 동그란 그래프 · 일정 추가 */
+#svTV .tvbbig{display:flex;align-items:center;justify-content:center;gap:10px}
+#svTV #tvb .tvbsw{width:36px;height:36px;flex:none;border-radius:50%;border:1.5px solid #c9d6cd;background:#fff;color:#587873;padding:7px;cursor:pointer}
+#svTV .tvbsw svg{width:100%;height:100%;display:block}
+#svTV #tvb #tvqk:not(:empty){display:inline-block;background:#e8f0ec;border-radius:12px;padding:7px 12px;font-size:16.5px;color:#3f6660;margin:10px 0 10px}
+#svTV #tvb #tvqk.need{background:#fbeee6;color:#a0605a;cursor:pointer}
+#svTV .tvbms{display:flex;gap:6px;margin:6px 0 4px}
+#svTV #tvb .tvbms button{border:1.5px solid #e2d6ca;border-radius:14px;background:#fffdf9;padding:4px 12px;font:inherit;font-size:13.5px;color:#7e6a5c;cursor:pointer}
+#svTV #tvb .tvbms button.on{background:#e8f0ec;border-color:#9fbcb2;color:#3f6660}
+#svTV .tvbdn{display:flex;align-items:center;gap:12px;margin:6px 0 8px}
+#svTV .tvbdn svg{width:150px;height:150px;flex:none}
+#svTV .tvbdn text{font-size:11px;fill:#7e6a5c}#svTV .tvbdn text.v{font-size:13px;fill:#4a3b36}
+#svTV .tvbdl{flex:1;min-width:0}
+#svTV .tvbdl div{display:flex;align-items:center;gap:6px;font-size:14px;padding:3px 0}
+#svTV .tvbdl i{width:10px;height:10px;border-radius:3px;flex:none}
+#svTV .tvbdl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#svTV .tvbdl b{font-weight:500}
+#svTV .tvbc s{text-decoration:none;font-size:12px;color:#8a7d70;margin-left:4px;min-width:36px;text-align:right}
+#svTV .tvplw{display:flex;align-items:center}
+#svTV .tvplw .tvpl{flex:1;min-width:0}
+#svTV .tvplm{display:block;font-size:13px;color:#8a7d70;margin-top:2px}
+#svTV #tvb .tvpin{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#587873;margin-left:2px}
+#svTV .tvpin svg{width:21px;height:21px}
+#svTV .tvpladd{display:flex;justify-content:center;margin:20px 0 8px}
+#svTV #tvb .tvpladd .tvcn{min-width:170px;border-radius:22px;padding:10px 20px;font-size:16px}
+#svTV #tvb .tvpmap{display:flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-size:14px;color:#8a7d70;padding:2px 0;margin:0 0 10px;cursor:pointer}
+#svTV .tvpmap i{width:40px;height:40px;border-radius:50%;border:1.5px solid #e2d6ca;background:#fff;display:flex;align-items:center;justify-content:center;color:#587873}
+#svTV .tvpmap.on i{background:#e8f0ec;border-color:#9fbcb2}
+#svTV .tvpmap svg{width:20px;height:20px}
+#svTV .tvpurl[hidden]{display:none}
+#svTV .tvbc{grid-template-columns:76px 1fr auto auto}
+#svTV .tvplw{border-bottom:1px solid #ece4da}#svTV #tvb .tvplw .tvpl{border-bottom:0}
