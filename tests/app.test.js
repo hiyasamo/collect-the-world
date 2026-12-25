@@ -2274,3 +2274,18 @@ test('여행자 수첩 첫 화면(2026-12-25 지희): 여권·캐리어 나란�
   assert.match(await page.$eval('#svTV .record-title',e=>getComputedStyle(e).fontFamily),/^"?MaruBuri/);
   noErr(errors);await ctx.close();
 });
+
+test('예약 순서 바꾸기(2026-12-25 지희): ↑↓로 옮긴 순서가 남고, 새 예약은 맨 끝',async()=>{
+  const B=[{id:'b1',kind:'etc',name:'프리코트',date:'2027-04-12'},{id:'b2',kind:'etc',name:'환전',date:'2027-04-12',t1:'09:00'},{id:'b3',kind:'etc',name:'유심',date:'2027-04-12',t1:'09:30'}];
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[{id:'tA',title:'다낭',country:'',cities:'다낭',start:'2027-04-12',end:'2027-04-15',done:false,pack:[],plan:{},book:B}],wishes:[],passport:{}}},DONE),wait:1000});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'book',id:'tA'})});await page.waitForTimeout(300);
+  const names=()=>page.$$eval('#svTV .tvcard b',e=>e.map(x=>x.textContent));
+  assert.deepEqual(await names(),['프리코트','환전','유심']);
+  await page.click('#tvbord');await page.click('[data-bup="b3"]');await page.click('[data-bup="b3"]');await page.waitForTimeout(150);
+  assert.deepEqual(await names(),['유심','프리코트','환전']);
+  await page.click('#tvbord');await page.click('#tvbadd');await page.fill('#tvbn','보험');await page.click('#tvbs');await page.waitForTimeout(150);
+  assert.deepEqual(await names(),['유심','프리코트','환전','보험']);
+  const st=await page.evaluate(()=>JSON.parse(localStorage.getItem('geulmoum.room.v1')).travel.trips[0].book.map(b=>b.name+':'+b.o));
+  assert.deepEqual(st,['프리코트:1','환전:2','유심:0','보험:3']);
+  noErr(errors);await ctx.close();
+});
