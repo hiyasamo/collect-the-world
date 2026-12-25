@@ -2321,7 +2321,7 @@ test('여행비 개편(2026-12-25 동생 시안): 환전율로 동→원, 과거
   assert.equal(ex[2].date,'2099-04-11','여행 전 결제는 출발 전날로');
   await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>CTWTravel.view().v),'money');
   const d=await page.evaluate(()=>({tot:document.querySelector('.tvbud2 b').textContent,un:document.querySelector('.tvbud2 .un').textContent,g:[...document.querySelectorAll('.tvbgh span')].map(x=>x.textContent),gs:[...document.querySelectorAll('.tvbgh b')].map(x=>+x.textContent.replace(/[^0-9]/g,''))}));
-  assert.equal(d.tot,'418,000원');assert.match(d.un,/1건/);assert.equal(d.g[d.g.length-1],'미리 낸 돈');assert.equal(d.gs.reduce((a,b)=>a+b,0),418000,'날짜별 합 = 전체');
+  assert.equal(d.tot,'418,000원');assert.match(d.un,/1건/);const pre=await page.evaluate(()=>+document.querySelector('.tvbpreh b').textContent.replace(/[^0-9]/g,''));assert.ok(pre>=370000,'여행 전 지출은 따로 한 묶음');assert.equal(d.gs.reduce((a,b)=>a+b,0)+pre,418000,'날짜별 합 = 전체');
   await page.click('[data-mt="c"]');const cs=await page.$$eval('.tvbc b',e=>e.map(x=>+x.textContent.replace(/[^0-9]/g,'')));assert.equal(cs.reduce((a,b)=>a+b,0),418000,'항목별 합 = 전체');
   /* 정산은 ⋯ 에서 켠 여행만 */
   await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tA'}));await page.click('#svTV .tvhm');await page.click('#tvdutch');
@@ -2373,6 +2373,11 @@ test('가계부·일정 다듬기(2026-12-26 지희): 남은 예산 원↔동, �
   await page.click('[data-mt="c"]');assert.equal(await page.$$eval('.tvbdn path',e=>e.length),3);assert.deepEqual(await page.$$eval('.tvbdl b',e=>e.map(x=>x.textContent)),['83%','8.3%','8.3%']);
   await page.click('[data-ms="loc"]');assert.deepEqual(await page.$$eval('.tvbdl b',e=>e.map(x=>x.textContent)),['50%','50%'],'현지에서 쓴 돈만');
   await page.screenshot({path:'/tmp/fix5a.png'});
+  await page.click('[data-mt="d"]');assert.match(await page.textContent('#tvb .tvbpreh'),/여행 전 지출[\s\S]*1건[\s\S]*1,000,000원/);assert.equal(await page.$$eval('#tvb .tvbpr',e=>e.length),1);assert.equal(await page.textContent('#tvb .tvbpr span'),'항공','이름과 항목이 같으면 한 번만');
+  await page.click('#tvbpf');assert.equal(await page.$$eval('#tvb .tvbpr',e=>e.length),0,'접혀요');
+  assert.deepEqual(await page.$$eval('.tvbic b',e=>e.map(x=>x.textContent)),['내 환율','여행 전 지출','더치페이']);await page.click('.tvbic [data-mf="r"].on');assert.equal(await page.$('.tvbic+.tvbqb'),null,'다시 누르면 닫혀요');
+  await page.click('.tvbic [data-mf="p"]');assert.ok(await page.$('#tvpa'));await page.click('.tvbic [data-mf="p"]');assert.equal(await page.$('#tvpa'),null,'다시 누르면 닫혀요');
+  await page.click('.tvbic [data-mf="r"]');await page.screenshot({path:'/tmp/fix6.png',fullPage:true});
   await page.evaluate(()=>CTWTravel.go({v:'plan',id:'tA'}));await page.waitForTimeout(100);assert.equal(await page.$('#tvb .tvnext'),null);assert.match(await page.textContent('#tvpn'),/일정 추가/);
   await page.click('#tvpn');assert.ok(await page.$('.tvpurl[hidden]'),'지도 링크 칸은 처음엔 숨김');await page.fill('#tvpt','19:00');await page.fill('#tvpx','저녁먹기');await page.fill('#tvpme','해산물');await page.click('#tvpmap');await page.fill('#tvpu','https://maps.app.goo.gl/x');
   await page.screenshot({path:'/tmp/fix5b.png'});await page.click('#tvps');await page.waitForTimeout(100);
