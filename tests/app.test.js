@@ -708,10 +708,11 @@ test('법정 공휴일(2026-12-19 지희): 달력 날짜가 빨갛고 이름이 
   await page.evaluate(()=>{window.dpDate=null;openSub('dk')});await page.waitForTimeout(900);
   const cal=await page.evaluate(()=>{const cell=k=>[...document.querySelectorAll('#dkw .dkc')].find(b=>b.dataset.dateKey===k),c=cell('2026-12-25'),r=c.getBoundingClientRect(),inC=e=>{const q=e.getBoundingClientRect();return q.left>=r.left-1&&q.right<=r.right+1&&q.top>=r.top&&q.bottom<=r.bottom+1};
     const hol=[...document.querySelectorAll('.cevl .chol')].filter(inC),ev=[...document.querySelectorAll('.cevl .cev')].filter(inC),num=c.querySelector('.ctw-day-number'),col=e=>getComputedStyle(e).color;
-    return {n:hol.length,name:hol[0]&&hol[0].textContent,below:hol[0]&&ev[0]&&ev[0].getBoundingClientRect().top>=hol[0].getBoundingClientRect().bottom-1,under:hol[0]&&hol[0].getBoundingClientRect().top>=num.getBoundingClientRect().bottom-4,red:col(num),plain:col(cell('2026-12-24').querySelector('.ctw-day-number')),sun:col(cell('2026-12-27').querySelector('.ctw-day-number')),all:document.querySelectorAll('.cevl .chol:not(.adj)').length,
+    return {n:hol.length,name:hol[0]&&hol[0].textContent,below:hol[0]&&ev[0]&&ev[0].getBoundingClientRect().top>=hol[0].getBoundingClientRect().bottom-1,under:hol[0]&&hol[0].getBoundingClientRect().top>=num.getBoundingClientRect().bottom-4,red:col(num),plain:col(cell('2026-12-24').querySelector('.ctw-day-number')),sun:col(cell('2026-12-27').querySelector('.ctw-day-number')),tk:(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(),all:document.querySelectorAll('.cevl .chol:not(.adj)').length,
       rows:[...new Set([...document.querySelectorAll('#dkw .dkc')].filter(b=>b.style.visibility!=='hidden'&&getComputedStyle(b).display!=='none').map(b=>Math.round(b.getBoundingClientRect().height)))].length}});
   assert.equal(cal.n,1);assert.equal(cal.name,'성탄절');assert.equal(cal.all,1,'12월엔 성탄절 하루');assert.ok(cal.below,'일정 띠는 이름 아래');assert.ok(cal.under,'이름은 숫자 아래');
-  assert.equal(cal.red,cal.sun,'일요일과 같은 빨강');assert.notEqual(cal.red,cal.plain);assert.equal(cal.rows,1,'칸 높이는 다 같아요');
+  /* 오늘 칸은 동그라미 안 흰 글씨라 색 비교에서 빼요(2026-12-25: 성탄절 당일 점검이 깨짐) */
+  if(!['2026-12-24','2026-12-25','2026-12-27'].includes(cal.tk)){assert.equal(cal.red,cal.sun,'일요일과 같은 빨강');assert.notEqual(cal.red,cal.plain)}assert.equal(cal.rows,1,'칸 높이는 다 같아요');
   await page.evaluate(()=>{closeSub();window.ctwWeekDate=new Date(2026,11,21);openSub('dw')});await page.waitForTimeout(800);
   const wk=await page.evaluate(()=>{const rows=[...document.querySelectorAll('#dww .ctw-week-row')];return {fri:rows[4].querySelector('.wev')?.textContent,cls:rows[4].classList.contains('wev-hol'),thu:!!rows[3].querySelector('.wev'),thuCls:rows[3].classList.contains('wev-hol')}});
   assert.equal(wk.fri,'성탄절 · 모임');assert.ok(wk.cls);assert.equal(wk.thu,false);assert.equal(wk.thuCls,false);
@@ -2202,5 +2203,24 @@ test('꾸미기 도형(2026-12-24 지희): 문구 칸에 도형 8개, 고르면 
   await page.waitForTimeout(900);await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready,null,{timeout:15000});await page.waitForTimeout(800);
   await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(600);
   assert.ok(await page.evaluate(k=>[...document.querySelectorAll('#svDT .dob img')].some(i=>i.naturalWidth===100&&MSK[k]===i.getAttribute('src')),k),'다시 열었을 때 도형이 안 보여요');
+  noErr(errors);await ctx.close();
+});
+
+test('일기 글꼴(2026-12-25 지희): 톱니바퀴로 열고, 새 글꼴 18개가 묶음으로 보이고, 고르면 일기 쓰는 글씨에도 써요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:800,w:390});
+  await page.evaluate(()=>openSub('dm'));await page.waitForTimeout(700);
+  assert.ok(await page.$eval('#dthB',b=>b.innerHTML.includes('M19.4 15')),'톱니바퀴 아이콘');
+  await page.click('#dthB');await page.waitForSelector('#dthS');
+  const g=await page.$$eval('#dthS .fgt',e=>e.map(x=>x.textContent));assert.deepEqual(g,['기본','반듯한 글씨','손글씨','동글동글 귀여운 글씨']);
+  assert.equal(await page.$$eval('#dthS [data-fn]',e=>e.length),28);
+  /* 앱 안 글꼴 파일이 다 있어요 */
+  const bad=await page.evaluate(async()=>{const b=[];for(const n of ['maruburi','nanumsquareround','hw-ttobagttobag','hw-somiche','hw-sonpyeonjiche']){const r=await fetch('fonts/diary/'+n+'.css');if(!r.ok){b.push(n);continue}const c=await r.text();const u=c.match(/url\(([^)]+)\)/);const f=await fetch('fonts/diary/'+u[1]);if(!f.ok)b.push(u[1])}return b});
+  assert.deepEqual(bad,[]);
+  await page.click('#dthS [data-fn="NanumHW ttobagttobag"]');assert.equal(await page.$eval('#dthS [data-fn="NanumHW ttobagttobag"]',e=>e.textContent),'또박또박');await page.click('#dthS .ok');await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>R.dthm.font),'NanumHW ttobagttobag');
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);
+  await page.evaluate(()=>{const e=document.querySelector('#dtx');e.focus();document.execCommand('insertText',false,'오늘은 산책')});
+  await page.waitForFunction(()=>document.fonts.check('18px "NanumHW ttobagttobag"','오늘은 산책'),null,{timeout:8000});
+  assert.match(await page.$eval('#dtx',e=>getComputedStyle(e).fontFamily),/^"NanumHW ttobagttobag"/);
   noErr(errors);await ctx.close();
 });

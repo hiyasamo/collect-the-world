@@ -9,6 +9,7 @@
   const icon = name => {
     const paths = {
       home:'<path d="M4 11 12 4l8 7v10h-6v-7h-4v7H4Z"/>',
+      gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
       palette:'<path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 2-.8 2-1.8 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.9-1.7h2.2a4 4 0 0 0 4-4c0-4.1-4-7.4-9-7.4Z"/><circle cx="7.4" cy="11.4" r="1.25"/><circle cx="9.3" cy="7.3" r="1.25"/><circle cx="14.2" cy="6.9" r="1.25"/><circle cx="17.3" cy="10.2" r="1.25"/>',
       back:'<path d="M15 5 8 12l7 7"/>',
       book:'<path d="M5 4h13a2 2 0 0 1 2 2v15H6a3 3 0 0 1-3-3V7a3 3 0 0 1 2-3Z"/><path d="M7 4v17m-3-4h16m-9-9h5m-5 4h4"/>',
@@ -30,7 +31,7 @@
     const n=make('nav','ctw-nav');n.setAttribute('aria-label','다이어리 화면 이동');
     const b=make('button','ctw-nav-button');b.type='button';b.innerHTML=icon('back')+'<span>'+(menu?'방':'다이어리')+'</span>';b.onclick=menu?goRoom:goMenu;
     n.appendChild(b);n.appendChild(make('span','ctw-nav-brand','COLLECT THE WORLD'));
-    if(menu&&$('dthB')){const pb=$('dthB');pb.innerHTML=icon('palette');pb.classList.add('ctw-nav-button');move(n,pb);}
+    if(menu&&$('dthB')){const pb=$('dthB');pb.innerHTML=icon('gear');/* 2026-12-25 지희: 팔레트 → 톱니바퀴 */pb.classList.add('ctw-nav-button');move(n,pb);}
     /* 왼쪽 위 버튼 하나로 돌아가요 (‹ 갈 곳 이름). 오른쪽 「방」 버튼은 뺐어요 */
     root.prepend(n);return n;
   }
@@ -124,7 +125,7 @@
   if(search){nav(search);heading(search,'FIND A MEMORY','기록 찾기','기억나는 단어로 하루를 찾아요.','blue');const label=make('label','ctw-search-field');label.appendChild(make('span','ctw-field-label','어떤 기록을 찾고 있나요?'));move(label,$('dsq'));search.appendChild(label);move(search,search.querySelector('.dsl'));}
   function syncTheme(){
     const theme=(typeof R!=='undefined'&&R.dthm)||{};
-    for(const root of roots){root.style.setProperty('--ctw-paper',theme.bg||'#faf7f0');root.style.setProperty('--ctw-hand',theme.font&&theme.font!=='MyHand'?'"'+theme.font+'","Gamja Flower", sans-serif':'"Gamja Flower",sans-serif');}
+    for(const root of roots){root.style.setProperty('--ctw-paper',theme.bg||'#faf7f0');const hf=theme.font&&theme.font!=='MyHand'?(window.CTWWF?window.CTWWF(theme.font):theme.font):'';root.style.setProperty('--ctw-hand',hf?'"'+hf+'","Gamja Flower", sans-serif':'"Gamja Flower",sans-serif');}
     const title=menu?.querySelector('.ctw-sheet-title');if(title)title.textContent=theme.title||'내 다이어리';
   }
   // 다이어리 첫 화면 제목이 길면(일본어, 직접 쓴 제목, 큰 글꼴) 공책 그림에 겹치지 않게 한 줄 안에서 글자를 줄여요.

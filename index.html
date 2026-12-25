@@ -4421,12 +4421,17 @@ function hit(cx,cy){const vs=L.filter(f=>!hid(f)&&getComputedStyle(f.el).display
   const PAL={bw:['#fbfaf8','#2b2826','#2b2826','#6f6b67','#2b2826','#6f6b67'],cat:['#fdf6ec','#d4622c','#d4622c','#1f7a5c','#c48a12','#2f5ea8'],sage:['#faf7f1','#2f2b29','#2f2b29','#5f7d5a','#b8473f','#2f2b29']};PAL.warm=['#fff5e9','#6b4a36','#d0706a','#5d8a52','#d99a2b','#5f86c0'];PAL.pastelT=['#fdf7f9','#4a5570','#e08aa5','#6f9e7a','#e0b04a','#6f8fcf'];
   const RG=[[150,150,750,380],[98,475,835,690],[105,762,835,978],[100,1048,840,1273],[100,1348,840,1573]],LB=['DIARY','TODAY','Weekly','I can do it!','Calendar'];
   const BGS=['','#fbe9ee','#e8f0e4','#e6ecf7','#fff4d6','#efe9e2'];
-  const FN=[['','그림 글씨'],['Gamja Flower','감자꽃'],['Nanum Pen Script','나눔펜',1.25],['Jua','주아'],['Do Hyeon','도현'],['Gowun Dodum','고운 돋움'],['Gaegu','개구',1.05],['Dongle','동글',1.4],['Hi Melody','하이 멜로디',1.1],['Gowun Batang','고운 바탕']];
+  /* 2026-12-25 지희: 반듯한 글씨 5개 + 나눔손글씨 13개를 더해요(모두 SIL OFL). 앱 안 글꼴은 fonts/diary/·fonts/pretendard/, 나머지는 구글 글꼴.
+     고른 글꼴은 표지 글자뿐 아니라 일기 쓰는 글씨(오늘의 기록·나의 일주일·리뷰·메모장)에도 써요(--wf). */
+  const FN=[['','그림 글씨',1,'b'],['Gamja Flower','감자꽃',1,'b'],['Pretendard Variable','프리텐다드',1,'a'],['NanumSquareRound','나눔스퀘어라운드',1,'a'],['Gowun Dodum','고운 돋움',1,'a'],['Do Hyeon','도현',1,'a'],['Nanum Myeongjo','나눔명조',1,'a'],['MaruBuri','마루부리',1,'a'],['Hahmlet','함렛',1,'a'],['Gowun Batang','고운 바탕',1,'a'],['NanumHW ttobagttobag','또박또박',1,'h'],['NanumHW sonpyeonjiche','손편지체',1,'h'],['NanumHW baleunjeongsin','바른정신',1,'h'],['NanumHW mini-songeul-ssi','미니 손글씨',1,'h'],['NanumHW gyuli-ui-ilgi','규리의 일기',1,'h'],['NanumHW dasi-sijaghae','다시 시작해',1,'h'],['NanumHW ogbiche','옥비체',1,'h'],['NanumHW donghwa-ttobag','동화또박',1,'h'],['NanumHW dunggeun-in-yeon','둥근인연',1,'h'],['NanumHW seongsilche','성실체',1,'h'],['NanumHW uli-ttal-songeul-ssi','우리딸손글씨',1,'h'],['NanumHW yeoleumgeul-ssi','여름글씨',1,'h'],['NanumHW somiche','소미체',1,'h'],['Nanum Pen Script','나눔펜',1.25,'h'],['Gaegu','개구',1.05,'h'],['Hi Melody','하이 멜로디',1.1,'h'],['Jua','주아',1,'c'],['Dongle','동글',1.4,'c']];
   /* 글꼴은 고를 때(또는 꾸미기 창을 열 때)만 받아와요. 감자꽃·고운바탕은 앱이 처음부터 받아둬요. */
   /* 글꼴 칸 견본: 한국어는 '가나다', 영어·일본어는 'Abc' (한국어 글꼴엔 일본어 글자가 없어서) */
   const SMP=()=>((window.CTWI18N&&CTWI18N.lang)||'ko')==='ko'?'가나다':'Abc';
+  const LOC={'Pretendard Variable':'fonts/pretendard/pretendard.css','NanumSquareRound':'fonts/diary/nanumsquareround.css?v=1','MaruBuri':'fonts/diary/maruburi.css?v=1'};/* 작게 그려진 구글 글꼴은 일기 쓰는 글씨용으로 크기를 키운 복사본(CTWS …)을 앱 안에 둬요(표지는 그대로 구글 글꼴 + fsc) */
+  const WFM={'Nanum Pen Script':'nanum-pen-script','Gaegu':'gaegu','Hi Melody':'hi-melody','Dongle':'dongle'};Object.keys(WFM).forEach(k=>{LOC['CTWS '+k]='fonts/diary/old-'+WFM[k]+'.css?v=1'});
+  FN.forEach(f=>{if(/^NanumHW /.test(f[0]))LOC[f[0]]='fonts/diary/hw-'+f[0].slice(8)+'.css?v=2'});
   const FL={},fload=f=>{if(!f||f==='Gamja Flower'||f==='Gowun Batang')return Promise.resolve();if(FL[f])return FL[f];
-    return FL[f]=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+'&display=swap';l.onload=l.onerror=()=>r();document.head.appendChild(l);setTimeout(r,6000)})};
+    return FL[f]=new Promise(r=>{const l=document.createElement('link');l.rel='stylesheet';l.href=LOC[f]||'https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+'&display=swap';l.onload=l.onerror=()=>r();document.head.appendChild(l);setTimeout(r,6000)})};
   const fsc=f=>{const e=FN.find(x=>x[0]===f);return e&&e[2]||1};
   const st=()=>{R.dthm=R.dthm&&typeof R.dthm==='object'?R.dthm:{};if(R.dthm.font==='MyHand')R.dthm.font='';return R.dthm};
   const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -4455,7 +4460,7 @@ function hit(cx,cy){const vs=L.filter(f=>!hid(f)&&getComputedStyle(f.el).display
     im.src=c.toDataURL('image/jpeg',.9);const sv=$('svDM');if(sv)sv.style.background='rgb('+nb.join(',')+')'}catch(e){console.log('dthm',e)}finally{busy=0;if(pend){pend=0;paint()}}}
   window.dthmPaint=paint;
   const cs=document.createElement('style');cs.textContent=`
-#dthB{right:3%;top:1.6%;width:46px;height:46px;border-radius:50%;border:1.8px solid #e6cfd8;background:#fffaf3;font-size:22px;line-height:1;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.12);z-index:3}
+#dthB{right:3%;top:1.6%;width:46px;height:46px;border-radius:50%;border:1.8px solid #e6cfd8;background:#fffaf3;font-size:22px;line-height:1;padding:0;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12);z-index:3}
 #dthS{position:fixed;inset:0;z-index:99990;background:rgba(80,60,70,.2);display:flex;align-items:flex-end;justify-content:center;font-family:${GF}}
 #dthS .wc{width:100%;max-width:420px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:#fffaf3;border:2.5px solid #5a4444;border-bottom:0;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;color:#4a3b36}
 #dthS h3{margin:0 0 8px;font:400 26px ${GF};text-align:center}
@@ -4467,6 +4472,8 @@ function hit(cx,cy){const vs=L.filter(f=>!hid(f)&&getComputedStyle(f.el).display
 #dthS .fnr{display:block;margin:10px 0}
 #dthS .fnr>b{display:block;font-weight:400;font-size:19px;margin-bottom:6px}
 #dthS .fg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#dthS .fg3{grid-template-columns:repeat(3,minmax(0,1fr))}#dthS .fgt{display:block;font-style:normal;font-size:15px;color:#8a7a72;margin:10px 0 5px}#dthS .fnh{margin:-2px 0 2px;font-size:14px;color:#8a7a72}#dthS .fnn{color:#4a3b36}
+html.ctw-wf .rte,html.ctw-wf .mv2-ta,html.ctw-wf .mv2-body{font-family:var(--wf),"Gamja Flower",sans-serif!important}
 #dthS .ch{min-width:0;min-height:44px;font:400 15px ${GF};line-height:1.08;border:1.5px solid #e6cfd8;background:#fff;color:#4a3b36;border-radius:12px;padding:2px;display:flex;align-items:center;justify-content:center;text-align:center;word-break:keep-all!important;overflow-wrap:normal;overflow:hidden}
 #dthS .ch.on{background:#6e5650;color:#fff;border-color:#6e5650}
 #dthS input{flex:1;min-width:0;font:400 19px ${GF};border:1.5px solid #e6cfd8;border-radius:12px;padding:5px 10px;background:#fff;color:#4a3b36}
@@ -4474,13 +4481,13 @@ function hit(cx,cy){const vs=L.filter(f=>!hid(f)&&getComputedStyle(f.el).display
 #dthS .ft button{font:400 19px ${GF};border:0;border-radius:16px;padding:5px 18px}
 #dthS .rs{background:none;color:#b58f8f;text-decoration:underline}
 #dthS .ok{background:#4a3b36;color:#fff}`;document.head.appendChild(cs);
-  const bt=document.createElement('button');bt.id='dthB';bt.type='button';bt.setAttribute('aria-label','일기 꾸미기');bt.textContent='🎨';mw.appendChild(bt);
+  const bt=document.createElement('button');bt.id='dthB';bt.type='button';bt.setAttribute('aria-label','일기 꾸미기');bt.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6f6b67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';mw.appendChild(bt);
   bt.onclick=e=>{e.stopPropagation();open()};
   let tmo=0;const later=()=>{clearTimeout(tmo);tmo=setTimeout(paint,250)};
   function open(){if($('dthS'))return;const s=st();const o=document.createElement('div');o.id='dthS';
     o.innerHTML='<div class="wc"><h3>일기 꾸미기</h3>'
       +'<div class="r"><b>바탕</b><span class="dots">'+BGS.map(c=>'<button class="dot'+((s.bg||'')===c?' on':'')+'" data-bg="'+c+'" aria-pressed="'+((s.bg||'')===c)+'" aria-label="'+(c?'바탕색':'스킨 기본색')+'" style="background:'+(c||'linear-gradient(135deg,#fff 50%,#eee 50%)')+'">'+(c?'':'스킨')+'</button>').join('')+'</span></div>'
-      +'<div class="fnr"><b>글꼴</b><div class="fg">'+FN.map(f=>'<button class="ch'+((s.font||'')===f[0]?' on':'')+'" data-fn="'+f[0]+'" aria-pressed="'+((s.font||'')===f[0])+'" aria-label="'+f[1]+'" style="font-family:'+(f[0]?'\''+f[0]+'\',':'')+'\'Gamja Flower\',sans-serif;font-size:'+Math.round(17*(f[2]||1))+'px"><span data-noi18n>'+SMP()+'</span></button>').join('')+'</div></div>'
+      +'<div class="fnr"><b>글꼴</b><p class="fnh">고른 글꼴은 일기 쓰는 글씨에도 써요</p>'+[['b','기본'],['a','반듯한 글씨'],['h','손글씨'],['c','동글동글 귀여운 글씨']].map(g=>'<i class="fgt">'+g[1]+'</i><div class="fg fg3">'+FN.filter(f=>f[3]===g[0]).map(f=>'<button class="ch'+((s.font||'')===f[0]?' on':'')+'" data-fn="'+f[0]+'" aria-pressed="'+((s.font||'')===f[0])+'" aria-label="'+f[1]+'" style="font-family:'+(f[0]?'\''+f[0]+'\',':'')+'\'Gamja Flower\',sans-serif;font-size:'+Math.round(17*(f[2]||1))+'px"><span data-noi18n>'+(SMP()==='가나다'?f[1]:SMP())+'</span></button>').join('')+'</div>').join('')+'</div>'
       +'<div class="r"><b>제목</b><input maxlength="10" placeholder="내 다이어리"></div>'
       +'<div class="ft"><button class="rs">처음으로</button><button class="ok">완료</button></div></div>';
     document.body.appendChild(o);FN.forEach(f=>fload(f[0]));const inp=o.querySelector('input');inp.value=s.title||'';
@@ -4494,13 +4501,16 @@ function hit(cx,cy){const vs=L.filter(f=>!hid(f)&&getComputedStyle(f.el).display
     inp.addEventListener('focus',()=>setTimeout(()=>{try{inp.scrollIntoView({block:'nearest'})}catch(x){}},300));
     o.onclick=e=>{if(e.target===o){close();return}const b=e.target.closest('button');if(!b)return;
       if(b.dataset.bg!==undefined){s.bg=b.dataset.bg||'';o.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('on',x===b))}
-      else if(b.dataset.fn!==undefined){s.font=b.dataset.fn||'';fload(s.font);o.querySelectorAll('[data-fn]').forEach(x=>x.classList.toggle('on',x===b))}
-      else if(b.classList.contains('rs')){s.bg='';s.font='';s.title='';inp.value='';o.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));o.querySelector('[data-bg=""]').classList.add('on');o.querySelector('[data-fn=""]').classList.add('on')}
+      else if(b.dataset.fn!==undefined){s.font=b.dataset.fn||'';fload(s.font);wf();const nn=o.querySelector('.fnn');if(nn)nn.textContent=(FN.find(f=>f[0]===s.font)||FN[0])[1];o.querySelectorAll('[data-fn]').forEach(x=>x.classList.toggle('on',x===b))}
+      else if(b.classList.contains('rs')){s.bg='';s.font='';s.title='';wf();{const nn=o.querySelector('.fnn');if(nn)nn.textContent=FN[0][1]}inp.value='';o.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));o.querySelector('[data-bg=""]').classList.add('on');o.querySelector('[data-fn=""]').classList.add('on')}
       else if(b.classList.contains('ok')){close();return}
       mark();try{saveR()}catch(x){}later()};
     inp.oninput=()=>{s.title=inp.value;try{saveR()}catch(x){}later()}}
-  function close(){const o=$('dthS');if(o){if(o._fit&&document.fonts)document.fonts.removeEventListener('loadingdone',o._fit);if(o._vv&&window.visualViewport){visualViewport.removeEventListener('resize',o._vv);visualViewport.removeEventListener('scroll',o._vv)}o.remove()}try{saveR()}catch(x){}paint()}
-  fload(st().font);
+  function close(){const o=$('dthS');if(o){if(o._fit&&document.fonts)document.fonts.removeEventListener('loadingdone',o._fit);if(o._vv&&window.visualViewport){visualViewport.removeEventListener('resize',o._vv);visualViewport.removeEventListener('scroll',o._vv)}o.remove()}try{saveR()}catch(x){}wf();paint()}
+  /* 일기 쓰는 글씨에도 고른 글꼴(2026-12-25 지희) */
+  window.CTWWF=f0=>f0&&WFM[f0]?'CTWS '+f0:f0;/* diary-design --ctw-hand도 이 이름을 써요 */
+  const wf=()=>{const f0=st().font,f=window.CTWWF(f0);if(f)fload(f);document.documentElement.classList.toggle('ctw-wf',!!f);if(f)document.documentElement.style.setProperty('--wf','"'+f.replace(/"/g,'')+'"');else document.documentElement.style.removeProperty('--wf')};
+  fload(st().font);wf();
   if(im.complete)paint();else im.addEventListener('load',function f(){im.removeEventListener('load',f);paint()});
 })();
 
@@ -4522,7 +4532,7 @@ function hit(cx,cy){const vs=L.filter(f=>!hid(f)&&getComputedStyle(f.el).display
 #dcw{transform:translateX(-2.083333333333333%)}
 </style>
 
-<script src="diary-design/diary-design.js?v=2.8"></script>
+<script src="diary-design/diary-design.js?v=3.0"></script>
 <script src="app-improvements/core.js?v=3"></script><script src="app-improvements/backup.js?v=5"></script><script src="app-improvements/ui.js?v=3.5"></script><script src="app-improvements/sticker-tools.js?v=2"></script><script src="app-improvements/daily-data.js?v=4"></script><script src="app-improvements/daily.js?v=3"></script><script src="app-improvements/calendar-moods.js?v=2"></script><script src="app-improvements/monthly-recap.js?v=2"></script>
 <script src="app-improvements/write-mode.js?v=6"></script><script src="app-improvements/week-pen.js?v=2"></script><script src="app-improvements/week-today.js?v=1"></script><script src="app-improvements/holidays.js?v=1"></script><script src="app-improvements/fortune-text.js?v=1"></script><script src="app-improvements/layout-copy.js?v=3" defer></script><script src="app-improvements/first-tap.js?v=1" defer></script><script src="app-improvements/cal-events.js?v=5"></script>
 <script src="app-improvements/extras.js?v=2"></script><script src="app-improvements/music-player.js?v=7"></script><script src="app-improvements/memo-v2.js?v=10"></script><script src="app-improvements/rain-post.js?v=16"></script><script src="app-improvements/nyang-piano.js?v=2"></script><script src="app-improvements/room-tools.js?v=19"></script><script src="app-improvements/feedback.js?v=2"></script><script src="app-improvements/onboarding.js?v=11"></script><script src="app-improvements/lock.js?v=7"></script><script src="app-improvements/tv-video.js?v=6"></script><script src="app-improvements/time-capsule.js?v=4"></script><script src="app-improvements/nyang-stamps.js?v=2"></script><script src="app-improvements/wish-flower.js?v=2"></script><script src="app-improvements/worry-doll.js?v=4"></script><script src="app-improvements/xmas-tree.js?v=4"></script><script src="app-improvements/deco-shapes.js?v=1"></script><script src="app-improvements/window-sparrow.js?v=5"></script><script src="app-improvements/window-weather.js?v=2"></script><script src="app-improvements/room-catalog.js?v=27"></script><script src="app-improvements/calendar-layout.js?v=1"></script><script src="app-improvements/wide-room.js?v=14"></script><script src="app-improvements/room-kitten.js?v=23"></script><script src="app-improvements/new-prop.js?v=1"></script><link rel="stylesheet" href="app-improvements/health.css?v=8"><link rel="stylesheet" href="app-improvements/travel.css?v=23"><script src="app-improvements/health.js?v=8"></script><script src="app-improvements/sticker-more.js?v=2"></script><script src="app-improvements/danbal-stickers.js?v=4"></script><script src="app-improvements/pencil-stickers.js?v=1"></script><link rel="stylesheet" href="app-improvements/tray-grip.css?v=1"><link rel="stylesheet" href="app-improvements/store-ui.css?v=1"><script src="app-improvements/tray-grip.js?v=1"></script><script src="app-improvements/deco-guard.js?v=1"></script><script src="app-improvements/stay-in.js?v=1"></script><script src="app-improvements/resume.js?v=1"></script><script src="app-improvements/travel.js?v=19"></script><script src="app-improvements/travel-datepick.js?v=4"></script><script src="app-improvements/travel-places.js?v=2"></script><script src="app-improvements/room-fit.js?v=1"></script><script src="app-improvements/save-guard.js?v=1"></script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script></body></html>
