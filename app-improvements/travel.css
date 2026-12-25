@@ -474,3 +474,11 @@
 #svTV.tvfh .record-title,#svTV.tvfh .tvh,#svTV.tvfh .tvh3,#svTV.tvfh .tvhd b,#svTV.tvfh .tvpp b,#svTV.tvfh .tvppg b,#svTV.tvfh .tvtc b{font-family:var(--tvh),"Pretendard Variable",Pretendard,sans-serif}
 #svTV.tvfb input,#svTV.tvfb textarea,#svTV.tvfb #tvb .tvdpb{font-family:var(--tvb),"Gamja Flower","Pretendard Variable",sans-serif}
 #svTV #tvb .tvstage.case.tvthumb{background:none;width:auto!important;margin:0;border-radius:0}
+
+/* 예약 순서 바꾸기 (2026-12-25) */
+#svTV .tvbo{display:flex;align-items:center;gap:8px}
+#svTV .tvbo>.tvcard{flex:1;min-width:0;pointer-events:none}
+#svTV .tvboa{display:flex;flex-direction:column;gap:6px}
+#svTV .tvboa .tvcn{min-width:44px;min-height:40px;padding:0;font-size:18px}
+#svTV .tvboa .tvcn:disabled{opacity:.3}
+#svTV #tvbord.on{background:#587873;border-color:#587873;color:#fff}

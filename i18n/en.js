@@ -2735,4 +2735,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
   "반듯한 글씨":"Neat",
   "손글씨":"Handwriting",
   "동글동글 귀여운 글씨":"Round & cute",
+  "순서 바꾸기":"Reorder",
+  "순서 다 바꿨어요":"Done reordering",
 };
