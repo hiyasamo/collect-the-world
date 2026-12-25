@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200"><title>여행 도장 12</title><g stroke="#57463b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#fff9e9"><g transform="rotate(-1 120 100)" stroke-dasharray="8 3"><rect x="10" y="24" width="220" height="152" rx="42" fill="none" stroke="#a07343" stroke-width="4"/><rect x="17" y="31" width="206" height="138" rx="12" fill="none" stroke="#a07343" stroke-width="1.4"/><circle cx="120" cy="53" r="9" fill="#a07343" stroke="#a07343" stroke-width="3"/><text x="120" y="88" fill="#a07343" stroke="none" text-anchor="middle" font-family="Georgia, sans-serif" font-size="16" data-field="country">JAPAN</text><text x="120" y="118" fill="#a07343" stroke="none" text-anchor="middle" font-family="Georgia, sans-serif" font-size="26" data-field="city">OSAKA</text><text x="120" y="148" fill="#a07343" stroke="none" text-anchor="middle" font-family="Georgia, sans-serif" font-size="15" data-field="date">2026.04.12</text></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" color="#455880">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path d="M16 70V33H64 M176 33H224V70 M224 130V167H176 M64 167H16V130" stroke-width="3.2"/>
+<path d="M83 109H157" stroke-width="1.4" opacity=".68" stroke-dasharray="2 4"/>
+<path d="M-12 4H11L7 9H-7Z M-8 4V-4H7V4 M-3-4V-9H3V-4" transform="translate(120 61) scale(.79)" stroke-width="2.3"/>
+</g>
+<g fill="currentColor" text-anchor="middle" font-family="system-ui, sans-serif">
+<text data-field="city" x="120" y="101" font-size="23" font-weight="700">CITY</text>
+<text data-field="date" x="120" y="131" font-size="15" font-weight="600">YYYY.MM.DD</text>
+</g>
+</svg>
