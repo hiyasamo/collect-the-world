@@ -108,7 +108,7 @@ function stepTop(t,n){if(!t.done&&t.step!==n){t.step=n;save()}
 const nextBtn=(t,n,lab)=>'<button type="button" class="tvnext" data-go=\''+esc(JSON.stringify(stepV(t,n)))+'\'>'+lab+' →</button>';
 const CARDC=['#587873','#a5765a','#6d6a95','#8f5d6b','#7d8a55'];
 function tripCard(x){const c=x.done?CARDC[1+hash(x.id)%4]:CARDC[0];
-  return '<button type="button" class="tvpp" style="background:'+c+'" data-go=\''+esc(JSON.stringify(resumeV(x)))+'\'><small>PASSPORT · '+esc(status(x))+'</small>'+(over(x)?'<em class="tvask">'+T('다녀왔어요? 도장 받기')+' ›</em>':'')+(x.cph?'<img alt="" class="tvcph" data-tph="'+esc(x.cph)+'">':'')
+  return '<button type="button" class="tvpp" data-trip-id="'+esc(x.id)+'" style="background:'+c+'" data-go=\''+esc(JSON.stringify(resumeV(x)))+'\'><small>PASSPORT · '+esc(status(x))+'</small>'+(over(x)?'<em class="tvask">'+T('다녀왔어요? 도장 받기')+' ›</em>':'')+(x.cph?'<img alt="" class="tvcph" data-tph="'+esc(x.cph)+'">':'')
     +'<b>'+esc(x.title||T('나의 여행'))+'</b><span>'+esc(range(x))+'</span>'+(x.people?'<span>'+esc(x.people)+'</span>':'')+'</button>'}
 function rHome(){const t=TV(),done=t.trips.filter(x=>x.done),cs=new Set(),ct=new Set();done.forEach(x=>{if(x.country)ct.add(x.country.trim());cities(x).forEach(c=>cs.add(c))});
   const L=t.trips.slice().sort((a,b)=>(a.done-b.done)||(b.start||'').localeCompare(a.start||''));
@@ -580,8 +580,46 @@ function bindEx(t,nd,rr){const b=B(),m=M(t),P=people(t);
 function finish(t){t.done=true;t.doneAt=Date.now();delete t.step;save();go({v:'pass',id:t.id,fin:1})}
 /* ---------- 묶기 ---------- */
 function arm(btn,fn,lab){if(btn.classList.contains('arm')){fn();return}const o=btn.innerHTML;btn.classList.add('arm');btn.textContent=lab||T('한 번 더 누르면 지워요');setTimeout(()=>{if(btn.isConnected){btn.classList.remove('arm');btn.innerHTML=o}},3000)}
+function deleteTrip(id){
+  const t=trip(id);
+  if(!t)return;
+  const tv=TV();
+  tripPhs(t).forEach(delTvPh);
+  tv.trips=tv.trips.filter(x=>x.id!==id);
+  (Array.isArray(tv.visits)?tv.visits:[]).forEach(v=>{if(v&&v.trip===id)delete v.trip});
+  save();
+  go({v:'home'});
+}
+function bindTripCard(card){
+  let press=null,held=false;
+  const moved=e=>Math.hypot(e.clientX-press.x,e.clientY-press.y)>10;
+  card.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    held=false;
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
+  };
+  card.onpointermove=e=>{
+    if(press&&e.pointerId===press.id&&moved(e))press=null;
+  };
+  card.onpointercancel=card.onpointerleave=e=>{
+    if(press&&e.pointerId===press.id)press=null;
+  };
+  card.oncontextmenu=e=>e.preventDefault();
+  card.onpointerup=e=>{
+    if(!press||e.pointerId!==press.id)return;
+    held=!moved(e)&&performance.now()-press.at>=550;
+    press=null;
+    if(held&&window.confirm(T('이 여행과 여행 기록을 지울까요?')))deleteTrip(card.dataset.tripId);
+  };
+  const open=card.onclick;
+  card.onclick=e=>{
+    if(held&&e.detail!==0){held=false;return}
+    open(e);
+  };
+}
 function bind(){const b=B();
   b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{try{go(JSON.parse(x.dataset.go))}catch(e){}});
+  if(V.v==='home')b.querySelectorAll('[data-trip-id]').forEach(bindTripCard);
   if(V.v==='form'){const up=()=>{edit.title=$('tvti').value;edit.country=$('tvco').value;edit.cities=$('tvci').value;edit.start=$('tvst').value;edit.end=$('tven').value;edit.people=$('tvpe').value};
     ['tvti','tvco','tvci','tvst','tven','tvpe'].forEach(i=>$(i).addEventListener('input',up));
     b.querySelectorAll('[data-cov]').forEach(x=>x.onclick=()=>{up();edit.cover=x.dataset.cov;render()});
@@ -597,7 +635,7 @@ function bind(){const b=B();
   if(V.v==='trip'){const t=trip(V.id);
     if($('tvfin'))$('tvfin').onclick=e=>arm(e.currentTarget,()=>finish(t),T('한 번 더 누르면 여행을 마쳐요'));
     if($('tvun'))$('tvun').onclick=()=>{t.done=false;delete t.doneAt;save();render()};
-    $('tvdl').onclick=e=>arm(e.currentTarget,()=>{const tv=TV();tripPhs(t).forEach(delTvPh);tv.trips=tv.trips.filter(x=>x.id!==t.id);(Array.isArray(tv.visits)?tv.visits:[]).forEach(v=>{if(v&&v.trip===t.id)delete v.trip});save();go({v:'home'})})}
+    $('tvdl').onclick=e=>arm(e.currentTarget,()=>deleteTrip(t.id))}
   if(V.v==='pack'){const t=trip(V.id),pk=t.pack;
     b.querySelectorAll('[data-ck]').forEach(x=>x.onclick=()=>{const it=pk.find(y=>y.id===x.dataset.ck);if(it){it.ok=!it.ok;save();render()}});
     b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{t.pack=pk.filter(y=>y.id!==x.dataset.rm);save();render()});

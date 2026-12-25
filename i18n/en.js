@@ -2044,6 +2044,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "여행 마치기": "Finish trip",
  "여권에 도장": "Stamp passport",
  "예약 정보 · 여행 일기 · 경비 · 지도 · 결산 엽서는 다음에 생겨요.": "Bookings · travel diary · expenses · map · recap postcard are coming next.",
+ "이 여행과 여행 기록을 지울까요?": "Delete this trip and its records?",
  "여행 지우기": "Delete trip",
  "다시 여행 중으로": "Mark as not finished",
  "가방에 챙길 것들": "Things to pack",
