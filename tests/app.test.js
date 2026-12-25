@@ -2204,3 +2204,22 @@ test('꾸미기 도형(2026-12-24 지희): 문구 칸에 도형 8개, 고르면 
   assert.ok(await page.evaluate(k=>[...document.querySelectorAll('#svDT .dob img')].some(i=>i.naturalWidth===100&&MSK[k]===i.getAttribute('src')),k),'다시 열었을 때 도형이 안 보여요');
   noErr(errors);await ctx.close();
 });
+
+test('일기 글꼴(2026-12-25 지희): 톱니바퀴로 열고, 새 글꼴 18개가 묶음으로 보이고, 고르면 일기 쓰는 글씨에도 써요',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:800,w:390});
+  await page.evaluate(()=>openSub('dm'));await page.waitForTimeout(700);
+  assert.ok(await page.$eval('#dthB',b=>b.innerHTML.includes('M19.4 15')),'톱니바퀴 아이콘');
+  await page.click('#dthB');await page.waitForSelector('#dthS');
+  const g=await page.$$eval('#dthS .fgt',e=>e.map(x=>x.textContent));assert.deepEqual(g,['반듯한 글씨','나눔손글씨','지금 있던 글꼴']);
+  assert.equal(await page.$$eval('#dthS [data-fn]',e=>e.length),28);
+  /* 앱 안 글꼴 파일이 다 있어요 */
+  const bad=await page.evaluate(async()=>{const b=[];for(const n of ['maruburi','nanumsquareround','hw-ttobagttobag','hw-somiche','hw-sonpyeonjiche']){const r=await fetch('fonts/diary/'+n+'.css');if(!r.ok){b.push(n);continue}const c=await r.text();const u=c.match(/url\(([^)]+)\)/);const f=await fetch('fonts/diary/'+u[1]);if(!f.ok)b.push(u[1])}return b});
+  assert.deepEqual(bad,[]);
+  await page.click('#dthS [data-fn="NanumHW ttobagttobag"]');await page.click('#dthS .ok');await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(()=>R.dthm.font),'NanumHW ttobagttobag');
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);
+  await page.evaluate(()=>{const e=document.querySelector('#dtx');e.focus();document.execCommand('insertText',false,'오늘은 산책')});
+  await page.waitForFunction(()=>document.fonts.check('18px "NanumHW ttobagttobag"','오늘은 산책'),null,{timeout:8000});
+  assert.match(await page.$eval('#dtx',e=>getComputedStyle(e).fontFamily),/^"NanumHW ttobagttobag"/);
+  noErr(errors);await ctx.close();
+});
