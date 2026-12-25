@@ -2741,4 +2741,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.ja={
   "짐 싸기":"荷造り",
   "여행 끝":"旅の終わり",
   "여행 메뉴":"旅メニュー",
+  "다음: 일정":"次へ：日程",
 };

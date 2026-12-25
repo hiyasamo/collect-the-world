@@ -2740,4 +2740,5 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
   "짐 싸기":"Packing",
   "여행 끝":"Trip finished",
   "여행 메뉴":"Trip menu",
+  "다음: 일정":"Next: plan",
 };
