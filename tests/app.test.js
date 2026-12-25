@@ -1225,10 +1225,9 @@ test('여행자 수첩 2단계: 예약 정보 · 여행 일기 · 가계부(환�
   const bal={};st.P.forEach(p=>bal[p]=st.paid[p]-st.share[p]);st.tr.forEach(([a,b,n])=>{bal[a]+=n;bal[b]-=n});assert.ok(Object.values(bal).every(v=>v===0),'정산하고 나면 다 0이어야 해요');
   /* 따로 쓴 돈: 아인만 */
   await page.evaluate(()=>CTWTravel.go({v:'mx',id:'tA',e:'new'}));assert.equal(await page.inputValue('#mxc'),'JPY','마지막에 쓴 통화가 먼저 골라져 있어야 해요');await page.selectOption('#mxc','KRW');await page.fill('#mxa','10000');await page.click('#mxdet');await page.click('[data-sp="@me"]');await page.click('[data-sp="용자"]');await page.click('#mxs');await page.waitForTimeout(150);assert.deepEqual(await page.evaluate(()=>R.travel.trips[0].money.ex[4].split),['아인']);
-  /* 여행 일지 「오늘 쓴 돈」: 그 날 지출만, 적으면 가계부에 모여요 */
-  await page.evaluate(()=>CTWTravel.go({v:'diary',id:'tA',d:1}));await page.click('#tvxn');await page.selectOption('#tvxc','KRW');await page.fill('#tvxa','5000');await page.fill('#tvxm','붕어빵');await page.click('#tvxs');
-  const e6=await page.evaluate(()=>R.travel.trips[0].money.ex[5]);assert.equal(e6.date,'2027-04-13');assert.equal(e6.krw,5000);assert.match(await page.textContent('#tvb'),/오늘 쓴 돈\s*5,000원/);
-  await page.evaluate(()=>{const m=R.travel.trips[0].money;m.ex.pop();CTWTravel.go({v:'money',id:'tA'})});
+  /* 2026-12-25 지희: 여행 일기엔 「오늘 쓴 돈」이 없어요(여행비에서 적어요) */
+  await page.evaluate(()=>CTWTravel.go({v:'diary',id:'tA',d:1}));assert.equal(await page.$('#tvxn'),null);assert.doesNotMatch(await page.textContent('#tvb'),/오늘 쓴 돈/);
+  await page.evaluate(()=>CTWTravel.go({v:'money',id:'tA'}));
   /* 6단계: 여권 한 쪽(쓴 돈 · 일기 쓴 날 · 가장 기억에 남는 순간) */
   await page.evaluate(()=>{R.travel.trips[0].done=true;CTWTravel.go({v:'pass',id:'tA'})});await page.fill('#tvbest','강물에 비친 저녁 불빛');await page.waitForTimeout(700);
   const sm=await page.textContent('#tvb');assert.match(sm,/630,000원/);assert.match(sm,/일기 쓴 날\s*1일/);assert.match(sm,/2 \/ 2쪽/,'여행마다 한 쪽이 아니에요');assert.equal(await page.evaluate(()=>R.travel.trips[0].best),'강물에 비친 저녁 불빛');
@@ -1310,7 +1309,7 @@ test('여행자 수첩 5단계: 맨 위 줄 하나 · 지난 여행 「다녀왔
   await page.evaluate(()=>CTWTravel.go({v:'diary',id:'tA',d:1}));await page.click('[data-vk="p1"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].plan['2027-04-13'][0].ok),true,'오늘 갈 곳 체크가 안 돼요');
   assert.equal(await page.$('#tvfin'),null,'가운데 날에 여행 끝 버튼이 보여요');
   /* 나라를 일본으로 적었으면 엔으로 시작 */
-  await page.click('#tvxn');assert.equal(await page.inputValue('#tvxc'),'JPY','일본 여행인데 엔으로 시작 안 해요');assert.equal(await page.inputValue('#tvxr'),'900');await page.click('#tvxcn');
+  await page.evaluate(()=>CTWTravel.go({v:'mx',id:'tA',e:'new'}));assert.equal(await page.inputValue('#mxc'),'JPY','일본 여행인데 엔으로 시작 안 해요');await page.click('#mxdet');await page.click('[data-src="manual"]');assert.equal(await page.inputValue('#mxr'),'900');
   /* 날짜를 바꾸면 물어보고, 옮기면 n일차 → 새 n일차(짧아지면 마지막 날로), 예약은 바뀐 날수만큼 */
   await page.evaluate(()=>CTWTravel.go({v:'form',id:'tA'}));await page.fill('#tvst','2027-05-01');await page.fill('#tven','2027-05-02');await page.click('#tvsv');
   assert.ok(await page.$('#tvshq'),'날짜를 바꿨는데 일정 옮기기를 안 물어봐요');assert.equal(await page.evaluate(()=>R.travel.trips[0].start),'2027-04-12','묻기 전에 저장됐어요');

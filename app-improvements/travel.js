@@ -414,7 +414,6 @@ function rDiary(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds
     +'<div class="tvrow"><button type="button" class="tvcn" data-go=\''+esc(JSON.stringify({v:'plan',id:t.id,d:dayI}))+'\'>'+(pl.length?T('갈 곳 고치기'):'+ '+T('갈 곳 적기'))+'</button></div>'
     +bestPh(t,d)
     +'<label class="tvf tvone"><span>'+T('오늘 한 줄')+'</span><input id="tvdl1" maxlength="60" value="'+esc(d.line||'')+'" placeholder="'+T('길을 잃어도 좋았던 날')+'"></label>'
-    +dayMoney(t,k)
     +row(T('먹은 것'),foodN(t)?T('{n}개',{n:foodN(t)}):T('사진 · 별점'),{v:'food',id:t.id},'tvfdr')
     +'<button type="button" class="tvr tvpgr" id="tvpgo"><span>'+T('오늘 페이지')+'</span><em>'+((d.scene||'').trim()||dn?[(d.scene||'').trim()?T('글'):'',ph?T('사진 {n}장',{n:ph}):'',dn-ph?T('스티커 {n}개',{n:dn-ph}):''].filter(Boolean).join(' · '):T('글 · 사진 · 스티커'))+'</em><i>›</i></button>'
     +(t.done?'<div class="tvrow tvend">'+row(T('여권에서 보기'),'',{v:'pass',id:t.id})+'</div>':'')
@@ -426,24 +425,10 @@ function bestPh(t,d){const id=(d.ph||[])[0];
       +'<div class="tvrow"><button type="button" class="tvcn" id="tvpsc">'+(t.cph===id?T('★ 대표 사진 빼기'):T('★ 대표 사진'))+'</button><button type="button" class="tvcn" id="tvbpc">'+T('바꾸기')+'</button><span></span><button type="button" class="tvdel" id="tvpsx">'+T('지우기')+'</button></div>'
     :'<button type="button" class="tvbest add" id="tvbp">＋ '+T('오늘 제일 좋은 사진 한 장')+'</button>')}
 /* 오늘 쓴 돈: 그 날 지출만, 적으면 가계부에 저절로 모여요 */
-function dayMoney(t,k){const ex=((t.money&&t.money.ex)||[]).filter(e=>e.date===k),sum=ex.reduce((a,e)=>a+(+e.krw||0),0);
-  return '<h3 class="tvh3">'+T('오늘 쓴 돈')+(sum?' <small>'+won(sum)+'</small>':'')+'</h3>'
-    +ex.map(e=>edit&&edit.id===e.id?exForm(t):exRow(e,0)).join('')
-    +(edit&&edit.id==='new'?exForm(t):'<div class="tvrow"><button type="button" class="tvcn" id="tvxn">+ '+T('지출 적기')+'</button><span></span><button type="button" class="tvcn" data-go=\''+esc(JSON.stringify({v:'money',id:t.id}))+'\'>'+T('가계부 전체')+' ›</button></div>')}
-const exRow=(e,dt)=>'<button type="button" class="tvr tvex" data-xe="'+e.id+'"><span>'+(dt?esc(md(e.date||''))+' · ':'')+T(catN(e.cat))+(e.memo?' <small>'+esc(e.memo)+'</small>':'')+'</span><em>'+won(e.krw)+(e.cur&&e.cur!=='KRW'?'<small>'+esc(fmtAmt(e.amt,e.cur))+'</small>':'')+'</em></button>';
 let dT=0;
 function diaryFlush(){clearTimeout(dT);if(V.v!=='diary')return;const s=$('tvds'),l=$('tvdl1');const t=trip(V.id);if(!t)return;const k=days(t)[dayI];
   if(!t.diary||typeof t.diary!=='object')t.diary={};const o=t.diary[k]||{};if(s)o.scene=s.value;if(l)o.line=l.value.trim();if(!o.scene)delete o.scene;if(!o.line)delete o.line;if(Array.isArray(o.deco)&&!o.deco.length)delete o.deco;if(Array.isArray(o.ph)&&!o.ph.length)delete o.ph;if(!(o.scene||'').trim()&&!o.line&&!o.w&&!(o.deco||[]).length&&!(o.ph||[]).length)delete t.diary[k];else t.diary[k]=o;save()}
 /* 가계부 */
-function exForm(t){const x=edit.d,P=people(t),m=M(t),cur=x.cur||m.lastCur||tripCur(t),u=UNIT(cur),r=x.rate||m.rates[cur]||fxR(cur)||0,ds=days(t);
-  return '<div class="tvform"><div class="tvkinds">'+CATS.map(([q,n])=>'<button type="button" data-cat="'+q+'" class="'+((x.cat||'food')===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div>'
-  +'<div class="tvf2"><label class="tvf s"><span>'+T('날짜')+'</span><select id="tvxd">'+ds.map(k=>'<option value="'+k+'"'+((x.date||ds[todayI(t)])===k?' selected':'')+'>'+esc(fmtD(k))+'</option>').join('')+'</select></label><label class="tvf"><span>'+T('내용')+'</span><input id="tvxm" maxlength="40" value="'+esc(x.memo||'')+'" placeholder="'+T('라멘 두 그릇')+'"></label></div>'
-  +'<div class="tvf2"><label class="tvf"><span>'+T('금액')+'</span><input id="tvxa" type="number" inputmode="decimal" min="0" step="any" value="'+(x.amt!=null?esc(x.amt):'')+'"></label><label class="tvf s"><span>'+T('통화')+'</span><select id="tvxc">'+CUR.map(c=>'<option'+(c===cur?' selected':'')+'>'+c+'</option>').join('')+'</select></label></div>'
-  +'<label class="tvf" id="tvxrw"'+(cur==='KRW'?' hidden':'')+'><span id="tvxrl">'+T('환율: {u} {c} = ? 원',{u,c:cur})+(!m.rates[cur]&&fxR(cur)&&!x.rate?' · '+T('오늘 자동'):'')+'</span><input id="tvxr" type="number" inputmode="decimal" min="0" step="any" value="'+(r?+(r*u).toFixed(4):'')+'"></label>'
-  +'<p class="tvsub l" id="tvxk"></p>'
-  +(P.length>1?'<div class="tvf"><span>'+T('낸 사람')+'</span><div class="tvkinds">'+P.map(p=>'<button type="button" data-py="'+esc(p)+'" class="'+(p===(x.payer||ME)?'on':'')+'">'+esc(who(p))+'</button>').join('')+'</div></div>'
-    +'<div class="tvf"><span>'+T('같이 쓴 사람')+'</span><div class="tvkinds">'+P.map(p=>'<button type="button" data-sp="'+esc(p)+'" class="'+(!x.split||!x.split.length||x.split.indexOf(p)>=0?'on':'')+'">'+esc(who(p))+'</button>').join('')+'</div></div>':'')
-  +'<div class="tvrow">'+(x.id?'<button type="button" class="tvdel" id="tvxx">'+T('지우기')+'</button>':'')+'<span></span><button type="button" class="tvcn" id="tvxcn">'+T('취소')+'</button><button type="button" class="tvok" id="tvxs">'+T('저장')+'</button></div></div>'}
 /* ---------- 여행비(2026-12-25 동생 시안 travel-budget-handoff · 지희) ----------
    기록은 그대로 t.money={ex,rates,budget,lastCur} + 새로 xr(환전 기록)·dutch(정산 켬). 지출엔 새 칸 pay·src·est·conf(모두 선택).
    원화는 지출마다 정수로 저장해 날짜별·항목별·전체를 같은 값으로 더해요. 과거 지출의 원화는 다시 계산하지 않아요. */
@@ -679,24 +664,6 @@ const pageO={W:300,H:220,area:[0,0,300,220]};
 function diaryDeco(t,k){const d=(t.diary&&t.diary[k])||{},L=d.deco||[];return '<h3 class="tvh3">'+T('사진·스티커 붙이기')+' <small>'+T('사진 {a} / 5',{a:L.filter(x=>x.ph).length})+'</small></h3>'+boardHtml(pageO,'<div class="tvpaper"></div>',L,'page')+'<div id="tvtool"></div>'
   +'<div class="tvrow"><button type="button" class="tvcn" id="tvaddph">+ '+T('사진')+'</button><button type="button" class="tvcn" id="tvpalt">'+(V.pal?T('스티커 닫기'):'+ '+T('스티커'))+'</button></div>'+(V.pal?'<div class="tvpwrap">'+palette()+'</div>':'')}
 /* 지출 적기(가계부·여행 일지 「오늘 쓴 돈」 같이 써요) */
-function bindEx(t,nd,rr){const b=B(),m=M(t),P=people(t);
-    if($('tvxn'))$('tvxn').onclick=()=>{edit={id:'new',d:Object.assign({cat:'food',cur:m.lastCur||tripCur(t)},nd)};rr();const i=$('tvxa');if(i)i.focus()};
-    b.querySelectorAll('[data-xe]').forEach(x=>x.onclick=()=>{const it=m.ex.find(y=>y.id===x.dataset.xe);if(it){edit={id:it.id,d:JSON.parse(JSON.stringify(it))};rr()}});
-    if(!$('tvxs'))return;const one=(sel)=>b.querySelectorAll(sel).forEach(x=>x.onclick=()=>b.querySelectorAll(sel).forEach(y=>y.classList.toggle('on',y===x)));one('[data-cat]');one('[data-py]');
-      b.querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>{x.classList.toggle('on');if(!b.querySelector('[data-sp].on'))x.classList.add('on');prev()});
-      const rate=()=>{const c=$('tvxc').value;return c==='KRW'?1:(+$('tvxr').value||0)/UNIT(c)};
-      const prev=()=>{const c=$('tvxc').value,a=+$('tvxa').value||0,r=rate(),k=Math.round(a*r),sp=b.querySelectorAll('[data-sp].on').length||1;$('tvxk').textContent=a&&r?(c==='KRW'?'':fmtAmt(a,c)+' = ')+won(k)+(P.length>1&&sp>1?' · '+T('{n}명이 나눠요',{n:sp}):''):''};
-      const fill=()=>{const c=$('tvxc').value,u=UNIT(c),r=m.rates[c]||fxR(c);$('tvxrw').hidden=c==='KRW';$('tvxrl').textContent=T('환율: {u} {c} = ? 원',{u,c})+(!m.rates[c]&&fxR(c)?' · '+T('오늘 자동'):'');$('tvxr').value=r?+(r*u).toFixed(4):'';prev()};
-      $('tvxc').onchange=fill;
-      /* 환율을 아직 못 받았으면 받아서 빈 칸에 넣어요 */
-      fxLoad(()=>{const c=$('tvxc')&&$('tvxc').value;if(c&&c!=='KRW'&&$('tvxr')&&!$('tvxr').value)fill()});
-      $('tvxa').addEventListener('input',prev);$('tvxr').addEventListener('input',prev);prev();
-      $('tvxcn').onclick=()=>{edit=null;rr()};
-      $('tvxs').onclick=()=>{const a=+$('tvxa').value,c=$('tvxc').value,r=rate();if(!(a>0)){toast(T('금액을 적어 주세요'));$('tvxa').focus();return}if(!(r>0)){toast(T('환율을 적어 주세요'));$('tvxr').focus();return}
-        const o=edit.id==='new'?{id:uid()}:m.ex.find(y=>y.id===edit.id)||{id:uid()};o.date=$('tvxd').value;o.cat=(b.querySelector('[data-cat].on')||{dataset:{}}).dataset.cat||'etc';o.memo=$('tvxm').value.trim();if(!o.memo)delete o.memo;o.amt=a;o.cur=c;o.rate=r;o.krw=Math.round(a*r);
-        if(P.length>1){o.payer=(b.querySelector('[data-py].on')||{dataset:{py:ME}}).dataset.py;const sp=[...b.querySelectorAll('[data-sp].on')].map(x=>x.dataset.sp);if(sp.length&&sp.length<P.length)o.split=sp;else delete o.split}
-        if(c!=='KRW')m.rates[c]=r;m.lastCur=c;if(m.ex.indexOf(o)<0)m.ex.push(o);save();edit=null;rr()};
-      if($('tvxx'))$('tvxx').onclick=e=>arm(e.currentTarget,()=>{m.ex=m.ex.filter(y=>y.id!==edit.id);save();edit=null;rr()})}
 function finish(t){t.done=true;t.doneAt=Date.now();delete t.step;save();go({v:'pass',id:t.id,fin:1})}
 /* ---------- 묶기 ---------- */
 function delTrip(t){const tv=TV();tripPhs(t).forEach(delTvPh);tv.trips=tv.trips.filter(x=>x.id!==t.id);(Array.isArray(tv.visits)?tv.visits:[]).forEach(v=>{if(v&&v.trip===t.id)delete v.trip});save()}
@@ -816,8 +783,7 @@ function bind(){const b=B();
     if($('tvpsx'))$('tvpsx').onclick=e=>arm(e.currentTarget,()=>{const o=day(),id=best();if(!id)return;o.ph=(o.ph||[]).slice(1);if(t.cph===id){delete t.cph;const n=tripPhs(t).find(x=>x!==id);if(n)t.cph=n}diaryFlush();dropPh(t,id);render()},T('한 번 더 누르면 사진을 지워요'));
     /* 오늘 갈 곳: 누르면 「다녀왔어요」 */
     b.querySelectorAll('[data-vk]').forEach(x=>x.onclick=()=>{const L=(t.plan&&t.plan[k])||[],it=L.find(y=>y.id===x.dataset.vk);if(!it)return;it.ok=!it.ok;rr()});
-    /* 오늘 쓴 돈 · 여행 끝 · 다시 여행 중으로 */
-    bindEx(t,{date:k},()=>{diaryFlush();render()});
+    /* 여행 끝 · 다시 여행 중으로 (「오늘 쓴 돈」은 여행 일기에서 뺐어요 — 여행비에서 적어요, 2026-12-25 지희) */
     if($('tvfin'))$('tvfin').onclick=e=>arm(e.currentTarget,()=>{diaryFlush();finish(t)},T('한 번 더 누르면 여행을 마쳐요'));
     if($('tvun'))$('tvun').onclick=()=>{t.done=false;delete t.doneAt;t.step=5;save();render()}}
 }
