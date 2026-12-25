@@ -206,7 +206,7 @@ function rPack(bag){bag=bag===1;const t=trip(V.id);if(!t){V={v:'home'};return rH
     +'<div class="tvbar"><i style="width:'+(pk.length?ok/pk.length*100:0)+'%"></i></div><p class="tvsub l">'+T('{a} / {b} 준비 완료',{a:ok,b:pk.length})+'</p>'
     +pk.map(x=>'<div class="tvck"><button type="button" class="ck'+(x.ok?' on':'')+'" data-ck="'+x.id+'" aria-pressed="'+!!x.ok+'" aria-label="'+esc(x.t)+'"></button><span class="'+(x.ok?'done':'')+'">'+esc(x.t)+'</span><button type="button" class="x" data-rm="'+x.id+'" aria-label="'+T('빼기')+'">✕</button></div>').join('')
     +'<div class="tvadd"><input id="tvpi" maxlength="40" placeholder="'+T('챙길 것')+'"><button type="button" class="tvok" id="tvpa">'+T('더하기')+'</button></div>'
-    +'<div class="tvrow">'+(pk.length?'':'<button type="button" class="tvcn" id="tvpb">'+T('기본 목록 넣기')+'</button>')+(prev?'<button type="button" class="tvcn" id="tvpp">'+T('이전 목록 불러오기')+'</button>':'')+'</div>'+(t.done||bag?'':nextBtn(t,5,T('여행 시작')))}
+    +'<div class="tvrow">'+(pk.length?'':'<button type="button" class="tvcn" id="tvpb">'+T('기본 목록 넣기')+'</button>')+(prev?'<button type="button" class="tvcn" id="tvpp">'+T('이전 목록 불러오기')+'</button>':'')+'</div>'/* 「여행 시작 →」은 뺐어요(2026-12-26 지희) */}
 function rPlan(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds=days(t);dayI=Math.max(0,Math.min(ds.length-1,dayI));const k=ds[dayI],L=(t.plan&&t.plan[k])||[];const d=dOf(k);
   let s=stepTop(t,2)+'<div class="tvn"><button type="button" id="tvdp"'+(dayI?'':' disabled')+'>'+T('이전')+'</button><b>'+fmtD(k)+' ('+esc(wday(d))+')<small>'+T('{a}일차 / {b}일',{a:dayI+1,b:ds.length})+'</small></b><button type="button" id="tvdn"'+(dayI<ds.length-1?'':' disabled')+'>'+T('다음')+'</button></div>';
   s+=L.map((x,i)=>edit&&edit.id===x.id?planForm(x,i,L.length):'<div class="tvplw"><button type="button" class="tvr tvpl'+(x.ok?' ok':'')+'" data-pe="'+x.id+'"><span><b>'+esc(x.time||'')+'</b> '+esc(x.t)+(x.memo?'<small class="tvplm">'+esc(x.memo)+'</small>':'')+'</span><em>'+T(kindN(x.kind))+'</em></button>'+(x.url&&/^https:\/\//.test(x.url)?'<a class="tvpin" href="'+esc(x.url)+'" target="_blank" rel="noopener" aria-label="'+T('지도 열기')+'">'+PIN+'</a>':'')+'</div>').join('');
@@ -452,7 +452,7 @@ function rBook(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const L=b
     +(bookOrd?'':SLOT.map(([k,n])=>edit&&edit.id==='new'&&edit.slot===k?bookForm(t):'<button type="button" class="tvr tvslot" data-bnew="'+k+'"><span>'+T(n)+'</span><em>'+T('눌러서 적기')+'</em><i>›</i></button>').join(''))
     +(edit&&edit.id==='new'&&!edit.slot?bookForm(t):'')
     +(edit?'':'<div class="tvrow">'+(L.length>1?'<button type="button" class="tvcn'+(bookOrd?' on':'')+'" id="tvbord">'+(bookOrd?T('순서 다 바꿨어요'):'↕ '+T('순서 바꾸기'))+'</button>':'<span></span>')+(bookOrd?'':'<button type="button" class="tvcn" id="tvbadd">+ '+T('다른 예약')+'</button>')+'</div>')
-    +'<p class="tvnote">'+T('예약 번호나 결제 정보 대신 필요한 시간과 장소만 남겨요.')+'</p>'+(t.done?'':nextBtn(t,2,T('다음: 일정')))}
+    /* 안내 문구·「다음: 일정」은 뺐어요(2026-12-26 지희) */}
 /* 여행 일기: 날마다 날씨 · 오늘 기억할 장면 · 오늘 한 줄 (적는 대로 저장) */
 function rDiary(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds=days(t);dayI=Math.max(0,Math.min(ds.length-1,dayI));const k=ds[dayI],d=(t.diary&&t.diary[k])||{};
   /* 오늘 페이지: 기억할 장면 글 + 사진(5장)·스티커 붙이기 */
