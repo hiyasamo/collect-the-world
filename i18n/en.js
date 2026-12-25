@@ -2865,5 +2865,15 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
 "{x} 공유하기":"Share {x}",
 "{x} 보내기":"Send {x}",
 "아직 적은 돈이 없어요.":"No spending yet.",
-"아직 적은 게 없어요.":"Nothing here yet."
+"아직 적은 게 없어요.":"Nothing here yet.",
+"{x} 보내기 · 가져오기":"Send · import {x}",
+"받은 PDF 가져오기":"Import a received PDF",
+"PDF 고르기":"Choose PDF",
+"앱에서 내보낸 PDF만 돼요":"Only PDFs exported from this app",
+"가져올 수 없는 PDF예요. 세상수집가에서 내보낸 PDF를 골라 주세요":"This PDF can't be imported. Choose one exported from Collect the World",
+"{k} {n}개를 이 여행에 넣을까요?":"Add {n} {k} items to this trip?",
+"「{t}」에서 보낸 PDF예요. 있던 기록은 그대로 두고, 같은 건 한 번만 넣어요.":"Sent from “{t}”. Your records stay; duplicates are skipped.",
+"{n}개를 넣었어요":"Added {n}",
+"같은 건 {n}개 건너뜀":"skipped {n} duplicates",
+"새로 넣을 게 없어요":"Nothing new to add"
 };

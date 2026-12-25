@@ -287,7 +287,31 @@ function bindFood(){if(V.v!=='food')return;const t=trip(V.id),b=B();if(!t)return
   if($('tvfdx'))$('tvfdx').onclick=e=>arm(e.currentTarget,()=>{const isX=/^x:/.test(edit.key),exId=isX?edit.key.slice(2):'';let o=isX?t.food.find(y=>y.ex===exId):t.food.find(y=>y.id===edit.key);
     if(f.ph&&f.ph!==f._ph0)delTvPh(f.ph);const old=o&&o.ph;if(isX){if(!o){o={id:'f'+uid(),ex:exId};t.food.push(o)}o.hide=1;delete o.ph}else t.food=t.food.filter(y=>y!==o);save();if(old)dropPh(t,old);edit=null;render()},T('한 번 더 누르면 지워요'))}
 /* ---------- 공유하기(6단계): 여행 안내문 / 여행 결산 → 이미지(카톡) 또는 PDF(프린트). 일기·사진·먹은 것은 넣지 않아요 ---------- */
-function shTop(){if(!V.sh||V.sh!==V.id||!SHV[V.v]||V.shw!==V.v)return '';return '<div class="tvshare tvshare1"><b>'+T('{x} 보내기',{x:T(SHV[V.v])})+'</b><div class="tvrow2"><button type="button" class="pri" data-shh="img">'+T('이미지')+'<small>'+T('카톡으로 보기')+'</small></button><button type="button" data-shh="pdf">PDF<small>'+T('프린트하기')+'</small></button></div><button type="button" class="tvcn" id="tvshx">'+T('닫기')+'</button></div>'}
+/* ---------- PDF 가져오기(2026-12-26 지희): 앱에서 내보낸 PDF 속 데이터를 이 여행에 더해요(있던 건 그대로, 같은 건 한 번만) ---------- */
+const sig=o=>JSON.stringify(o,Object.keys(o).filter(k=>!['id','o','ok','src'].includes(k)).sort());
+function pageData(t,w){const hd={title:t.title||'',country:t.country||'',cities:t.cities||'',start:t.start||'',end:t.end||'',people:t.people||''},cl=x=>JSON.parse(JSON.stringify(x));
+  const o={app:'ctw-travel',v:1,kind:w,trip:hd};
+  if(w==='book')o.book=cl(bookList(t)).map(x=>{delete x.o;return x});
+  if(w==='plan'){o.plan={};Object.keys(t.plan||{}).forEach(k=>{const L=(t.plan[k]||[]).map(x=>{const y=cl(x);delete y.ok;return y});if(L.length)o.plan[k]=L})}
+  if(w==='pack')o.pack=(t.pack||[]).map(x=>({t:x.t}));
+  if(w==='money'){const m=M(t);o.money={ex:cl(m.ex),xr:cl(m.xr||[])};if(m.budget)o.money.budget=m.budget}
+  return o}
+async function readPdfData(f){const buf=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=65536)s+=String.fromCharCode.apply(null,buf.subarray(i,i+65536));
+  const m=s.match(/CTWDATA1:([A-Za-z0-9+\/=]+)/);if(!m)return null;try{const b=atob(m[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const d=JSON.parse(new TextDecoder().decode(u));return d&&d.app==='ctw-travel'?d:null}catch(e){return null}}
+const shiftD=(k,n)=>k&&n?key(addD(dOf(k),n)):k;
+function importPlan(t,d){const n=d.trip&&d.trip.start&&t.start?Math.round((dOf(t.start)-dOf(d.trip.start))/864e5):0,r={add:0,same:0};
+  if(d.kind==='book'){t.book=t.book||[];const have=new Set(t.book.map(sig));(d.book||[]).forEach(x=>{const y=Object.assign({},x,{id:uid()});['date','date2'].forEach(k=>{if(y[k])y[k]=shiftD(y[k],n)});const s2=sig(y);if(have.has(s2)){r.same++;return}have.add(s2);y.o=t.book.length;t.book.push(y);r.add++})}
+  if(d.kind==='plan'){t.plan=t.plan&&typeof t.plan==='object'?t.plan:{};Object.keys(d.plan||{}).forEach(k=>{const k2=shiftD(k,n),L=t.plan[k2]=t.plan[k2]||[],have=new Set(L.map(sig));(d.plan[k]||[]).forEach(x=>{const y=Object.assign({},x,{id:uid()});const s2=sig(y);if(have.has(s2)){r.same++;return}have.add(s2);L.push(y);r.add++});L.sort((a,c)=>(a.time||'99').localeCompare(c.time||'99'))})}
+  if(d.kind==='pack'){t.pack=t.pack||[];const have=new Set(t.pack.map(x=>x.t));(d.pack||[]).forEach(x=>{if(!x.t)return;if(have.has(x.t)){r.same++;return}have.add(x.t);t.pack.push({id:uid(),t:x.t,ok:false});r.add++})}
+  if(d.kind==='money'){const m=M(t),src=d.money||{},xm={};if(!Array.isArray(m.xr))m.xr=[];const hx=new Map(m.xr.map(x=>[sig(x),x.id]));
+    (src.xr||[]).forEach(x=>{const y=Object.assign({},x);if(y.date)y.date=shiftD(y.date,n);const s2=sig(y);if(hx.has(s2)){xm[x.id]=hx.get(s2);return}y.id='x'+uid();xm[x.id]=y.id;hx.set(s2,y.id);m.xr.push(y)});
+    const have=new Set(m.ex.map(sig));(src.ex||[]).forEach(x=>{const y=Object.assign({},x,{id:uid()});if(y.date)y.date=shiftD(y.date,n);if(y.src&&y.src.indexOf('xr:')===0)y.src=xm[y.src.slice(3)]?'xr:'+xm[y.src.slice(3)]:'manual';const s2=sig(y);if(have.has(s2)){r.same++;return}have.add(s2);m.ex.push(y);r.add++});
+    if(src.budget&&!m.budget)m.budget=src.budget}
+  return r}
+function askImport(t,d){const KN={book:'예약',plan:'일정',pack:'짐',money:'가계부'},n=d.kind==='book'?(d.book||[]).length:d.kind==='plan'?Object.values(d.plan||{}).reduce((a,x)=>a+x.length,0):d.kind==='pack'?(d.pack||[]).length:((d.money||{}).ex||[]).length;
+  const o=document.createElement('div');o.className='tvdlg';o.innerHTML='<div class="tvdlgb" role="dialog" aria-modal="true"><b>'+T('{k} {n}개를 이 여행에 넣을까요?',{k:T(KN[d.kind]||''),n})+'</b><p>'+T('「{t}」에서 보낸 PDF예요. 있던 기록은 그대로 두고, 같은 건 한 번만 넣어요.',{t:esc((d.trip&&d.trip.title)||T('나의 여행'))})+'</p><div class="tvrow"><button type="button" class="tvcn" data-x>'+T('그만두기')+'</button><button type="button" class="tvok" data-ok>'+T('넣기')+'</button></div></div>';
+  const close=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))close();else if(e.target.closest('[data-ok]')){close();const r=importPlan(t,d);save();V.sh=null;const to={book:'book',plan:'plan',pack:'pack',money:'money'}[d.kind];if(to&&V.v!==to)go({v:to,id:t.id});else render();toast(r.add?T('{n}개를 넣었어요',{n:r.add})+(r.same?' · '+T('같은 건 {n}개 건너뜀',{n:r.same}):''):T('새로 넣을 게 없어요'))}});(document.getElementById('svTV')||document.body).appendChild(o);o.querySelector('[data-ok]').focus()}
+function shTop(){if(!V.sh||V.sh!==V.id||!SHV[V.v]||V.shw!==V.v)return '';return '<div class="tvshare tvshare1"><b>'+T('{x} 보내기 · 가져오기',{x:T(SHV[V.v])})+'</b><div class="tvrow2"><button type="button" class="pri" data-shh="img">'+T('이미지')+'<small>'+T('카톡으로 보기')+'</small></button><button type="button" data-shh="pdf">PDF<small>'+T('프린트하기')+'</small></button></div><b class="tvimh">'+T('받은 PDF 가져오기')+'</b><label class="tvimp"><input type="file" id="tvimf" accept=".pdf,application/pdf" hidden>'+T('PDF 고르기')+'<small>'+T('앱에서 내보낸 PDF만 돼요')+'</small></label><button type="button" class="tvcn" id="tvshx">'+T('닫기')+'</button></div>'}
 function shareBox(t){if(V.sh!==t.id)return '<button type="button" class="tvr tvshr" data-sh1="'+esc(t.id)+'"><span>'+T('공유하기')+'</span><em>'+T('여행 안내문 · 여행 결산')+'</em><i>›</i></button>';
   const w=V.shw||(t.done?'sum':'guide');
   return '<div class="tvshare"><b>'+T('무엇을 보낼까요?')+'</b><div class="tvrow2"><button type="button" data-shw="guide" class="'+(w==='guide'?'on':'')+'">'+T('여행 안내문')+'<small>'+T('갈 곳 · 예약 · 짐')+'</small></button><button type="button" data-shw="sum" class="'+(w==='sum'?'on':'')+'">'+T('여행 결산')+'<small>'+T('도장 · 쓴 돈 · 정산')+'</small></button></div>'
@@ -297,9 +321,10 @@ function bindShare(){const b=B();if(!b)return;
   b.querySelectorAll('[data-sh1]').forEach(x=>x.onclick=()=>{V.sh=x.dataset.sh1;V.shw=null;render();const el=b.querySelector('.tvshare');if(el)el.scrollIntoView({block:'center'})});
   b.querySelectorAll('[data-shw]').forEach(x=>x.onclick=()=>{V.shw=x.dataset.shw;render()});
   if($('tvshx'))$('tvshx').onclick=()=>{V.sh=null;render()};
+  if($('tvimf'))$('tvimf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const t=trip(V.id);if(!t)return;const d=await readPdfData(f);if(!d){toast(T('가져올 수 없는 PDF예요. 세상수집가에서 내보낸 PDF를 골라 주세요'));return}askImport(t,d)};
   b.querySelectorAll('[data-shh]').forEach(x=>x.onclick=async()=>{const t=trip(V.sh);if(!t)return;const w=V.shw||(t.done?'sum':'guide');x.disabled=true;/* 새 공유: 그 페이지만 */
     try{const pg=await sharePages(t,w),nm=fname(t.title||T('여행'))+' '+(SHV[w]?T(SHV[w]):w==='sum'?T('여행 결산'):T('여행 안내문'));let files;
-      if(x.dataset.shh==='pdf'){const J=await Promise.all(pg.map(c=>jpeg(c)));files=[new File([pdfOf(J)],nm+'.pdf',{type:'application/pdf'})]}
+      if(x.dataset.shh==='pdf'){const J=await Promise.all(pg.map(c=>jpeg(c)));files=[new File([pdfOf(J,SHV[w]?pageData(t,w):null)],nm+'.pdf',{type:'application/pdf'})]}
       else files=await Promise.all(pg.map((c,i)=>new Promise(ok=>c.toBlob(bl=>ok(new File([bl],nm+(pg.length>1?' '+(i+1):'')+'.jpg',{type:'image/jpeg'})),'image/jpeg',.92))));
       await shareOut(files,nm)}catch(e){toast(T('만들지 못했어요. 다시 해 주세요'))}x.disabled=false})}
 const fname=s=>String(s).replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,40)||'travel';
@@ -352,13 +377,15 @@ async function sharePages(t,w){const rows=w==='sum'?sumRows(t):w==='guide'?guide
   return pages}
 const jpeg=c=>new Promise(ok=>c.toBlob(b=>b.arrayBuffer().then(a=>ok({bytes:new Uint8Array(a),w:c.width,h:c.height})),'image/jpeg',.9));
 /* JPEG 그림을 쪽마다 한 장씩 담은 PDF(A4). 글꼴을 넣지 않아도 한글이 그대로 보여요 */
-function pdfOf(J){const enc=new TextEncoder(),parts=[],off=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+function pdfOf(J,data){const enc=new TextEncoder(),parts=[],off=[];let len=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
   const obj=(id,body,stream)=>{off[id]=len;push(id+' 0 obj\n'+body);if(stream){push('\nstream\n');push(stream);push('\nendstream')}push('\nendobj\n')};
   const n=J.length,PW=595.28,PH=841.89;push('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids ['+J.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+n+' >>');
   J.forEach((j,i)=>{const P=3+3*i,C=P+1,I=P+2,cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
     obj(P,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+I+' 0 R >> >> /Contents '+C+' 0 R >>');
     obj(C,'<< /Length '+cs.length+' >>',enc.encode(cs));obj(I,'<< /Type /XObject /Subtype /Image /Width '+j.w+' /Height '+j.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.bytes.length+' >>',j.bytes)});
-  const N=3+3*n,xo=len;let x='xref\n0 '+N+'\n0000000000 65535 f \n';for(let i=1;i<N;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';push(x+'trailer\n<< /Size '+N+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF\n');
+  /* 가져오기용 데이터(2026-12-26 지희): 보이지 않는 객체에 JSON(base64)을 넣어 둬요 */
+  let N=3+3*n;if(data){const b64=btoa(Array.from(enc.encode(JSON.stringify(data)),c=>String.fromCharCode(c)).join('')),st=enc.encode('CTWDATA1:'+b64+'\n');obj(N,'<< /Type /CTWData /Length '+st.length+' >>',st);N++}
+  const xo=len;let x='xref\n0 '+N+'\n0000000000 65535 f \n';for(let i=1;i<N;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';push(x+'trailer\n<< /Size '+N+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF\n');
   return new Blob(parts,{type:'application/pdf'})}
 /* ---------- 2단계 (2026-12-16): 예약 정보 · 여행 일기 · 가계부 · 지도 · 결산 엽서 ---------- */
 const ko=()=>!(window.CTWI18N&&CTWI18N.lang&&CTWI18N.lang!=='ko');
@@ -888,5 +915,5 @@ window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id&&trip(
 window.addEventListener('pagehide',diaryFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)diaryFlush()});
 window.tvOpen=()=>{TV();V={v:'home'};edit=null;render()};
 /* 새로 고침 뒤 보던 화면으로 돌아가기(resume.js): 지금 화면 알려 주기 · 그 화면으로 가기 */
-window.CTWTravel={trips:()=>TV().trips.map(t=>({id:t.id,title:t.title||T('나의 여행'),start:t.start,end:t.end||t.start,cities:cities(t),days:days(t)})),view:()=>{const o={v:V.v};if(V.id)o.id=V.id;if(V.m)o.m=V.m;if(V.v==='plan'||V.v==='diary')o.d=dayI;return o},has:id=>!!trip(id),data:TV,stamps,go,settle,people,autoVisited,caseDeco,sharePages:(id,w)=>sharePages(trip(id),w),pdfOf,jpeg,foods:id=>foods(trip(id))};
+window.CTWTravel={trips:()=>TV().trips.map(t=>({id:t.id,title:t.title||T('나의 여행'),start:t.start,end:t.end||t.start,cities:cities(t),days:days(t)})),view:()=>{const o={v:V.v};if(V.id)o.id=V.id;if(V.m)o.m=V.m;if(V.v==='plan'||V.v==='diary')o.d=dayI;return o},has:id=>!!trip(id),data:TV,stamps,go,settle,people,autoVisited,caseDeco,sharePages:(id,w)=>sharePages(trip(id),w),pdfOf,pageData:(id,w)=>pageData(trip(id),w),readPdfData,importPlan:(id,d)=>{const r=importPlan(trip(id),d);save();return r},jpeg,foods:id=>foods(trip(id))};
 })();

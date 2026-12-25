@@ -2402,3 +2402,23 @@ test('여행 메뉴 모양 통일(2026-12-26 지희): 연두 카드·D-day 도�
   await page.evaluate(()=>CTWTravel.go({v:'plan',id:'tA'}));await page.waitForTimeout(100);assert.ok(await page.$('#svTV .tvhg'),'일정에도 톱니바퀴');
   noErr(errors);await ctx.close();
 });
+
+test('PDF 가져오기(2026-12-26 지희): 내보낸 PDF 속 데이터로 일정·짐·가계부를 다른 여행에 더하고, 같은 건 한 번만',async()=>{
+  const A={id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:'2099-04-12',end:'2099-04-15',people:'용자',done:false,pack:[{id:'p1',t:'여권',ok:true},{id:'p2',t:'선크림',ok:false}],plan:{'2099-04-13':[{id:'q1',time:'10:00',t:'바나힐',kind:'see',memo:'케이블카',url:'https://maps.app.goo.gl/x',ok:true}]},book:[{id:'b1',kind:'stay',name:'신라모노그램',date:'2099-04-12',date2:'2099-04-15',o:0}],money:{ex:[{id:'e1',date:'2099-04-13',cat:'food',memo:'쌀국수',amt:250000,cur:'VND',krw:13000,rate:.052,src:'xr:x1'}],xr:[{id:'x1',krw:50000,amt:962000,cur:'VND',date:'2099-04-12'}],rates:{},budget:900000}};
+  const B={id:'tB',title:'다낭(용자)',country:'베트남',cities:'다낭',start:'2099-05-02',end:'2099-05-05',people:'',done:false,pack:[{id:'z1',t:'여권',ok:false}],plan:{},book:[],money:{ex:[],rates:{}}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[A,B],wishes:[],passport:{}}},DONE),wait:1000});
+  /* 1) 가계부 PDF를 만들어 데이터가 들어 있는지 */
+  const r=await page.evaluate(async()=>{const out={};for(const w of ['plan','pack','money','book']){const pg=await CTWTravel.sharePages('tA',w),J=await Promise.all(pg.map(c=>CTWTravel.jpeg(c))),pdf=CTWTravel.pdfOf(J,CTWTravel.pageData('tA',w));const head=new TextDecoder().decode((await pdf.arrayBuffer()).slice(0,8));const d=await CTWTravel.readPdfData(new File([pdf],'a.pdf'));out[w]={head,kind:d&&d.kind}}
+    out.plain=await CTWTravel.readPdfData(new File([CTWTravel.pdfOf([])],'b.pdf'));return out});
+  assert.deepEqual(Object.values(r).slice(0,4).map(x=>x.head+'|'+x.kind),['%PDF-1.4|plan','%PDF-1.4|pack','%PDF-1.4|money','%PDF-1.4|book']);assert.equal(r.plain,null,'데이터 없는 PDF는 못 가져와요');
+  /* 2) 화면에서: 용자 여행 일정 → 공유 아이콘 → PDF 고르기 → 넣기 (날짜는 출발일만큼 옮겨요) */
+  const pdfB64=await page.evaluate(async()=>{const pg=await CTWTravel.sharePages('tA','plan'),J=await Promise.all(pg.map(c=>CTWTravel.jpeg(c))),b=new Uint8Array(await CTWTravel.pdfOf(J,CTWTravel.pageData('tA','plan')).arrayBuffer());let s='';b.forEach(c=>s+=String.fromCharCode(c));return btoa(s)});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'plan',id:'tB'})});await page.waitForTimeout(200);await page.click('#svTV .tvhs');
+  await page.setInputFiles('#tvimf',{name:'다낭 일정.pdf',mimeType:'application/pdf',buffer:Buffer.from(pdfB64,'base64')});await page.waitForSelector('.tvdlg [data-ok]');assert.match(await page.textContent('.tvdlg b'),/일정 1개/);await page.click('.tvdlg [data-ok]');await page.waitForTimeout(150);
+  const pl=await page.evaluate(()=>R.travel.trips[1].plan);assert.deepEqual(Object.keys(pl),['2099-05-03']);assert.equal(pl['2099-05-03'][0].t,'바나힐');assert.equal(pl['2099-05-03'][0].memo,'케이블카');assert.equal(pl['2099-05-03'][0].ok,undefined,'다녀옴 표시는 안 가져와요');
+  /* 3) 같은 걸 또 가져오면 안 늘어나요 · 짐은 없는 것만 · 가계부는 환전 기록까지 이어서 */
+  const r2=await page.evaluate(()=>{const p=CTWTravel.importPlan('tB',CTWTravel.pageData('tA','plan')),k=CTWTravel.importPlan('tB',CTWTravel.pageData('tA','pack')),m=CTWTravel.importPlan('tB',CTWTravel.pageData('tA','money')),m2=CTWTravel.importPlan('tB',CTWTravel.pageData('tA','money')),b=CTWTravel.importPlan('tB',CTWTravel.pageData('tA','book'));const t=R.travel.trips[1];return {p,k,m,m2,b,pack:t.pack.map(x=>x.t),ex:t.money.ex.map(e=>[e.date,e.krw,e.src&&e.src.slice(0,3)]),xr:t.money.xr.length,bud:t.money.budget,book:t.book.map(x=>[x.name,x.date,x.date2]),a:R.travel.trips[0].plan['2099-04-13'].length}});
+  assert.deepEqual([r2.p.add,r2.p.same],[0,1]);assert.deepEqual(r2.pack,['여권','선크림']);assert.deepEqual(r2.ex,[['2099-05-03',13000,'xr:']]);assert.equal(r2.xr,1);assert.deepEqual([r2.m2.add,r2.m2.same],[0,1]);assert.equal(r2.bud,900000);
+  assert.deepEqual(r2.book,[['신라모노그램','2099-05-02','2099-05-05']]);assert.equal(r2.a,1,'보낸 여행은 그대로');
+  noErr(errors);await ctx.close();
+});
