@@ -447,7 +447,7 @@ function bookForm(t){const x=edit.d,k=x.kind||'flight',isF=k==='flight',isS=k===
 function rBook(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const L=bookList(t);
   /* 비행기·숙소·교통 칸은 처음부터 보여요(아직 없으면 「눌러서 적기」) */
   const SLOT=[['flight','✈️ 비행기'],['stay','🏨 숙소'],['move','🚆 교통']].filter(([k])=>!L.some(x=>(x.kind||'etc')===k));
-  return stepTop(t,3)+'<h2 class="tvh">'+T('예약했어요?')+'</h2>'
+  return stepTop(t,3)+'<h2 class="tvh">'+T('예약했어요!')+'</h2>'
     +(bookOrd?L.map((x,i)=>'<div class="tvbo">'+bookCard(x)+'<div class="tvboa"><button type="button" class="tvcn" data-bup="'+x.id+'" aria-label="'+T('위로')+'"'+(i?'':' disabled')+'>↑</button><button type="button" class="tvcn" data-bdn="'+x.id+'" aria-label="'+T('아래로')+'"'+(i<L.length-1?'':' disabled')+'>↓</button></div></div>').join(''):L.map(x=>edit&&edit.id===x.id?bookForm(t):bookCard(x)).join(''))
     +(bookOrd?'':SLOT.map(([k,n])=>edit&&edit.id==='new'&&edit.slot===k?bookForm(t):'<button type="button" class="tvr tvslot" data-bnew="'+k+'"><span>'+T(n)+'</span><em>'+T('눌러서 적기')+'</em><i>›</i></button>').join(''))
     +(edit&&edit.id==='new'&&!edit.slot?bookForm(t):'')

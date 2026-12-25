@@ -2339,7 +2339,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "다음: 짐 챙기기": "Next: packing",
  "여행 시작": "Start the trip",
  "짐 챙겼어요?": "All packed?",
- "예약했어요?": "Booked everything?",
+ "예약했어요!": "Booked!",
  "이어서 하기": "Continue",
  "여행 일지": "Trip journal",
  "여행 끝!": "Trip done!",
