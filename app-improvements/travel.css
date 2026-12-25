@@ -434,3 +434,12 @@
 #svTV #tvb .tvfirst p{margin:0}
 #svTV #tvb .tvfirst .tvplus2{width:44px;height:44px;border-radius:10px;border:0;padding:0;cursor:pointer;box-shadow:none;background:linear-gradient(#587873,#587873) center/24px 3px no-repeat,linear-gradient(#587873,#587873) center/3px 24px no-repeat,transparent}
 #svTV #tvb[data-view=home] .tvhd:has(+.tvgrid:empty) .tvplus{visibility:hidden}
+
+/* 여행 카드 꾹 → 지울까요? (2026-12-25) · 대표 사진이 「도장 받기」 글자를 가리지 않게 */
+#svTV .tvpp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#svTV .tvpp.ph .tvask{padding-right:46px}
+#svTV .tvdlg{position:fixed;inset:0;z-index:60;background:rgba(40,30,25,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+#svTV .tvdlgb{width:min(340px,100%);background:#fffaf3;border-radius:18px;padding:20px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#svTV .tvdlgb b{display:block;font-weight:600;font-size:18px;margin-bottom:6px;word-break:keep-all}
+#svTV .tvdlgb p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#7e6a5c;word-break:keep-all}
+#svTV .tvdlgb .tvrow{display:flex;justify-content:flex-end;gap:8px}

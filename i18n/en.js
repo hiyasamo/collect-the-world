@@ -2716,4 +2716,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "누르면 오르골 캐럴과 전구가 반짝여요": "Tap for a music-box carol and twinkling lights",
  "누르면 오르골 캐럴이 흐르고 전구가 음에 맞춰 반짝여요. 한 번 더 누르면 멈춰요. 방마다 트리 모양이 달라요.": "Tap to play a music-box carol while the lights twinkle with each note. Tap again to stop. Each room has its own tree.",
  "소리를 켜지 못했어요. 한 번 더 눌러 주세요": "Could not start the sound. Please tap again.",
+  "「{t}」 여행을 지울까요?":"Delete the trip “{t}”?",
+  "일정·일기·사진·가계부가 함께 지워지고 되돌릴 수 없어요.":"Its plan, diary, photos and expenses will be deleted too. This can’t be undone.",
+  "여행을 지웠어요":"Trip deleted",
 };
