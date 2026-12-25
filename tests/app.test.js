@@ -1237,7 +1237,9 @@ test('여행자 수첩 2단계: 예약 정보 · 여행 일기 · 가계부(환�
   /* 공유하기: 여행 결산(정산 포함) · 여행 안내문 → 쪽 그림, PDF는 %PDF로 시작 */
   const shr=await page.evaluate(async()=>{const a=await CTWTravel.sharePages('tA','sum'),g=await CTWTravel.sharePages('tA','guide'),J=await Promise.all(a.map(c=>CTWTravel.jpeg(c))),pdf=CTWTravel.pdfOf(J),head=new TextDecoder().decode((await pdf.arrayBuffer()).slice(0,8));return {a:a.length,g:g.length,w:a[0].width,h:a[0].height,head,size:pdf.size}});
   assert.ok(shr.a>=1&&shr.g>=1);assert.equal(shr.w,1080);assert.equal(shr.h,1527);assert.equal(shr.head,'%PDF-1.4');assert.ok(shr.size>10000);
-  await page.click('#tvb [data-sh1]');assert.ok(await page.$('#tvb .tvshare [data-shh="pdf"]'),'공유 고르기가 안 열려요');
+  /* 2026-12-26: ⋯ 대신 페이지마다 공유 아이콘 — 그 페이지만 */const pr=await page.evaluate(async()=>{const o={};for(const w of ['book','plan','pack','money'])o[w]=(await CTWTravel.sharePages('tA',w)).length;return o});assert.ok(Object.values(pr).every(n=>n>=1),JSON.stringify(pr));
+  await page.evaluate(()=>CTWTravel.go({v:'money',id:'tA'}));await page.click('#svTV .tvhs');assert.ok(await page.$('#tvb .tvshare [data-shh="pdf"]'),'공유 고르기가 안 열려요');assert.match(await page.textContent('#tvb .tvshare'),/가계부 보내기/);
+  await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tA'}));assert.equal(await page.$('#svTV .tvhs'),null,'여행 메뉴엔 공유 아이콘 없음');
   await page.evaluate(()=>{R.travel.trips[0].done=false});
   /* 지도: 마친 여행(서귀포 → 제주)은 저절로, 가고 싶은 곳은 직접 */
   await page.evaluate(()=>CTWTravel.go({v:'map',m:'kr'}));await page.waitForSelector('#tvmap path[data-name="제주"].v',{timeout:5000});
@@ -1289,7 +1291,7 @@ test('여행자 수첩 3단계: 캐리어 꾸미기(스티커·키링/네임택,
   assert.equal(await page.evaluate(k=>idbGet('tv_'+k).then(v=>typeof v==='string'),ph),true,'페이지 사진까지 지워졌어요');
   assert.match(await page.evaluate(()=>{CTWTravel.go({v:'trip',id:'tA'});return document.getElementById('tvb').textContent}),/여행 일기\s*1편/,'사진만 붙인 날도 일기로 세요');
   /* 여행을 지우면 사진도 같이 지워요 */
-  if(!await page.$('#tvdl'))await page.click('#svTV .tvhm');/* 2026-12-25 지우기는 ⋯ 안 */await page.click('#tvdl');await page.click('#tvdl');await page.waitForTimeout(400);assert.equal(await page.evaluate(k=>idbGet('tv_'+k).then(v=>v==null),ph),true,'여행을 지웠는데 사진이 남아요');
+  /* 2026-12-26: ⋯ 없음 — 첫 화면 카드를 꾹 눌러 지워요 */await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.waitForTimeout(200);{const bb=await (await page.$('.tvpp[data-tid="tA"]')).boundingBox();await page.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await page.mouse.down();await page.waitForTimeout(900);await page.mouse.up();await page.waitForTimeout(250);await page.click('.tvdlg [data-ok]');}await page.waitForTimeout(400);assert.equal(await page.evaluate(k=>idbGet('tv_'+k).then(v=>v==null),ph),true,'여행을 지웠는데 사진이 남아요');
   noErr(errors,'여행자 수첩 3단계');await ctx.close()});
 test('여행자 수첩 5단계: 맨 위 줄 하나 · 지난 여행 「다녀왔어요?」 · 예약 칸 · 오늘 갈 곳 체크 · 나라 돈 단위 · 날짜 바꾸면 일정도 옮기기',async()=>{
   const trips=[{id:'tA',title:'오사카',country:'일본',cities:'오사카',start:'2027-04-12',end:'2027-04-14',people:'',cover:'cover1',done:false,step:5,pack:[],plan:{'2027-04-13':[{id:'p1',time:'10:00',t:'오사카성',kind:'see'}]},diary:{'2027-04-14':{line:'마지막 날'}},money:{ex:[{id:'e1',date:'2027-04-13',cat:'food',amt:1000,cur:'JPY',rate:9,krw:9000}],rates:{JPY:9}},book:[{id:'b1',kind:'stay',name:'숙소',date:'2027-04-12',date2:'2027-04-14'}]},
@@ -1300,8 +1302,8 @@ test('여행자 수첩 5단계: 맨 위 줄 하나 · 지난 여행 「다녀왔
   assert.match(await page.textContent('#tvb .tvpp:has-text("제주")'),/다녀왔어요\? 도장 받기/);
   await page.click('#tvb .tvpp:has-text("제주")');assert.ok(await page.$('#tvfin'),'지난 여행 카드가 여행 끝으로 안 가요');
   /* 맨 위 줄: 제목은 여행 이름, ‹ 나의 여행, ⋯ 전체 메뉴 — 예전 ‹ 줄은 없어요 */
-  assert.match(await page.textContent('#tvb .tvdh h2'),/^제주/);assert.match(await page.textContent('#svTV .record-back'),/여행자 수첩/);assert.ok(await page.$('#svTV .tvhm'));assert.equal(await page.$('#tvb .tvbk'),null);
-  await page.click('#svTV .tvhm');assert.match(await page.textContent('#tvb'),/먹은 것/);
+  assert.match(await page.textContent('#tvb .tvdh h2'),/^제주/);assert.match(await page.textContent('#svTV .record-back'),/여행자 수첩/);assert.equal(await page.$('#svTV .tvhm'),null,'⋯ 없음');assert.equal(await page.$('#tvb .tvbk'),null);
+  await page.evaluate(()=>CTWTravel.go({v:'diary',id:R.travel.trips.find(x=>x.title&&/제주/.test(x.title)).id}));assert.match(await page.textContent('#tvb .tvdfood'),/먹은 것/,'먹은 것은 일기에서');await page.evaluate(()=>CTWTravel.go({v:'trip',id:R.travel.trips.find(x=>x.title&&/제주/.test(x.title)).id}));
   await page.evaluate(()=>closeSub());assert.equal(await page.evaluate(()=>!!document.querySelector('#tvb #tvnew')&&!document.querySelector('#svTV .tvhm')&&document.querySelector('#svTV .record-title').textContent==='여행자 수첩'),true,'첫 화면 맨 위 줄이 안 돌아와요');
   /* 예약: 아직 없는 칸(비행기·교통)만 「눌러서 적기」 */
   await page.evaluate(()=>CTWTravel.go({v:'book',id:'tA'}));assert.deepEqual(await page.$$eval('[data-bnew]',a=>a.map(x=>x.dataset.bnew)),['flight','move']);
@@ -2052,7 +2054,7 @@ test('여행자 수첩 장소 지도(2026-12-20 동생·지희): 가평·수원 
   // 지역 기록: 예전 색칠 지도 그대로
   await page.tap('#tvb [data-mt="kr"]');await page.waitForSelector('#tvmap path[data-name="경기"].v',{timeout:6000});assert.equal(await page.evaluate(()=>!!CTWPlaces.map()),false,'지도를 떠나면 정리돼야 해요');
   // 여행을 지우면 연결만 풀려요
-  await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tB'}));await page.click('#svTV .tvhm');await page.waitForSelector('#tvdl');await page.click('#tvdl');await page.click('#tvdl');await page.waitForTimeout(300);
+  await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.waitForTimeout(200);{const bb=await (await page.$('.tvpp[data-tid="tB"]')).boundingBox();await page.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await page.mouse.down();await page.waitForTimeout(900);await page.mouse.up();await page.waitForTimeout(250);await page.click('.tvdlg [data-ok]');}await page.waitForTimeout(300);
   assert.deepEqual(await page.evaluate(()=>[R.travel.trips.length,R.travel.places.length,R.travel.visits.map(v=>v.trip||'')]),[1,3,['tA','','']],'여행을 지웠을 때');
   // 지도 그림이 안 와도: 안내가 뜨고 목록·핀은 그대로
   fail=true;await page.evaluate(()=>CTWTravel.go({v:'home'}));await page.evaluate(()=>CTWTravel.go({v:'map'}));await page.waitForFunction(()=>CTWPlaces.map());await page.evaluate(()=>CTWPlaces.map().setView([35.1,129.0],12,{animate:false}));
@@ -2294,7 +2296,7 @@ test('예약 순서 바꾸기(2026-12-25 지희): ↑↓로 옮긴 순서가 남
 test('여행 카드 → 여행 메뉴(2026-12-25 지희 손그림): 어디로·예약·일정·짐 싸기·여행 일기·가계부 + 여행 끝, ‹ 는 메뉴로',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[{id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:'2099-04-12',end:'2099-04-15',done:false,pack:[],plan:{},book:[]}],wishes:[],passport:{}}},DONE),wait:1000});
   await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'home'})});await page.click('#tvb .tvpp');await page.waitForTimeout(200);
-  assert.deepEqual(await page.$$eval('#tvb .tvdc b,#tvb .tvdr b',e=>e.map(x=>x.textContent)),['어디로','예약','일정','짐 싸기','여행 일기','가계부']);
+  assert.deepEqual(await page.$$eval('#tvb .tvdc b,#tvb .tvdr b',e=>e.map(x=>x.textContent)),['여행지','예약','일정','짐 싸기','여행 일기','가계부']);
   assert.equal(await page.textContent('#tvb .tvmfin'),'여행 끝');assert.match(await page.textContent('#tvb .tvdh h2'),/^다낭/);assert.match(await page.textContent('#tvb .tvdd'),/D-\d+출발까지/);
   for(const v of ['form','book','plan','pack','diary','money']){await page.click('#tvb :is(.tvdc,.tvdr)[data-go*=\'"'+v+'"\']');await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>CTWTravel.view().v),v);await page.evaluate(()=>closeSub());await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>CTWTravel.view().v),'trip',v+'에서 ‹ 는 메뉴로')}
   await page.click('#tvfin');await page.click('#tvfin');await page.waitForTimeout(300);
@@ -2324,7 +2326,8 @@ test('여행비 개편(2026-12-25 동생 시안): 환전율로 동→원, 과거
   assert.equal(d.tot,'418,000원');assert.match(d.un,/1건/);const pre=await page.evaluate(()=>+document.querySelector('.tvbpreh b').textContent.replace(/[^0-9]/g,''));assert.ok(pre>=370000,'여행 전 지출은 따로 한 묶음');assert.equal(d.gs.reduce((a,b)=>a+b,0)+pre,418000,'날짜별 합 = 전체');
   await page.click('[data-mt="c"]');const cs=await page.$$eval('.tvbc b',e=>e.map(x=>+x.textContent.replace(/[^0-9]/g,'')));assert.equal(cs.reduce((a,b)=>a+b,0),418000,'항목별 합 = 전체');
   /* 정산은 ⋯ 에서 켠 여행만 */
-  await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tA'}));await page.click('#svTV .tvhm');await page.click('#tvdutch');
+  /* 2026-12-26: ⋯ 에는 더치페이가 없고 가계부 아래 아이콘에서 켜요 */await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tA'}));assert.equal(await page.$('#svTV .tvhm'),null);
+  await page.evaluate(()=>CTWTravel.go({v:'money',id:'tA'}));await page.click('.tvbic [data-mf="d"]');await page.click('#tvdu');
   await page.evaluate(()=>CTWTravel.go({v:'money',id:'tA'}));assert.match(await page.textContent('#tvb .tvbqd'),/더치페이 2명/);
   noErr(errors);await ctx.close();
 });
@@ -2384,5 +2387,18 @@ test('가계부·일정 다듬기(2026-12-26 지희): 남은 예산 원↔동, �
   const pl=await page.evaluate(()=>Object.values(R.travel.trips[0].plan)[0][0]);assert.equal(pl.memo,'해산물');assert.equal(pl.url,'https://maps.app.goo.gl/x');
   assert.equal(await page.getAttribute('#tvb .tvpin','href'),'https://maps.app.goo.gl/x');assert.match(await page.textContent('#tvb .tvplm'),/해산물/);
   await page.screenshot({path:'/tmp/fix5c.png'});
+  noErr(errors);await ctx.close();
+});
+
+test('여행 메뉴 모양 통일(2026-12-26 지희): 연두 카드·D-day 도장·여행지, 톱니바퀴는 모든 페이지, 제목 글꼴이 한꺼번에',async()=>{
+  const K=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[{id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:K(2),end:K(5),people:'가족',done:false,pack:[],plan:{},book:[],money:{ex:[],rates:{}}}],wishes:[],passport:{}}},DONE),wait:1000,h:900});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'trip',id:'tA'})});await page.waitForTimeout(300);
+  assert.match(await page.textContent('#tvb .tvdd'),/D-2/);assert.match(await page.textContent('#tvb .tvdc-where'),/여행지/);assert.ok(await page.$('#svTV .tvhg'),'여행 메뉴에도 톱니바퀴');assert.equal(await page.$('#svTV .tvhm'),null);
+  const ff=await page.evaluate(()=>[getComputedStyle(document.querySelector('#tvb .tvdh h2')).fontFamily,getComputedStyle(document.querySelector('#svTV .record-header .record-back')).fontFamily]);assert.doesNotMatch(ff[0],/Myeongjo/);
+  await page.screenshot({path:'/tmp/menu1.png'});
+  await page.evaluate(()=>{R.travel.font={h:'Gamja Flower'};CTWTravel.go({v:'money',id:'tA'});CTWTravel.go({v:'trip',id:'tA'})});await page.waitForTimeout(400);
+  assert.match(await page.evaluate(()=>getComputedStyle(document.querySelector('#tvb .tvdh h2')).fontFamily),/Gamja Flower/);assert.match(await page.evaluate(()=>getComputedStyle(document.querySelector('#tvb .tvdc b')).fontFamily),/Gamja Flower/);
+  await page.evaluate(()=>CTWTravel.go({v:'plan',id:'tA'}));await page.waitForTimeout(100);assert.ok(await page.$('#svTV .tvhg'),'일정에도 톱니바퀴');
   noErr(errors);await ctx.close();
 });

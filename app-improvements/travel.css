@@ -682,3 +682,35 @@
 #svTV .tvbic b{font-weight:500;font-size:14px}#svTV .tvbic small{font-size:11.5px;color:#8a7d70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #svTV .tvbic+.tvbqb{border-top:1.5px solid #eadfd2;border-radius:14px;margin-top:10px}
 #svTV .tvbqb>.tvnote:first-child{margin-top:0}
+/* 여행 메뉴 모양 통일 · 글꼴 한 벌(2026-12-26 지희) */
+#sub #svTV .record-title{font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif}
+#svTV .record-header .tvhg,#svTV .record-header .tvhm{grid-row:1}#svTV .record-header:has(.tvhm) .tvhg{margin-right:44px}
+#svTV .tvbh{font-family:inherit;font-weight:500}
+#svTV .tvdh{background:#dfe9e1;border:0;border-radius:18px;padding:16px 124px 14px 16px;margin-top:6px;min-height:96px}
+#svTV .tvdh h2{font-weight:500;font-size:28px;line-height:1.2;font-family:inherit;letter-spacing:-.01em;padding-right:0;margin:0 0 6px}
+#svTV .tvdh p{font-size:14.5px;color:#5c6f6a;line-height:1.55}
+#svTV #tvb .tvded{display:inline-block;margin-top:10px;padding:5px 14px;border:1.5px solid #e2d6ca;border-radius:16px;background:#fff;font:inherit;font-size:13.5px;color:#4a3b36}
+#svTV .tvdd{right:24px;top:50%;transform:translateY(-50%) rotate(-6deg);width:auto;height:auto;padding:8px 12px 6px;border:2px solid #a0605a;outline:1px solid #a0605a;outline-offset:2px;color:#a0605a;background:rgba(255,255,255,.35)}
+#svTV .tvdd b{font-weight:700;font-size:24px;line-height:1;font-family:inherit}#svTV .tvdd small{display:block;font-size:12px;font-weight:600;margin-top:3px;letter-spacing:.03em}
+#svTV #tvb .tvdl{margin:22px 2px 12px;font-size:18px;font-weight:400;color:#4a3b36}#svTV .tvdl span{background:linear-gradient(transparent 58%,#fff0bc 58% 92%,transparent 92%);padding:0 4px}
+#svTV .tvdg{display:flex;justify-content:space-between;border:0;padding:0;gap:4px}
+#svTV #tvb .tvdc{flex:1;min-width:0;border:0;padding:0;background:none;gap:2px}
+#svTV #tvb .tvdc svg{box-sizing:border-box;width:56px;height:56px;padding:14px;border-radius:18px;background:#fff;border:1.5px solid #eadfd2;color:#587873;margin-bottom:6px}
+#svTV .tvdc b{font-size:14px;font-weight:500}#svTV .tvdc small{font-size:12px;color:#8a7d70}
+#svTV .tvdrs{gap:10px}
+#svTV #tvb .tvdr{min-height:0;padding:16px 14px;border-radius:18px;border:1px solid #ecd8cb;background:#fbeee6;gap:4px}
+#svTV #tvb .tvdr-money{background:#edf0e7;border-color:#dbe0d2}
+#svTV .tvdr:before{display:none}
+#svTV .tvdr svg{width:26px;height:26px;margin-bottom:6px}#svTV .tvdr-money svg{color:#587873}
+#svTV .tvdr b{font-size:18px;font-weight:500;margin-top:0}#svTV .tvdr small{font-size:13.5px}
+#svTV #tvb[data-view=trip] .tvmfin{margin:34px 0 8px;border:1.5px solid #587873;color:#587873;background:#fff;border-radius:24px;font-weight:400}
+#svTV #tvb[data-view=trip] .tvmfin.arm{background:#587873;color:#fff}
+/* 제목 글꼴 하나로: 머리 제목 · 여행 이름 · 형광펜 제목 · 카드 이름 */
+#sub #svTV.tvfh .record-title,#svTV.tvfh .tvdh h2,#svTV.tvfh .tvdl span,#svTV.tvfh .tvdc b,#svTV.tvfh .tvdr b,#svTV.tvfh .tvbh,#svTV.tvfh .tvbgh span,#svTV.tvfh .tvbpreh span,#svTV.tvfh .tvbic b,#svTV.tvfh .tvnewc b,#svTV.tvfh .tvbtab button,#svTV.tvfh .tvdd small{font-family:var(--tvh),"Pretendard Variable",Pretendard,sans-serif}
+/* ⋯ 대신 공유 아이콘 · 먹은 것은 일기에서(2026-12-26 지희) */
+#svTV .record-header .tvhs{grid-column:3;grid-row:1;justify-self:end;min-width:44px;min-height:44px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+#svTV .record-header:has(.tvhs) .tvhg{margin-right:44px}
+#svTV .tvshare1{margin:4px 0 14px}
+#svTV #tvb .tvdfood{display:inline-flex;align-items:center;gap:6px;margin:6px 0 10px;border:1.5px solid #ecd8cb;background:#fbeee6;border-radius:18px;padding:7px 14px;font:inherit;font-size:15px;color:#4a3b36;cursor:pointer}
+#svTV .tvdfood svg{width:18px;height:18px;fill:none;stroke:#a0605a;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#svTV .tvdfood small{color:#8a7d70;font-size:13px}
