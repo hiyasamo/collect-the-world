@@ -459,21 +459,47 @@ function calcKrw(t,d){const m=M(t),a=+d.amt||0,c=d.cur||'KRW';if(!(a>0))return {
   return {krw:null,src,lab:T('원화 미확정')}}
 const exTitle=e=>e.memo||T(catN(e.cat));
 function exLine(t,e){return '<button type="button" class="tvbx" data-go=\''+esc(JSON.stringify({v:'mx',id:t.id,e:e.id}))+'\'><span><b>'+esc(exTitle(e))+'</b><small>'+T(catN(e.cat))+(e.est?' · '+T('추정'):'')+'</small></span><em>'+(e.krw==null?'<b class="un">'+T('원화 미확정')+'</b>':'<b>'+won(e.krw)+'</b>')+(e.cur&&e.cur!=='KRW'?'<small>'+esc(fmtC(e.amt,e.cur))+'</small>':'')+'</em></button>'}
+/* 한 페이지 가계부(2026-12-26 지희): 지갑 카드 · 바로 적기(현지 돈 → 원화 바로) · 날짜별/항목별 막대 · 더치페이 한 줄 · 아래 접힌 칸(내 환율 · 미리 낸 돈 · 더치페이) */
+const CNM={KRW:'원',VND:'동',JPY:'엔',USD:'달러',EUR:'유로',CNY:'위안',TWD:'대만 달러',HKD:'홍콩 달러',THB:'바트',PHP:'페소',SGD:'싱가포르 달러',GBP:'파운드',AUD:'호주 달러',CAD:'캐나다 달러',MYR:'링깃',IDR:'루피아',CHF:'스위스 프랑',NZD:'뉴질랜드 달러',MOP:'파타카'};
+const curN=c=>T(CNM[c]||c);
+let qd=null,mf=null;/* qd: 바로 적기 칸 · mf: 펼친 접힌 칸(r 환율 · p 미리 낸 돈 · d 더치페이) */
 function rMoney(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const m=M(t),tot=total(t),P=people(t),mt=V.mt||'d',un=m.ex.filter(e=>e.krw==null).length,td=key(new Date());
-  let s='<h2 class="tvbh">'+T('{t} 여행비',{t:esc(t.title||T('나의 여행'))})+'</h2><div class="tvbsum"><div><small>'+T('전체 지출')+'</small><b class="big">'+won(tot)+'</b>'+(un?'<small class="un">'+T('원화 미확정 {n}건',{n:un})+'</small>':'')+'</div>'
-    +(edit==='budget'?'<div class="tvadd"><input id="tvbgi" type="number" inputmode="numeric" min="0" step="1000" value="'+(m.budget||'')+'" placeholder="800000"><button type="button" class="tvok" id="tvbgs">'+T('저장')+'</button></div>'
-      :'<button type="button" class="tvbbud" id="tvbg">'+(m.budget?'<small>'+(m.budget-tot<0?T('예산 초과'):T('남은 예산'))+'</small><b'+(m.budget-tot<0?' class="ov"':'')+'>'+won(Math.abs(m.budget-tot))+'</b>':'<small>'+T('예산 정하기')+'</small><b>＋</b>')+'</button>')+'</div>'
-    +'<div class="tvbtab"><button type="button" data-mt="d" class="'+(mt==='d'?'on':'')+'">'+T('날짜별')+'</button><button type="button" data-mt="c" class="'+(mt==='c'?'on':'')+'">'+T('항목별')+'</button></div>';
-  if(!m.ex.length)s+='<p class="tvnote">'+T('아래 「지출 적기」로 첫 지출을 적어 보세요. 현지 돈으로 적으면 원화가 바로 보여요.')+'</p>';
+  if(!qd||qd.t!==t.id)qd={t:t.id,cur:m.lastCur||tripCur(t),cat:'food',payer:ME};if(!mf||mf.t!==t.id)mf={t:t.id,o:'',x:null};
+  const dt=dutchOn(t)&&P.length>1,lx=(m.xr||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')),X=mf.x||{cur:tripCur(t)==='KRW'?'USD':tripCur(t)};
+  let s='<div class="tvbud tvbud2"><img class="tvbudi" alt="" src="travel/skin-v2/coins.svg">'+(m.budget?'<small>'+(m.budget-tot<0?T('예산 초과'):T('남은 예산'))+'</small><b'+(m.budget-tot<0?' class="ov"':'')+'>'+won(Math.abs(m.budget-tot))+'</b><small>'+T('예산 {a} · 지출 {b}',{a:won(m.budget),b:won(tot)})+'</small>':'<small>'+T('쓴 돈')+'</small><b>'+won(tot)+'</b>')
+    +(un?'<small class="un">'+T('원화 미확정 {n}건',{n:un})+'</small>':'')
+    +(edit==='budget'?'<div class="tvadd"><input id="tvbgi" type="number" inputmode="numeric" min="0" step="1000" value="'+(m.budget||'')+'" placeholder="800000"><button type="button" class="tvok" id="tvbgs">'+T('저장')+'</button></div>':'<button type="button" class="tvcn" id="tvbg">'+(m.budget?T('예산 고치기'):T('예산 정하기'))+'</button>')+'</div>';
+  /* 바로 적기 */
+  s+='<div class="tvbq"><div class="tvbqa"><input id="tvqa" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="'+T('쓴 금액')+'" value="'+(qd.amt!=null?esc(qd.amt):'')+'"><select id="tvqc" aria-label="'+T('통화')+'">'+CUR.map(x=>'<option value="'+x+'"'+(x===qd.cur?' selected':'')+'>'+esc(curN(x))+'</option>').join('')+'</select></div>'
+    +'<p class="tvbqk" id="tvqk"></p><div class="tvkinds tvbcat">'+CAT1.map(k=>'<button type="button" data-qc="'+k+'" class="'+(qd.cat===k?'on':'')+'">'+T(catN(k))+'</button>').join('')+'</div>'
+    +(dt?'<div class="tvbqp"><small>'+T('낸 사람')+'</small><div class="tvkinds">'+P.map(p=>'<button type="button" data-qp="'+esc(p)+'" class="'+(p===(qd.payer||ME)?'on':'')+'">'+esc(who(p))+'</button>').join('')+'</div></div>':'')
+    +'<div class="tvbqm"><input id="tvqm" maxlength="40" placeholder="'+T('메모 (쌀국수)')+'" value="'+esc(qd.memo||'')+'"><button type="button" id="tvqs">'+T('적기')+'</button></div></div>';
+  s+='<div class="tvbtab"><button type="button" data-mt="d" class="'+(mt==='d'?'on':'')+'">'+T('날짜별')+'</button><button type="button" data-mt="c" class="'+(mt==='c'?'on':'')+'">'+T('항목별')+'</button></div>';
+  if(!m.ex.length)s+='<p class="tvnote">'+T('위 칸에 쓴 돈을 적어 보세요. 현지 돈으로 적으면 원화가 바로 보여요.')+'</p>';
   else if(mt==='c'){const by={};m.ex.forEach(e=>{const k=e.cat||'etc';by[k]=(by[k]||0)+(+e.krw||0)});const L=Object.keys(by).sort((a,b)=>by[b]-by[a]),mx=Math.max(1,...L.map(k=>by[k]));
     s+=L.map(k=>'<div class="tvbc"><span>'+T(catN(k))+'</span><i><i style="width:'+(by[k]/mx*100).toFixed(1)+'%"></i></i><b>'+won(by[k])+'</b></div>').join('')}
   else{const pre=t.start,G={};m.ex.forEach(e=>{const k=(e.date||t.start)<pre?'pre':(e.date||t.start);(G[k]=G[k]||[]).push(e)});
     const ks=Object.keys(G).filter(k=>k!=='pre').sort((a,b)=>b.localeCompare(a));if(G.pre)ks.push('pre');
-    s+=ks.map(k=>{const L=G[k],sum=L.reduce((a,e)=>a+(+e.krw||0),0);return '<div class="tvbg"><div class="tvbgh"><span>'+(k==='pre'?T('여행 전 결제'):esc(fmtD(k))+(k===td?' · '+T('오늘'):''))+'</span><b>'+won(sum)+'</b></div>'+L.map(e=>exLine(t,e)).join('')+'</div>'}).join('')}
-  if(P.length>1&&m.ex.length&&dutchOn(t)){const st=settle(t);s+='<h3 class="tvh3">'+T('함께 쓴 돈 나누기')+'</h3>'+P.map(p=>ln(esc(who(p)),T('낸 돈 {a} · 내 몫 {b}',{a:won(st.paid[p]),b:won(st.share[p])}))).join('')
-    +(st.tr.length?st.tr.map(([a,b,n])=>'<div class="tvln tvtr"><span>'+esc(who(a))+' → '+esc(who(b))+'</span><em>'+won(n)+'</em></div>').join(''):'<p class="tvsub l">'+T('주고받을 돈이 없어요.')+'</p>')}
-  s+='<div class="tvblk"><button type="button" class="tvlnk" data-go=\''+esc(JSON.stringify({v:'fx',id:t.id}))+'\'>'+T('환전 기록')+((m.xr||[]).length?' '+(m.xr||[]).length:'')+' ›</button></div>'
-    +'<button type="button" class="tvbfix" data-go=\''+esc(JSON.stringify({v:'mx',id:t.id,e:'new'}))+'\'>＋ '+T('지출 적기')+'</button>';
+    s+=ks.map(k=>{const L=G[k],sum=L.reduce((a,e)=>a+(+e.krw||0),0);return '<div class="tvbg"><div class="tvbgh"><span>'+(k==='pre'?T('미리 낸 돈'):esc(fmtD(k))+(k===td?' · '+T('오늘'):''))+'</span><b>'+won(sum)+'</b></div>'+L.map(e=>exLine(t,e)).join('')+'</div>'}).join('')}
+  if(dt&&m.ex.length){const st=settle(t),n=P.length;s+='<div class="tvbqd">'+T('더치페이 {n}명 · 1인당 {a}',{n,a:'<b>'+won(st.share[ME]||Math.round(tot/n))+'</b>'})
+    +(st.tr.length?st.tr.map(([a,b,v])=>'<br>'+esc(who(a))+' → '+esc(who(b))+' <b>'+won(v)+'</b>').join(''):' · '+T('주고받을 돈이 없어요.'))+'</div>'}
+  /* 접힌 칸 */
+  const fold=(k,h,sub,body)=>'<button type="button" class="tvbqf2" data-mf="'+k+'" aria-expanded="'+(mf.o===k)+'"><span>'+h+(sub?'<small>'+sub+'</small>':'')+'</span><i>'+(mf.o===k?'⌄':'›')+'</i></button>'+(mf.o===k?'<div class="tvbqb">'+body+'</div>':'');
+  const cr=tripCur(t)==='KRW'?(lx[0]&&lx[0].cur):tripCur(t),cx=cr&&xrFor(m,cr);
+  s+='<div class="tvbqfs">'
+    +fold('r',T('내 환율 정하기'),cx?esc(won(cx.krw)+(cx.usd?' → '+fmtC(cx.usd,'USD'):'')+' → '+fmtC(cx.amt,cx.cur))+' · '+esc(xrLab(cx.cur,xrRate(cx))):T('환전한 대로 적으면 그 비율로 원화를 계산해요'),
+      lx.map(x=>'<div class="tvbqx'+(mf.x&&mf.x.id===x.id?' on':'')+'" data-xe="'+esc(x.id)+'"><span>'+won(x.krw)+(x.usd?' → '+esc(fmtC(x.usd,'USD')):'')+' → '+esc(fmtC(x.amt,x.cur))+'<small>'+esc(x.date&&x.date>=t.start?fmtD(x.date):T('여행 전'))+' · '+esc(xrLab(x.cur,xrRate(x)))+'</small></span></div>').join('')
+      +'<label class="tvbqr"><span>'+T('한국 돈')+'</span><input id="tvxk" type="number" inputmode="numeric" min="0" step="1" value="'+(X.krw||'')+'" placeholder="50000"><em>'+T('원')+'</em></label>'
+      +'<label class="tvbqr"><span>'+T('달러로 바꿈 · 선택')+'</span><input id="tvxu" type="number" inputmode="decimal" min="0" step="any" value="'+(X.usd||'')+'" placeholder="100"><em>'+T('달러')+'</em></label>'
+      +'<label class="tvbqr"><span>'+T('현지 돈으로 받음')+'</span><input id="tvxa" type="number" inputmode="decimal" min="0" step="any" value="'+(X.amt||'')+'" placeholder="2500000"><select id="tvxc" aria-label="'+T('통화')+'">'+CUR.filter(x=>x!=='KRW').map(x=>'<option value="'+x+'"'+(x===X.cur?' selected':'')+'>'+esc(curN(x))+'</option>').join('')+'</select></label>'
+      +'<div class="tvbqm"><p class="tvbqk" id="tvxr">—</p>'+(mf.x&&mf.x.id?'<button type="button" class="tvdel" id="tvxx">'+T('지우기')+'</button>':'')+'<button type="button" id="tvxs">'+T('저장')+'</button></div>')
+    +fold('p',T('미리 낸 돈 적기'),T('항공 · 숙소 · 보험 · 렌트 · 예약비 · 유심 (원)'),
+      '<div class="tvkinds tvbcat">'+CAT2.map(k=>'<button type="button" data-pc="'+k+'" class="'+((mf.pc||'air')===k?'on':'')+'">'+T(catN(k))+'</button>').join('')+'</div>'
+      +'<label class="tvbqr"><span>'+T('낸 돈')+'</span><input id="tvpa" type="number" inputmode="numeric" min="0" step="1" placeholder="370000"><em>'+T('원')+'</em></label>'
+      +'<div class="tvbqm"><input id="tvpm" maxlength="40" placeholder="'+T('메모 (항공권)')+'"><button type="button" id="tvps">'+T('적기')+'</button></div>')
+    +fold('d',T('더치페이'),P.length<2?T('같이 간 사람이 있으면 쓸 수 있어요'):(m.dutch?T('켜짐'):T('꺼짐')),
+      P.length<2?'<p class="tvnote">'+T('여행 정보에 같이 간 사람을 적으면 켤 수 있어요.')+'</p>':'<p class="tvnote">'+T('켜면 적을 때 「낸 사람」만 한 번 눌러요. 나머지는 똑같이 나눠서 계산해요.')+'</p><button type="button" class="tvcn" id="tvdu">'+(m.dutch?T('더치페이 끄기'):T('더치페이 켜기'))+'</button>')
+    +'</div>';
   return s}
 const dateOpts=(t,v)=>'<option value="pre"'+(v==='pre'||(v&&v<t.start)?' selected':'')+'>'+T('여행 전')+'</option>'+days(t).map(k=>'<option value="'+k+'"'+(v===k?' selected':'')+'>'+esc(fmtD(k))+(k===key(new Date())?' · '+T('오늘'):'')+'</option>').join('');
 const defDay=t=>{const td=key(new Date()),ds=days(t);return td<t.start?'pre':ds.indexOf(td)>=0?td:ds[ds.length-1]};
@@ -481,7 +507,7 @@ function rMx(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const m=M(t
   if(!edit||edit.mx!==V.e){const d=o?JSON.parse(JSON.stringify(o)):{cur:m.lastCur||tripCur(t),cat:'food',date:defDay(t),pay:'cash'};if(o&&!o.src&&o.cur&&o.cur!=='KRW'&&o.rate)d.src='manual';if(d.date&&d.date<t.start)d.date='pre';edit={mx:V.e,d,det:false,more:CAT2.indexOf(d.cat)>=0}}
   const d=edit.d,c=d.cur||'KRW',P=people(t),dt=dutchOn(t)&&P.length>1,X=(m.xr||[]).filter(x=>x.cur===c);
   const chip=k=>'<button type="button" data-cat="'+k+'" class="'+(d.cat===k?'on':'')+'">'+T(catN(k))+'</button>';
-  return '<h2 class="tvbh">'+(o?T('지출 고치기'):T('지출 적기'))+'</h2>'
+  return '<h2 class="tvh">'+(o?T('지출 고치기'):T('지출 적기'))+'</h2>'
     +'<div class="tvbsum tvbin"><div class="tvbr"><small>'+T('쓴 금액')+'</small><select id="mxc" aria-label="'+T('통화')+'">'+CUR.map(x=>'<option'+(x===c?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'
     +'<label class="tvamt"><input id="mxa" type="number" inputmode="decimal" min="0" step="any" value="'+(d.amt!=null?esc(d.amt):'')+'" placeholder="0" aria-label="'+T('쓴 금액')+'"><span>'+esc(SYM[c]||c)+'</span></label><p class="tvbk" id="mxk"></p></div>'
     +'<b class="tvbl">'+T('항목')+'</b><div class="tvkinds tvbcat">'+CAT1.map(chip).join('')+(edit.more?CAT2.map(chip).join(''):'')+'</div>'+(edit.more?'':'<button type="button" class="tvlnk" id="mxmore">＋ '+T('더 보기')+'</button>')
@@ -501,7 +527,7 @@ function rMx(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const m=M(t
 function rFx(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const m=M(t),L=(m.xr||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')),o=V.x&&V.x!=='new'?L.find(x=>x.id===V.x):null;
   if(!edit||edit.fx!==(V.x||'')){edit={fx:V.x||'',d:o?JSON.parse(JSON.stringify(o)):{cur:tripCur(t)==='KRW'?'USD':tripCur(t),date:defDay(t)}};if(edit.d.date&&edit.d.date<t.start)edit.d.date='pre'}
   const d=edit.d;
-  return '<h2 class="tvbh">'+T('환전 기록')+'</h2>'
+  return '<h2 class="tvh">'+T('환전 기록')+'</h2>'
     +(L.length&&!o?L.map(x=>'<button type="button" class="tvbx" data-go=\''+esc(JSON.stringify({v:'fx',id:t.id,x:x.id}))+'\'><span><b>'+esc(fmtC(x.amt,x.cur))+'</b><small>'+esc(x.date&&x.date>=t.start?fmtD(x.date):T('여행 전'))+(x.usd?' · '+esc(fmtC(x.usd,'USD'))+' '+T('거쳐서'):'')+'</small></span><em><b>'+won(x.krw)+'</b><small>'+esc(xrLab(x.cur,xrRate(x)))+'</small></em></button>').join('')+'<h3 class="tvh3">'+T('새 환전')+'</h3>':'')
     +'<label class="tvf"><span>'+T('실제로 낸 원화')+'</span><input id="fxk" type="number" inputmode="numeric" min="0" step="1" value="'+(d.krw||'')+'" placeholder="150000"></label>'
     +'<div class="tvf2"><label class="tvf"><span>'+T('최종으로 받은 현지 돈')+'</span><input id="fxa" type="number" inputmode="decimal" min="0" step="any" value="'+(d.amt||'')+'" placeholder="2500000"></label><label class="tvf s"><span>'+T('통화')+'</span><select id="fxc">'+CUR.filter(x=>x!=='KRW').map(x=>'<option'+(x===d.cur?' selected':'')+'>'+x+'</option>').join('')+'</select></label></div>'
@@ -511,11 +537,35 @@ function rFx(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const m=M(t
     +(o?'<div class="tvrow"><button type="button" class="tvdel" id="fxx">'+T('지우기')+'</button></div>':'')
     +'<button type="button" class="tvbfix" id="fxs">'+T('환전 기록 저장')+'</button>'
     +'<p class="tvnote">'+T('환전한 돈은 지출에 넣지 않아요. 현금으로 쓴 돈은 이 환전율로 원화를 계산해요.')+'</p>'}
+function bindQuick(b,t,m){const rr=()=>{const y=document.querySelector('#svTV .sbody,#sub .sbody'),sc=y&&y.scrollTop;render();if(y)y.scrollTop=sc},dd=()=>{const d=defDay(t);return d==='pre'?preK(t):d};
+  const qa=$('tvqa'),qc=$('tvqc'),qm=$('tvqm'),pv=()=>{qd.amt=qa.value===''?null:+qa.value;qd.cur=qc.value;qd.memo=qm.value;const k=$('tvqk');if(!k)return;
+    if(!(+qd.amt>0)||qd.cur==='KRW'){k.textContent=qd.cur==='KRW'?'':(xrFor(m,qd.cur)?T('내 환율 {r}',{r:xrLab(qd.cur,xrRate(xrFor(m,qd.cur)))}):'');return}
+    const r=calcKrw(t,{amt:qd.amt,cur:qd.cur,date:dd(),pay:'cash'});k.textContent=r.krw==null?T('원화 미확정 · 아래 「내 환율 정하기」를 해 주세요'):'= '+won(r.krw)+(r.rate?' · '+(r.est?T('자동 환율 {r}',{r:xrLab(qd.cur,r.rate)}):T('내 환율 {r}',{r:xrLab(qd.cur,r.rate)})):'')};
+  qa.addEventListener('input',pv);qm.addEventListener('input',pv);qc.onchange=pv;pv();
+  b.querySelectorAll('[data-qc]').forEach(x=>x.onclick=()=>{qd.cat=x.dataset.qc;b.querySelectorAll('[data-qc]').forEach(y=>y.classList.toggle('on',y===x))});
+  b.querySelectorAll('[data-qp]').forEach(x=>x.onclick=()=>{qd.payer=x.dataset.qp;b.querySelectorAll('[data-qp]').forEach(y=>y.classList.toggle('on',y===x))});
+  $('tvqs').onclick=()=>{pv();if(!(+qd.amt>0)){toast(T('금액을 적어 주세요'));qa.focus();return}const r=calcKrw(t,{amt:qd.amt,cur:qd.cur,date:dd(),pay:'cash'}),o={id:uid(),date:dd(),cat:qd.cat||'etc',amt:+qd.amt,cur:qd.cur,pay:'cash'};
+    if(qd.memo.trim())o.memo=qd.memo.trim();if(o.cur==='KRW')o.rate=1;else{if(r.src)o.src=r.src;if(r.rate)o.rate=r.rate;if(r.est)o.est=1}o.krw=r.krw==null?null:r.krw;
+    if(dutchOn(t)&&people(t).length>1)o.payer=qd.payer||ME;m.lastCur=o.cur;m.ex.push(o);save();qd.amt=null;qd.memo='';toast(T('적었어요'));rr()};
+  b.querySelectorAll('[data-mf]').forEach(x=>x.onclick=()=>{const k=x.dataset.mf;mf.o=mf.o===k?'':k;mf.x=null;rr()});
+  /* 내 환율 = 환전 기록(xr) — 예전 기록 그대로 */
+  if($('tvxs')){const rd=()=>({krw:Math.round(+$('tvxk').value||0),usd:+$('tvxu').value||0,amt:+$('tvxa').value||0,cur:$('tvxc').value}),xp=()=>{const d=rd();$('tvxr').textContent=d.krw>0&&d.amt>0?'→ '+xrLab(d.cur,d.krw/d.amt):'—'};
+    ['tvxk','tvxu','tvxa'].forEach(i=>$(i).addEventListener('input',xp));$('tvxc').onchange=xp;xp();
+    b.querySelectorAll('[data-xe]').forEach(x=>x.onclick=()=>{const o=(m.xr||[]).find(y=>y.id===x.dataset.xe);mf.x=mf.x&&o&&mf.x.id===o.id?null:o&&JSON.parse(JSON.stringify(o));rr()});
+    $('tvxs').onclick=()=>{const d=rd();if(!(d.krw>0)){toast(T('한국 돈을 적어 주세요'));$('tvxk').focus();return}if(!(d.amt>0)){toast(T('받은 현지 돈을 적어 주세요'));$('tvxa').focus();return}
+      if(!Array.isArray(m.xr))m.xr=[];const o=mf.x&&mf.x.id?m.xr.find(y=>y.id===mf.x.id):null,x=o||{id:'x'+uid(),date:dd()};x.krw=d.krw;x.amt=d.amt;x.cur=d.cur;if(d.usd>0)x.usd=d.usd;else delete x.usd;if(!o)m.xr.push(x);
+      if(qd.cur==='KRW'||!qd.cur)qd.cur=x.cur;save();mf.x=null;toast(T('환율을 저장했어요'));rr()};
+    if($('tvxx'))$('tvxx').onclick=e=>arm(e.currentTarget,()=>{const id=mf.x.id;m.xr=m.xr.filter(y=>y.id!==id);m.ex.forEach(e=>{if(e.src==='xr:'+id)e.src='manual'});save();mf.x=null;rr()})}
+  /* 미리 낸 돈: 원화로, 「여행 전」 날짜 */
+  b.querySelectorAll('[data-pc]').forEach(x=>x.onclick=()=>{mf.pc=x.dataset.pc;b.querySelectorAll('[data-pc]').forEach(y=>y.classList.toggle('on',y===x))});
+  if($('tvps'))$('tvps').onclick=()=>{const a=Math.round(+$('tvpa').value||0);if(!(a>0)){toast(T('금액을 적어 주세요'));$('tvpa').focus();return}const o={id:uid(),date:preK(t),cat:mf.pc||'air',amt:a,cur:'KRW',rate:1,krw:a,pay:'card'},mm=$('tvpm').value.trim();if(mm)o.memo=mm;
+    if(dutchOn(t)&&people(t).length>1)o.payer=ME;m.ex.push(o);save();toast(T('적었어요'));rr()};
+  if($('tvdu'))$('tvdu').onclick=()=>{if(m.dutch)delete m.dutch;else m.dutch=1;save();rr()}}
 function bindBudget(b){const t=trip(V.id);if(!t)return;const m=M(t);try{window.CTWFonts&&CTWFonts.load('Nanum Myeongjo')}catch(e){}/* 제목만 명조(동생 시안) */
   if(V.v==='money'){b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{V.mt=x.dataset.mt;render()});
     if($('tvbg'))$('tvbg').onclick=()=>{edit='budget';render();const i=$('tvbgi');if(i)i.focus()};
     if($('tvbgs'))$('tvbgs').onclick=()=>{const n=Math.round(+$('tvbgi').value||0);if(n>0)m.budget=n;else delete m.budget;save();edit=null;render()};
-    fxLoad()}
+    bindQuick(b,t,m);fxLoad(()=>{const e=$('tvqa');if(e)e.dispatchEvent(new Event('input'))})}
   if(V.v==='mx'){const d=edit.d,rd=()=>{d.amt=$('mxa').value===''?null:+$('mxa').value;d.cur=$('mxc').value;d.date=$('mxd').value;d.memo=$('mxm').value.trim();if($('mxr'))d.rate=(+$('mxr').value||0)/UNIT(d.cur);if($('mxcf'))d.conf=+$('mxcf').value||0},
       pv=()=>{rd();const r=calcKrw(t,Object.assign({},d,{date:d.date==='pre'?preK(t):d.date}));$('mxk').textContent=!(+d.amt>0)?'':d.cur==='KRW'?'':(r.krw==null?r.lab:T('약 {w}',{w:won(r.krw)})+' · '+r.lab)},rr=()=>{rd();const y=document.querySelector('#svTV .sbody,#sub .sbody'),sc=y&&y.scrollTop;render();if(y)y.scrollTop=sc};
     ['mxa','mxm','mxr','mxcf'].forEach(i=>{const e=$(i);if(e)e.addEventListener('input',pv)});$('mxd').onchange=pv;$('mxc').onchange=()=>{rd();if(d.src&&d.src.indexOf('xr:')===0)delete d.src;rr()};pv();fxLoad(pv);

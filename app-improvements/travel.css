@@ -565,3 +565,50 @@
 #svTV .tvdr svg{width:28px;height:28px;color:#a0605a}#svTV .tvdr-money svg{color:#5d7891}
 #svTV .tvdr b{font-size:18px;font-weight:700;margin-top:4px}#svTV .tvdr small{font-size:14px;color:#6d6155}
 #svTV #tvb[data-view=trip] .tvmfin{display:block;width:100%;min-height:48px;margin:66px 0 8px;border:1.5px solid #cdbfab;border-radius:12px;background:#fffaf3;font-size:17px;font-weight:600;color:#443e36}
+
+/* 여행비 겉모양을 예전 가계부처럼(2026-12-25 지희): 초록 카드·둥근 줄·연한 형광펜 날짜 */
+#svTV #tvb[data-view=money],#svTV #tvb[data-view=mx],#svTV #tvb[data-view=fx]{color:#4a3b36}
+#svTV .tvbud2 .tvbudi{width:110px;height:auto;margin:2px 0 6px}
+#svTV .tvbud2 b{font-size:34px}
+#svTV .tvbud2 small.un{color:#a9705f}
+#svTV .tvbtab{border:0;gap:8px;margin:16px 0 6px}
+#svTV #tvb .tvbtab button{border:1.5px solid #e2d6ca!important;border-radius:20px!important;padding:6px 16px;font-size:15px;color:#7e6a5c;background:#fffdf9!important;margin:0}
+#svTV #tvb .tvbtab button.on{background:#587873!important;border-color:#587873!important;color:#fff;font-weight:400}
+#svTV .tvbgh{margin:14px 0 6px}
+#svTV .tvbgh span{background:linear-gradient(#dfebd9,#dfebd9) center 86%/100% 42% no-repeat;padding:0 6px;border-radius:0;font-weight:400;font-size:18px}
+#svTV .tvbgh b{font-weight:400;font-size:15px;color:#7e6a5c}
+#svTV #tvb .tvbx{margin:0 0 6px;padding:11px 14px;border:1.5px solid #eadfd2;border-radius:14px;background:#fffdf9}
+#svTV .tvbx b,#svTV .tvbx em b{font-weight:400}
+#svTV .tvbc b{font-weight:400}#svTV .tvbc>i>i{background:#8fae9f}
+#svTV #tvb .tvbfix{border-radius:24px;background:#587873;font-weight:400;box-shadow:0 4px 12px rgba(88,120,115,.25)}
+#svTV .tvbsum{border-radius:18px;border:0;background:#dfe9e1;padding:14px 16px}
+#svTV .tvbsum .big{font-weight:400}
+#svTV #tvb .tvamt input,#svTV .tvamt span{font-weight:400}
+#svTV .tvbcat button.on,#svTV #tvb .tvbcat button.on{background:#587873;border-color:#587873}
+#svTV #tvb .tvbrow{padding:12px 14px;margin:0 0 6px;border:1.5px solid #eadfd2;border-radius:14px;background:#fffdf9}
+#svTV .tvbrow select,#svTV #tvb .tvbrow input{font-weight:400}
+
+/* 한 페이지 가계부(2026-12-26 지희): 바로 적기 · 더치페이 한 줄 · 접힌 칸 */
+#svTV .tvbq{background:#fff;border:1.5px solid #eadfd2;border-radius:16px;padding:12px;margin:12px 0 0}
+#svTV .tvbqa{display:flex;align-items:center;gap:8px;border-bottom:1.5px solid #eadfd2;padding-bottom:6px}
+#svTV #tvb .tvbqa input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:28px;color:#4a3b36;padding:2px 0;outline:none}
+#svTV #tvb .tvbqa select,#svTV #tvb .tvbqr select{width:auto;flex:none;border:1.5px solid #e2d6ca;border-radius:10px;background:#fffdf9;font:inherit;font-size:15px;color:#7e6a5c;padding:4px 6px;max-width:44%}
+#svTV .tvbqk{font-size:14px;color:#587873;margin:6px 0 8px;min-height:1.3em}
+#svTV .tvbq .tvkinds{margin:0}
+#svTV .tvbqp{margin-top:10px}#svTV .tvbqp small{display:block;font-size:13px;color:#8a7d70;margin-bottom:4px}
+#svTV .tvbqm{display:flex;gap:8px;align-items:center;margin-top:10px}
+#svTV #tvb .tvbqm input{flex:1;min-width:0;border:1.5px solid #eadfd2;border-radius:12px;padding:9px 10px;font:inherit;font-size:15px;background:#fff;color:#4a3b36}
+#svTV #tvb .tvbqm button{border:0;border-radius:12px;background:#587873;color:#fff;font:inherit;font-size:16px;padding:9px 18px;cursor:pointer}
+#svTV #tvb .tvbqm button.tvdel{background:none;color:#a9705f;border:1.5px solid #e2c8bd}
+#svTV .tvbqm .tvbqk{flex:1;margin:0}
+#svTV .tvbqd{background:#f5e9dc;border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px;line-height:1.6}#svTV .tvbqd b{font-weight:600}
+#svTV .tvbqfs{margin-top:20px}
+#svTV #tvb .tvbqf2{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;background:#fffdf9;border:1.5px solid #eadfd2;border-radius:14px;padding:12px 14px;margin-top:8px;font:inherit;font-size:16px;color:#4a3b36;cursor:pointer}
+#svTV .tvbqf2 small{display:block;font-size:13px;color:#8a7d70;margin-top:2px}#svTV .tvbqf2 i{font-style:normal;color:#9a8a80}
+#svTV .tvbqb{background:#fff;border:1.5px solid #eadfd2;border-top:0;border-radius:0 0 14px 14px;margin-top:-6px;padding:12px 14px}
+#svTV .tvbqx{padding:8px 10px;border:1.5px solid #eee4d8;border-radius:12px;margin-bottom:6px;font-size:15px;cursor:pointer}#svTV .tvbqx.on{border-color:#587873}
+#svTV .tvbqx small{display:block;font-size:12.5px;color:#8a7d70}
+#svTV .tvbqr{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:15px}#svTV .tvbqr span{flex:1}
+#svTV #tvb .tvbqr input{width:42%;border:1.5px solid #eadfd2;border-radius:10px;padding:7px 8px;font:inherit;font-size:15px;text-align:right;background:#fff;color:#4a3b36}
+#svTV .tvbqr em{font-style:normal;font-size:14px;color:#7e6a5c;min-width:28px}
+#svTV .tvbqb .tvkinds{margin:0 0 6px}
