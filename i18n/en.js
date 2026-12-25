@@ -2855,5 +2855,10 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
 "아직 현지에서 쓴 돈이 없어요.":"Nothing spent locally yet.",
 "현지 지출":"Local spending",
 "총 지출":"Total spent",
-"환율을 먼저 정해요":"Set your exchange rate first"
+"환율을 먼저 정해요":"Set your exchange rate first",
+"여행 전 지출":"Before-trip spending",
+"한국에서 미리 낸 돈 · {n}건":"Paid in advance · {n}",
+"내 환율":"My rate",
+"혼자":"Solo",
+"항공 · 숙소 · 보험 · 렌트 · 예약비 · 유심처럼 한국에서 미리 낸 돈을 원으로 적어요.":"Enter money paid in advance (flights, stay, insurance, rental, booking fees, SIM) in KRW."
 };
