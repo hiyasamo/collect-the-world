@@ -97,7 +97,7 @@ function head(){const h=document.querySelector('#svTV .record-header');if(!h)ret
   const lab=V.v==='home'?T('방'):V.v==='mx'||V.v==='fx'?T('여행비'):V.v==='diary'&&V.pg?T('오늘'):t&&V.v!=='trip'&&V.v!=='pass'?(t.title||T('나의 여행')):V.v==='trip'?T('여행자 수첩'):T('수첩');
   if(bb)bb.innerHTML='<span aria-hidden="true">‹</span> '+esc(lab);if(ti)ti.textContent=V.v==='trip'?'':V.v==='pass'?T('나의 여권'):V.v==='stamps'?T('도장 모음'):V.v==='bag'?T('나의 캐리어'):t?(t.title||T('나의 여행')):T('여행자 수첩');
   let m=h.querySelector('.tvhm');if(t&&V.v!=='pass'){if(!m){m=document.createElement('button');m.type='button';m.className='tvhm';m.textContent='⋯';h.appendChild(m)}m.setAttribute('aria-label',V.v==='trip'?T('더 보기'):T('여행 메뉴'));m.onclick=()=>{if(V.v==='trip'){V.more=!V.more;render();if(V.more){const x=document.querySelector('#svTV .tvmore');if(x)x.scrollIntoView({block:'nearest'})}}else go({v:'trip',id:V.id})}}else if(m)m.remove();
-  let g=h.querySelector('.tvhg');if(V.v==='home'){if(!g){g=document.createElement('button');g.type='button';g.className='tvhg';g.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6f6b67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';h.appendChild(g)}g.setAttribute('aria-label',T('여행자 수첩 설정'));g.onclick=fontSheet}else if(g)g.remove();tvFont()}
+  let g=h.querySelector('.tvhg');if(true){/* 톱니바퀴는 수첩 모든 페이지에(2026-12-26 지희) */if(!g){g=document.createElement('button');g.type='button';g.className='tvhg';g.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6f6b67" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';h.appendChild(g)}g.setAttribute('aria-label',T('여행자 수첩 설정'));g.onclick=fontSheet}else if(g)g.remove();tvFont()}
 /* 여행자 수첩 글꼴(2026-12-25 지희 「제목·일기 내용 폰트 바꿀 수 있게, 다이어리처럼」): R.travel.font={h:제목, b:내용}. 목록은 다이어리와 같은 CTWFonts */
 function tvFont(){const w=document.getElementById('svTV');if(!w)return;const f=TV().font||{},F=window.CTWFonts;
   [['h','--tvh','tvfh',x=>x],['b','--tvb','tvfb',x=>F?F.wf(x):x]].forEach(([k,v,c,m])=>{const x=f[k];if(x){const fam=m(x);if(F)F.load(fam);w.style.setProperty(v,'"'+String(fam).replace(/"/g,'')+'"');w.classList.add(c)}else{w.style.removeProperty(v);w.classList.remove(c)}})}
@@ -169,15 +169,17 @@ function rTrip(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const pk=
   const dd=t.start&&!t.done&&td<t.start?Math.round((dOf(t.start)-dOf(td))/864e5):null,empty=!cs.length&&!t.country&&!bn&&!pl&&!dn&&!tt;
   const cell=(k,lab,sub,to)=>'<button type="button" class="tvdc tvdc-'+k+'" data-go=\''+esc(JSON.stringify(to))+'\'>'+ic(k)+'<b>'+lab+'</b><small>'+sub+'</small></button>';
   const card=(k,lab,sub,to)=>'<button type="button" class="tvdr tvdr-'+k+'" data-go=\''+esc(JSON.stringify(to))+'\'>'+ic(k)+'<b>'+lab+'</b><small>'+sub+'</small></button>';
-  return '<div class="tvdh"><h2>'+esc(t.title||T('새 여행'))+'<button type="button" class="tvded" data-go=\''+esc(JSON.stringify({v:'form',id:t.id}))+'\'>'+T('편집')+'</button></h2>'
+  /* 2026-12-26 지희: 구성은 그대로, 모양은 수첩 첫 화면·가계부와 같게(연두 카드 · 둥근 아이콘 · 형광펜 제목) */
+  return '<div class="tvdh"><h2>'+esc(t.title||T('새 여행'))+'</h2>'
     +(t.start?'<p>'+esc(range(t))+'<br>'+esc([nights(t),t.people].filter(Boolean).join(' · '))+'</p>':'<p>'+T('여행지와 날짜를 정해요.')+'</p>')
+    +'<button type="button" class="tvded" data-go=\''+esc(JSON.stringify({v:'form',id:t.id}))+'\'>'+T('편집')+'</button>'
     +(dd!=null?'<div class="tvdd"><b>'+(dd?'D-'+dd:'D-DAY')+'</b><small>'+T('출발까지')+'</small></div>':'')+'</div>'
-    +'<i class="tvdl">'+T('여행 준비')+'</i><div class="tvdg">'
-    +cell('where',T('어디로'),cs.length?esc(cs.join(' · ')):T('여행지 추가'),{v:'form',id:t.id})
+    +'<h3 class="tvdl"><span>'+T('여행 준비')+'</span></h3><div class="tvdg">'
+    +cell('where',T('여행지'),cs.length?esc(cs.join(' · ')):T('여행지 추가'),{v:'form',id:t.id})
     +cell('book',T('예약'),bn?T('{n}건',{n:bn}):T('예약 추가'),{v:'book',id:t.id})
     +cell('plan',T('일정'),pl?T('{n}곳',{n:pl}):T('일정 추가'),{v:'plan',id:t.id})
     +cell('pack',T('짐 싸기'),pk.length?pk.filter(x=>x.ok).length+' / '+pk.length:T('목록 열기'),{v:'pack',id:t.id})+'</div>'
-    +'<i class="tvdl">'+T('여행 기록')+'</i><div class="tvdrs">'
+    +'<h3 class="tvdl"><span>'+T('여행 기록')+'</span></h3><div class="tvdrs">'
     +card('diary',T('여행 일기'),dn?T('{n}편',{n:dn})+' ›':T('첫 일기 쓰기')+' ›',{v:'diary',id:t.id})
     +card('money',T('가계부'),tt?won(tt)+' ›':T('첫 지출 적기')+' ›',{v:'money',id:t.id})+'</div>'
     +(t.done?'<button type="button" class="tvmfin done" data-go=\''+esc(JSON.stringify({v:'pass',id:t.id}))+'\'>'+T('여권에서 보기')+'</button>':empty?'':'<button type="button" class="tvmfin" id="tvfin">'+T('여행 끝')+'</button>')
@@ -586,7 +588,7 @@ function bindQuick(b,t,m){const rr=()=>{const y=document.querySelector('#svTV .s
   if($('tvps'))$('tvps').onclick=()=>{const a=Math.round(+$('tvpa').value||0);if(!(a>0)){toast(T('금액을 적어 주세요'));$('tvpa').focus();return}const o={id:uid(),date:preK(t),cat:mf.pc||'air',amt:a,cur:'KRW',rate:1,krw:a,pay:'card'},mm=$('tvpm').value.trim();if(mm)o.memo=mm;
     if(dutchOn(t)&&people(t).length>1)o.payer=ME;m.ex.push(o);save();toast(T('적었어요'));rr()};
   if($('tvdu'))$('tvdu').onclick=()=>{if(m.dutch)delete m.dutch;else m.dutch=1;save();rr()}}
-function bindBudget(b){const t=trip(V.id);if(!t)return;const m=M(t);try{window.CTWFonts&&CTWFonts.load('Nanum Myeongjo')}catch(e){}/* 제목만 명조(동생 시안) */
+function bindBudget(b){const t=trip(V.id);if(!t)return;const m=M(t);
   if(V.v==='money'){b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{V.mt=x.dataset.mt;render()});
     if($('tvbg'))$('tvbg').onclick=()=>{edit='budget';render();const i=$('tvbgi');if(i)i.focus()};
     if($('tvbgs'))$('tvbgs').onclick=()=>{const n=Math.round(+$('tvbgi').value||0);if(n>0)m.budget=n;else delete m.budget;save();edit=null;render()};

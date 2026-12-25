@@ -2294,7 +2294,7 @@ test('예약 순서 바꾸기(2026-12-25 지희): ↑↓로 옮긴 순서가 남
 test('여행 카드 → 여행 메뉴(2026-12-25 지희 손그림): 어디로·예약·일정·짐 싸기·여행 일기·가계부 + 여행 끝, ‹ 는 메뉴로',async()=>{
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[{id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:'2099-04-12',end:'2099-04-15',done:false,pack:[],plan:{},book:[]}],wishes:[],passport:{}}},DONE),wait:1000});
   await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'home'})});await page.click('#tvb .tvpp');await page.waitForTimeout(200);
-  assert.deepEqual(await page.$$eval('#tvb .tvdc b,#tvb .tvdr b',e=>e.map(x=>x.textContent)),['어디로','예약','일정','짐 싸기','여행 일기','가계부']);
+  assert.deepEqual(await page.$$eval('#tvb .tvdc b,#tvb .tvdr b',e=>e.map(x=>x.textContent)),['여행지','예약','일정','짐 싸기','여행 일기','가계부']);
   assert.equal(await page.textContent('#tvb .tvmfin'),'여행 끝');assert.match(await page.textContent('#tvb .tvdh h2'),/^다낭/);assert.match(await page.textContent('#tvb .tvdd'),/D-\d+출발까지/);
   for(const v of ['form','book','plan','pack','diary','money']){await page.click('#tvb :is(.tvdc,.tvdr)[data-go*=\'"'+v+'"\']');await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>CTWTravel.view().v),v);await page.evaluate(()=>closeSub());await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>CTWTravel.view().v),'trip',v+'에서 ‹ 는 메뉴로')}
   await page.click('#tvfin');await page.click('#tvfin');await page.waitForTimeout(300);
@@ -2384,5 +2384,18 @@ test('가계부·일정 다듬기(2026-12-26 지희): 남은 예산 원↔동, �
   const pl=await page.evaluate(()=>Object.values(R.travel.trips[0].plan)[0][0]);assert.equal(pl.memo,'해산물');assert.equal(pl.url,'https://maps.app.goo.gl/x');
   assert.equal(await page.getAttribute('#tvb .tvpin','href'),'https://maps.app.goo.gl/x');assert.match(await page.textContent('#tvb .tvplm'),/해산물/);
   await page.screenshot({path:'/tmp/fix5c.png'});
+  noErr(errors);await ctx.close();
+});
+
+test('여행 메뉴 모양 통일(2026-12-26 지희): 연두 카드·D-day 도장·여행지, 톱니바퀴는 모든 페이지, 제목 글꼴이 한꺼번에',async()=>{
+  const K=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[{id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:K(2),end:K(5),people:'가족',done:false,pack:[],plan:{},book:[],money:{ex:[],rates:{}}}],wishes:[],passport:{}}},DONE),wait:1000,h:900});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'trip',id:'tA'})});await page.waitForTimeout(300);
+  assert.match(await page.textContent('#tvb .tvdd'),/D-2/);assert.match(await page.textContent('#tvb .tvdc-where'),/여행지/);assert.ok(await page.$('#svTV .tvhg'),'여행 메뉴에도 톱니바퀴');assert.ok(await page.$('#svTV .tvhm'));
+  const ff=await page.evaluate(()=>[getComputedStyle(document.querySelector('#tvb .tvdh h2')).fontFamily,getComputedStyle(document.querySelector('#svTV .record-header .record-back')).fontFamily]);assert.doesNotMatch(ff[0],/Myeongjo/);
+  await page.screenshot({path:'/tmp/menu1.png'});
+  await page.evaluate(()=>{R.travel.font={h:'Gamja Flower'};CTWTravel.go({v:'money',id:'tA'});CTWTravel.go({v:'trip',id:'tA'})});await page.waitForTimeout(400);
+  assert.match(await page.evaluate(()=>getComputedStyle(document.querySelector('#tvb .tvdh h2')).fontFamily),/Gamja Flower/);assert.match(await page.evaluate(()=>getComputedStyle(document.querySelector('#tvb .tvdc b')).fontFamily),/Gamja Flower/);
+  await page.evaluate(()=>CTWTravel.go({v:'plan',id:'tA'}));await page.waitForTimeout(100);assert.ok(await page.$('#svTV .tvhg'),'일정에도 톱니바퀴');
   noErr(errors);await ctx.close();
 });
