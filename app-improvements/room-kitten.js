@@ -165,8 +165,8 @@ function endRub(){then([['wake'],()=>idle(rnd(900,1800))])}
 function drop(){snd('meow_drop');const R=xr();FL=CFn().fl;kx=Math.max(R[0],Math.min(R[1],kx));
   const to=ky<FL[0]?Math.max(FL[0],Math.min(FL[1],fy)):Math.min(FL[1],ky);
   /* 침대·탁자·책상·소파·방석 위에 놓으면 그 윗면에 내려앉아요(2026-12-17 지희, 윗면 좌표: 동생) */
-  const S0=surfAt(kx,ky,Math.max(to,ky));if(S0){P={f:S0.f,n:0,pi:S0.pi||0};fall={y0:ky,y:S0.y,v:0,t:0,hit:false,perch:1};play('land');st.f=0;return}
-  P=null;fall={y0:ky,y:to,v:0,t:0,hit:false};play('land');st.f=0}
+  const S0=surfAt(kx,ky,Math.max(to,ky));if(S0){P={f:S0.f,n:0,pi:S0.pi||0};fall={y0:ky,y:S0.y,v:0,t:0,hit:false,perch:1,hand:1};play('land');st.f=0;return}
+  P=null;fall={y0:ky,y:to,v:0,t:0,hit:false,hand:1};play('land');st.f=0}
 /* ---- 가구 위 ---- */
 /* 가구 윗면을 방 % 좌표로: 그림 실제 크기(요소 상자)에 동생이 잡은 원본 픽셀 윗면을 비례해서. 돌린 가구는 안 올라가요 */
 function surf(f,pi){if(f&&f.k==='cattower'){const a=towerPlats(f);return a?a[pi||0]||null:null}const d=PJ&&PJ.surfaces&&PJ.surfaces[f.k];if(!d||!f.el||f.el.style.display==='none')return null;const C=CTWRoom;if(C.hid(f)||((C.S[f.k]||{}).r||0))return null;
@@ -181,7 +181,7 @@ function hopOff(){const s=P&&surf(P.f,P.pi);FL=CFn().fl;const R=xr();P=null;kx=M
 /* 낙하: 방 높이 %로 중력. 닿기 0.2초 전부터 land 01~04, 닿으면 05 + "톡", 그 뒤 06~11 → 가만히 */
 function fallStep(dt){const s=dt/1000;if(!fall.hit){fall.v+=420*s;ky=Math.min(fall.y,ky+fall.v*s);
     const rest=(fall.y-ky)/Math.max(1,fall.v);st.f=rest>.2?0:Math.min(4,1+Math.floor((.2-rest)/.05));
-    if(ky>=fall.y){fall.hit=true;fall.t=0;st.f=5;snd('land');order()}return}
+    if(ky>=fall.y){fall.hit=true;fall.t=0;st.f=5;if(fall.hand)snd('land');order()}return}/* 「톡」은 손으로 들었다 놓았을 때만(2026-12-25 지희: 혼자 돌아다니다 착지하는 소리에 깜짝) */
   fall.t+=dt;st.f=5+Math.floor(fall.t/50);if(st.f>=N.land){const pc=fall.perch;fall=null;if(pc&&P)then([['sit_loop',2+Math.floor(rnd(0,2))]]);else idle(rnd(900,1800))}}
 /* ---- 놀이 2: 말풍선 · 밥 주기 · 털실 (2026-12-17 지희 · 그림 동생) ----
    톡 하면 3초 동안 「밥 주기」「놀아 주기」. 밥 주기: 방에 꺼내 둔 밥그릇에 사료가 담기고 고양이가 걸어가 오물오물(사료통을 눌러도 같아요).
@@ -274,7 +274,7 @@ function nudgeToy(d){TV+=(d<0?1:-1)*rnd(120,170)}/* 왼쪽으로 치면 아래�
 function jumpTo(x,y,cb){load('crouch');load('jump_air');dir=x>kx?1:-1;seq=[];P=null;J={pre:1};
   then([['crouch'],()=>{const d=Math.hypot(x-kx,(y-ky)*1.6);J={x0:kx,y0:ky,x1:x,y1:y,t:0,d:Math.max(380,Math.min(700,d*22)),h:Math.max(5,Math.abs(y-ky)*.35+4),cb};play('jump_air',{loop:999})}])}
 function jumpStep(dt){if(J.pre)return;J.t+=dt;const p=Math.min(1,J.t/J.d);kx=J.x0+(J.x1-J.x0)*p;ky=J.y0+(J.y1-J.y0)*p-J.h*4*p*(1-p);
-  if(p>=1){const j=J;J=null;kx=j.x1;ky=j.y1;snd('land');j.cb()}}
+  if(p>=1){const j=J;J=null;kx=j.x1;ky=j.y1;j.cb()}}
 /* 바닥에서 캣타워로: 받침(장난감 놀이) 또는 발판(앉기·잠) */
 function goTower(kind){const f=tower();if(!f)return false;const pl=towerPlats(f);if(!pl)return false;twAt=Date.now();
   let pi,tx,ty;if(kind==='bat'&&!pl[2])kind='up';if(kind==='bat'){const b=batSeat(f);pi=2;tx=b.x;ty=b.y}else{pi=1;const p=pl[1];tx=rnd(p.x1+(p.x2-p.x1)*.3,p.x2-(p.x2-p.x1)*.25);ty=p.y}
