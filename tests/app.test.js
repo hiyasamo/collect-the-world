@@ -1167,8 +1167,8 @@ test('여행자 수첩 1단계: 캐리어는 창고에 있다가 꺼내 쓰고, 
   await page.click('#tvb #tvnew');await page.fill('#tvci','오사카, 교토');await page.fill('#tvco','일본');
   await page.fill('#tvst','2027-04-03');await page.fill('#tven','2027-04-01');await page.click('#tvsv');assert.equal(await page.evaluate(()=>(R.travel.trips||[]).length),0,'도착일이 더 빠른데 저장됐어요');
   await page.fill('#tven','2027-04-05');await page.click('#tvcovb');await page.click('[data-cov="cover3"]');await page.fill('#tvti','오사카의 봄');await page.click('#tvsv');await page.waitForTimeout(400);
-  const tr=await page.evaluate(()=>R.travel.trips[0]);assert.equal(tr.title,'오사카의 봄');assert.equal(tr.cover,'cover3');assert.equal(tr.end,'2027-04-05');assert.equal(tr.step,3,'새 여행은 예약으로 가요(2026-12-25 메뉴 순서)');
-  assert.equal(await page.evaluate(()=>CTWTravel.view().v),'book');assert.equal(await page.$('#tvb .tvsteps'),null,'단계 줄 없음');await page.evaluate(()=>CTWTravel.go({v:'plan',id:R.travel.trips[0].id}));
+  const tr=await page.evaluate(()=>R.travel.trips[0]);assert.equal(tr.title,'오사카의 봄');assert.equal(tr.cover,'cover3');assert.equal(tr.end,'2027-04-05');
+  assert.equal(await page.evaluate(()=>CTWTravel.view().v),'trip','새 여행은 저장하면 여행 메뉴로(2026-12-26)');assert.equal(await page.$('#tvb .tvsteps'),null,'단계 줄 없음');await page.evaluate(()=>CTWTravel.go({v:'plan',id:R.travel.trips[0].id}));
   /* 일정: 둘째 날, https 아닌 지도 링크는 막아요 */
   await page.click('#tvdn');assert.match(await page.textContent('.tvn'),/2일차 \/ 3일/);
   await page.click('#tvpn');await page.fill('#tvpt','10:00');await page.fill('#tvpx','도톤보리 산책');await page.click('#tvpmap');await page.fill('#tvpu','javascript:alert(1)');await page.click('#tvps');
