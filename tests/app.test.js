@@ -2324,7 +2324,8 @@ test('여행비 개편(2026-12-25 동생 시안): 환전율로 동→원, 과거
   assert.equal(d.tot,'418,000원');assert.match(d.un,/1건/);const pre=await page.evaluate(()=>+document.querySelector('.tvbpreh b').textContent.replace(/[^0-9]/g,''));assert.ok(pre>=370000,'여행 전 지출은 따로 한 묶음');assert.equal(d.gs.reduce((a,b)=>a+b,0)+pre,418000,'날짜별 합 = 전체');
   await page.click('[data-mt="c"]');const cs=await page.$$eval('.tvbc b',e=>e.map(x=>+x.textContent.replace(/[^0-9]/g,'')));assert.equal(cs.reduce((a,b)=>a+b,0),418000,'항목별 합 = 전체');
   /* 정산은 ⋯ 에서 켠 여행만 */
-  await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tA'}));await page.click('#svTV .tvhm');await page.click('#tvdutch');
+  /* 2026-12-26: ⋯ 에는 더치페이가 없고 가계부 아래 아이콘에서 켜요 */await page.evaluate(()=>CTWTravel.go({v:'trip',id:'tA'}));await page.click('#svTV .tvhm');assert.equal(await page.$('#tvdutch'),null);
+  await page.evaluate(()=>CTWTravel.go({v:'money',id:'tA'}));await page.click('.tvbic [data-mf="d"]');await page.click('#tvdu');
   await page.evaluate(()=>CTWTravel.go({v:'money',id:'tA'}));assert.match(await page.textContent('#tvb .tvbqd'),/더치페이 2명/);
   noErr(errors);await ctx.close();
 });

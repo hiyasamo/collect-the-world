@@ -184,7 +184,7 @@ function rTrip(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const pk=
     +card('money',T('가계부'),tt?won(tt)+' ›':T('첫 지출 적기')+' ›',{v:'money',id:t.id})+'</div>'
     +(t.done?'<button type="button" class="tvmfin done" data-go=\''+esc(JSON.stringify({v:'pass',id:t.id}))+'\'>'+T('여권에서 보기')+'</button>':empty?'':'<button type="button" class="tvmfin" id="tvfin">'+T('여행 끝')+'</button>')
     +(V.more?'<div class="tvmore">'+row(T('먹은 것'),foodN(t)?T('{n}개',{n:foodN(t)}):'',{v:'food',id:t.id})+shareBox(t)
-      +'<button type="button" class="tvr" id="tvdutch"><span>'+T('더치페이(정산)')+'</span><em>'+(M(t).dutch?T('켜짐'):T('꺼짐'))+'</em><i>›</i></button>'
+      /* 더치페이 켜기는 가계부 아래 아이콘에서만(2026-12-26 지희) */
       +'<div class="tvrow"><button type="button" class="tvdel" id="tvdl">'+T('여행 지우기')+'</button><span></span>'+(t.done?'<button type="button" class="tvcn" id="tvun">'+T('다시 여행 중으로')+'</button>':'')+'</div></div>':'')}
 /* 날짜 옮기기: 예전 n일차 → 새 n일차(짧아지면 마지막 날), 여행 밖 날짜는 출발일이 바뀐 만큼 */
 const hasDated=x=>Object.keys(x.plan||{}).some(k=>(x.plan[k]||[]).length)||Object.keys(x.diary||{}).length>0||((x.money&&x.money.ex)||[]).length>0||(x.book||[]).some(b=>b.date);
@@ -782,7 +782,6 @@ function bind(){const b=B();
   if(V.v==='trip'){const t=trip(V.id);
     if($('tvfin'))$('tvfin').onclick=e=>arm(e.currentTarget,()=>finish(t),T('한 번 더 누르면 여행을 마쳐요'));
     if($('tvun'))$('tvun').onclick=()=>{t.done=false;delete t.doneAt;save();render()};
-    if($('tvdutch'))$('tvdutch').onclick=()=>{const m=M(t);if(m.dutch)delete m.dutch;else m.dutch=1;save();render();toast(m.dutch?T('이 여행에서 함께 쓴 돈을 나눠요'):T('정산을 껐어요 (기록은 그대로)'))};
     if($('tvdl'))$('tvdl').onclick=e=>arm(e.currentTarget,()=>{delTrip(t);go({v:'home'})})}
   if(V.v==='home'&&$('tvhpe'))$('tvhpe').onclick=()=>{go({v:'pass'});edit='pass';render()};
   if(V.v==='pack'||V.v==='bag'){const t=trip(V.id);if(!t)return;const pk=t.pack;
