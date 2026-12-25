@@ -2224,3 +2224,14 @@ test('일기 글꼴(2026-12-25 지희): 톱니바퀴로 열고, 새 글꼴 18개
   assert.match(await page.$eval('#dtx',e=>getComputedStyle(e).fontFamily),/^"NanumHW ttobagttobag"/);
   noErr(errors);await ctx.close();
 });
+
+test('일기 날씨 눈(2026-12-25 지희): 오늘의 기록 날씨에 눈이 있고, 고르면 창밖도 눈',async()=>{
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1},DONE),wait:800,w:390});
+  await page.evaluate(()=>openSub('dt'));await page.waitForTimeout(500);
+  assert.deepEqual(await page.$$eval('#dtw .dwx,.dwx',b=>[...new Set(b.map(x=>x.getAttribute('aria-label')))]),['맑음','흐림','비','눈']);
+  await page.click('.dwx[aria-label="눈"]');await page.waitForTimeout(200);
+  const k=await page.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
+  assert.equal(await page.evaluate(k=>R.dpg.t[k].wx,k),'n');assert.equal(await page.evaluate(()=>winCond()),'snow');
+  assert.ok(await page.$eval('.dwx[aria-label="눈"]',b=>b.classList.contains('on')&&!!b.querySelector('svg')));
+  noErr(errors);await ctx.close();
+});
