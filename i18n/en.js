@@ -2737,4 +2737,7 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
   "동글동글 귀여운 글씨":"Round & cute",
   "순서 바꾸기":"Reorder",
   "순서 다 바꿨어요":"Done reordering",
+  "짐 싸기":"Packing",
+  "여행 끝":"Trip finished",
+  "여행 메뉴":"Trip menu",
 };
