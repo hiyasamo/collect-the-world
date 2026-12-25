@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" color="#826133">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 29H220 M20 171H220 M32 37H208 M32 163H208 M20 70V130 M220 70V130" stroke-width="3.2"/>
+<path d="M87 109H153" stroke-width="1.4" opacity=".68" />
+<path d="M-11 8H11V-7H-11Z M-5-7V-11H5V-7 M-5-3V4 M5-3V4" transform="translate(120 61) scale(.79)" stroke-width="2.3"/>
+</g>
+<g fill="currentColor" text-anchor="middle" font-family="system-ui, sans-serif">
+<text data-field="city" x="120" y="101" font-size="23" font-weight="700">CITY</text>
+<text data-field="date" x="120" y="131" font-size="15" font-weight="600">YYYY.MM.DD</text>
+</g>
+</svg>

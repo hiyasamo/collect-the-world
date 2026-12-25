@@ -32,17 +32,17 @@ const nights=t=>{const n=days(t).length;return n>1?T('{a}박 {b}일',{a:n-1,b:n}
 const status=t=>{if(t.done)return T('다녀옴');const td=key(new Date());if(td<t.start)return T('준비 중');if(td<=(t.end||t.start))return T('여행 중');return T('다녀왔나요?')};
 /* 도장: 마친 여행 × 도시마다 하나. 모양은 여행+도시로 정해져서 바뀌지 않아요 */
 const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
-function stamps(){const o=[];TV().trips.filter(t=>t.done).sort((a,b)=>(a.end||a.start).localeCompare(b.end||b.start)).forEach(t=>{const cs=cities(t);(cs.length?cs:[t.country||t.title]).forEach(c=>o.push({trip:t.id,country:t.country||'',city:c,date:(t.end||t.start).replace(/-/g,'.'),design:'stamp'+P2(1+hash(t.id+'|'+c)%12)}))});return o}
+function stamps(){const o=[];TV().trips.filter(t=>t.done).sort((a,b)=>(a.end||a.start).localeCompare(b.end||b.start)).forEach(t=>{const cs=cities(t);(cs.length?cs:[t.country||t.title]).forEach(c=>o.push({trip:t.id,country:t.country||'',city:c,date:(t.end||t.start).replace(/-/g,'.'),design:'stamp'+P2(1+o.length%30)}))});return o}/* 도장 30종을 찍은 순서대로 돌려 써요(나라·도시와 상관없이, 2026-12-25 지희·동생) */
 /* SVG 그림: 동생 원본을 한 번 받아 두고, 글자 칸(data-field)에 textContent로 넣어요 */
 const SV={};
-function svgText(name){if(!SV[name])SV[name]=fetch((/^deco\//.test(name)?'':'travel/')+name+'.svg?v=2').then(r=>r.ok?r.text():'').catch(()=>'');return SV[name]}
+function svgText(name){if(!SV[name])SV[name]=fetch((/^deco\//.test(name)?'':'travel/')+name+'.svg?v=3').then(r=>r.ok?r.text():'').catch(()=>'');return SV[name]}
 function fillSvg(host){host.querySelectorAll('[data-svg]').forEach(el=>{const name=el.dataset.svg;let f={};try{f=JSON.parse(el.dataset.f||'{}')}catch(e){}
   svgText(name).then(txt=>{if(!txt||!el.isConnected)return;const doc=new DOMParser().parseFromString(txt,'image/svg+xml'),sv=doc.documentElement;if(!sv||sv.nodeName!=='svg')return;
     sv.querySelectorAll('script,foreignObject').forEach(x=>x.remove());sv.querySelectorAll('[data-field]').forEach(t=>{const k=t.getAttribute('data-field');if(k&&f[k]!=null){t.textContent=String(f[k]);}});
     sv.removeAttribute('width');sv.removeAttribute('height');sv.setAttribute('aria-hidden','true');el.replaceChildren(document.importNode(sv,true));fit(el.firstChild,name)})})}
 /* 긴 글자는 폭을 재서 줄여요(엽서는 가운데 선 안쪽까지) */
 function fit(sv,name){try{const vb=(sv.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number),W=vb[2]||0;if(!W)return;sv.querySelectorAll('text[data-field]').forEach(t=>{if(!t.getAttribute('data-field'))return;const x=+t.getAttribute('x')||0,mid=t.getAttribute('text-anchor')==='middle';
-  let mw=mid?2*Math.min(x,W-x)*.86:(W-x)*.92;const L=t.getComputedTextLength();if(L>mw&&L>0){const fs=+t.getAttribute('font-size')||14;t.setAttribute('font-size',Math.max(6,fs*mw/L).toFixed(1))}})}catch(e){}}
+  let mw=mid?2*Math.min(x,W-x)*.86:(W-x)*.92;if(/^stamp/.test(name||'')&&t.getAttribute('data-field')==='city')mw=Math.min(mw,118);const L=t.getComputedTextLength();if(L>mw&&L>0){const fs=+t.getAttribute('font-size')||14;t.setAttribute('font-size',Math.max(6,fs*mw/L).toFixed(1))}})}catch(e){}}
 const svg=(name,f,cls)=>'<span class="'+(cls||'tvsv')+'" data-svg="'+name+'" data-f="'+esc(JSON.stringify(f||{}))+'"></span>';
 const coverF=t=>({title:t.title||T('나의 여행'),date:(t.start||'').slice(0,7).replace('-','.')});
 /* ---------- 화면 ---------- */
@@ -300,7 +300,8 @@ function sumRows(t){const tot=total(t),ds=days(t),o=[['h1',t.title||T('나의 �
       if(st.tr.length)st.tr.forEach(([a,b2,n])=>o.push(['kv',who(a)+' → '+who(b2),won(n),1]));else o.push(['li',T('주고받을 돈이 없어요.')])}}
   return o}
 async function stampImgs(id){const st=stamps().filter(x=>x.trip===id);return Promise.all(st.map(async x=>{try{const txt=await svgText(x.design);if(!txt)return null;const d=new DOMParser().parseFromString(txt,'image/svg+xml'),sv=d.documentElement;
-  sv.querySelectorAll('script,foreignObject').forEach(n=>n.remove());const f={country:(x.country||'').toUpperCase(),city:x.city.toUpperCase(),date:x.date};sv.querySelectorAll('[data-field]').forEach(n=>{const k=n.getAttribute('data-field');if(f[k]!=null)n.textContent=f[k]});
+  sv.querySelectorAll('script,foreignObject').forEach(n=>n.remove());const f={country:(x.country||'').toUpperCase(),city:x.city.toUpperCase(),date:x.date};sv.querySelectorAll('[data-field]').forEach(n=>{const k=n.getAttribute('data-field');if(f[k]!=null)n.textContent=f[k];
+    /* 내보내기에서도 긴 도시 이름은 도장 폭(118)에 맞춰 줄여요 */if(k==='city'){try{const fs=+n.getAttribute('font-size')||20,c=document.createElement('canvas').getContext('2d');c.font=(n.getAttribute('font-weight')||'700')+' '+fs+'px system-ui, sans-serif';const w=c.measureText(n.textContent).width;if(w>118)n.setAttribute('font-size',Math.max(6,fs*118/w).toFixed(1))}catch(e){}}});
   const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(sv)],{type:'image/svg+xml'}));const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});return im}catch(e){return null}})).then(a=>a.filter(Boolean))}
 async function sharePages(t,w){const rows=w==='sum'?sumRows(t):guideRows(t),W=1080,H=1527,M0=84,pages=[];let c,g,y=0;
   const SANS='"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif',HAND='"Gamja Flower",'+SANS;
