@@ -2423,3 +2423,18 @@ test('PDF 가져오기(2026-12-26 지희): 내보낸 PDF 속 데이터로 일정
   assert.deepEqual(r2.book,[['신라모노그램','2099-05-02','2099-05-05']]);assert.equal(r2.a,1,'보낸 여행은 그대로');
   noErr(errors);await ctx.close();
 });
+
+test('걱정인형: 세이지·고양이·유럽 공주 방은 자기 인형이 접고 던져요, 크기는 그대로(2026-12-26 동생 그림)',async()=>{
+  for(const [look,bg,cur,dir] of [['sage','b4','s_sage','sage'],['cat','b3','s_cat','cat'],['eu','bx_eu','s_eu','eu'],['warm','bx_warm','s_warm','']]){
+    const {page,ctx,errors}=await open({seed:{look,bg,cur,goRoom:1,furnBy:{[look]:{worrydoll:{hid:0}}}},h:900});
+    await page.waitForFunction(()=>CTWRoom.ready&&CTWRoom.L.find(q=>q.k==='worrydoll')&&!CTWRoom.hid(CTWRoom.L.find(q=>q.k==='worrydoll')),null,{timeout:8000});
+    const im=()=>page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector('img')||f.el,r=i.getBoundingClientRect();return {src:i.getAttribute('src'),w:Math.round(r.width),h:Math.round(r.height)}});
+    const a=await im();await page.evaluate(()=>document.getElementById('wdl').click());await page.waitForSelector('#wdS textarea');await page.fill('#wdS textarea','걱정');await page.click('#wdS .go');
+    await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector('img')||f.el;return /doll-fold/.test(i.getAttribute('src'))},null,{timeout:4000});
+    const b=await im();assert.equal(b.src,'worrydoll/'+(dir?dir+'/':'')+'doll-fold.png',look);assert.ok(Math.abs(a.h-b.h)<=1&&Math.abs(a.w-b.w)<=1,look+' 크기가 바뀌어요 '+JSON.stringify([a,b]));
+    assert.match(await page.evaluate(()=>document.querySelector('#wdL img').getAttribute('src')),dir==='bw'?/bw\/paper/:/^worrydoll\/paper-/,'종이는 공통 그림');
+    if(look!=='warm'){await page.waitForTimeout(250);await page.screenshot({path:'/tmp/wd-'+look+'.png'})}
+    await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector('img')||f.el;return /doll-throw/.test(i.getAttribute('src'))},null,{timeout:4000});
+    assert.equal((await im()).src,'worrydoll/'+(dir?dir+'/':'')+'doll-throw.png');
+    await page.waitForSelector('#wdB',{timeout:8000});await page.waitForFunction(()=>!document.getElementById('wdB'),null,{timeout:6000});assert.equal((await im()).src,a.src,'끝나면 방 그림으로');
+    noErr(errors,'걱정인형 '+look);await ctx.close()}});
