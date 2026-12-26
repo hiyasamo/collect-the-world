@@ -752,3 +752,23 @@
 #svTV #tvb .tvpay input[type=number],#svTV #tvb .tvshadd input[type=number]{-moz-appearance:textfield;appearance:textfield}
 #svTV #tvb .tvpay input[type=number]::-webkit-inner-spin-button,#svTV #tvb .tvshadd input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #svTV #tvb .tvpay .tvbqa select{width:auto;flex:none;max-width:110px}
+/* 살 것: 더하기 아이콘 · 개수 · 1개 가격과 합계(2026-12-27 지희) */
+#svTV #tvb .tvshplus{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px auto 4px;border:0;background:none;font:inherit;font-size:13.5px;color:#587873;cursor:pointer;padding:6px 16px}
+#svTV .tvshplus svg{width:30px;height:30px;fill:none;stroke:#587873;stroke-width:1.8;stroke-linecap:round}
+#svTV .tvshadd .lab{flex:none;width:72px;font-size:14px;color:#7e6a5c}
+#svTV .tvshadd .qty{display:flex;align-items:center;gap:6px}
+#svTV #tvb .tvshadd .qty button{width:34px;height:34px;border-radius:50%;border:1px solid #d9ccbb;background:#fff;font:inherit;font-size:18px;color:#587873;cursor:pointer;padding:0}
+#svTV #tvb .tvshadd .qty input{width:56px;flex:none;text-align:center;font-size:17px}
+#svTV .tvshsum{font-size:13.5px;color:#587873;margin:6px 0 2px;min-height:1.2em}
+#svTV .tvshadd .tvrow{margin-top:10px}
+#svTV .tvsh em small.u{display:block;font-size:12px;color:#8a7d70;margin:0 0 1px}
+#svTV .tvsh .t[data-sed]{cursor:pointer}
+#svTV #tvb .tvshph{flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden;border:1px solid #eadfd2;padding:0;background:#f3ece2;cursor:zoom-in;display:block}
+#svTV .tvshph img{width:100%;height:100%;object-fit:cover;display:block}
+#svTV .tvshpr{flex-wrap:wrap}#svTV .tvshpr small{font-size:12.5px;color:#8a7d70}#svTV #tvb .tvshpr .tvcn{padding:6px 12px;font-size:13.5px}
+#svTV .tvlb{position:fixed;inset:0;z-index:9800;background:rgba(30,24,20,.82);display:flex;align-items:center;justify-content:center;padding:24px}
+#svTV .tvlb img{max-width:100%;max-height:100%;border-radius:12px;display:block}
+#svTV .tvlb button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:18px;cursor:pointer}
+#svTV .tvsh .bt{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+#svTV #tvb .tvsh .ed{border:0;background:none;padding:2px;cursor:pointer;color:#9a8f84;display:grid;place-items:center}
+#svTV .tvsh .ed svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
