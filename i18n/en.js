@@ -3016,5 +3016,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
 "하나 더":"One more",
 "1개 가격":"Price each",
 "어떻게 생겼는지 사진으로 남겨 둬요":"Keep a photo of what it looks like",
-"살 것 {n}":"{n} to buy"
+"살 것 {n}":"{n} to buy",
+"카톡 보내기 · 프린트":"Send via chat · print"
 };
