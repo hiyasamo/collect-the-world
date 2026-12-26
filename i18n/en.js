@@ -3009,5 +3009,12 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
 "살 것을 적어 주세요":"Write what to buy",
 "예상보다 {a} 덜 썼어요":"{a} less than expected",
 "예상보다 {a} 더 썼어요":"{a} more than expected",
-"가계부에 적었어요":"Added to budget"
+"가계부에 적었어요":"Added to budget",
+"{n}개 × {a}":"{n} × {a}",
+"개수":"Qty",
+"하나 빼기":"One less",
+"하나 더":"One more",
+"1개 가격":"Price each",
+"어떻게 생겼는지 사진으로 남겨 둬요":"Keep a photo of what it looks like",
+"살 것 {n}":"{n} to buy"
 };
