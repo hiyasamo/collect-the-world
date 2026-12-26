@@ -2478,3 +2478,33 @@ test('나의 관찰일기(2026-12-26 지희): 거울 소품(유리 뒤 하늘·�
   await page.click('#obPlanGo');assert.equal(await page.evaluate(()=>R.obs.runs[0].weeks.length),2);assert.ok(await page.evaluate(()=>R.obs.runs[0].weeks[0].end&&R.obs.runs[0].weeks[0].end.res));
   await page.click('#obBack');await page.waitForSelector('#obS',{state:'detached'});assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('ctw-sub-open')),false);
   noErr(errors,'관찰일기');await ctx.close()});
+
+test('짐 싸기 「챙길 것 / 살 것」(2026-12-26 지희): 살 것 적기·예상 합계, 샀어요 → 실제 가격 → 가계부, 공유·가져오기',async()=>{
+  const K=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const A={id:'tA',title:'다낭',country:'베트남',cities:'다낭',start:K(-1),end:K(2),people:'',done:false,pack:[{id:'p1',t:'여권',ok:true}],packInit:1,plan:{},book:[],money:{ex:[],rates:{},xr:[{id:'x1',krw:50000,amt:1000000,cur:'VND',date:K(-2)}]}};
+  const B={id:'tB',title:'다낭2',country:'베트남',cities:'다낭',start:K(30),end:K(33),people:'',done:false,pack:[],packInit:1,plan:{},book:[],money:{ex:[],rates:{}}};
+  const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,travel:{trips:[A,B],wishes:[],passport:{}}},DONE),wait:1000,h:1000});
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'pack',id:'tA'})});await page.waitForTimeout(200);
+  assert.deepEqual(await page.$$eval('#tvb .tvpst button',e=>e.map(x=>x.textContent)),['챙길 것','살 것']);assert.ok(await page.$('#tvpi'),'처음엔 챙길 것');
+  await page.click('#tvb [data-ps="shop"]');assert.equal(await page.inputValue('#tvsc'),'VND','여행지 돈으로 시작');
+  await page.fill('#tvsn','말린 망고 5봉');await page.fill('#tvsw','한시장');await page.fill('#tvsa','500000');await page.click('#tvsadd');
+  await page.fill('#tvsn','아오자이');await page.fill('#tvsw','한시장 2층');await page.fill('#tvsa','800000');await page.fill('#tvsp','딸');await page.click('#tvsm');await page.fill('#tvsu','https://maps.app.goo.gl/y');await page.click('#tvsadd');
+  const sh=await page.evaluate(()=>R.travel.trips[0].shop);assert.deepEqual(sh.map(x=>[x.t,x.where,x.amt,x.cur,x.who||'',x.url||'']),[['말린 망고 5봉','한시장',500000,'VND','',''],['아오자이','한시장 2층',800000,'VND','딸','https://maps.app.goo.gl/y']]);
+  assert.match(await page.textContent('#tvb .tvshs'),/살 것 2개 · 0개 샀어요[\s\S]*예상 약 65,000원[\s\S]*1,300,000동/);assert.match(await page.textContent('#tvb .tvpst'),/살 것 · 2/);
+  assert.equal(await page.getAttribute('#tvb .tvsh .pin','href'),'https://maps.app.goo.gl/y');
+  await page.screenshot({path:'/tmp/shop1.png'});
+  /* 샀어요 → 실제 가격 → 가계부 */
+  await page.click('#tvb [data-sck="'+sh[0].id+'"]');assert.equal(await page.inputValue('#tvya'),'500000','예상 가격이 미리');await page.fill('#tvya','450000');
+  assert.equal(await page.textContent('#tvyk'),'= 22,500원 · 예상보다 50,000동 덜 썼어요');await page.screenshot({path:'/tmp/shop2.png'});await page.click('#tvyok');
+  const r=await page.evaluate(()=>{const t=R.travel.trips[0];return {ex:t.money.ex.map(e=>[e.cat,e.amt,e.cur,e.krw,e.memo]),it:t.shop[0]}});
+  assert.deepEqual(r.ex,[['shop',450000,'VND',22500,'말린 망고 5봉']]);assert.ok(r.it.ok&&r.it.exId);assert.match(await page.textContent('#tvb .tvsh.ok'),/샀어요 · 가계부에 적음/);
+  /* 나중에: 체크만 · 다시 누르면 풀려요 */
+  await page.click('#tvb [data-sck="'+sh[1].id+'"]');await page.click('#tvylater');assert.equal(await page.evaluate(()=>R.travel.trips[0].money.ex.length),1);assert.ok(await page.evaluate(()=>R.travel.trips[0].shop[1].ok));
+  await page.click('#tvb [data-sck="'+sh[1].id+'"]');assert.equal(await page.evaluate(()=>!!R.travel.trips[0].shop[1].ok),false);
+  /* 공유·가져오기: 짐 PDF에 살 것도 */
+  const im=await page.evaluate(async()=>{const rows=await CTWTravel.sharePages('tA','pack');const d=CTWTravel.pageData('tA','pack');const r=CTWTravel.importPlan('tB',d),r2=CTWTravel.importPlan('tB',d);return {n:rows.length,shop:d.shop.map(x=>[x.t,x.ok,x.exId]),add:r.add,again:r2.add,b:R.travel.trips[1].shop.map(x=>[x.t,!!x.ok])}});
+  assert.ok(im.n>=1);assert.deepEqual(im.shop,[['말린 망고 5봉',undefined,undefined],['아오자이',undefined,undefined]]);assert.deepEqual(im.b,[['말린 망고 5봉',false],['아오자이',false]]);assert.equal(im.again,0);
+  /* 지우기는 두 번 */
+  await page.click('#tvb [data-srm="'+sh[1].id+'"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].shop.length),2);await page.click('#tvb [data-srm="'+sh[1].id+'"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].shop.length),1);
+  await page.click('#tvb [data-ps="pack"]');assert.ok(await page.$('#tvpi'));
+  noErr(errors,'살 것');await ctx.close()});
