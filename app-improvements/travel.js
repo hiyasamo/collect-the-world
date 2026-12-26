@@ -93,8 +93,9 @@ if(v==='plan')add(b.querySelector('.tvnote'),'move01',28)
 function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=shTop()+({home:rHome,stamps:rStamps,bag:rBag,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,mx:rMx,fx:rFx,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map'&&V.m==='p'){if(window.CTWPlaces)window.CTWPlaces.mount($('tvql'))}else{if(window.CTWPlaces)window.CTWPlaces.leave();if(V.v==='map')paintMap()}decorateTravelV2(V.v==='diary'&&V.pg?'page':V.v)}
 function go(v){diaryFlush();V=v;edit=null;bookOrd=false;BD.sel=null;if(v.v==='plan')dayI=v.d||0;if(v.v==='diary'){const t=trip(v.id);dayI=v.d!=null?v.d:t?todayI(t):0}if(v.v==='map')mSel='';render();const s=$('sub')&&$('sub').querySelector('.sbody');if(s)s.scrollTop=0}
 /* 맨 위 줄 하나로(5단계): 앱 머리줄의 ‹ 와 제목을 여행에 맞게 바꾸고, ⋯(전체 메뉴)를 오른쪽에 둬요 */
-const SHV={book:'예약',plan:'일정',pack:'짐 싸기',money:'가계부'};
-function head(){const h=document.querySelector('#svTV .record-header');if(!h)return;const t=V.id&&trip(V.id),bb=h.querySelector('.record-back'),ti=h.querySelector('.record-title');
+const SHV={book:'예약',plan:'일정',pack:'짐 싸기',bag:'짐 싸기',money:'가계부'};/* 나의 캐리어(bag)도 짐 싸기와 같은 내용 */
+const shK=w=>w==='bag'?'pack':w;
+function head(){if(V.v==='bag'&&!V.id){try{const L=bagTrips();if(L.length)V.id=L[0].id}catch(e){}}const h=document.querySelector('#svTV .record-header');if(!h)return;const t=V.id&&trip(V.id),bb=h.querySelector('.record-back'),ti=h.querySelector('.record-title');
   const lab=V.v==='home'?T('방'):V.v==='mx'||V.v==='fx'?T('여행비'):V.v==='diary'&&V.pg?T('오늘'):t&&V.v!=='trip'&&V.v!=='pass'?(t.title||T('나의 여행')):V.v==='trip'?T('여행자 수첩'):T('수첩');
   if(bb)bb.innerHTML='<span aria-hidden="true">‹</span> '+esc(lab);if(ti)ti.textContent=V.v==='trip'?'':V.v==='pass'?T('나의 여권'):V.v==='stamps'?T('도장 모음'):V.v==='bag'?T('나의 캐리어'):t?(t.title||T('나의 여행')):T('여행자 수첩');
   /* ⋯ 는 없앴어요. 예약·일정·짐 싸기·가계부엔 그 페이지만 보내는 공유 아이콘(2026-12-26 지희) */
@@ -312,12 +313,16 @@ function bindFood(){if(V.v!=='food')return;const t=trip(V.id),b=B();if(!t)return
     if(f.ph&&f.ph!==f._ph0)delTvPh(f.ph);const old=o&&o.ph;if(isX){if(!o){o={id:'f'+uid(),ex:exId};t.food.push(o)}o.hide=1;delete o.ph}else t.food=t.food.filter(y=>y!==o);save();if(old)dropPh(t,old);edit=null;render()},T('한 번 더 누르면 지워요'))}
 /* ---------- 공유하기(6단계): 여행 안내문 / 여행 결산 → 이미지(카톡) 또는 PDF(프린트). 일기·사진·먹은 것은 넣지 않아요 ---------- */
 /* ---------- PDF 가져오기(2026-12-26 지희): 앱에서 내보낸 PDF 속 데이터를 이 여행에 더해요(있던 건 그대로, 같은 건 한 번만) ---------- */
-const sig=o=>JSON.stringify(o,Object.keys(o).filter(k=>!['id','o','ok','src'].includes(k)).sort());
+const sig=o=>JSON.stringify(o,Object.keys(o).filter(k=>!['id','o','ok','src','ph','phd','exId'].includes(k)).sort());
+/* 살 것 사진: 보내기 전에 불러 두고(PHC), PDF엔 600px로 줄여 넣어요 */
+async function shopPhotos(t){await Promise.all((t.shop||[]).filter(x=>x.ph).map(x=>getTvPh(x.ph).catch(()=>null)))}
+function smallPh(u){try{if(!u)return null;const im=PHI[u];if(!im)return u.length<160000?u:null;const k=Math.min(1,600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}catch(e){return null}}
+const PHI={};
 function pageData(t,w){const hd={title:t.title||'',country:t.country||'',cities:t.cities||'',start:t.start||'',end:t.end||'',people:t.people||''},cl=x=>JSON.parse(JSON.stringify(x));
   const o={app:'ctw-travel',v:1,kind:w,trip:hd};
   if(w==='book')o.book=cl(bookList(t)).map(x=>{delete x.o;return x});
   if(w==='plan'){o.plan={};Object.keys(t.plan||{}).forEach(k=>{const L=(t.plan[k]||[]).map(x=>{const y=cl(x);delete y.ok;return y});if(L.length)o.plan[k]=L})}
-  if(w==='pack'){o.pack=(t.pack||[]).map(x=>({t:x.t}));o.shop=(t.shop||[]).map(x=>{const y=cl(x);delete y.ok;delete y.exId;return y})}
+  if(w==='pack'){o.pack=(t.pack||[]).map(x=>({t:x.t}));o.shop=(t.shop||[]).map(x=>{const y=cl(x);delete y.ok;delete y.exId;delete y.ph;const u=x.ph&&smallPh(PHC[x.ph]);if(u)y.phd=u;return y})}
   if(w==='money'){const m=M(t);o.money={ex:cl(m.ex),xr:cl(m.xr||[])};if(m.budget)o.money.budget=m.budget}
   return o}
 async function readPdfData(f){const buf=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=65536)s+=String.fromCharCode.apply(null,buf.subarray(i,i+65536));
@@ -327,7 +332,7 @@ function importPlan(t,d){const n=d.trip&&d.trip.start&&t.start?Math.round((dOf(t
   if(d.kind==='book'){t.book=t.book||[];const have=new Set(t.book.map(sig));(d.book||[]).forEach(x=>{const y=Object.assign({},x,{id:uid()});['date','date2'].forEach(k=>{if(y[k])y[k]=shiftD(y[k],n)});const s2=sig(y);if(have.has(s2)){r.same++;return}have.add(s2);y.o=t.book.length;t.book.push(y);r.add++})}
   if(d.kind==='plan'){t.plan=t.plan&&typeof t.plan==='object'?t.plan:{};Object.keys(d.plan||{}).forEach(k=>{const k2=shiftD(k,n),L=t.plan[k2]=t.plan[k2]||[],have=new Set(L.map(sig));(d.plan[k]||[]).forEach(x=>{const y=Object.assign({},x,{id:uid()});const s2=sig(y);if(have.has(s2)){r.same++;return}have.add(s2);L.push(y);r.add++});L.sort((a,c)=>(a.time||'99').localeCompare(c.time||'99'))})}
   if(d.kind==='pack'){t.pack=t.pack||[];const have=new Set(t.pack.map(x=>x.t));(d.pack||[]).forEach(x=>{if(!x.t)return;if(have.has(x.t)){r.same++;return}have.add(x.t);t.pack.push({id:uid(),t:x.t,ok:false});r.add++})}
-  if(d.kind==='pack'&&Array.isArray(d.shop)){t.shop=t.shop||[];const hs=new Set(t.shop.map(sig));d.shop.forEach(x=>{if(!x.t)return;const y=Object.assign({},x,{id:uid()});const s2=sig(y);if(hs.has(s2)){r.same++;return}hs.add(s2);t.shop.push(y);r.add++})}
+  if(d.kind==='pack'&&Array.isArray(d.shop)){t.shop=t.shop||[];const hs=new Set(t.shop.map(sig));d.shop.forEach(x=>{if(!x.t)return;const y=Object.assign({},x,{id:uid()});delete y.ph;const s2=sig(y);if(hs.has(s2)){r.same++;return}hs.add(s2);if(typeof y.phd==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(y.phd)){const id='p'+uid();PHC[id]=y.phd;idbSet('tv_'+id,y.phd).catch(()=>{});y.ph=id}delete y.phd;t.shop.push(y);r.add++})}
   if(d.kind==='money'){const m=M(t),src=d.money||{},xm={};if(!Array.isArray(m.xr))m.xr=[];const hx=new Map(m.xr.map(x=>[sig(x),x.id]));
     (src.xr||[]).forEach(x=>{const y=Object.assign({},x);if(y.date)y.date=shiftD(y.date,n);const s2=sig(y);if(hx.has(s2)){xm[x.id]=hx.get(s2);return}y.id='x'+uid();xm[x.id]=y.id;hx.set(s2,y.id);m.xr.push(y)});
     const have=new Set(m.ex.map(sig));(src.ex||[]).forEach(x=>{const y=Object.assign({},x,{id:uid()});if(y.date)y.date=shiftD(y.date,n);if(y.src&&y.src.indexOf('xr:')===0)y.src=xm[y.src.slice(3)]?'xr:'+xm[y.src.slice(3)]:'manual';const s2=sig(y);if(have.has(s2)){r.same++;return}have.add(s2);m.ex.push(y);r.add++});
@@ -336,11 +341,11 @@ function importPlan(t,d){const n=d.trip&&d.trip.start&&t.start?Math.round((dOf(t
 function askImport(t,d){const KN={book:'예약',plan:'일정',pack:'짐',money:'가계부'},n=d.kind==='book'?(d.book||[]).length:d.kind==='plan'?Object.values(d.plan||{}).reduce((a,x)=>a+x.length,0):d.kind==='pack'?(d.pack||[]).length:((d.money||{}).ex||[]).length;
   const o=document.createElement('div');o.className='tvdlg';o.innerHTML='<div class="tvdlgb" role="dialog" aria-modal="true"><b>'+T('{k} {n}개를 이 여행에 넣을까요?',{k:T(KN[d.kind]||''),n})+'</b><p>'+T('「{t}」에서 보낸 PDF예요. 있던 기록은 그대로 두고, 같은 건 한 번만 넣어요.',{t:esc((d.trip&&d.trip.title)||T('나의 여행'))})+'</p><div class="tvrow"><button type="button" class="tvcn" data-x>'+T('그만두기')+'</button><button type="button" class="tvok" data-ok>'+T('넣기')+'</button></div></div>';
   const close=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]'))close();else if(e.target.closest('[data-ok]')){close();const r=importPlan(t,d);save();V.sh=null;const to={book:'book',plan:'plan',pack:'pack',money:'money'}[d.kind];if(to&&V.v!==to)go({v:to,id:t.id});else render();toast(r.add?T('{n}개를 넣었어요',{n:r.add})+(r.same?' · '+T('같은 건 {n}개 건너뜀',{n:r.same}):''):T('새로 넣을 게 없어요'))}});(document.getElementById('svTV')||document.body).appendChild(o);o.querySelector('[data-ok]').focus()}
-function shTop(){if(!V.sh||V.sh!==V.id||!SHV[V.v]||V.shw!==V.v)return '';return '<div class="tvshare tvshare1"><b>'+T('{x} 보내기 · 가져오기',{x:T(SHV[V.v])})+'</b><div class="tvrow2"><button type="button" class="pri" data-shh="img">'+T('이미지')+'<small>'+T('카톡으로 보기')+'</small></button><button type="button" data-shh="pdf">PDF<small>'+T('프린트하기')+'</small></button></div><b class="tvimh">'+T('받은 PDF 가져오기')+'</b><label class="tvimp"><input type="file" id="tvimf" accept=".pdf,application/pdf" hidden>'+T('PDF 고르기')+'<small>'+T('앱에서 내보낸 PDF만 돼요')+'</small></label><button type="button" class="tvcn" id="tvshx">'+T('닫기')+'</button></div>'}
+function shTop(){if(!V.sh||V.sh!==V.id||!SHV[V.v]||V.shw!==V.v)return '';return '<div class="tvshare tvshare1"><b>'+T('{x} 보내기 · 가져오기',{x:T(SHV[V.v])})+'</b><div class="tvrow2"><button type="button" class="pri" data-shh="img">'+T('이미지')+'<small>'+T('카톡으로 보기')+'</small></button><button type="button" data-shh="pdf">PDF<small>'+T('카톡 보내기 · 프린트')+'</small></button></div><b class="tvimh">'+T('받은 PDF 가져오기')+'</b><label class="tvimp"><input type="file" id="tvimf" accept=".pdf,application/pdf" hidden>'+T('PDF 고르기')+'<small>'+T('앱에서 내보낸 PDF만 돼요')+'</small></label><button type="button" class="tvcn" id="tvshx">'+T('닫기')+'</button></div>'}
 function shareBox(t){if(V.sh!==t.id)return '<button type="button" class="tvr tvshr" data-sh1="'+esc(t.id)+'"><span>'+T('공유하기')+'</span><em>'+T('여행 안내문 · 여행 결산')+'</em><i>›</i></button>';
   const w=V.shw||(t.done?'sum':'guide');
   return '<div class="tvshare"><b>'+T('무엇을 보낼까요?')+'</b><div class="tvrow2"><button type="button" data-shw="guide" class="'+(w==='guide'?'on':'')+'">'+T('여행 안내문')+'<small>'+T('갈 곳 · 예약 · 짐')+'</small></button><button type="button" data-shw="sum" class="'+(w==='sum'?'on':'')+'">'+T('여행 결산')+'<small>'+T('도장 · 쓴 돈 · 정산')+'</small></button></div>'
-    +'<b>'+T('어떻게 보낼까요?')+'</b><div class="tvrow2"><button type="button" class="pri" data-shh="img">'+T('이미지')+'<small>'+T('카톡으로 보기')+'</small></button><button type="button" data-shh="pdf">PDF<small>'+T('프린트하기')+'</small></button></div>'
+    +'<b>'+T('어떻게 보낼까요?')+'</b><div class="tvrow2"><button type="button" class="pri" data-shh="img">'+T('이미지')+'<small>'+T('카톡으로 보기')+'</small></button><button type="button" data-shh="pdf">PDF<small>'+T('카톡 보내기 · 프린트')+'</small></button></div>'
     +'<button type="button" class="tvcn" id="tvshx">'+T('닫기')+'</button></div>'}
 function bindShare(){const b=B();if(!b)return;
   b.querySelectorAll('[data-sh1]').forEach(x=>x.onclick=()=>{V.sh=x.dataset.sh1;V.shw=null;render();const el=b.querySelector('.tvshare');if(el)el.scrollIntoView({block:'center'})});
@@ -348,8 +353,8 @@ function bindShare(){const b=B();if(!b)return;
   if($('tvshx'))$('tvshx').onclick=()=>{V.sh=null;render()};
   if($('tvimf'))$('tvimf').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const t=trip(V.id);if(!t)return;const d=await readPdfData(f);if(!d){toast(T('가져올 수 없는 PDF예요. 세상수집가에서 내보낸 PDF를 골라 주세요'));return}askImport(t,d)};
   b.querySelectorAll('[data-shh]').forEach(x=>x.onclick=async()=>{const t=trip(V.sh);if(!t)return;const w=V.shw||(t.done?'sum':'guide');x.disabled=true;/* 새 공유: 그 페이지만 */
-    try{const pg=await sharePages(t,w),nm=fname(t.title||T('여행'))+' '+(SHV[w]?T(SHV[w]):w==='sum'?T('여행 결산'):T('여행 안내문'));let files;
-      if(x.dataset.shh==='pdf'){const J=await Promise.all(pg.map(c=>jpeg(c)));files=[new File([pdfOf(J,SHV[w]?pageData(t,w):null)],nm+'.pdf',{type:'application/pdf'})]}
+    try{await shopPhotos(t);const pg=await sharePages(t,shK(w)),nm=fname(t.title||T('여행'))+' '+(SHV[w]?T(SHV[w]):w==='sum'?T('여행 결산'):T('여행 안내문'));let files;
+      if(x.dataset.shh==='pdf'){const J=await Promise.all(pg.map(c=>jpeg(c)));files=[new File([pdfOf(J,SHV[w]?pageData(t,shK(w)):null)],nm+'.pdf',{type:'application/pdf'})]}
       else files=await Promise.all(pg.map((c,i)=>new Promise(ok=>c.toBlob(bl=>ok(new File([bl],nm+(pg.length>1?' '+(i+1):'')+'.jpg',{type:'image/jpeg'})),'image/jpeg',.92))));
       await shareOut(files,nm)}catch(e){toast(T('만들지 못했어요. 다시 해 주세요'))}x.disabled=false})}
 const fname=s=>String(s).replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,40)||'travel';
@@ -368,7 +373,7 @@ function guideRows(t){const o=[['h1',t.title||T('나의 여행')],['sub',[t.coun
 /* 한 페이지만(2026-12-26): 머리(제목·여행지·날짜) + 그 페이지 내용. 일기·사진은 안 넣어요 */
 function pageRows(t,w){const hd=guideRows(t).slice(0,3);if(w==='money'){const r=sumRows(t),i=r.findIndex(x=>x[0]==='h2');return hd.concat(i<0?[['li',T('아직 적은 돈이 없어요.')]]:r.slice(i))}
   const g=guideRows(t).slice(3),lab={book:T('예약'),plan:T('날짜별 갈 곳'),pack:T('짐')}[w],i=g.findIndex(x=>x[0]==='h2'&&x[1]===lab);
-  const sh=w==='pack'&&(t.shop||[]).length?[['h2',T('살 것')]].concat(t.shop.map(x=>['li',(x.ok?'✓ ':'☐ ')+x.t+(x.who?' ('+x.who+')':'')+(x.where?' · '+x.where:'')+(sQty(x)>1?' · '+T('{n}개',{n:sQty(x)}):'')+(x.amt>0?' · '+amtTxt(sTot(x),x.cur||tripCur(t)):'')])):[];
+  const sh=w==='pack'&&(t.shop||[]).length?[['h2',T('살 것')]].concat(t.shop.map(x=>[x.ph&&PHC[x.ph]?'lip':'li',(x.ok?'✓ ':'☐ ')+x.t+(x.who?' ('+x.who+')':'')+(x.where?' · '+x.where:'')+(sQty(x)>1?' · '+T('{n}개',{n:sQty(x)}):'')+(x.amt>0?' · '+amtTxt(sTot(x),x.cur||tripCur(t)):''),x.ph])):[];
   if(i<0)return hd.concat(sh.length?sh:[['h2',T(SHV[w]||'')],['li',T('아직 적은 게 없어요.')]]);
   let j=g.findIndex((x,n)=>n>i&&x[0]==='h2');if(j<0)j=g.length;return hd.concat(g.slice(i,j),sh)}
 function sumRows(t){const tot=total(t),ds=days(t),o=[['h1',t.title||T('나의 여행')],['sub',[t.country,cities(t).join(' · ')].filter(Boolean).join(' · ')],['sub',range(t)+' · '+nights(t)+(t.people?' · '+t.people:'')],['stamps',t.id]];
@@ -382,7 +387,7 @@ async function stampImgs(id){const st=stamps().filter(x=>x.trip===id);return Pro
   sv.querySelectorAll('script,foreignObject').forEach(n=>n.remove());const f={country:(x.country||'').toUpperCase(),city:x.city.toUpperCase(),date:x.date};sv.querySelectorAll('[data-field]').forEach(n=>{const k=n.getAttribute('data-field');if(f[k]!=null)n.textContent=f[k];
     /* 내보내기에서도 긴 도시 이름은 도장 폭(118)에 맞춰 줄여요 */if(k==='city'){try{const fs=+n.getAttribute('font-size')||20,c=document.createElement('canvas').getContext('2d');c.font=(n.getAttribute('font-weight')||'700')+' '+fs+'px system-ui, sans-serif';const w=c.measureText(n.textContent).width;if(w>118)n.setAttribute('font-size',Math.max(6,fs*118/w).toFixed(1))}catch(e){}}});
   const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(sv)],{type:'image/svg+xml'}));const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});return im}catch(e){return null}})).then(a=>a.filter(Boolean))}
-async function sharePages(t,w){const rows=w==='sum'?sumRows(t):w==='guide'?guideRows(t):pageRows(t,w),W=1080,H=1527,M0=84,pages=[];let c,g,y=0;
+async function sharePages(t,w){if(w==='pack')await shopPhotos(t);const rows=w==='sum'?sumRows(t):w==='guide'?guideRows(t):pageRows(t,w),W=1080,H=1527,M0=84,pages=[];let c,g,y=0;
   const SANS='"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif',HAND='"Gamja Flower",'+SANS;
   try{if(document.fonts&&document.fonts.load)await document.fonts.load('48px "Gamja Flower"','여행')}catch(e){}
   const page=()=>{c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fffaf2';g.fillRect(0,0,W,H);g.fillStyle='#587873';g.fillRect(0,0,W,18);
@@ -391,12 +396,15 @@ async function sharePages(t,w){const rows=w==='sum'?sumRows(t):w==='guide'?guide
   const wrap=(tx,font,max)=>{g.font=font;const out=[];let line='';for(const ch of String(tx)){if(ch==='\n'){out.push(line);line='';continue}const tl=line+ch;if(g.measureText(tl).width>max&&line){out.push(line);line=ch}else line=tl}if(line)out.push(line);return out};
   const text=(tx,font,color,lh,ind)=>{const L=wrap(tx,font,W-2*M0-(ind||0));L.forEach(l=>{need(lh);g.font=font;g.fillStyle=color;g.fillText(l,M0+(ind||0),y+lh*.78);y+=lh})};
   page();const ST=rows.some(r=>r[0]==='stamps')?await stampImgs(t.id):[];
+  const LI={};await Promise.all(rows.filter(r=>r[0]==='lip').map(r=>new Promise(ok=>{const i=new Image();i.onload=()=>{LI[r[2]]=i;PHI[PHC[r[2]]]=i;ok()};i.onerror=()=>ok();i.src=PHC[r[2]]})));
   for(const r of rows){const k=r[0];
     if(k==='h1'){text(r[1],'64px '+HAND,'#3f3530',78);y+=6}
     else if(k==='sub'){if(r[1])text(r[1],'30px '+SANS,'#7e6a5c',44)}
     else if(k==='h2'){y+=30;need(70);g.fillStyle='#587873';g.fillRect(M0,y+8,8,40);text(r[1],'40px '+HAND,'#587873',58,24);y+=6}
     else if(k==='h3'){y+=10;text(r[1],'bold 30px '+SANS,'#4a3f38',46)}
     else if(k==='li')text(r[1],'30px '+SANS,'#4a3f38',46,18)
+    else if(k==='lip'){const im=LI[r[2]],sz=120;need(sz+16);const y0=y;if(im){const a=im.naturalWidth/im.naturalHeight,sw=a>1?im.naturalHeight:im.naturalWidth,sx=(im.naturalWidth-sw)/2,sy=(im.naturalHeight-sw)/2;g.save();g.beginPath();g.rect(M0+18,y0+6,sz,sz);g.clip();g.drawImage(im,sx,sy,sw,sw,M0+18,y0+6,sz,sz);g.restore();g.strokeStyle='#e5dccf';g.lineWidth=2;g.strokeRect(M0+18,y0+6,sz,sz)}
+      y=y0+10;text(r[1],'30px '+SANS,'#4a3f38',46,18+sz+22);y=Math.max(y,y0+sz+16)}
     else if(k==='ck'){need(48);g.strokeStyle=r[2]?'#587873':'#a89a8e';g.lineWidth=3;g.strokeRect(M0+18,y+8,30,30);if(r[2]){g.fillStyle='#587873';g.fillRect(M0+18,y+8,30,30);g.strokeStyle='#fff';g.beginPath();g.moveTo(M0+25,y+23);g.lineTo(M0+31,y+30);g.lineTo(M0+42,y+15);g.stroke()}text(r[1],'30px '+SANS,r[2]?'#8a7a6e':'#4a3f38',46,66)}
     else if(k==='kv'){need(50);g.font=(r[3]?'bold ':'')+'30px '+SANS;g.fillStyle='#4a3f38';g.fillText(r[1],M0+18,y+36);g.textAlign='right';g.fillStyle=r[3]?'#8a5a3f':'#4a3f38';g.fillText(r[2],W-M0,y+36);g.textAlign='left';g.strokeStyle='#ece4da';g.lineWidth=2;g.beginPath();g.moveTo(M0+18,y+48);g.lineTo(W-M0,y+48);g.stroke();y+=52}
     else if(k==='quote'){y+=18;text('“'+r[1]+'”','44px '+HAND,'#8a5a3f',60);text(T('가장 기억에 남는 순간'),'26px '+SANS,'#a89a8e',40)}

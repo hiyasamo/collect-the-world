@@ -2507,7 +2507,8 @@ test('짐 싸기 「챙길 것 / 살 것」(2026-12-26 지희): 살 것 적기·
   await page.click('#tvb [data-sck="'+sh[1].id+'"]');await page.click('#tvylater');assert.equal(await page.evaluate(()=>R.travel.trips[0].money.ex.length),1);assert.ok(await page.evaluate(()=>R.travel.trips[0].shop[1].ok));
   await page.click('#tvb [data-sck="'+sh[1].id+'"]');assert.equal(await page.evaluate(()=>!!R.travel.trips[0].shop[1].ok),false);
   /* 공유·가져오기: 짐 PDF에 살 것도 */
-  const im=await page.evaluate(async()=>{const rows=await CTWTravel.sharePages('tA','pack');const d=CTWTravel.pageData('tA','pack');const r=CTWTravel.importPlan('tB',d),r2=CTWTravel.importPlan('tB',d);return {n:rows.length,shop:d.shop.map(x=>[x.t,x.ok,x.exId]),add:r.add,again:r2.add,b:R.travel.trips[1].shop.map(x=>[x.t,!!x.ok])}});
+  const im=await page.evaluate(async()=>{const rows=await CTWTravel.sharePages('tA','pack');const d=CTWTravel.pageData('tA','pack');const r=CTWTravel.importPlan('tB',d),r2=CTWTravel.importPlan('tB',d);return {n:rows.length,shop:d.shop.map(x=>[x.t,x.ok,x.exId]),phd:d.shop.map(x=>(x.phd||'').slice(0,15)),ph:d.shop.map(x=>x.ph),add:r.add,again:r2.add,b:R.travel.trips[1].shop.map(x=>[x.t,!!x.ok]),bph:R.travel.trips[1].shop.map(x=>!!x.ph)}});
+  assert.deepEqual(im.phd,['','data:image/jpeg'],'사진도 PDF에');assert.deepEqual(im.ph,[undefined,undefined]);assert.deepEqual(im.bph,[false,true],'가져오면 사진도 저장');
   assert.ok(im.n>=1);assert.deepEqual(im.shop,[['말린 망고 5봉',undefined,undefined],['아오자이',undefined,undefined]]);assert.deepEqual(im.b,[['말린 망고 5봉',false],['아오자이',false]]);assert.equal(im.again,0);
   /* 고치기: 연필 → 같은 칸에 채워져서 저장 */
   await page.click('#tvb .ed[data-sed="'+sh[0].id+'"]');assert.equal(await page.inputValue('#tvsn'),'말린 망고 5봉');assert.match(await page.textContent('#tvsadd'),/저장/);await page.fill('#tvsn','말린 망고');await page.click('#tvsq\\+');await page.click('#tvsq\\+');await page.fill('#tvsa','100000');await page.click('#tvsadd');
@@ -2517,5 +2518,5 @@ test('짐 싸기 「챙길 것 / 살 것」(2026-12-26 지희): 살 것 적기·
   await page.click('#tvb [data-ps="pack"]');assert.ok(await page.$('#tvpi'));
   /* 수첩 첫 화면 캐리어(나의 캐리어)에서도 살 것 */
   await page.evaluate(()=>CTWTravel.go({v:'home'}));assert.match(await page.textContent('#tvb .tvtc-c'),/살 것 1/);await page.click('#tvb .tvtc-c .tvtci');await page.waitForTimeout(150);
-  assert.equal(await page.evaluate(()=>CTWTravel.view().v),'bag');await page.click('#tvb [data-ps="shop"]');assert.ok(await page.$('#tvb .tvshs'),'나의 캐리어에서도 살 것');assert.ok(await page.$('#tvsopen'));
+  assert.equal(await page.evaluate(()=>CTWTravel.view().v),'bag');await page.click('#tvb [data-ps="shop"]');assert.ok(await page.$('#svTV .tvhs'),'나의 캐리어에도 공유 아이콘');await page.click('#svTV .tvhs');assert.match(await page.textContent('#tvb .tvshare'),/짐 싸기 보내기/);await page.click('#tvshx');assert.ok(await page.$('#tvb .tvshs'),'나의 캐리어에서도 살 것');assert.ok(await page.$('#tvsopen'));
   noErr(errors,'살 것');await ctx.close()});
