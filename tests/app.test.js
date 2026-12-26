@@ -92,7 +92,7 @@ test('처음 설치: 아무것도 안 고르고 창고를 닫으면 천사가 �
 
 const SKINS=[['sage','b4'],['bw','b2'],['cat','b3'],['bear','bx_bear'],['cafe','bx_cafe'],['warm','bx_warm'],['eu','bx_eu']];
 for(const [look,bg] of SKINS)test('스킨 '+look+': 방이 뜨고 그림이 다 보여요',async()=>{const {page,ctx,errors}=await open({seed:{look,bg,cur:'s_'+look,goRoom:1},wait:1200});
-  const r=await page.evaluate(()=>{const A=CTWRoom,v=A.L.filter(f=>!A.hid(f));const broken=v.filter(f=>{const i=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector('img'));return i&&i.getAttribute('src')&&(!i.complete||!i.naturalWidth)}).map(f=>f.k);return {look:R.look,n:v.length,broken}});
+  const r=await page.evaluate(()=>{const A=CTWRoom,v=A.L.filter(f=>!A.hid(f));const broken=v.filter(f=>{const i=f.el&&(f.el.tagName==='IMG'?f.el:f.el.querySelector(':scope > img'));return i&&i.getAttribute('src')&&(!i.complete||!i.naturalWidth)}).map(f=>f.k);return {look:R.look,n:v.length,broken}});
   assert.strictEqual(r.look,look);assert.ok(r.n>=3,'보이는 물건이 너무 적어요 ('+r.n+')');assert.deepStrictEqual(r.broken,[],'그림이 안 뜬 물건');
   noErr(errors,look+' 방');await ctx.close()});
 
@@ -220,9 +220,9 @@ for(const [look,bg] of SKINS)test('스킨 '+look+': TV 화면·디지털 액자 
   const hid0=await page.evaluate(()=>{const A=CTWRoom,df=A.L.find(q=>q.k==='dframe'),tv=A.L.find(q=>q.k==='tv'),h=!!A.hid(df);
     for(const f of [df,tv]){A.S[f.k]=Object.assign(A.S[f.k]||{},{hid:0,z:1.7});A.apply(f)}return h});
   /* 창고 소품 그림은 꺼낼 때 받아요 (loading=lazy): 다 받을 때까지 기다려요 */
-  await page.waitForFunction(()=>{const df=CTWRoom.L.find(q=>q.k==='dframe'),im=df.el.tagName==='IMG'?df.el:df.el.querySelector('img');return im&&im.complete&&im.naturalWidth>0},null,{timeout:8000}).catch(()=>{});
+  await page.waitForFunction(()=>{const df=CTWRoom.L.find(q=>q.k==='dframe'),im=df.el.tagName==='IMG'?df.el:df.el.querySelector(':scope > img');return im&&im.complete&&im.naturalWidth>0},null,{timeout:8000}).catch(()=>{});
   const r=await page.evaluate(h=>{const A=CTWRoom,df=A.L.find(q=>q.k==='dframe'),tv=A.L.find(q=>q.k==='tv'),hid0=h;
-    const bx=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]};const img=df.el.tagName==='IMG'?df.el:df.el.querySelector('img');
+    const bx=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]};const img=df.el.tagName==='IMG'?df.el:df.el.querySelector(':scope > img');
     return {hid0,tv:bx(tv.el),tvv:bx(document.getElementById('tvv')),df:bx(df.el),dfr:bx(document.getElementById('dfr')),img:!!(img&&img.complete&&img.naturalWidth),empty:document.getElementById('dfr').classList.contains('empty')}},hid0);
   assert.ok(r.hid0,'기존 사용자 방에 디지털 액자가 갑자기 나오면 안 돼요');assert.ok(r.img,'액자 그림이 안 떠요');
   assert.ok(inside(r.tvv,r.tv),'TV 영상 화면이 TV 밖으로 나갔어요');assert.ok(inside(r.dfr,r.df),'사진 화면이 액자 밖으로 나갔어요');assert.ok(r.dfr[2]>r.df[2]*.5,'사진 화면이 너무 작아요');
@@ -298,7 +298,7 @@ async function touchDrag(ctx,page,x0,y0,x1,y1,hold){const c=await ctx.newCDPSess
   await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(200)}
 test('하늘색 곰 방: 새 장식 소품 10종은 창고에만 있고, 꺼내면 각자 따로 놓여요(기존 배치 그대로)',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,furnBy:{bear:{chair:{x:50,y:55}}}},DONE),wait:1200});
   const K=['xbed','xdesk','xlrug','xivy','xpothos','xball','xdumbbell','xfcush','xscush','xmcush'];
-  const r=await page.evaluate(K=>{const C=CTWRoom;const a=K.map(k=>{const f=C.L.find(q=>q.k===k);return f?{k,hid:C.hid(f),img:f.el.querySelector('img')&&f.el.querySelector('img').naturalWidth||0}:{k,none:1}});return {a,chair:JSON.stringify(C.S.chair)}},K);
+  const r=await page.evaluate(K=>{const C=CTWRoom;const a=K.map(k=>{const f=C.L.find(q=>q.k===k);return f?{k,hid:C.hid(f),img:f.el.querySelector(':scope > img')&&f.el.querySelector(':scope > img').naturalWidth||0}:{k,none:1}});return {a,chair:JSON.stringify(C.S.chair)}},K);
   r.a.forEach(o=>{assert.ok(!o.none,o.k+' 가 없어요');assert.ok(o.hid,o.k+' 가 처음부터 방에 나와요')});assert.equal(r.chair,'{"x":50,"y":55}','기존 배치가 바뀌었어요');
   const s=await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:5+i*8,y:50}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});return K.map(k=>{const b=C.L.find(q=>q.k===k).el.getBoundingClientRect();return b.width>5&&b.height>5})},K);
   assert.ok(s.every(Boolean),'꺼낸 소품이 안 보여요');
@@ -408,7 +408,7 @@ test('따뜻한 방 최종본(동생): 살구 소파(옮겨 둔 자리는 오른
   await page.reload();await page.waitForFunction(()=>window.CTWRoom&&CTWRoom.ready);await page.waitForTimeout(800);
   assert.deepEqual(await page.evaluate(()=>[CTWRoom.S.chair.x,CTWRoom.S.chair.y]),[3.41,65.98],'다시 여니 소파가 또 옮겨졌어요');
   /* 꺼내면 그림이 떠요 */
-  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector('img');if(i)i.loading='eager'})},K);
+  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector(':scope > img');if(i)i.loading='eager'})},K);
   await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return i&&i.complete&&i.naturalWidth>0}),K,{timeout:8000});
   await page.evaluate(K=>{const C=CTWRoom;K.forEach(k=>{C.S[k]={hid:1}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}})},K);/* 꺼내 본 소품은 다시 창고로(가구 위에 앉지 않게) */
   /* 치즈 고양이: 원래 고양이 대신, 바닥에 착지 */
@@ -430,7 +430,7 @@ test('세이지방 턱시도 고양이(동생 room4 최종본): 원래 고양이
   await page.evaluate(()=>CTWKitten.set(50,90));/* 혼자 캣타워로 가기 전에 멈춰 세우고 */
   await waitSt(page,()=>/room4\/kitten\/idle\.webp/.test(document.querySelector('#ctwKit .sp').style.backgroundImage),4000);
   const st=await page.evaluate(()=>CTWKitten.state);assert.ok(st.ky>=85&&st.ky<=97,'바닥이 아니에요 '+st.ky);
-  const k=await page.evaluate(()=>['catfood'].map(k=>{const f=CTWRoom.L.find(q=>q.k===k);return f&&[CTWRoom.hid(f),f.src||f.el.querySelector('img').getAttribute('src')]}));
+  const k=await page.evaluate(()=>['catfood'].map(k=>{const f=CTWRoom.L.find(q=>q.k===k);return f&&[CTWRoom.hid(f),f.src||f.el.querySelector(':scope > img').getAttribute('src')]}));
   assert.ok(k[0]&&k[0][0]&&/room4\/catfood\.png/.test(k[0][1]),'사료통이 창고에 없어요 '+JSON.stringify(k));
   /* 밥 */
   await page.evaluate(()=>{CTWKitten.set(60,90);CTWKitten.feed()});
@@ -459,7 +459,7 @@ test('세이지방(동생 room4 최종본): 새 장식 20종은 창고에만, �
   r.fn.forEach(s=>assert.match(s,/^room4\/[a-z-]+\.png\?v=2$/,'기능 소품 새 그림이 아니에요: '+s));
   assert.equal(r.wide,'room4/bg-wide.jpg?v=2','넓은 방 새 바닥 그림을 안 받아요');
   /* 꺼내면 그림이 떠요 */
-  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector('img');if(i)i.loading='eager'})},K);
+  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector(':scope > img');if(i)i.loading='eager'})},K);
   await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return i&&i.complete&&i.naturalWidth>0}),K,{timeout:8000});
   noErr(errors,'세이지방');await ctx.close();
   /* 네 방 밥그릇: 새 그림(?v=2) */
@@ -474,7 +474,7 @@ test('폭닥고양이 방(동생 cozy): 새 소품 17종은 창고에만, 러그
   assert.equal(r.ch,'{"x":40,"y":60}','기존 배치가 바뀌었어요');
   r.a.forEach(o=>{assert.ok(!o.none,o.k+' 가 없어요');assert.ok(o.hid,o.k+' 가 처음부터 방에 나와요')});
   assert.deepEqual(r.a.filter(o=>o.zb===-60).map(o=>o.k),['cozylongrug','cozyrug'],'러그 2장만 바닥에 깔려야 해요');
-  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector('img');if(i)i.loading='eager'})},K);
+  await page.evaluate(K=>{const C=CTWRoom;K.forEach((k,i)=>{C.S[k]={x:2+(i%5)*18,y:20+Math.floor(i/5)*15}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}});C.L.forEach(f=>{const i=f.el&&f.el.querySelector(':scope > img');if(i)i.loading='eager'})},K);
   await page.waitForFunction(K=>K.every(k=>{const i=CTWRoom.L.find(q=>q.k===k).el.querySelector('img');return i&&i.complete&&i.naturalWidth>0}),K,{timeout:8000});
   /* 고양이 착지 확인 전에 꺼내 본 소품은 다시 창고로(가구 위에 앉지 않게) */
   await page.evaluate(K=>{const C=CTWRoom;K.forEach(k=>{C.S[k]={hid:1}});C.L.forEach(f=>{try{C.apply(f)}catch(e){}})},K);
@@ -915,7 +915,7 @@ test('방 고양이 앞뒤(2026-12-18 지희): 탁자 위에 앉으면 탁자 �
 test('방 고양이 놀이 3(캣타워): 창고에서 꺼낸 캣타워에 웅크렸다 폴짝, 받침에서 매달린 장난감을 앞발로 톡톡(흔들려요), 발판에 앉기, 장난감 톡',async()=>{
   let {page,ctx,errors}=await open({seed:Object.assign({look:'bear',bg:'bx_bear',cur:'s_bear',goRoom:1,furnBy:{bear:{cattower:{x:62,y:75}}}},DONE),wait:1500,touch:true});
   await page.waitForFunction(()=>window.CTWKitten&&CTWKitten.ready()&&document.querySelector('.ctwKitToy'),{timeout:6000});
-  const t=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cattower'),toy=document.querySelector('.ctwKitToy'),a=f.el.querySelector('img').getBoundingClientRect(),b=toy.getBoundingClientRect();
+  const t=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cattower'),toy=document.querySelector('.ctwKitToy'),a=f.el.querySelector(':scope > img').getBoundingClientRect(),b=toy.getBoundingClientRect();
     return {n:f.n,hid:CTWRoom.hid(f),src:toy.getAttribute('src'),after:f.el.nextSibling===toy,inside:b.left>a.left&&b.right<a.right&&b.top>a.top&&b.bottom<a.bottom,small:b.width<a.width*.15}});
   assert.equal(t.n,'캣타워');assert.equal(t.hid,false);assert.match(t.src,/room7\/cattoy\.png/);assert.ok(t.after,'장난감이 캣타워 바로 위에 안 그려져요');assert.ok(t.inside&&t.small,'장난감 자리·크기가 이상해요 '+JSON.stringify(t));
   /* 받침으로 폴짝 → 장난감 톡톡 */
@@ -940,7 +940,7 @@ test('방 고양이 놀이 3(캣타워): 창고에서 꺼낸 캣타워에 웅크
   /* 네 방 모두 창고에 그 방 그림 캣타워 */
   for(const [look,bg,cur,dir] of [['bw','b2','s_bw','room2'],['warm','bx_warm','s_warm','room6'],['cat','b3','s_cat','room3']]){
     ({page,ctx,errors}=await open({seed:Object.assign({look,bg,cur,goRoom:1},DONE),wait:1200}));
-    const r=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cattower');return f&&{n:f.n,hid:CTWRoom.hid(f),src:f.el?f.el.querySelector('img').getAttribute('src'):f.src}});
+    const r=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cattower');return f&&{n:f.n,hid:CTWRoom.hid(f),src:f.el?f.el.querySelector(':scope > img').getAttribute('src'):f.src}});
     assert.ok(r,look+': 창고에 캣타워가 없어요');assert.equal(r.n,'캣타워');assert.ok(r.hid,look+': 캣타워는 창고에 넣어 둬요');assert.match(r.src,new RegExp(dir+'/cattower\\.png'));
     noErr(errors,look+' 캣타워');await ctx.close()}});
 test('흑백 방 고양이(동생 bw-cat): 원래 고양이 대신 다니고, 톡·들었다 놓기는 곰 방처럼, 넓은 방 양끝에서도 안 잘리고 바닥에 발',async()=>{const {page,ctx,errors}=await open({seed:Object.assign({look:'bw',bg:'b2',cur:'s_bw',goRoom:1},DONE),touch:true,wait:1500});
@@ -1683,7 +1683,7 @@ test('빗길 우편배달: 10판을 깨면 방 창고에 카드 상자, 누르�
   await a.page.evaluate(()=>CTWRoom.open('fn'));assert.strictEqual(await a.page.$('#fuS button[data-put="cbx"]'),null,'9판까지는 카드 상자가 없어요');await a.ctx.close();
   const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,game:{rpTut:1,rps:'3'.repeat(10).padEnd(300,'0')}}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="cbx"]');await page.evaluate(()=>CTWRoom.closeS());await page.waitForTimeout(500);
-  assert.match(await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cardbox');return (f.el.tagName==='IMG'?f.el:f.el.querySelector('img')).getAttribute('src')}),/room6\/cardbox\.png/);
+  assert.match(await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='cardbox');return (f.el.tagName==='IMG'?f.el:f.el.querySelector(':scope > img')).getAttribute('src')}),/room6\/cardbox\.png/);
   await page.evaluate(()=>document.getElementById('cbx').click());await page.waitForSelector('#rpCards');
   noErr(errors,'카드 상자');await ctx.close()});
 
@@ -1757,8 +1757,8 @@ test('마지막 백업 뒤로 기록이 30개 넘게 늘면 14일 전이라도 �
 const ymdT=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 test('타임캡슐: 병을 꺼내 편지를 봉인하면 저장되고 병에 캡슐이 생겨요',async()=>{const {page,ctx,errors}=await open({seed:{look:'warm',bg:'bx_warm',cur:'s_warm',goRoom:1,lock:{ask:{diary:1,memo:1,novel:1,scen:1,work:1,capsule:1}}}});
   await page.evaluate(()=>CTWRoom.open('fn'));await page.click('#fuS button[data-put="tcp"]');await page.evaluate(()=>CTWRoom.closeS());await page.waitForTimeout(400);
-  const src=()=>page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='capsule');return (f.el.tagName==='IMG'?f.el:f.el.querySelector('img')).getAttribute('src')});
-  await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='capsule');return /capsule-empty\.png/.test((f.el.tagName==='IMG'?f.el:f.el.querySelector('img')).getAttribute('src'))},null,{timeout:4000}).catch(()=>{});
+  const src=()=>page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='capsule');return (f.el.tagName==='IMG'?f.el:f.el.querySelector(':scope > img')).getAttribute('src')});
+  await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='capsule');return /capsule-empty\.png/.test((f.el.tagName==='IMG'?f.el:f.el.querySelector(':scope > img')).getAttribute('src'))},null,{timeout:4000}).catch(()=>{});
   assert.match(await src(),/capsule-empty\.png/,'편지가 없으면 빈 병');
   await page.evaluate(()=>document.getElementById('tcp').click());await page.click('#tcS [data-a="write"]');
   await page.click('#tcS [data-a="seal"]');assert.match(await page.$eval('#tcE',e=>e.textContent),/적어/,'빈 편지는 봉인 안 돼요');
@@ -1861,7 +1861,7 @@ test('바람꽃 화분: 봉투를 골라 하루 세 번 심고, 지금의 R에 �
   await page.evaluate(()=>document.getElementById('wsp').click());await page.waitForSelector('#wfS .hint');
   assert.equal(await page.$('#wfS textarea'),null);assert.match(await page.textContent('#wfS .sub'),/3 \/ 50 · 오늘 3 \/ 3/);
   /* 방 화분 그림이 자란 모습(캔버스)으로 바뀌어요 */
-  await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='wishpot');const i=f.el.querySelector('img');return i&&i.src.startsWith('blob:')});
+  await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='wishpot');const i=f.el.querySelector(':scope > img');return i&&i.src.startsWith('blob:')});
   assert.ok(!(await page.evaluate(()=>!!document.getElementById('hPot'))),'예전 바람 씨앗 화분은 없어요');
   noErr(errors,'바람꽃 화분');await ctx.close()});
 
@@ -2428,13 +2428,49 @@ test('걱정인형: 세이지·고양이·유럽 공주 방은 자기 인형이 
   for(const [look,bg,cur,dir] of [['sage','b4','s_sage','sage'],['cat','b3','s_cat','cat'],['eu','bx_eu','s_eu','eu'],['warm','bx_warm','s_warm','']]){
     const {page,ctx,errors}=await open({seed:{look,bg,cur,goRoom:1,furnBy:{[look]:{worrydoll:{hid:0}}}},h:900});
     await page.waitForFunction(()=>CTWRoom.ready&&CTWRoom.L.find(q=>q.k==='worrydoll')&&!CTWRoom.hid(CTWRoom.L.find(q=>q.k==='worrydoll')),null,{timeout:8000});
-    const im=()=>page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector('img')||f.el,r=i.getBoundingClientRect();return {src:i.getAttribute('src'),w:Math.round(r.width),h:Math.round(r.height)}});
+    const im=()=>page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector(':scope > img')||f.el,r=i.getBoundingClientRect();return {src:i.getAttribute('src'),w:Math.round(r.width),h:Math.round(r.height)}});
     const a=await im();await page.evaluate(()=>document.getElementById('wdl').click());await page.waitForSelector('#wdS textarea');await page.fill('#wdS textarea','걱정');await page.click('#wdS .go');
-    await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector('img')||f.el;return /doll-fold/.test(i.getAttribute('src'))},null,{timeout:4000});
+    await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector(':scope > img')||f.el;return /doll-fold/.test(i.getAttribute('src'))},null,{timeout:4000});
     const b=await im();assert.equal(b.src,'worrydoll/'+(dir?dir+'/':'')+'doll-fold.png',look);assert.ok(Math.abs(a.h-b.h)<=1&&Math.abs(a.w-b.w)<=1,look+' 크기가 바뀌어요 '+JSON.stringify([a,b]));
     assert.match(await page.evaluate(()=>document.querySelector('#wdL img').getAttribute('src')),dir==='bw'?/bw\/paper/:/^worrydoll\/paper-/,'종이는 공통 그림');
     if(look!=='warm'){await page.waitForTimeout(250);await page.screenshot({path:'/tmp/wd-'+look+'.png'})}
-    await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector('img')||f.el;return /doll-throw/.test(i.getAttribute('src'))},null,{timeout:4000});
+    await page.waitForFunction(()=>{const f=CTWRoom.L.find(q=>q.k==='worrydoll'),i=f.el.querySelector(':scope > img')||f.el;return /doll-throw/.test(i.getAttribute('src'))},null,{timeout:4000});
     assert.equal((await im()).src,'worrydoll/'+(dir?dir+'/':'')+'doll-throw.png');
     await page.waitForSelector('#wdB',{timeout:8000});await page.waitForFunction(()=>!document.getElementById('wdB'),null,{timeout:6000});assert.equal((await im()).src,a.src,'끝나면 방 그림으로');
     noErr(errors,'걱정인형 '+look);await ctx.close()}});
+
+test('나의 관찰일기(2026-12-26 지희): 거울 소품(유리 뒤 하늘·꽃), 바로 적기·판단 빼기, 7일 돌아보기, 약속·10초만, 마무리',async()=>{
+  const K=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const at=(n,h,m)=>{const d=new Date();d.setDate(d.getDate()+n);d.setHours(h,m,0,0);return d.getTime()};
+  const logs=[];for(let i=-7;i<0;i++){logs.push({id:'w'+i,ts:at(i,10,30),a:'wake',m:2},{id:'e'+i,ts:at(i,13,0),a:'eat',m:3},{id:'d'+i,ts:at(i,20,0),a:'delay',m:1,th:'"나는 게으르다"라는 생각이 들었다',j:1,jc:1},{id:'s'+i,ts:at(i+1,1,30),a:'sleep',m:2});if(i%2)logs.push({id:'k'+i,ts:at(i,11,0),a:'work',m:3})}
+  const {page,ctx,errors}=await open({seed:{look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{obsmirror:{hid:0}}},obs:{runs:[{id:'r1',start:K(-7),logs,weeks:[],tens:[]}]}},h:900});
+  await page.waitForFunction(()=>CTWRoom.ready&&CTWRoom.L.find(q=>q.k==='obsmirror'),null,{timeout:8000});await page.waitForTimeout(600);
+  const sc=await page.evaluate(()=>{const f=CTWRoom.L.find(q=>q.k==='obsmirror'),s=f.el.querySelector('.obsc'),im=f.el.querySelector(':scope > img');if(!s)return null;const a=s.getBoundingClientRect(),b=im.getBoundingClientRect();return {src:[...s.querySelectorAll('img')].map(i=>i.getAttribute('src')),rx:(a.left-b.left)/b.width,ry:(a.top-b.top)/b.height,rw:a.width/b.width,frame:im.getAttribute('src')}});
+  assert.ok(sc,'거울 속 풍경이 없어요');assert.match(sc.frame,/room4\/obsmirror\.png/);assert.match(sc.src[0],/mirror\/scene\/sky-(morning|day|evening|night)\.png/);assert.equal(sc.src[1],'mirror/scene/bloom-3.png','8일째는 봉오리');
+  assert.ok(Math.abs(sc.rx-.2)<.02&&Math.abs(sc.ry-55/520)<.02&&Math.abs(sc.rw-.6)<.02,'유리 자리 '+JSON.stringify(sc));
+  await page.screenshot({path:'/tmp/obs-room.png'});
+  await page.evaluate(()=>document.getElementById('obs').click());await page.waitForSelector('#obS');
+  assert.match(await page.textContent('#obS .obP'),/관찰 7일 끝/);
+  /* 바로 적기: 기분 없으면 못 적어요, 판단 빼기 */
+  await page.click('#obS [data-a="delay"]');assert.ok(await page.$eval('#obSave',b=>b.disabled),'기분이 없으면 꺼져 있어요');await page.click('#obS [data-m="1"]');
+  await page.fill('#obTh','나는 진짜 한심하다');await page.waitForSelector('#obS [data-j="y"]');await page.screenshot({path:'/tmp/obs-log.png'});await page.click('#obS [data-j="y"]');
+  assert.equal(await page.inputValue('#obTh'),'"나는 진짜 한심하다"라는 생각이 들었다');await page.click('#obSave');
+  const lg=await page.evaluate(()=>R.obs.runs[0].logs.slice(-1)[0]);assert.deepEqual([lg.a,lg.m,lg.jc,lg.th],['delay',1,1,'"나는 진짜 한심하다"라는 생각이 들었다']);
+  /* 7일 돌아보기 → 약속 */
+  await page.click('#obS [data-go="report"]');const st=await page.$$eval('#obS .obStat b',e=>e.map(x=>x.textContent));assert.deepEqual(st,['10:30','01:30','1끼']);
+  assert.match(await page.textContent('#obS'),/미룸[\s\S]*주로 저녁 · 「별로」와 함께 7번/);await page.screenshot({path:'/tmp/obs-report.png'});
+  await page.click('#obS [data-go="plan"]');const gs=await page.$$eval('#obS [data-gt]',e=>e.map(x=>x.value));assert.deepEqual(gs,['10:30 전에 일어나기','하루 1끼 챙겨 먹기','일 시작하기']);
+  assert.equal(await page.$eval('#obS [data-gd="2"]',e=>e.value),'4','일은 실제로 한 날 수(4일)');await page.fill('#obRw','좋아하는 빵 먹기');await page.screenshot({path:'/tmp/obs-plan.png'});await page.click('#obPlanGo');
+  const w=await page.evaluate(()=>R.obs.runs[0].weeks[0]);assert.equal(w.goals.length,3);assert.equal(w.reward,'좋아하는 빵 먹기');
+  /* 오늘 했음 · 10초만 */
+  const g0=w.goals[0].id;await page.click('#obS [data-chk="'+g0+'"]');assert.equal(await page.evaluate(()=>Object.values(R.obs.runs[0].weeks[0].chk)[0].length),1);
+  await page.click('#obS [data-ten="'+w.goals[2].id+'"]');await page.click('#obS [data-m0="0"]');await page.click('#obTenGo');await page.waitForTimeout(1300);await page.screenshot({path:'/tmp/obs-ten.png'});await page.click('#obTenStop');
+  await page.click('#obS [data-m1="2"]');await page.click('#obTenSave');const tn=await page.evaluate(()=>R.obs.runs[0].tens[0]);assert.ok(tn.sec>=1&&tn.sec<4,JSON.stringify(tn));assert.deepEqual([tn.m0,tn.m1],[0,2]);
+  /* 10초면 진짜 멈춰요 */
+  await page.click('#obS [data-ten="'+g0+'"]');await page.click('#obTenGo');await page.waitForSelector('#obTenSave',{timeout:13000});assert.equal(await page.textContent('#obSec'),'10');await page.click('#obBack');
+  /* 마무리: 7일 뒤로 옮겨서 */
+  await page.evaluate(()=>{const w=R.obs.runs[0].weeks[0];const d=new Date();d.setDate(d.getDate()-7);w.start=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');CTWObs.close();CTWObs.open()});
+  await page.click('#obS [data-go="end"]');const t=await page.textContent('#obS');assert.match(t,/실제로 1일 했어요 → 다음엔 일주일에 1일/);assert.doesNotMatch(t,/실패|못 지켰/);
+  await page.click('#obMore');const ng=await page.$$eval('#obS [data-gt]',e=>e.map(x=>x.value));assert.match(ng[1],/하고 싶었던 마음만 적기/);
+  await page.click('#obPlanGo');assert.equal(await page.evaluate(()=>R.obs.runs[0].weeks.length),2);assert.ok(await page.evaluate(()=>R.obs.runs[0].weeks[0].end&&R.obs.runs[0].weeks[0].end.res));
+  noErr(errors,'관찰일기');await ctx.close()});
