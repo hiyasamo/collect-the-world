@@ -13,14 +13,22 @@ if(typeof R==='undefined')return;
 const $=id=>document.getElementById(id);
 const T=(s,v)=>(window.T?window.T(s,v):String(s).replace(/\{(\w+)\}/g,(m,k)=>v&&v[k]!=null?v[k]:m));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const W0=400,H0=520,FOLD=[195,382],HAND=[356,302],HEAD=[200,37];
+/* 방마다 자기 인형(2026-12-26 동생 그림): 세이지·고양이·유럽 공주는 worrydoll/<방>/ 의 접기·던지기 그림과 좌표.
+   그림은 방 소품 그림(worrydoll.png)과 같은 비율·발 위치로 맞춰 둬서 자세만 바뀌어요 */
+const G0={W:400,H:520,FOLD:[195,382],HAND:[356,302],HEAD:[200,37]},GS={
+  'room4/':{d:'worrydoll/sage/',W:400,H:520,FOLD:[198,311],HAND:[337,186],HEAD:[200,40]},
+  'room3/':{d:'worrydoll/cat/',W:400,H:520,FOLD:[198,349],HAND:[327,241],HEAD:[200,90]},
+  'room10/':{d:'worrydoll/eu/',W:312,H:520,FOLD:[154,289],HAND:[283,194],HEAD:[156,4]}};
+const G=()=>GS[room()]||G0;let W0=400,H0=520,FOLD=G0.FOLD,HAND=G0.HAND,HEAD=G0.HEAD;
+const useG=()=>{const g=G();W0=g.W;H0=g.H;FOLD=g.FOLD;HAND=g.HAND;HEAD=g.HEAD};
 const D=()=>{if(!R.wdl||typeof R.wdl!=='object')R.wdl={n:0};if(typeof R.wdl.n!=='number')R.wdl.n=0;return R.wdl};
 const count=()=>{try{return D().n}catch(e){return 0}};
 const room=()=>{const A=window.CTWRoom;return (A&&A.XK&&A.XK.dir)||({sage:'room4/',bw:'room2/',cat:'room3/'})[A&&A.LK]||'room4/'};
-const dir=()=>room()==='room2/'?'worrydoll/bw/':'worrydoll/';
+const pdir=()=>room()==='room2/'?'worrydoll/bw/':'worrydoll/';/* 종이 그림 */
+const dir=()=>(GS[room()]&&GS[room()].d)||pdir();/* 인형 자세 그림 */
 const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 const doll=()=>{const A=window.CTWRoom,f=A&&A.L&&A.L.find(q=>q.k==='worrydoll');if(!f||!f.el||A.hid(f))return null;const im=f.el.tagName==='IMG'?f.el:f.el.querySelector('img');return im?{f,im}:null};
-const pre=()=>{const d=dir();['doll-fold','doll-throw','doll-stand','paper-1','paper-2','paper-3'].forEach(n=>{const i=new Image();i.src=d+n+'.png'})};
+const pre=()=>{const d=dir(),q=pdir();['doll-fold','doll-throw'].forEach(n=>{const i=new Image();i.src=d+n+'.png'});['paper-1','paper-2','paper-3'].forEach(n=>{const i=new Image();i.src=q+n+'.png'})};
 
 /* ---------- 화면 ---------- */
 const GF='"Gamja Flower",sans-serif';
@@ -86,7 +94,7 @@ let busy=false,timers=[],layer=null,cur=null;
 const later=(ms,fn)=>{timers.push(setTimeout(fn,ms))};
 function cleanup(){timers.forEach(clearTimeout);timers=[];if(layer){layer.remove();layer=null}const b=$('wdB');if(b)b.remove();
   if(cur&&cur.im&&cur.src){cur.im.src=cur.src}cur=null;busy=false}
-function bubble(d){const b=document.createElement('div');b.id='wdB';b.setAttribute('role','status');b.textContent=T('이제 날려버렸어요!');document.body.appendChild(b);
+function bubble(d){useG();const b=document.createElement('div');b.id='wdB';b.setAttribute('role','status');b.textContent=T('이제 날려버렸어요!');document.body.appendChild(b);
   const P=d?anchor(d,HEAD):{x:innerWidth/2,y:innerHeight*.45},w=b.offsetWidth,h=b.offsetHeight,x=Math.max(8,Math.min(innerWidth-8-w,P.x-w/2)),y=Math.max(8,P.y-h-14);
   b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--ax',(Math.max(14,Math.min(w-14,P.x-x)))+'px');
   requestAnimationFrame(()=>b.classList.add('on'));later(2000,()=>b.classList.remove('on'));later(2400,()=>{b.remove();busy=false})}
@@ -99,9 +107,9 @@ function fly(){busy=true;const d=doll();
   if(!d||reduce()){later(350,()=>bubble(d));return}
   /* 키보드가 내려갈 때까지 잠깐 기다렸다가 시작해요 */
   later(380,()=>{const d2=doll();if(!d2){bubble(null);return}
-    const dr=dir();cur={im:d2.im,src:d2.im.getAttribute('src')};
+    useG();const dr=dir(),pr=pdir();cur={im:d2.im,src:d2.im.getAttribute('src')};
     layer=document.createElement('div');layer.id='wdL';document.body.appendChild(layer);
-    const pp=document.createElement('img');pp.alt='';pp.src=dr+'paper-1.png';layer.appendChild(pp);
+    const pp=document.createElement('img');pp.alt='';pp.src=pr+'paper-1.png';layer.appendChild(pp);
     const A0=anchor(d2,FOLD),k=Math.max(.25,A0.s*.62),PW=240*k;pp.style.width=PW+'px';pp.style.height=PW+'px';
     const at=(x,y,sc,rot,flip)=>'translate('+(x-PW/2)+'px,'+(y-PW/2)+'px) rotate('+(rot||0)+'deg) scale('+(flip?-sc:sc)+','+sc+')';
     const mir=A0.mir,sx=innerWidth/2,sy=innerHeight*.82;
@@ -112,8 +120,8 @@ function fly(){busy=true;const d=doll();
     const pop=src=>{pp.src=src;pp.animate([{transform:at(A0.x,A0.y,1.1,mir?6:-6,mir)},{transform:at(A0.x,A0.y,1,0,mir)}],{duration:180,easing:'ease-out',fill:'forwards'})};
     /* 「톡」이 종이가 접히는 순간(0.52초·0.85초)에 맞게 0.27초 먼저 소리를 시작해요 */
     later(250,()=>snd.fold());later(580,()=>snd.fold());
-    later(520,()=>pop(dr+'paper-2.png'));
-    later(850,()=>pop(dr+'paper-3.png'));
+    later(520,()=>pop(pr+'paper-2.png'));
+    later(850,()=>pop(pr+'paper-3.png'));
     /* 1.2~1.55초: 던지는 팔을 뻗고, 비행기는 손끝으로 */
     later(1200,()=>{const d3=doll();if(!d3){cleanup();bubble(null);return}d3.im.src=dr+'doll-throw.png';
       const H=anchor(d3,HAND);
