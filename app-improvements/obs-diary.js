@@ -99,7 +99,7 @@ const css=`#obS{position:fixed;inset:0;z-index:9000;background:#faf7f0;color:#4a
 #obS .obRing div{width:152px;height:152px;border-radius:50%;background:#faf7f0;display:flex;flex-direction:column;align-items:center;justify-content:center}#obS .obRing b{font-size:48px;font-weight:300}#obS .obRing small{font-size:13px;color:#8a7d70}
 #obS .obStop{display:block;margin:6px auto;min-width:150px;border:1px solid #ddd3c4;border-radius:20px;padding:10px 18px;background:#fffdf7;font:inherit;font-size:15px;color:#4a3b36;cursor:pointer}
 #obS .obHelp{font-size:12.5px;color:#8a7d70;margin-top:18px;text-align:center}#obS .obHelp button{border:0;background:none;font:inherit;color:#8a7d70;text-decoration:underline;cursor:pointer}
-#obS .obMir{position:relative;width:130px;aspect-ratio:400/520;margin:10px auto 0}#obS .obMir .fr{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#obS .obMir{position:relative;width:130px;aspect-ratio:400/520;margin:10px auto 0}#obS .obMir .obFr{margin:0;position:absolute;inset:0;width:100%;height:100%;z-index:1}
 #obS select{border:0;background:none;font:inherit;font-size:12.5px;color:#526e80;padding:0;-webkit-appearance:none;appearance:none;text-decoration:underline dotted}
 #obS .obStamp{display:inline-block;border:2px solid #a0605a;color:#a0605a;padding:4px 10px;transform:rotate(-6deg);font-size:13px;font-weight:600;margin:4px}
 .obsc{position:absolute;z-index:0;pointer-events:none;overflow:hidden;border-radius:50%}.obsc img{position:absolute;inset:0;width:100%;height:100%;display:block}`;
@@ -225,14 +225,15 @@ function stopTen(){if(ten.t){clearInterval(ten.t);ten.t=0}ten.st='after';render(
 function arm(b,fn,lab){if(b.classList.contains('arm')){fn();return}b.classList.add('arm');const t0=b.innerHTML;b.textContent=lab||T('한 번 더');setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.innerHTML=t0}},2600)}
 
 function open(){style();close();S={v:'home'};const o=document.createElement('div');o.id='obS';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',T('나의 관찰일기'));
-  o.innerHTML='<div class="obH"></div><div class="obB"><div class="obIn"></div></div>';document.body.appendChild(o);render();
+  o.innerHTML='<div class="obH"></div><div class="obB"><div class="obIn"></div></div>';document.body.appendChild(o);document.documentElement.classList.add('ctw-sub-open');/* 「원래 크기」 단추 숨기기 */render();
   try{history.pushState({ob:1},'')}catch(e){}}
-function close(){if(ten&&ten.t){clearInterval(ten.t)}ten=null;const o=$('obS');if(o){o.remove();try{if(history.state&&history.state.ob)history.back()}catch(e){}}refreshRoom()}
-window.addEventListener('popstate',()=>{if($('obS')){if(ten&&ten.t)clearInterval(ten.t);ten=null;$('obS').remove();refreshRoom()}});
+function close(){if(ten&&ten.t){clearInterval(ten.t)}ten=null;const o=$('obS');unsub();if(o){o.remove();try{if(history.state&&history.state.ob)history.back()}catch(e){}}refreshRoom()}
+const unsub=()=>{const sb=$('sub');document.documentElement.classList.toggle('ctw-sub-open',!!sb&&!sb.hidden)};
+window.addEventListener('popstate',()=>{if($('obS')){unsub();if(ten&&ten.t)clearInterval(ten.t);ten=null;$('obS').remove();refreshRoom()}});
 
 /* ---------- 방 거울: 유리 뒤에 하늘 + 꽃 ---------- */
 const scSrc=()=>['mirror/scene/sky-'+skyNow()+'.png','mirror/scene/bloom-'+stage(cur())+'.png'];
-function mirrorHTML(){const [a,b]=scSrc();return '<div class="obMir" aria-hidden="true"><div class="obsc" style="left:20%;top:10.58%;width:60%;height:61.54%"><img alt="" src="'+a+'"><img alt="" src="'+b+'"></div><img class="fr" alt="" src="'+mirrorThumb()+'"></div>'}
+function mirrorHTML(){const [a,b]=scSrc();return '<div class="obMir" aria-hidden="true"><div class="obsc" style="left:20%;top:10.58%;width:60%;height:61.54%"><img alt="" src="'+a+'"><img alt="" src="'+b+'"></div><img class="obFr" alt="" src="'+mirrorThumb()+'"></div>'}
 function mirrorThumb(){const f=mf(),src=f&&f.el&&f.el.querySelector(':scope > img')?f.el.querySelector(':scope > img').getAttribute('src'):'';return src||'room4/obsmirror.png'}
 const mf=()=>{const A=window.CTWRoom;return A&&A.L?A.L.find(q=>q.k==='obsmirror'):null};
 function refreshRoom(){const A=window.CTWRoom,f=mf();if(!f||!f.el||(A.hid&&A.hid(f))){return}const im=f.el.querySelector(':scope > img');if(!im)return;

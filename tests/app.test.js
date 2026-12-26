@@ -2450,6 +2450,9 @@ test('나의 관찰일기(2026-12-26 지희): 거울 소품(유리 뒤 하늘·�
   assert.ok(Math.abs(sc.rx-.2)<.02&&Math.abs(sc.ry-55/520)<.02&&Math.abs(sc.rw-.6)<.02,'유리 자리 '+JSON.stringify(sc));
   await page.screenshot({path:'/tmp/obs-room.png'});
   await page.evaluate(()=>document.getElementById('obs').click());await page.waitForSelector('#obS');
+  /* 일기 위 거울: 풍경이 유리 자리에 딱 · 「원래 크기」 단추는 숨김 */
+  const ov=await page.evaluate(()=>{const m=document.querySelector('#obS .obMir'),f=m.querySelector('.obFr').getBoundingClientRect(),s=m.querySelector('.obsc').getBoundingClientRect();return {dx:(s.left-f.left)/f.width,dy:(s.top-f.top)/f.height,w:s.width/f.width,h:s.height/f.height,sub:document.documentElement.classList.contains('ctw-sub-open')}});
+  assert.ok(Math.abs(ov.dx-.2)<.01&&Math.abs(ov.dy-55/520)<.01&&Math.abs(ov.w-.6)<.01&&Math.abs(ov.h-320/520)<.01,JSON.stringify(ov));assert.ok(ov.sub);
   assert.match(await page.textContent('#obS .obP'),/관찰 7일 끝/);
   /* 바로 적기: 기분 없으면 못 적어요, 판단 빼기 */
   await page.click('#obS [data-a="delay"]');assert.ok(await page.$eval('#obSave',b=>b.disabled),'기분이 없으면 꺼져 있어요');await page.click('#obS [data-m="1"]');
@@ -2473,4 +2476,5 @@ test('나의 관찰일기(2026-12-26 지희): 거울 소품(유리 뒤 하늘·�
   await page.click('#obS [data-go="end"]');const t=await page.textContent('#obS');assert.match(t,/실제로 1일 했어요 → 다음엔 일주일에 1일/);assert.doesNotMatch(t,/실패|못 지켰/);
   await page.click('#obMore');const ng=await page.$$eval('#obS [data-gt]',e=>e.map(x=>x.value));assert.match(ng[1],/하고 싶었던 마음만 적기/);
   await page.click('#obPlanGo');assert.equal(await page.evaluate(()=>R.obs.runs[0].weeks.length),2);assert.ok(await page.evaluate(()=>R.obs.runs[0].weeks[0].end&&R.obs.runs[0].weeks[0].end.res));
+  await page.click('#obBack');await page.waitForSelector('#obS',{state:'detached'});assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('ctw-sub-open')),false);
   noErr(errors,'관찰일기');await ctx.close()});
