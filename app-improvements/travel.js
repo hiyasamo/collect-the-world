@@ -929,6 +929,8 @@ function bind(){const b=B();
       if($('tvbx'))$('tvbx').onclick=e=>arm(e.currentTarget,()=>{t.book=t.book.filter(y=>y.id!==edit.id);save();edit=null;render()})}}
   if(V.v==='diary'){const t=trip(V.id);dnav();
     const later=()=>{clearTimeout(dT);dT=setTimeout(diaryFlush,600)};['tvds','tvdl1'].forEach(i=>{const el=$(i);if(el){el.addEventListener('input',later);el.addEventListener('blur',diaryFlush)}});
+    /* 2026-12-28 지희: 글이 길어지면 줄 노트가 같이 길어져요(안에서 따로 스크롤 안 해서 줄과 글이 안 어긋나요) */
+    const ta=$('tvds');if(ta){const fit=()=>{const y=(document.querySelector('#sub .sbody')||{}).scrollTop;ta.style.height='auto';ta.style.height=Math.max(272,Math.ceil((ta.scrollHeight+2)/34)*34)+'px';const sb=document.querySelector('#sub .sbody');if(sb&&y!=null)sb.scrollTop=y};fit();ta.addEventListener('input',fit);setTimeout(fit,300)}
     b.querySelectorAll('[data-wx]').forEach(x=>x.onclick=()=>{const k=days(t)[dayI];if(!t.diary||typeof t.diary!=='object')t.diary={};const o=t.diary[k]=t.diary[k]||{};o.w=o.w===x.dataset.wx?'':x.dataset.wx;b.querySelectorAll('[data-wx]').forEach(y=>y.classList.toggle('on',y.dataset.wx===o.w));diaryFlush()})}
   if(V.v==='money'||V.v==='mx'||V.v==='fx')bindBudget(b);
 
