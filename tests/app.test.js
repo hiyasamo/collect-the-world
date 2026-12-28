@@ -1273,9 +1273,15 @@ test('여행자 수첩 3단계: 캐리어 꾸미기(스티커·키링/네임택,
   const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tvaddph')]);await fc.setFiles(require('path').join(__dirname,'fixture-drawing.jpg'));
   await page.waitForFunction(()=>{const d=R.travel.trips[0].diary;return d&&d['2027-04-12']&&d['2027-04-12'].deco.some(x=>x.ph)},null,{timeout:8000});
   const ph=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco.find(x=>x.ph).ph);assert.ok(await page.evaluate(k=>idbGet('tv_'+k).then(v=>typeof v==='string'&&v.indexOf('data:image/jpeg')===0),ph),'사진이 저장 안 됐어요');
-  await page.waitForSelector('#tvb .tvph svg image[clip-path]',{state:'attached',timeout:5000});
-  await page.click('[data-fr="frame1"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0].fr),'frame1');
-  await page.click('#tvdkok');await page.click('#tvdbk');await page.click('[data-pc="food"]');await page.click('[data-add="food05"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco.length),2);
+  assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0].fr),'none','사진은 처음엔 프레임 없이(다이어리처럼)');await page.click('[data-fr="frame1"]');
+  await page.waitForSelector('#tvb .tvph svg image[clip-path]',{state:'attached',timeout:5000});assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0].fr),'frame1');
+  /* 2026-12-29: 다이어리와 같은 스티커 상자(스티커·소품·문구·여행·음식·동물), 사진은 프레임 없이도, 형광펜 */
+  await page.click('[data-fr="none"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0].fr),'none');assert.ok(await page.$('#tvb .tvdyst .tvphp img'),'프레임 없는 사진');
+  await page.click('#tvdkok');await page.click('#tvdbk');assert.deepEqual(await page.$$eval('#tvb [data-mt]',L=>L.map(x=>x.textContent)),['스티커','소품','문구','여행','음식','동물']);await page.click('[data-mt="f"]');await page.click('#tvb .tvdkg [data-mk]');
+  const dk2=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco);assert.equal(dk2.length,2);assert.match(dk2[1].m,/^f/,'다이어리 스티커가 안 붙어요');assert.ok(await page.$('#tvb .tvdyst .tvsk img.tvpng'));
+  await page.click('#tvdkpen');{const bb=await (await page.$('#tvdyk')).boundingBox();await page.mouse.move(bb.x+20,bb.y+30);await page.mouse.down();await page.mouse.move(bb.x+200,bb.y+36,{steps:6});await page.mouse.up()}
+  const hl=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].hl);assert.equal(hl.length,1);assert.equal(hl[0].a[1],hl[0].b[1],'형광펜이 가로로 반듯하게');
+  await page.click('#tvhlu');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].hl),undefined,'되돌리기');
   /* 2026-12-28 여행 일기: 오늘의 여행 사진 하루 10장 — 처음 넣으면 대표 사진(★), 크게 보기에서 ★ 빼기 · 지우기 */
   /* 2026-12-29: 꾸미기는 줄 노트 위에서 바로 — 다 했어요 → 평소 바 */assert.ok(await page.$('#tvb .tvdyst .tvsk'),'붙인 게 일기 위에 안 보여요');await page.click('#tvdkok');assert.ok(await page.$('#tvdbd'));assert.ok(await page.$('#tvb .tvdyst:not(.edit) .tvsk'),'다 했어요 뒤에도 붙인 게 보여야 해요');
   assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].ph),undefined,'페이지 사진이 여행 사진에 들어갔어요');
@@ -1431,7 +1437,8 @@ test('남은 것: 영수증 스티커는 가계부 숫자로 · TODAY 사진에�
     money:{rates:{},ex:[{id:'x1',date:'2027-04-12',cat:'food',memo:'라멘',amt:54000,cur:'KRW',rate:1,krw:54000},{id:'x2',date:'2027-04-13',cat:'move',amt:6000,cur:'KRW',rate:1,krw:6000}]}};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{tcase:{hid:0}}},travel:{trips:[trip],wishes:[],passport:{}}},DONE),wait:1000});
   /* 여행 일기 페이지: 그 날 가계부 */
-  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:0})});await page.click('#tvdbk');await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');
+  /* 2026-12-29: 여행 일기 스티커 상자는 다이어리 것이라 영수증은 예전에 붙인 것으로 확인 */
+  await page.evaluate(()=>{openSub('tv');const t=R.travel.trips[0];t.diary=t.diary||{};t.diary['2027-04-12']={deco:[{id:'rc1',s:'form4',x:.5,y:.5,w:.5,r:0,link:{t:'tA',d:'2027-04-12'}}]};CTWTravel.go({v:'diary',id:'tA',d:0,pg:1})});
   const it=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0]);assert.deepEqual(it.link,{t:'tA',d:'2027-04-12'},'영수증이 그 날 가계부에 안 이어졌어요');
   const l3=()=>page.waitForFunction(v=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent===v),'',{timeout:1}).catch(()=>null);
   await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent==='합계 54,000원'),null,{timeout:5000});
