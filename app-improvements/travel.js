@@ -90,7 +90,7 @@ if(v==='plan')add(b.querySelector('.tvnote'),'move01',28)
 /* 2026-12-20 지희: 빈 안내의 엽서 그림은 빼고 그 자리에 ＋ */
 }
 
-function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=shTop()+({home:rHome,stamps:rStamps,bag:rBag,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,mx:rMx,fx:rFx,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map'&&V.m==='p'){if(window.CTWPlaces)window.CTWPlaces.mount($('tvql'))}else{if(window.CTWPlaces)window.CTWPlaces.leave();if(V.v==='map')paintMap()}decorateTravelV2(V.v==='diary'&&V.pg?'page':V.v)}
+function render(){const b=B();if(!b)return;if(V.v==='sum')V.v='pass';head();b.innerHTML=shTop()+({home:rHome,stamps:rStamps,bag:rBag,form:rForm,trip:rTrip,pack:rPack,plan:rPlan,pass:rPass,book:rBook,diary:rDiary,money:rMoney,mx:rMx,fx:rFx,map:rMap,deco:rDeco,food:rFood})[V.v]();bind();fillSvg(b);framePhotos(b);fillThumbs(b);if(V.v==='map'&&V.m==='p'){if(window.CTWPlaces)window.CTWPlaces.mount($('tvql'))}else{if(window.CTWPlaces)window.CTWPlaces.leave();if(V.v==='map')paintMap()}decorateTravelV2(V.v)}
 function go(v){diaryFlush();V=v;edit=null;bookOrd=false;BD.sel=null;if(v.v==='plan')dayI=v.d||0;if(v.v==='diary'){const t=trip(v.id);dayI=v.d!=null?v.d:t?todayI(t):0}if(v.v==='map')mSel='';render();const s=$('sub')&&$('sub').querySelector('.sbody');if(s)s.scrollTop=0}
 /* 맨 위 줄 하나로(5단계): 앱 머리줄의 ‹ 와 제목을 여행에 맞게 바꾸고, ⋯(전체 메뉴)를 오른쪽에 둬요 */
 const SHV={book:'예약',plan:'일정',pack:'짐 싸기',bag:'짐 싸기',money:'가계부'};/* 나의 캐리어(bag)도 짐 싸기와 같은 내용 */
@@ -287,7 +287,7 @@ const stars=n=>'★'.repeat(n||0)+'<i>'+'★'.repeat(3-(n||0))+'</i>';
 function rFood(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const L=foods(t),place=cities(t)[0]||t.country||t.title||'';
   const card=x=>edit&&edit.key===x.key?foodForm(t,x):'<button type="button" class="tvfd" data-fd="'+esc(x.key)+'">'+(x.f.ph?'<img alt="" data-tph="'+esc(x.f.ph)+'">':'<span class="np">'+T('사진')+' ＋</span>')+'<b>'+esc(x.name)+'</b><small>'+(x.f.st?'<span class="st">'+stars(x.f.st)+'</span> · ':'')+(x.ex?esc(x.ex.cur&&x.ex.cur!=='KRW'?fmtAmt(x.ex.amt,x.ex.cur):won(x.ex.krw)):esc(md(x.date)))+'</small></button>';
   return '<h2 class="tvh">'+T('{p}에서 먹은 것',{p:esc(place)})+' <small>'+T('{n}개',{n:L.length})+'</small></h2>'
-    +(edit&&!edit.key?foodForm(t,{key:'',f:{date:days(t)[todayI(t)]},name:''}):'')
+    +(edit&&!edit.key?foodForm(t,{key:'',f:{date:days(t)[V.d!=null?V.d:todayI(t)]},name:''}):'')
     +'<div class="tvfds">'+L.filter(x=>!(edit&&edit.key===x.key)).map(card).join('')+(edit?'':'<button type="button" class="tvfd add" id="tvfdn">＋<b>'+T('먹은 것 더하기')+'</b><small>'+T('식비는 저절로')+'</small></button>')+'</div>'
     +(edit&&edit.key?foodForm(t,L.find(x=>x.key===edit.key)||{key:edit.key,f:{},name:''}):'')
     +'<p class="tvnote">'+T('가계부에 식비로 적은 건 여기 저절로 들어와요. 사진과 별점만 붙이면 돼요.')+'</p>'}
@@ -303,12 +303,12 @@ function bindFood(){if(V.v!=='food')return;const t=trip(V.id),b=B();if(!t)return
   b.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{up();const n=+x.dataset.st;f.st=f.st===n?0:n;render()});
   $('tvfdp').onclick=()=>{up();pick(async fl=>{try{const id=await addTvPh(fl,800);if(f.ph&&f.ph!==f._ph0)delTvPh(f.ph);f.ph=id;render()}catch(e){toast(T('사진을 못 읽었어요'))}})};
   if($('tvfdpx'))$('tvfdpx').onclick=()=>{up();if(f.ph&&f.ph!==f._ph0)delTvPh(f.ph);f.ph='';render()};
-  const close=()=>{if(f.ph&&f.ph!==f._ph0)delTvPh(f.ph);edit=null;render()};
+  const close=()=>{if(f.ph&&f.ph!==f._ph0)delTvPh(f.ph);edit=null;if(V.bk){go({v:'diary',id:t.id,d:V.d});return}render()};
   $('tvfdc').onclick=close;
   $('tvfds').onclick=()=>{up();const nm=f.name.trim();if(!edit.key&&!nm){toast(T('무엇을 먹었는지 적어 주세요'));$('tvfdm').focus();return}
     const isX=/^x:/.test(edit.key),exId=isX?edit.key.slice(2):'';let o=isX?t.food.find(y=>y.ex===exId):t.food.find(y=>y.id===edit.key);
-    if(!o){o={id:'f'+uid()};if(isX)o.ex=exId;else o.date=f.date||days(t)[todayI(t)];t.food.push(o)}
-    const old=o.ph;o.name=nm;if(!o.name)delete o.name;if(f.st)o.st=f.st;else delete o.st;if(f.ph)o.ph=f.ph;else delete o.ph;save();if(old&&old!==o.ph)dropPh(t,old);edit=null;render()};
+    if(!o){o={id:'f'+uid()};if(isX)o.ex=exId;else o.date=f.date||days(t)[V.d!=null?V.d:todayI(t)];t.food.push(o)}
+    const old=o.ph;o.name=nm;if(!o.name)delete o.name;if(f.st)o.st=f.st;else delete o.st;if(f.ph)o.ph=f.ph;else delete o.ph;save();if(old&&old!==o.ph)dropPh(t,old);edit=null;if(V.bk){go({v:'diary',id:t.id,d:V.d});return}render()};
   if($('tvfdx'))$('tvfdx').onclick=e=>arm(e.currentTarget,()=>{const isX=/^x:/.test(edit.key),exId=isX?edit.key.slice(2):'';let o=isX?t.food.find(y=>y.ex===exId):t.food.find(y=>y.id===edit.key);
     if(f.ph&&f.ph!==f._ph0)delTvPh(f.ph);const old=o&&o.ph;if(isX){if(!o){o={id:'f'+uid(),ex:exId};t.food.push(o)}o.hide=1;delete o.ph}else t.food=t.food.filter(y=>y!==o);save();if(old)dropPh(t,old);edit=null;render()},T('한 번 더 누르면 지워요'))}
 /* ---------- 공유하기(6단계): 여행 안내문 / 여행 결산 → 이미지(카톡) 또는 PDF(프린트). 일기·사진·먹은 것은 넣지 않아요 ---------- */
@@ -488,31 +488,30 @@ function rBook(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const L=b
     +(edit&&edit.id==='new'&&!edit.slot?bookForm(t):'')
     +(edit?'':'<div class="tvrow">'+(L.length>1?'<button type="button" class="tvcn'+(bookOrd?' on':'')+'" id="tvbord">'+(bookOrd?T('순서 다 바꿨어요'):'↕ '+T('순서 바꾸기'))+'</button>':'<span></span>')+(bookOrd?'':'<button type="button" class="tvcn" id="tvbadd">+ '+T('다른 예약')+'</button>')+'</div>')
     /* 안내 문구·「다음: 일정」은 뺐어요(2026-12-26 지희) */}
-/* 여행 일기: 날마다 날씨 · 오늘 기억할 장면 · 오늘 한 줄 (적는 대로 저장) */
+/* 여행 일기(2026-12-28 지희 「우리 다이어리 일기장처럼」): 날짜 · 날씨 · 오늘 먹은 것 · 오늘의 여행 사진(하루 10장) · 오늘 갈 곳 · 줄 노트 · 오늘의 한 줄 · 아래 바(사진·꾸미기·날짜·완료).
+   예전 「오늘 페이지」(V.pg)는 꾸미기 판(V.dk)으로 합쳤어요. 기록 칸은 그대로(diary[k].scene/line/w/ph/deco) */
+const MAXDP=10;
 function rDiary(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds=days(t);dayI=Math.max(0,Math.min(ds.length-1,dayI));const k=ds[dayI],d=(t.diary&&t.diary[k])||{};
-  /* 오늘 페이지: 기억할 장면 글 + 사진(5장)·스티커 붙이기 */
-  if(V.pg)return '<h2 class="tvh">'+T('오늘 페이지')+'</h2>'+dayNav(t,ds)
-    +'<label class="tvf"><span>'+T('오늘 기억할 장면')+'</span><textarea id="tvds" class="tvlined" rows="5" maxlength="2000" placeholder="'+T('골목 안 작은 식당에서 첫 끼를 먹었다.')+'">'+esc(d.scene||'')+'</textarea></label>'
-    +diaryDeco(t,k)+'<button type="button" class="tvnext sub" id="tvpgb">‹ '+T('오늘로 돌아가기')+'</button>';
-  const pl=(t.plan&&t.plan[k])||[],last=key(new Date())>=(t.end||t.start)||dayI===ds.length-1,dn=(d.deco||[]).length,ph=(d.deco||[]).filter(x=>x.ph).length;
-  return stepTop(t,5)+(t.done?'<h2 class="tvh">'+T('여행 일지')+'</h2>':'')+dayNav(t,ds)
-    +'<button type="button" class="tvdfood" data-go=\''+esc(JSON.stringify({v:'food',id:t.id}))+'\'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v6a2 2 0 0 1-2 2M7 3v6M17 21V3c-2 1-3 4-3 7h3"/></svg>'+T('먹은 것')+(foodN(t)?' <small>'+T('{n}개',{n:foodN(t)})+'</small>':'')+' ›</button>'
-    +'<div class="tvkinds tvwx">'+WX.map(([q,n])=>'<button type="button" data-wx="'+q+'" class="'+(d.w===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div>'
-    +'<h3 class="tvh3">'+T('오늘 갈 곳')+(pl.length?' <small>'+T('{a} / {b} 다녀옴',{a:pl.filter(x=>x.ok).length,b:pl.length})+'</small>':'')+'</h3>'
-    +(pl.length?'<div class="tvgo2">'+pl.map(x=>'<div class="tvck"><button type="button" class="ck'+(x.ok?' on':'')+'" data-vk="'+x.id+'" aria-pressed="'+!!x.ok+'" aria-label="'+esc(x.t)+'"></button><span class="'+(x.ok?'done':'')+'">'+(x.time?'<b>'+esc(x.time)+'</b> ':'')+esc(x.t)+'</span></div>').join('')+'</div>':'')
-    +'<div class="tvrow"><button type="button" class="tvcn" data-go=\''+esc(JSON.stringify({v:'plan',id:t.id,d:dayI}))+'\'>'+(pl.length?T('갈 곳 고치기'):'+ '+T('갈 곳 적기'))+'</button></div>'
-    +bestPh(t,d)
-    +'<label class="tvf tvone"><span>'+T('오늘 한 줄')+'</span><input id="tvdl1" maxlength="60" value="'+esc(d.line||'')+'" placeholder="'+T('길을 잃어도 좋았던 날')+'"></label>'
-    +row(T('먹은 것'),foodN(t)?T('{n}개',{n:foodN(t)}):T('사진 · 별점'),{v:'food',id:t.id},'tvfdr')
-    +'<button type="button" class="tvr tvpgr" id="tvpgo"><span>'+T('오늘 페이지')+'</span><em>'+((d.scene||'').trim()||dn?[(d.scene||'').trim()?T('글'):'',ph?T('사진 {n}장',{n:ph}):'',dn-ph?T('스티커 {n}개',{n:dn-ph}):''].filter(Boolean).join(' · '):T('글 · 사진 · 스티커'))+'</em><i>›</i></button>'
-    +(t.done?'<div class="tvrow tvend">'+row(T('여권에서 보기'),'',{v:'pass',id:t.id})+'</div>':'')
-    +(t.done?'<div class="tvrow"><span></span><button type="button" class="tvcn" id="tvun">'+T('다시 여행 중으로')+'</button></div>':last?'<button type="button" class="tvnext fin" id="tvfin">✈ '+T('여행 끝!')+'</button>':'<p class="tvsub">'+T('「여행 끝!」은 마지막 날에 나와요.')+'</p>')}
-/* 오늘의 베스트 사진: 하루 한 장(1280px JPEG로 줄여 IndexedDB에), ★는 여행 대표 사진(첫 화면 카드·엽서) */
-const MAXP=1;
-function bestPh(t,d){const id=(d.ph||[])[0];
-  return '<h3 class="tvh3">'+T('오늘의 베스트 사진')+'</h3>'+(id?'<div class="tvbest"><img alt="" data-tph="'+esc(id)+'">'+(t.cph===id?'<i>★</i>':'')+'</div>'
-      +'<div class="tvrow"><button type="button" class="tvcn" id="tvpsc">'+(t.cph===id?T('★ 대표 사진 빼기'):T('★ 대표 사진'))+'</button><button type="button" class="tvcn" id="tvbpc">'+T('바꾸기')+'</button><span></span><button type="button" class="tvdel" id="tvpsx">'+T('지우기')+'</button></div>'
-    :'<button type="button" class="tvbest add" id="tvbp">＋ '+T('오늘 제일 좋은 사진 한 장')+'</button>')}
+  if(V.pg){V.dk=1;delete V.pg}
+  const pl=(t.plan&&t.plan[k])||[],last=key(new Date())>=(t.end||t.start)||dayI===ds.length-1,ph=(d.ph||[]).slice(0,MAXDP),fd=foods(t).filter(x=>x.date===k),dk=V.dk||(d.deco||[]).length;
+  return (t.done?'<h2 class="tvh">'+T('여행 일지')+'</h2>':'')+dayNav(t,ds)
+    +'<div class="tvdyw"><span>'+T('오늘의 날씨')+'</span>'+WX.map(([q,n])=>'<button type="button" data-wx="'+q+'" class="'+(d.w===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div>'
+    +'<div class="tvdyc" id="tvdyf"><div class="tvdyh"><b>'+T('오늘 먹은 것')+'</b><button type="button" data-go=\''+esc(JSON.stringify({v:'food',id:t.id,d:dayI}))+'\'>'+(foodN(t)?T('{n}개',{n:fd.length})+' · ':'')+T('전체 보기')+' ›</button></div>'
+      +'<div class="tvdyfs">'+fd.map(x=>'<button type="button" class="tvdyfd" data-dfd="'+esc(x.key)+'">'+(x.f.ph?'<img alt="" data-tph="'+esc(x.f.ph)+'">':'<span class="tvdynp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v6a2 2 0 0 1-2 2M7 3v6M17 21V3c-2 1-3 4-3 7h3"/></svg></span>')+'<b>'+esc(x.name)+'</b>'+(x.f.st?'<small class="st">'+stars(x.f.st)+'</small>':'')+'</button>').join('')
+      +'<button type="button" class="tvdyfd add" id="tvdyfa"><span class="tvdynp">＋</span><b>'+T('더하기')+'</b></button></div></div>'
+    +'<div class="tvdyc" id="tvdyp"><div class="tvdyh"><b>'+T('오늘의 여행 사진')+'</b><small>'+ph.length+' / '+MAXDP+'</small></div>'
+      +'<div class="tvdyps">'+ph.map(id=>'<button type="button" class="tvdyph" data-dph="'+esc(id)+'"><img alt="" data-tph="'+esc(id)+'">'+(t.cph===id?'<i>★</i>':'')+'</button>').join('')+(ph.length<MAXDP?'<button type="button" class="tvdyph add" id="tvdypa" aria-label="'+T('사진 더하기')+'">＋</button>':'')+'</div>'
+      +(ph.length?'<small class="tvdyhint">'+T('사진을 누르면 크게 보고, ★ 대표 사진으로 고를 수 있어요')+'</small>':'')+'</div>'
+    +'<button type="button" class="tvdyc tvdyr" id="tvdyg"><b>'+T('오늘 갈 곳')+'</b><em>'+(pl.length?T('{a} / {b} 다녀옴',{a:pl.filter(x=>x.ok).length,b:pl.length}):T('갈 곳 적기'))+' '+(V.gx&&pl.length?'⌃':'›')+'</em></button>'
+    +(V.gx&&pl.length?'<div class="tvgo2 tvdygo">'+pl.map(x=>'<div class="tvck"><button type="button" class="ck'+(x.ok?' on':'')+'" data-vk="'+x.id+'" aria-pressed="'+!!x.ok+'" aria-label="'+esc(x.t)+'"></button><span class="'+(x.ok?'done':'')+'">'+(x.time?'<b>'+esc(x.time)+'</b> ':'')+esc(x.t)+'</span></div>').join('')+'<div class="tvrow"><button type="button" class="tvcn" data-go=\''+esc(JSON.stringify({v:'plan',id:t.id,d:dayI}))+'\'>'+T('갈 곳 고치기')+'</button></div></div>':'')
+    +'<textarea id="tvds" class="tvdyl" rows="8" maxlength="2000" aria-label="'+T('오늘 기억할 장면')+'" placeholder="'+T('골목 안 작은 식당에서 첫 끼를 먹었다.')+'">'+esc(d.scene||'')+'</textarea>'
+    +'<label class="tvdy1"><span>'+T('오늘의 한 줄')+'</span><input id="tvdl1" maxlength="60" value="'+esc(d.line||'')+'" placeholder="'+T('길을 잃어도 좋았던 날')+'"></label>'
+    +(dk?'<div id="tvdyk">'+diaryDeco(t,k)+'</div>':'')
+    +(t.done?'<div class="tvrow tvend">'+row(T('여권에서 보기'),'',{v:'pass',id:t.id})+'</div><div class="tvrow"><span></span><button type="button" class="tvcn" id="tvun">'+T('다시 여행 중으로')+'</button></div>':last?'<button type="button" class="tvnext fin" id="tvfin">✈ '+T('여행 끝!')+'</button>':'<p class="tvsub">'+T('「여행 끝!」은 마지막 날에 나와요.')+'</p>')
+    +'<div class="tvdybar"><button type="button" id="tvdbp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>'+T('사진')+'</button>'
+      +'<button type="button" id="tvdbk" class="'+(dk?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>'+T('꾸미기')+'</button>'
+      +'<button type="button" id="tvdbd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+T('날짜')+'</button>'
+      +'<button type="button" id="tvdbo" class="ok">✓ '+T('완료')+'</button></div>'}
 /* 오늘 쓴 돈: 그 날 지출만, 적으면 가계부에 저절로 모여요 */
 let dT=0;
 function diaryFlush(){clearTimeout(dT);if(V.v!=='diary')return;const s=$('tvds'),l=$('tvdl1');const t=trip(V.id);if(!t)return;const k=days(t)[dayI];
@@ -957,18 +956,27 @@ function bind(){const b=B();
     const day=()=>{if(!t.diary||typeof t.diary!=='object')t.diary={};return t.diary[k]=t.diary[k]||{}};
     /* 오늘 페이지에 붙이는 사진: 한 페이지 다섯 장까지 */
     const onPage=id=>{const L=items();if(L.filter(x=>x.ph).length>=5){toast(T('사진은 한 페이지에 다섯 장까지예요'));return false}if(L.length>=MAXD){toast(T('스티커는 {n}개까지 붙일 수 있어요',{n:MAXD}));return false}
-      const it={id:uid(),ph:id,fr:'frame3',x:+(.35+Math.random()*.3).toFixed(3),y:.47,w:.42,r:0};L.push(it);BD.sel=it.id;V.pg=1;return true};
+      const it={id:uid(),ph:id,fr:'frame3',x:+(.35+Math.random()*.3).toFixed(3),y:.47,w:.42,r:0};L.push(it);BD.sel=it.id;V.dk=1;return true};
     bindBoard({W:300,H:220,area:[0,0,300,220],ctx:()=>({t:t.id,d:k}),max:MAXD,ws:.22,wf:.5,hint:'사진이나 스티커를 붙이고, 눌러 고른 뒤 끌어 옮겨요.',items,save:()=>{keep();diaryFlush()},redraw:rr,drop:id=>dropPh(t,id)});
-    if($('tvpgo'))$('tvpgo').onclick=()=>{diaryFlush();V.pg=1;render();const s=$('sub')&&$('sub').querySelector('.sbody');if(s)s.scrollTop=0};
-    if($('tvpgb'))$('tvpgb').onclick=()=>{keep();diaryFlush();V.pg=0;BD.sel=null;render()};
     if($('tvaddph'))$('tvaddph').onclick=()=>pick(async fl=>{try{const id=await addTvPh(fl);if(!onPage(id))dropPh(t,id);rr()}catch(e){toast(T('사진을 못 읽었어요'))}});
     if($('tvpalt'))$('tvpalt').onclick=()=>{V.pal=!V.pal;rr()};
-    /* 베스트 사진: 하루 한 장 · 바꾸기 · ★ 대표 · 지우기 */
-    const best=()=>(day().ph||[])[0];
-    if($('tvbp'))$('tvbp').onclick=()=>pick(async fl=>{try{const id=await addTvPh(fl),o=day();o.ph=[id].concat((o.ph||[]).slice(1));if(!t.cph)t.cph=id;diaryFlush();save();render()}catch(e){toast(T('사진을 못 읽었어요'))}});
-    if($('tvbpc'))$('tvbpc').onclick=()=>pick(async fl=>{try{const id=await addTvPh(fl),o=day(),old=(o.ph||[])[0];o.ph=[id].concat((o.ph||[]).slice(1));if(t.cph===old)t.cph=id;diaryFlush();save();dropPh(t,old);render()}catch(e){toast(T('사진을 못 읽었어요'))}});
-    if($('tvpsc'))$('tvpsc').onclick=()=>{const id=best();if(!id)return;if(t.cph===id)delete t.cph;else t.cph=id;save();rr()};
-    if($('tvpsx'))$('tvpsx').onclick=e=>arm(e.currentTarget,()=>{const o=day(),id=best();if(!id)return;o.ph=(o.ph||[]).slice(1);if(t.cph===id){delete t.cph;const n=tripPhs(t).find(x=>x!==id);if(n)t.cph=n}diaryFlush();dropPh(t,id);render()},T('한 번 더 누르면 사진을 지워요'));
+    /* 여행 일기(2026-12-28): 오늘의 여행 사진 하루 10장 · 크게 보기(★ 대표 · 지우기) · 먹은 것 · 아래 바 */
+    const addPhs=()=>{const o=day(),n=MAXDP-(o.ph||[]).length;if(n<=0){toast(T('사진은 하루 {n}장까지예요',{n:MAXDP}));return}
+      pick(async L=>{let c=0;for(const fl of L.slice(0,n)){try{const id=await addTvPh(fl);const o=day();o.ph=(o.ph||[]).concat(id);if(!t.cph)t.cph=id;c++}catch(e){}}if(L.length>n)toast(T('사진은 하루 {n}장까지예요',{n:MAXDP}));else if(!c)toast(T('사진을 못 읽었어요'));diaryFlush();save();render()},true)};
+    if($('tvdypa'))$('tvdypa').onclick=addPhs;if($('tvdbp'))$('tvdbp').onclick=addPhs;
+    b.querySelectorAll('[data-dph]').forEach(x=>x.onclick=async()=>{const id=x.dataset.dph,u=await getTvPh(id);if(!u)return;const o=document.createElement('div');o.className='tvlb tvdylb';o.setAttribute('role','dialog');o.setAttribute('aria-label',T('사진 크게 보기'));
+      o.innerHTML='<img alt=""><button type="button" class="x" aria-label="'+T('닫기')+'">✕</button><div class="tvdylbb"><button type="button" data-a="s">'+(t.cph===id?T('★ 대표 사진 빼기'):T('★ 대표 사진'))+'</button><button type="button" data-a="d">'+T('지우기')+'</button></div>';o.querySelector('img').src=u;
+      o.onclick=e=>{const a=e.target.closest&&e.target.closest('[data-a]');if(!a){if(e.target===o||e.target.closest('.x')||e.target.tagName==='IMG')o.remove();return}
+        if(a.dataset.a==='s'){if(t.cph===id)delete t.cph;else t.cph=id;save();o.remove();render()}
+        else arm(a,()=>{const d=day();d.ph=(d.ph||[]).filter(y=>y!==id);if(t.cph===id){delete t.cph;const n=tripPhs(t).find(y=>y!==id);if(n)t.cph=n}diaryFlush();dropPh(t,id);o.remove();render()},T('한 번 더 누르면 사진을 지워요'))};
+      (document.getElementById('svTV')||document.body).appendChild(o)});
+    b.querySelectorAll('[data-dfd]').forEach(x=>x.onclick=()=>{const it=foods(t).find(y=>y.key===x.dataset.dfd);if(!it)return;diaryFlush();go({v:'food',id:t.id,d:dayI,bk:1});edit={key:it.key,d:Object.assign({},it.f,{name:it.f.name||it.name,_ph0:it.f.ph})};render()});
+    if($('tvdyfa'))$('tvdyfa').onclick=()=>{diaryFlush();go({v:'food',id:t.id,d:dayI,bk:1});edit={key:'',d:{st:0,date:k}};render();const i=$('tvfdm');if(i)i.focus()};
+    if($('tvdyg'))$('tvdyg').onclick=()=>{const pl=(t.plan&&t.plan[k])||[];diaryFlush();if(!pl.length){go({v:'plan',id:t.id,d:dayI});return}V.gx=!V.gx;render()};
+    if($('tvdbk'))$('tvdbk').onclick=()=>{diaryFlush();V.dk=1;render();const el=$('tvdyk');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})};
+    if($('tvdbd'))$('tvdbd').onclick=()=>{diaryFlush();const ds=days(t),o=document.createElement('div');o.className='tvdlg';o.innerHTML='<div class="tvdlgb tvdyds" role="dialog" aria-modal="true"><b>'+T('어느 날 일기를 쓸까요?')+'</b><div>'+ds.map((q,i)=>{const dd=t.diary&&t.diary[q],has=dd&&((dd.scene||'').trim()||dd.line||(dd.ph||[]).length);return '<button type="button" data-i="'+i+'" class="'+(i===dayI?'on':'')+'">'+T('{n}일차',{n:i+1})+' <small>'+fmtD(q)+' ('+esc(wday(dOf(q)))+')</small>'+(has?'<i>✎</i>':'')+'</button>'}).join('')+'</div><div class="tvrow"><span></span><button type="button" class="tvcn" data-x>'+T('닫기')+'</button></div></div>';
+      o.onclick=e=>{const x=e.target.closest&&e.target.closest('[data-i]');if(x){dayI=+x.dataset.i;edit=null;o.remove();render();return}if(e.target===o||(e.target.closest&&e.target.closest('[data-x]')))o.remove()};(document.getElementById('svTV')||document.body).appendChild(o)};
+    if($('tvdbo'))$('tvdbo').onclick=()=>{keep();diaryFlush();toast(T('저장했어요'));go({v:'trip',id:t.id})};
     /* 오늘 갈 곳: 누르면 「다녀왔어요」 */
     b.querySelectorAll('[data-vk]').forEach(x=>x.onclick=()=>{const L=(t.plan&&t.plan[k])||[],it=L.find(y=>y.id===x.dataset.vk);if(!it)return;it.ok=!it.ok;rr()});
     /* 여행 끝 · 다시 여행 중으로 (「오늘 쓴 돈」은 여행 일기에서 뺐어요 — 여행비에서 적어요, 2026-12-25 지희) */
@@ -976,7 +984,7 @@ function bind(){const b=B();
     if($('tvun'))$('tvun').onclick=()=>{t.done=false;delete t.doneAt;t.step=5;save();render()}}
 }
 /* 방 화면 위 「‹ 방」: 수첩 안쪽 화면이면 한 칸씩 돌아가요 */
-window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id&&trip(V.id);go(t&&(V.v==='mx'||V.v==='fx')?{v:'money',id:t.id}:t&&V.v==='food'?{v:'diary',id:t.id}:t&&V.v==='diary'&&V.pg?{v:'diary',id:t.id,d:dayI}:t&&['form','plan','book','pack','diary','money','food'].indexOf(V.v)>=0?{v:'trip',id:t.id}:{v:'home'});return true};/* 여행 안 화면에서 ‹ 는 그 여행 메뉴로(2026-12-25) */
+window.tvBack=()=>{diaryFlush();if(V.v==='home')return false;const t=V.id&&trip(V.id);go(t&&(V.v==='mx'||V.v==='fx')?{v:'money',id:t.id}:t&&V.v==='food'?{v:'diary',id:t.id,d:V.d!=null?V.d:undefined}:t&&['form','plan','book','pack','diary','money','food'].indexOf(V.v)>=0?{v:'trip',id:t.id}:{v:'home'});return true};/* 여행 안 화면에서 ‹ 는 그 여행 메뉴로(2026-12-25) */
 window.addEventListener('pagehide',diaryFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)diaryFlush()});
 window.tvOpen=()=>{TV();V={v:'home'};edit=null;render()};
 /* 새로 고침 뒤 보던 화면으로 돌아가기(resume.js): 지금 화면 알려 주기 · 그 화면으로 가기 */

@@ -772,3 +772,51 @@
 #svTV .tvsh .bt{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
 #svTV #tvb .tvsh .ed{border:0;background:none;padding:2px;cursor:pointer;color:#9a8f84;display:grid;place-items:center}
 #svTV .tvsh .ed svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+/* 여행 일기 — 다이어리 일기장처럼 (2026-12-28 지희) */
+#svTV #tvb .tvdyw{display:flex;align-items:center;gap:0;flex-wrap:nowrap;white-space:nowrap;margin:4px 0 14px;font-size:13px;color:#7a716a}
+#svTV #tvb .tvdyw>span{margin-right:6px}
+#svTV #tvb .tvdyw button{flex:0 1 auto;border:0!important;background:none!important;box-shadow:none!important;padding:4px 7px!important;border-radius:14px;font:inherit;font-size:13.5px;white-space:nowrap;color:#5e5750;cursor:pointer}
+#svTV #tvb .tvdyw button.on{background:#5d7468!important;color:#fff}
+#svTV #tvb .tvdyw button img.il{width:16px;height:16px;margin-right:2px;vertical-align:-3px}
+#svTV #tvb .tvdyc{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;background:#fffdf9;border:1px solid #e3d9cc;border-radius:14px;padding:12px 14px;text-align:left;font:inherit;color:inherit}
+#svTV #tvb .tvdyh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#svTV #tvb .tvdyh b{font-weight:500;font-size:16px}
+#svTV #tvb .tvdyh button{border:0;background:none;color:#8b847c;font:inherit;font-size:13px;padding:4px 0;cursor:pointer}
+#svTV #tvb .tvdyh small{color:#8b847c;font-size:13px}
+#svTV #tvb .tvdyfs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+#svTV #tvb .tvdyfd{flex:0 0 66px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:0!important;text-align:center;font:inherit;color:#5e5750;cursor:pointer}
+#svTV #tvb .tvdyfd img,#svTV #tvb .tvdyfd .tvdynp{display:flex;align-items:center;justify-content:center;width:66px;height:66px;border-radius:12px;object-fit:cover;background:#f2e5d3;margin-bottom:4px}
+#svTV #tvb .tvdyfd .tvdynp svg{width:26px;height:26px;fill:none;stroke:#b39a7c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#svTV #tvb .tvdyfd.add .tvdynp{background:none;border:1.5px dashed #cfc3b3;box-sizing:border-box;color:#a99c8c;font-size:22px}
+#svTV #tvb .tvdyfd b{display:block;font-weight:400;font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#svTV #tvb .tvdyfd .st{display:block;font-size:10px;color:#e0a73a;letter-spacing:-1px}
+#svTV #tvb .tvdyfd .st i{font-style:normal;color:#e6ddd0}
+#svTV #tvb .tvdyps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+#svTV #tvb .tvdyph{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:9px;overflow:hidden;background:#efe6da;cursor:pointer}
+#svTV #tvb .tvdyph img{width:100%;height:100%;object-fit:cover;display:block}
+#svTV #tvb .tvdyph i{position:absolute;right:3px;top:1px;font-style:normal;color:#fff;font-size:13px;text-shadow:0 0 3px rgba(0,0,0,.5)}
+#svTV #tvb .tvdyph.add{background:none;border:1.5px dashed #cfc3b3;color:#a99c8c;font-size:20px}
+#svTV #tvb .tvdyhint{display:block;margin-top:8px;font-size:11.5px;color:#a39a91}
+#svTV #tvb .tvdyr{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:13px 14px}
+#svTV #tvb .tvdyr b{font-weight:500;font-size:16px}
+#svTV #tvb .tvdyr em{font-style:normal;color:#8b847c;font-size:13px}
+#svTV #tvb .tvdygo{margin:-4px 0 12px;padding:0 4px}
+#svTV #tvb textarea.tvdyl{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;border:0;border-radius:0;padding:0 2px;background:repeating-linear-gradient(transparent 0 33px,#ddd3c5 33px 34px);font-size:17px;line-height:34px;min-height:272px;resize:vertical;color:#4a3b36;outline:none;-webkit-user-select:text!important;user-select:text!important}
+#svTV #tvb.tvfb textarea.tvdyl{font-family:var(--tvb)}
+#svTV #tvb .tvdy1{display:block;margin:16px 0 14px;background:#efe6d9;border:1px solid #e0d5c6;border-radius:14px;padding:9px 14px}
+#svTV #tvb .tvdy1 span{display:block;font-size:12px;color:#8b847c}
+#svTV #tvb .tvdy1 input{width:100%;box-sizing:border-box;border:0;background:none;padding:4px 0 2px;font:inherit;font-size:16px;color:#4a3b36;outline:none}
+#svTV #tvb .tvdybar{position:sticky;bottom:-40px;z-index:5;display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;align-items:center;gap:4px;margin:18px -16px -40px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#f3ede4;border-top:1px solid #e3d9cc}
+#svTV #tvb .tvdybar button{border:0!important;background:none;box-shadow:none!important;min-height:0!important;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:12px;color:#55504a;padding:4px 0;cursor:pointer}
+#svTV #tvb .tvdybar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#svTV #tvb .tvdybar button.on{color:#5d7468}
+#svTV #tvb .tvdybar button.ok{flex-direction:row;justify-content:center;background:#5a6f7d!important;color:#fff;border-radius:12px;padding:11px 0;font-size:15px;font-weight:500}
+#svTV .tvdylb .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:18px}
+#svTV .tvdylb .tvdylbb{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+#svTV .tvdylb .tvdylbb button{position:static;width:auto;height:auto;border-radius:20px;padding:10px 18px;font-size:14px;background:#fff;color:#3d3a36}
+#svTV .tvdylb .tvdylbb button.arm{background:#c9553f;color:#fff}
+#svTV .tvdyds>div:first-of-type{display:flex;flex-direction:column;gap:6px;margin:12px 0;max-height:55vh;overflow:auto}
+#svTV .tvdyds [data-i]{display:flex;align-items:center;gap:8px;border:1px solid #e3d9cc;background:#fffdf9;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+#svTV .tvdyds [data-i] small{color:#8b847c;font-size:13px}
+#svTV .tvdyds [data-i] i{margin-left:auto;font-style:normal;color:#5d7468}
+#svTV .tvdyds [data-i].on{border-color:#5d7468;background:#eef3ef}

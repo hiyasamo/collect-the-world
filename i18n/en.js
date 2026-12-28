@@ -3017,5 +3017,11 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
 "1개 가격":"Price each",
 "어떻게 생겼는지 사진으로 남겨 둬요":"Keep a photo of what it looks like",
 "살 것 {n}":"{n} to buy",
-"카톡 보내기 · 프린트":"Send via chat · print"
+"카톡 보내기 · 프린트":"Send via chat · print",
+ "오늘 먹은 것": "Today's food",
+ "오늘의 여행 사진": "Today's travel photos",
+ "사진 더하기": "Add photos",
+ "사진을 누르면 크게 보고, ★ 대표 사진으로 고를 수 있어요": "Tap a photo to see it large or pick it as the ★ cover",
+ "사진은 하루 {n}장까지예요": "Up to {n} photos a day",
+ "어느 날 일기를 쓸까요?": "Which day do you want to write?"
 };
