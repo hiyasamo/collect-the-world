@@ -783,7 +783,8 @@
 #svTV #tvb .tvdyh b{font-weight:500;font-size:16px}
 #svTV #tvb .tvdyh button{border:0;background:none;color:#8b847c;font:inherit;font-size:13px;padding:4px 0;cursor:pointer}
 #svTV #tvb .tvdyh small{color:#8b847c;font-size:13px}
-#svTV #tvb .tvdyfs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+#svTV #tvb .tvdyfs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+#svTV #tvb .tvdyfs::-webkit-scrollbar{display:none}
 #svTV #tvb .tvdyfd{flex:0 0 66px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;min-height:0!important;text-align:center;font:inherit;color:#5e5750;cursor:pointer}
 #svTV #tvb .tvdyfd img,#svTV #tvb .tvdyfd .tvdynp{display:flex;align-items:center;justify-content:center;width:66px;height:66px;border-radius:12px;object-fit:cover;background:#f2e5d3;margin-bottom:4px}
 #svTV #tvb .tvdyfd .tvdynp svg{width:26px;height:26px;fill:none;stroke:#b39a7c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -801,7 +802,7 @@
 #svTV #tvb .tvdyr b{font-weight:500;font-size:16px}
 #svTV #tvb .tvdyr em{font-style:normal;color:#8b847c;font-size:13px}
 #svTV #tvb .tvdygo{margin:-4px 0 12px;padding:0 4px}
-#svTV #tvb textarea.tvdyl{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;border:0;border-radius:0;padding:0 2px;background:repeating-linear-gradient(transparent 0 33px,#ddd3c5 33px 34px);font-size:17px;line-height:34px;min-height:272px;resize:vertical;color:#4a3b36;outline:none;-webkit-user-select:text!important;user-select:text!important}
+#svTV #tvb textarea.tvdyl{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;border:0;border-radius:0;padding:0 2px;background:repeating-linear-gradient(transparent 0 33px,#ddd3c5 33px 34px);background-attachment:local;font-size:17px;line-height:34px;min-height:272px;resize:none;overflow:hidden;color:#4a3b36;outline:none;-webkit-user-select:text!important;user-select:text!important}
 #svTV #tvb.tvfb textarea.tvdyl{font-family:var(--tvb)}
 #svTV #tvb .tvdy1{display:block;margin:16px 0 14px;background:#efe6d9;border:1px solid #e0d5c6;border-radius:14px;padding:9px 14px}
 #svTV #tvb .tvdy1 span{display:block;font-size:12px;color:#8b847c}
