@@ -838,3 +838,39 @@
 #svTV #tvb .tvdkr{display:flex;align-items:center;gap:8px}
 #svTV #tvb .tvdkr span{flex:1}
 #svTV #tvb .tvdkr small{color:#8b847c;font-size:12px}
+/* 여행 일기 꾸미기 = 다이어리 꾸미기처럼 (2026-12-29 지희) */
+#svTV #tvb .tvdyst.edit .tvdywr{pointer-events:none}
+#svTV #tvb .tvhll{position:absolute;inset:0;pointer-events:none;z-index:2}
+#svTV #tvb .tvhli{position:absolute;display:block;border-radius:2cqw;opacity:.55;mix-blend-mode:multiply}
+#svTV #tvb .tvdyst.pen{cursor:crosshair;touch-action:none}
+#svTV #tvb .tvdyst.pen .tvlay,#svTV #tvb .tvdyst.pen .tvsk{pointer-events:none}
+#svTV #tvb .tvdyst.pen .tvhli{pointer-events:auto}
+#svTV #tvb .tvhli.on{outline:2px dashed #5d7468;outline-offset:2px;opacity:.75}
+#svTV #tvb .tvphp{display:block;width:100%}
+#svTV #tvb .tvphp img{display:block;width:100%;height:auto;border-radius:3px;-webkit-user-drag:none;user-select:none;pointer-events:none}
+#svTV #tvb .tvdybar.dk #tvtool:not(:has(.tvtl)){display:none}
+#svTV #tvb .tvdybar.dk:has(#tvtool .tvtl) .tvdkp{display:none}
+#svTV #tvb .tvdkp{background:#fffdf9;border:1px solid #e3d9cc;border-radius:16px;padding:10px 12px;margin:0 0 8px}
+#svTV #tvb .tvdkph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+#svTV #tvb .tvdkph b{font-weight:500;font-size:14px}
+#svTV #tvb .tvdkph small{font-size:11.5px;color:#8b847c}
+#svTV #tvb .tvdkph button{border:1px solid #d9cfc2;background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-size:13px}
+#svTV #tvb .tvdkt{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 8px}
+#svTV #tvb .tvdkt button{border:1px solid #d9cfc2;background:#fff;border-radius:10px;padding:6px 0;font:inherit;font-size:12.5px;color:#55504a}
+#svTV #tvb .tvdkt button.on{background:#e3ece6;border-color:#9fb3a7}
+#svTV #tvb .tvdkg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-height:150px;overflow-y:auto}
+#svTV #tvb .tvdkg button{border:0;background:none;padding:3px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+#svTV #tvb .tvdkg img{max-width:100%;max-height:100%}
+#svTV #tvb .tvpenr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 6px}
+#svTV #tvb .tvpenr button{border:1px solid #d9cfc2;background:#fff;border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;color:#55504a}
+#svTV #tvb .tvpenr button.on{background:#e3ece6;border-color:#9fb3a7}
+#svTV #tvb .tvpenr button.col{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d9cfc2}
+#svTV #tvb .tvpenr button.col.on{box-shadow:0 0 0 2px #5d7468}
+#svTV #tvb .tvpenr button:disabled{opacity:.4}
+#svTV #tvb .tvpenr .tvdel{color:#c9553f}
+#svTV #tvb .tvdkb{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;align-items:center;gap:4px}
+#svTV #tvb .tvdkb button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:12px;color:#55504a;padding:4px 0}
+#svTV #tvb .tvdkb button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#svTV #tvb .tvdkb button.on{color:#5d7468;font-weight:500}
+#svTV #tvb .tvdkb button.ok{flex-direction:row;justify-content:center;background:#5a6f7d;color:#fff;border-radius:12px;padding:11px 0;font-size:15px;font-weight:500}
+#svTV #tvb .tvfrs .tvfr0{font-size:12.5px;color:#55504a}

@@ -491,6 +491,17 @@ function rBook(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const L=b
 /* 여행 일기(2026-12-28 지희 「우리 다이어리 일기장처럼」): 날짜 · 날씨 · 오늘 먹은 것 · 오늘의 여행 사진(하루 10장) · 오늘 갈 곳 · 줄 노트 · 오늘의 한 줄 · 아래 바(사진·꾸미기·날짜·완료).
    예전 「오늘 페이지」(V.pg)는 꾸미기 판(V.dk)으로 합쳤어요. 기록 칸은 그대로(diary[k].scene/line/w/ph/deco) */
 const MAXDP=10;
+/* 2026-12-29 지희 「일기장하고 다르네… 그냥 똑같이」: 여행 일기 꾸미기도 다이어리처럼 — 스티커 상자(스티커·소품·문구·여행·음식·동물), 사진은 프레임 없이, 형광펜.
+   새 칸만 더해요: deco 항목의 m(다이어리 스티커 이름), 사진 fr:'none', diary[k].hl=[{a:[x,y],b:[x,y],c,w}] (x·y 모두 폭의 %) */
+const HLC=['#ffe45c','#ffa9c4','#9fd4f5','#b6e58f'],HLN=['노랑','분홍','하늘','연두'],MTABS=[['s','스티커'],['e','소품'],['p','문구'],['v','여행'],['f','음식'],['a','동물']];
+const mskOK=()=>typeof MSK!=='undefined'&&MSK;
+const mskKeys=p=>{const M=mskOK();if(!M)return[];const old=typeof MOLD==='function'?MOLD:()=>false;return Object.keys(M).filter(k=>k[0]===p&&!old(k))};
+function hlHtml(h,i){const th=h.w?4.4:2.2,x1=Math.min(h.a[0],h.b[0]),y1=Math.min(h.a[1],h.b[1]),hz=Math.abs(h.b[0]-h.a[0])>=Math.abs(h.b[1]-h.a[1]);
+  const st=hz?'left:'+x1.toFixed(2)+'%;top:calc('+h.a[1].toFixed(2)+'cqw - '+(th/2)+'cqw);width:'+Math.abs(h.b[0]-h.a[0]).toFixed(2)+'%;height:'+th+'cqw':'left:calc('+h.a[0].toFixed(2)+'% - '+(th/2)+'cqw);top:'+y1.toFixed(2)+'cqw;width:'+th+'cqw;height:'+Math.abs(h.b[1]-h.a[1]).toFixed(2)+'cqw';
+  return '<i class="tvhli'+(V.hs===i?' on':'')+'" data-hl="'+i+'" style="'+st+';background:'+(HLC[h.c]||HLC[0])+'"></i>'}
+function dkPanel(d){if(V.dkp==='pen'){const c=V.pc|0;return '<div class="tvdkp pen"><div class="tvdkph"><b>'+T('형광펜')+'</b><small>'+T('죽 그으면 가로·세로로 반듯하게 붙어요')+'</small></div><div class="tvpenr">'+HLC.map((q,i)=>'<button type="button" class="col'+(i===c?' on':'')+'" data-pc2="'+i+'" style="background:'+q+'" aria-label="'+T(HLN[i])+'"></button>').join('')+'<button type="button" data-pw="0" class="'+(V.pw?'':'on')+'">'+T('가늘게')+'</button><button type="button" data-pw="1" class="'+(V.pw?'on':'')+'">'+T('굵게')+'</button></div><div class="tvpenr"><button type="button" id="tvhlu"'+((d.hl||[]).length?'':' disabled')+'>↶ '+T('되돌리기')+'</button>'+(V.hs!=null&&(d.hl||[])[V.hs]?'<button type="button" id="tvhlx" class="tvdel">'+T('지우기')+'</button>':'')+'</div></div>'}
+  if(V.dkp!=='st')return '';const tb=V.mt||'s',L=mskKeys(tb);
+  return '<div class="tvdkp st"><div class="tvdkph"><b>'+T('스티커 고르기')+'</b><button type="button" id="tvdkfold">'+T('접기')+'</button></div><div class="tvdkt">'+MTABS.map(([q,n])=>'<button type="button" data-mt="'+q+'" class="'+(tb===q?'on':'')+'">'+T(n)+'</button>').join('')+'</div><div class="tvdkg">'+(L.length?L.map(k=>'<button type="button" data-mk="'+esc(k)+'" aria-label="'+T('스티커 붙이기')+'"><img alt="" loading="lazy" src="'+MSK[k]+'"></button>').join(''):'<p class="tvsub">'+T('스티커를 불러오는 중이에요')+'</p>')+'</div></div>'}
 function rDiary(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds=days(t);dayI=Math.max(0,Math.min(ds.length-1,dayI));const k=ds[dayI],d=(t.diary&&t.diary[k])||{};
   if(V.pg){V.dk=1;delete V.pg}
   const pl=(t.plan&&t.plan[k])||[],last=key(new Date())>=(t.end||t.start)||dayI===ds.length-1,ph=(d.ph||[]).slice(0,MAXDP),fd=foods(t).filter(x=>x.date===k),dk=V.dk;
@@ -504,10 +515,14 @@ function rDiary(){const t=trip(V.id);if(!t){V={v:'home'};return rHome()}const ds
       +(ph.length?'<small class="tvdyhint">'+T('사진을 누르면 크게 보고, ★ 대표 사진으로 고를 수 있어요')+'</small>':'')+'</div>'
     +'<button type="button" class="tvdyc tvdyr" id="tvdyg"><b>'+T('오늘 갈 곳')+'</b><em>'+(pl.length?T('{a} / {b} 다녀옴',{a:pl.filter(x=>x.ok).length,b:pl.length}):T('갈 곳 적기'))+' '+(V.gx&&pl.length?'⌃':'›')+'</em></button>'
     +(V.gx&&pl.length?'<div class="tvgo2 tvdygo">'+pl.map(x=>'<div class="tvck"><button type="button" class="ck'+(x.ok?' on':'')+'" data-vk="'+x.id+'" aria-pressed="'+!!x.ok+'" aria-label="'+esc(x.t)+'"></button><span class="'+(x.ok?'done':'')+'">'+(x.time?'<b>'+esc(x.time)+'</b> ':'')+esc(x.t)+'</span></div>').join('')+'<div class="tvrow"><button type="button" class="tvcn" data-go=\''+esc(JSON.stringify({v:'plan',id:t.id,d:dayI}))+'\'>'+T('갈 곳 고치기')+'</button></div></div>':'')
-    +'<div class="tvstage tvdyst'+(V.dk?' edit':'')+'" id="tvdyk"><div class="tvdywr"><textarea id="tvds" class="tvdyl" rows="8" maxlength="2000" aria-label="'+T('오늘 기억할 장면')+'" placeholder="'+T('골목 안 작은 식당에서 첫 끼를 먹었다.')+'">'+esc(d.scene||'')+'</textarea>'
-    +'<label class="tvdy1"><span>'+T('오늘의 한 줄')+'</span><input id="tvdl1" maxlength="60" value="'+esc(d.line||'')+'" placeholder="'+T('길을 잃어도 좋았던 날')+'"></label></div><div class="tvlay">'+(d.deco||[]).map(it=>itemHtml(it,pageF)).join('')+'</div></div>'
-    +(t.done?'<div class="tvrow tvend">'+row(T('여권에서 보기'),'',{v:'pass',id:t.id})+'</div><div class="tvrow"><span></span><button type="button" class="tvcn" id="tvun">'+T('다시 여행 중으로')+'</button></div>':last?'<button type="button" class="tvnext fin" id="tvfin">✈ '+T('여행 끝!')+'</button>':'<p class="tvsub">'+T('「여행 끝!」은 마지막 날에 나와요.')+'</p>')
-    +(V.dk?'<div class="tvdkpad"></div><div class="tvdybar dk"><div id="tvtool"></div><div class="tvpwrap">'+palette()+'</div><div class="tvdkr"><button type="button" class="tvcn" id="tvaddph">＋ '+T('사진')+' <small>'+(d.deco||[]).filter(x=>x.ph).length+' / 5</small></button><span></span><button type="button" class="tvok" id="tvdkok">'+T('다 했어요')+'</button></div></div>':'<div class="tvdybar"><button type="button" id="tvdbp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>'+T('사진')+'</button>'
+    +'<div class="tvstage tvdyst'+(V.dk?' edit':'')+(V.dk&&V.dkp==='pen'?' pen':'')+'" id="tvdyk"><div class="tvdywr"><textarea id="tvds" class="tvdyl" rows="8" maxlength="2000" aria-label="'+T('오늘 기억할 장면')+'" placeholder="'+T('골목 안 작은 식당에서 첫 끼를 먹었다.')+'">'+esc(d.scene||'')+'</textarea>'
+    +'<label class="tvdy1"><span>'+T('오늘의 한 줄')+'</span><input id="tvdl1" maxlength="60" value="'+esc(d.line||'')+'" placeholder="'+T('길을 잃어도 좋았던 날')+'"></label></div><div class="tvhll">'+(d.hl||[]).map((h,i)=>hlHtml(h,i)).join('')+'</div><div class="tvlay">'+(d.deco||[]).map(it=>itemHtml(it,pageF)).join('')+'</div></div>'
+    +(t.done?'<div class="tvrow tvend">'+row(T('여권에서 보기'),'',{v:'pass',id:t.id})+'</div><div class="tvrow"><span></span><button type="button" class="tvcn" id="tvun">'+T('다시 여행 중으로')+'</button></div>':last?'<button type="button" class="tvnext fin" id="tvfin">✈ '+T('여행 끝!')+'</button>':'')
+    +(V.dk?'<div class="tvdkpad"></div><div class="tvdybar dk"><div id="tvtool"></div>'+dkPanel(d)
+      +'<div class="tvdkb"><button type="button" id="tvdks" class="'+(V.dkp==='st'?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'+T('스티커')+'</button>'
+      +'<button type="button" id="tvaddph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="11" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>'+T('사진')+'</button>'
+      +'<button type="button" id="tvdkpen" class="'+(V.dkp==='pen'?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 15l-1 3 3-1 9-9-2-2Z"/><path d="M4 21h16"/></svg>'+T('형광펜')+'</button>'
+      +'<button type="button" class="ok" id="tvdkok">'+T('꾸미기 끝')+'</button></div></div>':'<div class="tvdybar"><button type="button" id="tvdbp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>'+T('사진')+'</button>'
       +'<button type="button" id="tvdbk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/></svg>'+T('꾸미기')+'</button>'
       +'<button type="button" id="tvdbd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+T('날짜')+'</button>'
       +'<button type="button" id="tvdbo" class="ok">✓ '+T('완료')+'</button></div>')}
@@ -775,7 +790,7 @@ function receiptF(it){const L=it&&it.s==='form4'&&it.link;if(!L)return null;cons
   return {line1:t.title||T('나의 여행'),line2:nights(t)+' · '+T('{n}건',{n:ex.length}),line3:T('합계')+' '+won(sum)}}
 /* 캐리어 영수증이 이어질 여행: 지금 여행 중인 것, 없으면 가장 최근에 떠난 것 */
 function curTrip(){const L=TV().trips;if(!L.length)return null;const td=key(new Date()),now=L.filter(t=>!t.done&&t.start<=td&&td<=(t.end||t.start));const t=now[0]||L.slice().sort((a,b)=>(b.start||'').localeCompare(a.start||''))[0];return t?{t:t.id}:null}
-const itemHtml=(it,o)=>'<div class="tvsk'+(BD.sel===it.id?' on':'')+'" data-sk="'+esc(it.id)+'" style="'+skStyle(it,o)+'">'+(it.ph?'<span class="tvph" data-ph="'+esc(it.ph)+'" data-fr="'+esc(it.fr||'frame5')+'"></span>':isPP(it.s)?'<img class="tvpng" alt="" draggable="false" src="'+stFile(it.s)+'">':svg(stName(it.s),receiptF(it)||it.f||{},'tvsv'))+'</div>';
+const itemHtml=(it,o)=>'<div class="tvsk'+(BD.sel===it.id?' on':'')+'" data-sk="'+esc(it.id)+'" style="'+skStyle(it,o)+'">'+(it.ph?(it.fr==='none'?'<span class="tvphp"><img alt="" draggable="false" data-tph="'+esc(it.ph)+'"></span>':'<span class="tvph" data-ph="'+esc(it.ph)+'" data-fr="'+esc(it.fr||'frame5')+'"></span>'):it.m?'<img class="tvpng" alt="" draggable="false" src="'+((mskOK()||{})[it.m]||'')+'">':isPP(it.s)?'<img class="tvpng" alt="" draggable="false" src="'+stFile(it.s)+'">':svg(stName(it.s),receiptF(it)||it.f||{},'tvsv'))+'</div>';
 /* 키링·네임택: 위 고리 가운데를 손잡이 오른쪽(116,18)에, 폭 40 (동생 가이드 35~45) */
 const charmHtml=d=>d.charm&&CHARMS.indexOf(d.charm)>=0?'<div class="tvcharm" style="left:'+(96/CW*100).toFixed(2)+'%;top:'+(16/CH*100).toFixed(2)+'%;width:'+(40/CW*100).toFixed(2)+'%">'+svg(d.charm,{name:d.tag||TV().passport.nick||T('나의 가방')},'tvsv')+'</div>':'';
 const caseImg=on=>{const s=caseSrc()||'room2/tcase.png';return s.replace(/tcase0?\.png/,on?'tcase0.png':'tcase.png')};
@@ -819,7 +834,7 @@ function bindBoard(o){const b=B(),st=b.querySelector('.tvstage'),tool=$('tvtool'
     tool.innerHTML='<div class="tvtl"><button type="button" data-tl="l" aria-label="'+T('왼쪽으로 돌리기')+'">↺</button><button type="button" data-tl="r" aria-label="'+T('오른쪽으로 돌리기')+'">↻</button><button type="button" data-tl="m" aria-label="'+T('작게')+'">－</button><button type="button" data-tl="p" aria-label="'+T('크게')+'">＋</button><button type="button" data-tl="f">'+T('맨 앞으로')+'</button><span></span><button type="button" class="tvdel" data-tl="x">'+T('떼기')+'</button></div>'
       +(isR?'<div class="tvrow tvrc"><button type="button" class="'+(it.link?'tvcn':'tvok')+'" data-tl="rc">'+(it.link?T('가계부와 잇기 끊기'):T('가계부 숫자 넣기'))+'</button>'+(it.link?'<small>'+T('가계부 숫자로 저절로 바뀌어요')+'</small>':'')+'</div>':'')
       +(isF?'<div class="tvform">'+[1,2,3].map(i=>'<label class="tvf"><span>'+T('{n}번째 줄',{n:i})+'</span><input data-ln="line'+i+'" maxlength="24" value="'+esc((it.f||{})['line'+i]||'')+'" placeholder="'+T('비워 두면 예시 글자')+'"></label>').join('')+'</div>':'')
-      +(it.ph?'<div class="tvcov tvfrs">'+[1,2,3,4,5].map(i=>'<button type="button" data-fr="frame'+i+'" class="'+((it.fr||'frame5')==='frame'+i?'on':'')+'"><img alt="" src="deco/frame'+i+'.svg?v=1"></button>').join('')+'</div><div class="tvrow"><span></span><button type="button" class="tvcn" data-tl="ph">'+T('사진 바꾸기')+'</button></div>':'');
+      +(it.ph?'<div class="tvcov tvfrs">'+(o.cq?'<button type="button" data-fr="none" class="tvfr0'+(it.fr==='none'?' on':'')+'">'+T('없음')+'</button>':'')+[1,2,3,4,5].map(i=>'<button type="button" data-fr="frame'+i+'" class="'+((it.fr||'frame5')==='frame'+i?'on':'')+'"><img alt="" src="deco/frame'+i+'.svg?v=1"></button>').join('')+'</div><div class="tvrow"><span></span><button type="button" class="tvcn" data-tl="ph">'+T('사진 바꾸기')+'</button></div>':'');
     tool.querySelectorAll('[data-tl]').forEach(x=>x.onclick=()=>{const it=find();if(!it)return;const k=x.dataset.tl;
       if(k==='l'||k==='r'){it.r=((+it.r||0)+(k==='l'?-15:15)+540)%360-180;restyle(it);o.save()}
       else if(k==='m'||k==='p'){it.w=Math.max(.1,Math.min(1.3,+(it.w*(k==='p'?1.15:1/1.15)).toFixed(3)));restyle(it);o.save()}
@@ -958,10 +973,25 @@ function bind(){const b=B();
     const day=()=>{if(!t.diary||typeof t.diary!=='object')t.diary={};return t.diary[k]=t.diary[k]||{}};
     /* 오늘 페이지에 붙이는 사진: 한 페이지 다섯 장까지 */
     const onPage=id=>{const L=items();if(L.filter(x=>x.ph).length>=5){toast(T('사진은 한 페이지에 다섯 장까지예요'));return false}if(L.length>=MAXD){toast(T('스티커는 {n}개까지 붙일 수 있어요',{n:MAXD}));return false}
-      const it={id:uid(),ph:id,fr:'frame3',x:+(.35+Math.random()*.3).toFixed(3),y:spawnY(),w:.42,r:0};L.push(it);BD.sel=it.id;V.dk=1;return true};
+      const it={id:uid(),ph:id,fr:'none',x:+(.35+Math.random()*.3).toFixed(3),y:spawnY(),w:.42,r:0};L.push(it);BD.sel=it.id;V.dk=1;V.dkp='';return true};
     const spawnY=()=>{const st=$('tvdyk'),sb=document.querySelector('#sub .sbody');if(!st)return .4;const r=st.getBoundingClientRect(),vh=sb?sb.getBoundingClientRect():{top:0,bottom:innerHeight},bar=document.querySelector('#tvb .tvdybar'),bot=bar?Math.min(vh.bottom,bar.getBoundingClientRect().top):vh.bottom,mid=(Math.max(r.top,vh.top)+Math.min(r.bottom,bot))/2,u=r.width*220/300;return +Math.max(.1,Math.min(r.height/u-.1,(mid-r.top)/u)).toFixed(3)};
-    if(V.dk)bindBoard(Object.assign({},pageF,{ctx:()=>({t:t.id,d:k}),max:MAXD,ws:.22,wf:.5,hint:'스티커를 고르거나 붙인 것을 톡 골라 끌어 옮겨요.',items,save:()=>{keep();diaryFlush()},redraw:rr,drop:id=>dropPh(t,id),spawnY}));
-    if($('tvdkok'))$('tvdkok').onclick=()=>{keep();diaryFlush();V.dk=0;BD.sel=null;V.pal=0;render()};
+    if(V.dk&&V.dkp!=='pen')bindBoard(Object.assign({},pageF,{ctx:()=>({t:t.id,d:k}),max:MAXD,ws:.22,wf:.5,hint:'스티커를 고르거나 붙인 것을 톡 골라 끌어 옮겨요.',items,save:()=>{keep();diaryFlush()},redraw:rr,drop:id=>dropPh(t,id),spawnY}));
+    if($('tvdkok'))$('tvdkok').onclick=()=>{keep();diaryFlush();V.dk=0;BD.sel=null;V.pal=0;V.dkp='';V.hs=null;render()};
+    const dk2=p=>{keep();diaryFlush();V.dkp=V.dkp===p?'':p;BD.sel=null;V.hs=null;render()};
+    if($('tvdks'))$('tvdks').onclick=()=>dk2('st');if($('tvdkpen'))$('tvdkpen').onclick=()=>dk2('pen');if($('tvdkfold'))$('tvdkfold').onclick=()=>dk2('st');
+    b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{V.mt=x.dataset.mt;rr()});
+    b.querySelectorAll('[data-mk]').forEach(x=>x.onclick=()=>{const L=items();if(L.length>=MAXD){toast(T('스티커는 {n}개까지 붙일 수 있어요',{n:MAXD}));return}const k=x.dataset.mk;let w=.12;try{if(window.ctwStickerMid)w=Math.max(.05,Math.min(.8,ctwStickerMid(k)/100))}catch(e){}
+      const it={id:uid(),m:k,x:+(.3+Math.random()*.4).toFixed(3),y:spawnY(),w:+w.toFixed(3),r:0};L.push(it);BD.sel=it.id;V.dkp='';rr()});
+    /* 형광펜 */
+    const hlL=()=>{const o=day();return o.hl=Array.isArray(o.hl)?o.hl:[]},hlSave=()=>{const o=day();if(o.hl&&!o.hl.length)delete o.hl;diaryFlush();save()};
+    b.querySelectorAll('[data-pc2]').forEach(x=>x.onclick=()=>{V.pc=+x.dataset.pc2;const h=hlL()[V.hs];if(h){h.c=V.pc;hlSave()}rr()});
+    b.querySelectorAll('[data-pw]').forEach(x=>x.onclick=()=>{V.pw=+x.dataset.pw;const h=hlL()[V.hs];if(h){h.w=V.pw;hlSave()}rr()});
+    if($('tvhlu'))$('tvhlu').onclick=()=>{hlL().pop();V.hs=null;hlSave();rr()};
+    if($('tvhlx'))$('tvhlx').onclick=()=>{const L=hlL();if(L[V.hs])L.splice(V.hs,1);V.hs=null;hlSave();rr()};
+    const pst=$('tvdyk');if(V.dk&&V.dkp==='pen'&&pst){pst.onpointerdown=e=>{const hi=e.target.closest&&e.target.closest('.tvhli');if(hi){V.hs=+hi.dataset.hl;rr();return}e.preventDefault();const r=pst.getBoundingClientRect(),P=ev=>[+((ev.clientX-r.left)/r.width*100).toFixed(2),+((ev.clientY-r.top)/r.width*100).toFixed(2)],a=P(e);
+      const ly=pst.querySelector('.tvhll'),pv=document.createElement('i');pv.className='tvhli';ly.appendChild(pv);let h=null;try{pst.setPointerCapture(e.pointerId)}catch(_){}
+      pst.onpointermove=ev=>{const q=P(ev),hz=Math.abs(q[0]-a[0])>=Math.abs(q[1]-a[1]);h={a:a.slice(),b:hz?[Math.max(0,Math.min(100,q[0])),a[1]]:[a[0],Math.max(0,q[1])],c:V.pc|0,w:V.pw?1:0};const t2=document.createElement('div');t2.innerHTML=hlHtml(h,-1);pv.setAttribute('style',t2.firstChild.getAttribute('style'))};
+      pst.onpointerup=pst.onpointercancel=()=>{pst.onpointermove=pst.onpointerup=pst.onpointercancel=null;pv.remove();if(h&&Math.hypot(h.b[0]-h.a[0],h.b[1]-h.a[1])>=3){hlL().push(h);V.hs=null;hlSave()}else V.hs=null;rr()}}}
     if($('tvaddph'))$('tvaddph').onclick=()=>pick(async fl=>{try{const id=await addTvPh(fl);if(!onPage(id))dropPh(t,id);rr()}catch(e){toast(T('사진을 못 읽었어요'))}});
     if($('tvpalt'))$('tvpalt').onclick=()=>{V.pal=!V.pal;rr()};
     /* 여행 일기(2026-12-28): 오늘의 여행 사진 하루 10장 · 크게 보기(★ 대표 · 지우기) · 먹은 것 · 아래 바 */
@@ -977,7 +1007,7 @@ function bind(){const b=B();
     b.querySelectorAll('[data-dfd]').forEach(x=>x.onclick=()=>{const it=foods(t).find(y=>y.key===x.dataset.dfd);if(!it)return;diaryFlush();go({v:'food',id:t.id,d:dayI,bk:1});edit={key:it.key,d:Object.assign({},it.f,{name:it.f.name||it.name,_ph0:it.f.ph})};render()});
     if($('tvdyfa'))$('tvdyfa').onclick=()=>{diaryFlush();go({v:'food',id:t.id,d:dayI,bk:1});edit={key:'',d:{st:0,date:k}};render();const i=$('tvfdm');if(i)i.focus()};
     if($('tvdyg'))$('tvdyg').onclick=()=>{const pl=(t.plan&&t.plan[k])||[];diaryFlush();if(!pl.length){go({v:'plan',id:t.id,d:dayI});return}V.gx=!V.gx;render()};
-    if($('tvdbk'))$('tvdbk').onclick=()=>{diaryFlush();V.dk=1;BD.sel=null;render();toast(T('스티커를 고르거나 붙인 것을 톡 골라 끌어 옮겨요.'))};
+    if($('tvdbk'))$('tvdbk').onclick=()=>{diaryFlush();V.dk=1;V.dkp='st';BD.sel=null;V.hs=null;render()};
     if($('tvdbd'))$('tvdbd').onclick=()=>{diaryFlush();const ds=days(t),o=document.createElement('div');o.className='tvdlg';o.innerHTML='<div class="tvdlgb tvdyds" role="dialog" aria-modal="true"><b>'+T('어느 날 일기를 쓸까요?')+'</b><div>'+ds.map((q,i)=>{const dd=t.diary&&t.diary[q],has=dd&&((dd.scene||'').trim()||dd.line||(dd.ph||[]).length);return '<button type="button" data-i="'+i+'" class="'+(i===dayI?'on':'')+'">'+T('{n}일차',{n:i+1})+' <small>'+fmtD(q)+' ('+esc(wday(dOf(q)))+')</small>'+(has?'<i>✎</i>':'')+'</button>'}).join('')+'</div><div class="tvrow"><span></span><button type="button" class="tvcn" data-x>'+T('닫기')+'</button></div></div>';
       o.onclick=e=>{const x=e.target.closest&&e.target.closest('[data-i]');if(x){dayI=+x.dataset.i;edit=null;o.remove();render();return}if(e.target===o||(e.target.closest&&e.target.closest('[data-x]')))o.remove()};(document.getElementById('svTV')||document.body).appendChild(o)};
     if($('tvdbo'))$('tvdbo').onclick=()=>{keep();diaryFlush();toast(T('저장했어요'));go({v:'trip',id:t.id})};
