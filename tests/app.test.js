@@ -1275,8 +1275,9 @@ test('여행자 수첩 3단계: 캐리어 꾸미기(스티커·키링/네임택,
   const ph=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco.find(x=>x.ph).ph);assert.ok(await page.evaluate(k=>idbGet('tv_'+k).then(v=>typeof v==='string'&&v.indexOf('data:image/jpeg')===0),ph),'사진이 저장 안 됐어요');
   await page.waitForSelector('#tvb .tvph svg image[clip-path]',{state:'attached',timeout:5000});
   await page.click('[data-fr="frame1"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0].fr),'frame1');
-  await page.click('#tvpalt');await page.click('[data-pc="food"]');await page.click('[data-add="food05"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco.length),2);
+  await page.click('#tvdkok');await page.click('#tvdbk');await page.click('[data-pc="food"]');await page.click('[data-add="food05"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco.length),2);
   /* 2026-12-28 여행 일기: 오늘의 여행 사진 하루 10장 — 처음 넣으면 대표 사진(★), 크게 보기에서 ★ 빼기 · 지우기 */
+  /* 2026-12-29: 꾸미기는 줄 노트 위에서 바로 — 다 했어요 → 평소 바 */assert.ok(await page.$('#tvb .tvdyst .tvsk'),'붙인 게 일기 위에 안 보여요');await page.click('#tvdkok');assert.ok(await page.$('#tvdbd'));assert.ok(await page.$('#tvb .tvdyst:not(.edit) .tvsk'),'다 했어요 뒤에도 붙인 게 보여야 해요');
   assert.equal(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].ph),undefined,'페이지 사진이 여행 사진에 들어갔어요');
   const fx=require('path').join(__dirname,'fixture-drawing.jpg');const [fc2]=await Promise.all([page.waitForEvent('filechooser'),page.click('#tvdypa')]);await fc2.setFiles([fx,fx]);
   await page.waitForFunction(()=>(R.travel.trips[0].diary['2027-04-12'].ph||[]).length===2,null,{timeout:8000});
@@ -1430,7 +1431,7 @@ test('남은 것: 영수증 스티커는 가계부 숫자로 · TODAY 사진에�
     money:{rates:{},ex:[{id:'x1',date:'2027-04-12',cat:'food',memo:'라멘',amt:54000,cur:'KRW',rate:1,krw:54000},{id:'x2',date:'2027-04-13',cat:'move',amt:6000,cur:'KRW',rate:1,krw:6000}]}};
   const {page,ctx,errors}=await open({seed:Object.assign({look:'sage',bg:'b4',cur:'s_sage',goRoom:1,furnBy:{sage:{tcase:{hid:0}}},travel:{trips:[trip],wishes:[],passport:{}}},DONE),wait:1000});
   /* 여행 일기 페이지: 그 날 가계부 */
-  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:0})});await page.click('#tvdbk');await page.click('#tvpalt');await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:0})});await page.click('#tvdbk');await page.click('[data-pc="form"]');await page.click('[data-add="form4"]');
   const it=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].deco[0]);assert.deepEqual(it.link,{t:'tA',d:'2027-04-12'},'영수증이 그 날 가계부에 안 이어졌어요');
   const l3=()=>page.waitForFunction(v=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent===v),'',{timeout:1}).catch(()=>null);
   await page.waitForFunction(()=>[...document.querySelectorAll('#tvb .tvsk [data-field="line3"]')].some(x=>x.textContent==='합계 54,000원'),null,{timeout:5000});

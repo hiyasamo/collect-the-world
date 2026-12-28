@@ -3023,5 +3023,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "사진 더하기": "Add photos",
  "사진을 누르면 크게 보고, ★ 대표 사진으로 고를 수 있어요": "Tap a photo to see it large or pick it as the ★ cover",
  "사진은 하루 {n}장까지예요": "Up to {n} photos a day",
- "어느 날 일기를 쓸까요?": "Which day do you want to write?"
+ "어느 날 일기를 쓸까요?": "Which day do you want to write?",
+ "스티커를 고르거나 붙인 것을 톡 골라 끌어 옮겨요.": "Pick a sticker, or tap one you placed and drag it."
 };
