@@ -1,3 +1,21 @@
+/* 형광펜 처음 쓰는 사람에게 말풍선 (2026-12-29 지희 「두 손가락으로 밀면 안 그어지고 글을 올렸다 내렸다 할 수 있다고」)
+   다이어리(나의 일주일 · 오늘의 기록 · 달력)와 여행자 수첩 일기장이 같이 써요. 「알겠어요」나 두 손가락으로 한 번 밀면 다시 안 떠요, 안 그러면 형광펜 켤 때 3번까지.
+   기록: R.penTip={n:보여준 횟수, done:1} (새 칸) */
+(function(){'use strict';
+  let el=null,alive=null,iv=0;
+  const st=()=>{try{return (typeof R!=='undefined'&&R&&(R.penTip=R.penTip||{}))||{}}catch(e){return {}}},sv=()=>{try{saveR()}catch(e){}};
+  const tr=t=>{try{return typeof T==='function'?T(t):t}catch(e){return t}};
+  function hide(){clearInterval(iv);iv=0;alive=null;if(el){el.remove();el=null}}
+  function place(bot){if(el&&bot!=null)el.style.bottom=Math.max(70,Math.round(bot)+14)+'px'}
+  function open(bot,isAlive){const o=st();if(o.done||(o.n|0)>=3){hide();return false}o.n=(o.n|0)+1;sv();hide();alive=isAlive||null;
+    el=document.createElement('div');el.className='ctw-ptip';el.setAttribute('role','status');
+    el.innerHTML='<div class="r"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 30V12a3 3 0 0 1 6 0v12M23 22v-12a3 3 0 0 1 6 0v14"/><path d="M29 24c4 0 7 2 7 6v4c0 5-4 9-9 9h-3c-4 0-6-2-8-5l-5-8a3 3 0 0 1 5-3l1 2"/><path d="M40 8v10M37 11l3-3 3 3M37 15l3 3 3-3"/></svg><p></p></div><button type="button"></button>';
+    el.querySelector('p').innerHTML=tr('<b>한 손가락</b>으로 죽 그으면 형광펜,<br><b>두 손가락</b>으로 밀면 안 그어지고<br>글을 올렸다 내렸다 할 수 있어요');
+    const b=el.querySelector('button');b.textContent=tr('알겠어요');b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=learned;
+    document.body.appendChild(el);place(bot);if(alive)iv=setInterval(()=>{try{if(!alive())hide()}catch(e){hide()}},400);return true}
+  function learned(){const o=st();if(!o.done){o.done=1;sv()}hide()}
+  window.CTWPenTip={open,place,hide,learned,on:()=>!!el};
+})();
 /* 다이어리 형광펜 (2026-12-18 지희: "형광펜으로 그리기… 직선으로 가로세로, 화살표나 중요도 표시" → "오늘의 기록이나 달력에도 넣어줘")
    - 나의 일주일 · 오늘의 기록 · 달력의 꾸미기에서 「형광펜」을 켜고 손가락으로 죽 그으면, 가로·세로 중 가까운 쪽으로 반듯하게 붙어요.
    - 선 / 화살표, 굵게 / 가늘게, 색 4가지. 그은 선을 톡 누르면 골라지고 「지우기」. 「되돌리기」는 마지막에 그은 것부터.
@@ -51,7 +69,7 @@ const PT=new Map();let sc=null;const scEl=()=>document.querySelector('#sub .sbod
 const mid=()=>{let y=0;PT.forEach(v=>y+=v);return y/PT.size};
 SH.forEach(s=>{const lay=s.lay,pos=e=>{const r=lay.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top,r.width,r.height]};
   lay.addEventListener('pointerdown',e=>{if(!on||cur!==s||s.pub()||e.button>0)return;e.preventDefault();e.stopPropagation();PT.set(e.pointerId,e.clientY);
-    if(PT.size>=2){drag=null;sc={y:mid(),t:scEl().scrollTop};draw(s);return}
+    if(PT.size>=2){drag=null;sc={y:mid(),t:scEl().scrollTop};draw(s);try{CTWPenTip.learned()}catch(x){}return}
     const p=pos(e);drag={id:e.pointerId,x:p[0],y:p[1],o:null};try{lay.setPointerCapture(e.pointerId)}catch(x){}});
   lay.addEventListener('pointermove',e=>{if(PT.has(e.pointerId)){PT.set(e.pointerId,e.clientY);if(sc&&PT.size>=2){e.preventDefault();scEl().scrollTop=sc.t-(mid()-sc.y);return}}
     if(!drag||e.pointerId!==drag.id)return;e.preventDefault();drag.e={clientX:e.clientX,clientY:e.clientY};edge(s);upd(s)});
@@ -92,11 +110,11 @@ function dockBtn(){const row=document.querySelector('.ctw-floating-tools .ctw-pr
   if(kb.parentNode!==row||kb.previousElementSibling!==row.firstElementChild)row.insertBefore(kb,row.children[1]||null)}/* 스티커 바로 다음 */
 function place(){const bar=[...document.querySelectorAll('.wm-bar,.ctw-floating-tools')].find(b=>!b.hidden&&getComputedStyle(b).display!=='none'&&b.getBoundingClientRect().height>0);/* 고정 자리(fixed)라 offsetParent로는 못 봐요 */
   const b=bar?Math.max(0,innerHeight-bar.getBoundingClientRect().top):0;pal.style.bottom=bar?b+'px':'';hint.style.bottom=(b+pal.offsetHeight)+'px'}
-function syncPal(){bL.classList.toggle('on',kind==='l');bA.classList.toggle('on',kind==='a');bW.textContent=thick?'굵게':'가늘게';bC.forEach((b,i)=>b.classList.toggle('on',i===col));bU.disabled=!L().length;hint.hidden=!on||!!L().length||!!drag;bX.hidden=sel<0;bU.hidden=sel>=0;/* 고른 선이 있으면 되돌리기 자리에 지우기 */
+function syncPal(){bL.classList.toggle('on',kind==='l');bA.classList.toggle('on',kind==='a');bW.textContent=thick?'굵게':'가늘게';bC.forEach((b,i)=>b.classList.toggle('on',i===col));bU.disabled=!L().length;hint.hidden=!on||!!L().length||!!drag||(window.CTWPenTip&&CTWPenTip.on());bX.hidden=sel<0;bU.hidden=sel>=0;/* 고른 선이 있으면 되돌리기 자리에 지우기 */
   document.querySelectorAll('.wm-pen').forEach(b=>b.classList.toggle('on',on));kb.classList.toggle('on',on)}
 function set(v){const s=active();v=!!v&&!!s&&!s.pub()&&s.deco();if(v===on&&(!v||s===cur)){syncPal();return}
   on=v;sel=-1;drag=null;PT.clear();sc=null;const old=cur;cur=v?s:null;document.body.classList.toggle('wpen-on',on);SH.forEach(x=>x.lay.classList.toggle('on',x===cur));pal.hidden=!on;
-  if(on){try{s.ww.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}catch(e){}/* 스티커 판 닫기 */place();setTimeout(place,60)}
+  if(on){try{s.ww.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}catch(e){}/* 스티커 판 닫기 */place();setTimeout(place,60);setTimeout(()=>{if(!on||!window.CTWPenTip)return;const pb=()=>pal.hidden?110:innerHeight-pal.getBoundingClientRect().top;CTWPenTip.open(pb(),()=>on&&!pal.hidden);syncPal()},90)}else if(window.CTWPenTip)CTWPenTip.hide();
   if(old&&old!==cur)draw(old);if(cur)draw(cur);syncPal()}
 window.CTWWeekPen={toggle:()=>set(!on),off:()=>set(false),on:()=>on,list:()=>(cur||active()||SH[0]).list(),draw:()=>draw(),state:()=>({on,kind,thick,col,sel,sheet:cur?cur.id:null})};
 /* 꾸미기가 끝나거나 다른 화면으로 가면 펜도 꺼요 */
