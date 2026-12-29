@@ -3026,5 +3026,6 @@ window.CTWDICT=window.CTWDICT||{};window.CTWDICT.en={
  "어느 날 일기를 쓸까요?": "Which day do you want to write?",
  "스티커를 고르거나 붙인 것을 톡 골라 끌어 옮겨요.": "Pick a sticker, or tap one you placed and drag it.",
  "죽 그으면 가로·세로로 반듯하게 붙어요": "Swipe to draw a straight line across or down",
- "스티커를 불러오는 중이에요": "Loading stickers…"
+ "스티커를 불러오는 중이에요": "Loading stickers…",
+ "옆으로 그으면 형광펜 · 꾹 누른 채 그으면 세로줄": "Swipe sideways to highlight · press and hold to draw down"
 };
