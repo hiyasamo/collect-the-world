@@ -842,7 +842,7 @@
 #svTV #tvb .tvdyst.edit .tvdywr{pointer-events:none}
 #svTV #tvb .tvhll{position:absolute;inset:0;pointer-events:none;z-index:2}
 #svTV #tvb .tvhli{position:absolute;display:block;border-radius:2cqw;opacity:.55;mix-blend-mode:multiply}
-#svTV #tvb .tvdyst.pen{cursor:crosshair;touch-action:pan-y}
+#svTV #tvb .tvdyst.pen{cursor:crosshair;touch-action:none}
 #svTV #tvb .tvdyst.pen .tvlay,#svTV #tvb .tvdyst.pen .tvsk{pointer-events:none}
 #svTV #tvb .tvdyst.pen .tvhli{pointer-events:auto}
 #svTV #tvb .tvhli.on{outline:2px dashed #5d7468;outline-offset:2px;opacity:.75}
