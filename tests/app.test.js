@@ -2535,3 +2535,16 @@ test('짐 싸기 「챙길 것 / 살 것」(2026-12-26 지희): 살 것 적기·
   await page.evaluate(()=>CTWTravel.go({v:'home'}));assert.match(await page.textContent('#tvb .tvtc-c'),/살 것 1/);await page.click('#tvb .tvtc-c .tvtci');await page.waitForTimeout(150);
   assert.equal(await page.evaluate(()=>CTWTravel.view().v),'bag');await page.click('#tvb [data-ps="shop"]');assert.ok(await page.$('#svTV .tvhs'),'나의 캐리어에도 공유 아이콘');await page.click('#svTV .tvhs');assert.match(await page.textContent('#tvb .tvshare'),/짐 싸기 보내기/);await page.click('#tvshx');assert.ok(await page.$('#tvb .tvshs'),'나의 캐리어에서도 살 것');assert.ok(await page.$('#tvsopen'));
   noErr(errors,'살 것');await ctx.close()});
+
+test('여행 일기: 사진 줄·크게 보기에서 옆으로 밀어도 뒤로 안 가요 (2026-12-30)',async()=>{
+  const food=Array.from({length:8},(_,i)=>({id:'f'+i,name:'음식'+i,st:2,date:'2027-04-12'}));
+  const {page,ctx,errors}=await open({seed:{look:'sage',goRoom:1,travel:{trips:[{id:'tA',title:'오사카',start:'2027-04-11',end:'2027-04-13',food}]}},wait:900});
+  const c=await ctx.newCDPSession(page);await c.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+  const T=(type,pts)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((p,i)=>({x:p[0],y:p[1],id:i}))});
+  const sw=async(x0,y,dx)=>{await T('touchStart',[[x0,y]]);for(let i=1;i<=8;i++){await T('touchMove',[[x0+dx*i/8,y]]);await page.waitForTimeout(16)}await T('touchEnd',[]);await page.waitForTimeout(300)};
+  await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:1})});await page.waitForSelector('.tvdyfs');
+  const fb=await (await page.$('.tvdyfs')).boundingBox();await sw(fb.x+300,fb.y+30,-200);await sw(fb.x+60,fb.y+30,200);
+  assert.equal(await page.evaluate(()=>CTWTravel.view().v),'diary','먹은 것 줄을 옆으로 밀었더니 뒤로 갔어요');
+  const tb=await (await page.$('#tvds')).boundingBox();await sw(30,tb.y-60,200);assert.equal(await page.evaluate(()=>CTWTravel.view().v),'trip','다른 곳에서 옆으로 밀면 뒤로 가기는 그대로');
+  noErr(errors);await ctx.close();
+});
