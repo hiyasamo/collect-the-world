@@ -2470,7 +2470,13 @@ $('ddel').onclick=function(){const b=this;armBtn(b,'정말 지우기',()=>{delet
   v.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)dGo(dx<0?1:-1)},{passive:true});
 })();
 (function(){let sx=0,sy=0,ok=false;const sb=$('sub').querySelector('.sbody');
-  sb.addEventListener('touchstart',e=>{ok=curSub&&curSub!=='diary'&&e.touches.length===1&&!e.target.closest('input,[contenteditable=true],.dol,.dpanel,#pb,textarea,select,.chips,#pslide,#svG');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  sb.addEventListener('touchstart',e=>{
+    // Gestures starting on travel photos belong to their gallery or viewer.
+    const t=e.touches[0],target=e.target;
+    ok=!!curSub&&curSub!=='diary'&&e.touches.length===1&&!target.closest('input,[contenteditable=true],.dol,.dpanel,#pb,textarea,select,.chips,#pslide,#svG,#svTV .tvdyfs,#svTV .tvdyps,#svTV .tvfds,#svTV .tvlb');
+    if(ok){sx=t.clientX;sy=t.clientY}
+  },{passive:true});
+  sb.addEventListener('touchcancel',()=>{ok=false},{passive:true});
   sb.addEventListener('touchend',e=>{if(!ok)return;ok=false;if(/\bwm-(deco|kedit)\b/.test(document.body.className))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dx>80&&dx>Math.abs(dy)*1.6)closeSub()},{passive:true});
 })();
 /* 음악 (TV) */
