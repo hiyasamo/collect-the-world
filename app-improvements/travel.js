@@ -1009,12 +1009,22 @@ function bind(){const b=B();
     const addPhs=()=>{const o=day(),n=MAXDP-(o.ph||[]).length;if(n<=0){toast(T('사진은 하루 {n}장까지예요',{n:MAXDP}));return}
       pick(async L=>{let c=0;for(const fl of L.slice(0,n)){try{const id=await addTvPh(fl);const o=day();o.ph=(o.ph||[]).concat(id);if(!t.cph)t.cph=id;c++}catch(e){}}if(L.length>n)toast(T('사진은 하루 {n}장까지예요',{n:MAXDP}));else if(!c)toast(T('사진을 못 읽었어요'));diaryFlush();save();render()},true)};
     if($('tvdypa'))$('tvdypa').onclick=addPhs;if($('tvdbp'))$('tvdbp').onclick=addPhs;
-    b.querySelectorAll('[data-dph]').forEach(x=>x.onclick=async()=>{const id=x.dataset.dph,u=await getTvPh(id);if(!u)return;const o=document.createElement('div');o.className='tvlb tvdylb';o.setAttribute('role','dialog');o.setAttribute('aria-label',T('사진 크게 보기'));
-      o.innerHTML='<img alt=""><button type="button" class="x" aria-label="'+T('닫기')+'">✕</button><div class="tvdylbb"><button type="button" data-a="s">'+(t.cph===id?T('★ 대표 사진 빼기'):T('★ 대표 사진'))+'</button><button type="button" data-a="d">'+T('지우기')+'</button></div>';o.querySelector('img').src=u;
-      o.onclick=e=>{const a=e.target.closest&&e.target.closest('[data-a]');if(!a){if(e.target===o||e.target.closest('.x')||e.target.tagName==='IMG')o.remove();return}
-        if(a.dataset.a==='s'){if(t.cph===id)delete t.cph;else t.cph=id;save();o.remove();render()}
-        else arm(a,()=>{const d=day();d.ph=(d.ph||[]).filter(y=>y!==id);if(t.cph===id){delete t.cph;const n=tripPhs(t).find(y=>y!==id);if(n)t.cph=n}diaryFlush();dropPh(t,id);o.remove();render()},T('한 번 더 누르면 사진을 지워요'))};
-      (document.getElementById('svTV')||document.body).appendChild(o)});
+    /* 크게 보기: 옆으로 넘겨서 그 날 사진을 차례로 (2026-12-30 지희) — ‹ › 버튼도, 「2 / 4」 */
+    b.querySelectorAll('[data-dph]').forEach(x=>x.onclick=()=>{const L=()=>(day().ph||[]).slice(0,MAXDP);let i=Math.max(0,L().indexOf(x.dataset.dph)),dirty=false,seq=0;
+      const o=document.createElement('div');o.className='tvlb tvdylb';o.setAttribute('role','dialog');o.setAttribute('aria-label',T('사진 크게 보기'));
+      o.innerHTML='<img alt="" draggable="false"><button type="button" class="x" aria-label="'+T('닫기')+'">✕</button><button type="button" class="nv p" aria-label="'+T('이전')+'">‹</button><button type="button" class="nv n" aria-label="'+T('다음')+'">›</button><span class="cnt"></span><div class="tvdylbb"><button type="button" data-a="s"></button><button type="button" data-a="d">'+T('지우기')+'</button></div>';
+      const im=o.querySelector('img'),close=()=>{o.remove();document.removeEventListener('keydown',kd);if(dirty)render()};
+      const show=async k=>{const l=L();if(!l.length){close();return}i=(k+l.length)%l.length;const id=l[i],my=++seq;o.querySelector('[data-a="s"]').textContent=t.cph===id?T('★ 대표 사진 빼기'):T('★ 대표 사진');o.querySelector('.cnt').textContent=l.length>1?(i+1)+' / '+l.length:'';o.querySelectorAll('.nv').forEach(q=>q.hidden=l.length<2);const da=o.querySelector('[data-a="d"]');da.classList.remove('arm');da.textContent=T('지우기');const u=await getTvPh(id);if(my===seq&&u)im.src=u};
+      const kd=e=>{if(e.key==='ArrowLeft')show(i-1);else if(e.key==='ArrowRight')show(i+1);else if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
+      let sx=null,sy=0;im.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;im.style.transition='none'});
+      im.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>Math.abs(e.clientY-sy))im.style.transform='translateX('+dx+'px)'});
+      const sw=e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;im.style.transition='transform .18s';im.style.transform='';if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))show(dx<0?i+1:i-1)};
+      im.addEventListener('pointerup',sw);im.addEventListener('pointercancel',()=>{sx=null;im.style.transform=''});
+      o.onclick=e=>{const nv=e.target.closest&&e.target.closest('.nv');if(nv){show(nv.classList.contains('n')?i+1:i-1);return}const a=e.target.closest&&e.target.closest('[data-a]');if(!a){if(e.target===o||e.target.closest('.x'))close();return}
+        const id=L()[i];if(!id)return;
+        if(a.dataset.a==='s'){if(t.cph===id)delete t.cph;else t.cph=id;save();dirty=true;show(i)}
+        else arm(a,()=>{const d=day();d.ph=(d.ph||[]).filter(y=>y!==id);if(t.cph===id){delete t.cph;const n=tripPhs(t).find(y=>y!==id);if(n)t.cph=n}diaryFlush();dropPh(t,id);dirty=true;show(i)},T('한 번 더 누르면 사진을 지워요'))};
+      (document.getElementById('svTV')||document.body).appendChild(o);show(i)});
     b.querySelectorAll('[data-dfd]').forEach(x=>x.onclick=()=>{const it=foods(t).find(y=>y.key===x.dataset.dfd);if(!it)return;diaryFlush();go({v:'food',id:t.id,d:dayI,bk:1});edit={key:it.key,d:Object.assign({},it.f,{name:it.f.name||it.name,_ph0:it.f.ph})};render()});
     if($('tvdyfa'))$('tvdyfa').onclick=()=>{diaryFlush();go({v:'food',id:t.id,d:dayI,bk:1});edit={key:'',d:{st:0,date:k}};render();const i=$('tvfdm');if(i)i.focus()};
     if($('tvdyg'))$('tvdyg').onclick=()=>{const pl=(t.plan&&t.plan[k])||[];diaryFlush();if(!pl.length){go({v:'plan',id:t.id,d:dayI});return}V.gx=!V.gx;render()};
