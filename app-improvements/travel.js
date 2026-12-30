@@ -977,7 +977,9 @@ function bind(){const b=B();
     const spawnY=()=>{const st=$('tvdyk'),sb=document.querySelector('#sub .sbody');if(!st)return .4;const r=st.getBoundingClientRect(),vh=sb?sb.getBoundingClientRect():{top:0,bottom:innerHeight},bar=document.querySelector('#tvb .tvdybar'),bot=bar?Math.min(vh.bottom,bar.getBoundingClientRect().top):vh.bottom,mid=(Math.max(r.top,vh.top)+Math.min(r.bottom,bot))/2,u=r.width*220/300;return +Math.max(.1,Math.min(r.height/u-.1,(mid-r.top)/u)).toFixed(3)};
     if(V.dk&&V.dkp!=='pen')bindBoard(Object.assign({},pageF,{ctx:()=>({t:t.id,d:k}),max:MAXD,ws:.22,wf:.5,hint:'스티커를 고르거나 붙인 것을 톡 골라 끌어 옮겨요.',items,save:()=>{keep();diaryFlush()},redraw:rr,drop:id=>dropPh(t,id),spawnY}));
     if($('tvdkok'))$('tvdkok').onclick=()=>{keep();diaryFlush();V.dk=0;BD.sel=null;V.pal=0;V.dkp='';V.hs=null;render()};
-    const dk2=p=>{keep();diaryFlush();V.dkp=V.dkp===p?'':p;BD.sel=null;V.hs=null;render()};
+    const tipBot=()=>{const bar=document.querySelector('#tvb .tvdybar');return bar?innerHeight-bar.getBoundingClientRect().top:120},tipAlive=()=>V.v==='diary'&&V.dk&&V.dkp==='pen'&&!!document.querySelector('#tvb .tvdyst.pen');
+    const dk2=p=>{keep();diaryFlush();V.dkp=V.dkp===p?'':p;BD.sel=null;V.hs=null;render();if(window.CTWPenTip){if(V.dkp==='pen')CTWPenTip.open(tipBot(),tipAlive);else CTWPenTip.hide()}};
+    if(window.CTWPenTip&&CTWPenTip.on()){if(tipAlive())CTWPenTip.place(tipBot());else CTWPenTip.hide()}
     if($('tvdks'))$('tvdks').onclick=()=>dk2('st');if($('tvdkpen'))$('tvdkpen').onclick=()=>dk2('pen');if($('tvdkfold'))$('tvdkfold').onclick=()=>dk2('st');
     b.querySelectorAll('[data-mt]').forEach(x=>x.onclick=()=>{V.mt=x.dataset.mt;rr()});
     b.querySelectorAll('[data-mk]').forEach(x=>x.onclick=()=>{const L=items();if(L.length>=MAXD){toast(T('스티커는 {n}개까지 붙일 수 있어요',{n:MAXD}));return}const k=x.dataset.mk;let w=.12;try{if(window.ctwStickerMid)w=Math.max(.05,Math.min(.8,ctwStickerMid(k)/100))}catch(e){}
@@ -996,7 +998,7 @@ function bind(){const b=B();
         dr.h={a:a.slice(),b:hz?[Math.max(0,Math.min(100,q[0])),a[1]]:[a[0],Math.max(0,q[1])],c:V.pc|0,w:V.pw?1:0};const t2=document.createElement('div');t2.innerHTML=hlHtml(dr.h,-1);if(!pv.isConnected)ly.appendChild(pv);pv.setAttribute('style',t2.firstChild.getAttribute('style'))};
       const edge=()=>{cancelAnimationFrame(et);const step=()=>{if(!dr||!dr.e)return;const el=sbE();if(!el)return;const vr=el.getBoundingClientRect(),bar=document.querySelector('#tvb .tvdybar'),bot=bar?Math.min(vr.bottom,bar.getBoundingClientRect().top):vr.bottom,y=dr.e.clientY;let v=0;if(y>bot-34)v=Math.min(9,(y-(bot-34))/4+2);else if(y<vr.top+34)v=-Math.min(9,((vr.top+34)-y)/4+2);if(!v)return;const t0=el.scrollTop;el.scrollTop=t0+v;if(el.scrollTop!==t0){upd();et=requestAnimationFrame(step)}};et=requestAnimationFrame(step)};
       pst.addEventListener('pointerdown',e=>{const hi=e.target.closest&&e.target.closest('.tvhli');if(hi&&PT.size===0){V.hs=+hi.dataset.hl;rr();return}e.preventDefault();PT.set(e.pointerId,e.clientY);
-        if(PT.size>=2){dr=null;pv.remove();const el=sbE();sc={y:mid(),t:el?el.scrollTop:0};return}
+        if(PT.size>=2){dr=null;pv.remove();const el=sbE();sc={y:mid(),t:el?el.scrollTop:0};try{CTWPenTip.learned()}catch(_){}return}
         dr={id:e.pointerId,a:P(e),e:null,h:null};try{pst.setPointerCapture(e.pointerId)}catch(_){}});
       pst.addEventListener('pointermove',e=>{if(PT.has(e.pointerId)){PT.set(e.pointerId,e.clientY);if(sc&&PT.size>=2){e.preventDefault();const el=sbE();if(el)el.scrollTop=sc.t-(mid()-sc.y);return}}
         if(!dr||e.pointerId!==dr.id)return;e.preventDefault();dr.e={clientX:e.clientX,clientY:e.clientY};upd();edge()});

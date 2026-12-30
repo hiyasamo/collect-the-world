@@ -33,3 +33,11 @@ body.ctw-cal:not(.wm-kedit) .wpp-kbtn{display:none!important}
 .wpp-kbtn svg{width:22px;height:22px}
 .wpp-kbtn.on{background:#fff7cd!important;box-shadow:inset 0 0 0 1.5px #e6c85a!important}
 @media(max-width:380px){.wpp{gap:5px;padding:6px}.wpp-t{padding:0 8px;font-size:15px}.wpp-u{padding:0 6px}.wpp-c{width:28px;height:28px}}
+/* 형광펜 처음 말풍선 (2026-12-29) */
+.ctw-ptip{position:fixed;z-index:90;pointer-events:none;left:50%;transform:translateX(-50%);width:calc(100% - 48px);max-width:440px;box-sizing:border-box;background:#3f4a45;color:#fff;border-radius:16px;padding:14px 16px 12px;font:14.5px/1.55 -apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.2);animation:ctwPtip .25s ease-out}
+.ctw-ptip:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#3f4a45}
+.ctw-ptip .r{display:flex;gap:12px;align-items:center}
+.ctw-ptip svg{flex:0 0 44px;width:44px;height:44px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ctw-ptip p{margin:0}.ctw-ptip b{color:#ffe45c;font-weight:500}
+.ctw-ptip button{pointer-events:auto;display:block;margin:10px 0 0 auto;border:0;background:#fff;color:#3f4a45;border-radius:12px;padding:7px 16px;font:inherit;font-size:13px;cursor:pointer}
+@keyframes ctwPtip{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
