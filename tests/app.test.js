@@ -2545,6 +2545,9 @@ test('여행 일기: 사진 줄·크게 보기에서 옆으로 밀어도 뒤로 
   await page.evaluate(()=>{openSub('tv');CTWTravel.go({v:'diary',id:'tA',d:1})});await page.waitForSelector('.tvdyfs');
   const fb=await (await page.$('.tvdyfs')).boundingBox();await sw(fb.x+300,fb.y+30,-200);await sw(fb.x+60,fb.y+30,200);
   assert.equal(await page.evaluate(()=>CTWTravel.view().v),'diary','먹은 것 줄을 옆으로 밀었더니 뒤로 갔어요');
+  /* 꾸미기 중 스티커를 오른쪽으로 끌어도 뒤로 안 가요 */
+  await page.evaluate(()=>{const t=R.travel.trips[0];t.diary={'2027-04-12':{deco:[{id:'k1',m:Object.keys(MSK)[0],x:.2,y:.3,w:.15,r:0}]}};CTWTravel.go({v:'diary',id:'tA',d:1,pg:1})});await page.waitForSelector('.tvdyst.edit .tvsk');
+  {const kb=await (await page.$('.tvdyst .tvsk')).boundingBox();await sw(kb.x+kb.width/2,kb.y+kb.height/2,150)}assert.equal(await page.evaluate(()=>CTWTravel.view().v),'diary','스티커를 끌다가 뒤로 갔어요');await page.click('#tvdkok');
   const tb=await (await page.$('#tvds')).boundingBox();await sw(30,tb.y-60,200);assert.equal(await page.evaluate(()=>CTWTravel.view().v),'trip','다른 곳에서 옆으로 밀면 뒤로 가기는 그대로');
   noErr(errors);await ctx.close();
 });
