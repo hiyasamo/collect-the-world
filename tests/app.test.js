@@ -1290,9 +1290,10 @@ test('여행자 수첩 3단계: 캐리어 꾸미기(스티커·키링/네임택,
   await page.waitForFunction(()=>(R.travel.trips[0].diary['2027-04-12'].ph||[]).length===2,null,{timeout:8000});
   const [b1,b2]=await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].ph);assert.equal(await page.evaluate(()=>R.travel.trips[0].cph),b1);
   assert.match(await page.textContent('#tvdyp'),/2 \/ 10/);
-  await page.click('[data-dph="'+b2+'"]');await page.click('.tvdylb [data-a="s"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].cph),b2,'★ 대표 사진이 안 바뀌어요');
-  await page.click('[data-dph="'+b2+'"]');await page.click('.tvdylb [data-a="s"]');assert.equal(await page.evaluate(()=>R.travel.trips[0].cph),undefined,'★ 대표 사진 빼기가 안 돼요');
-  await page.click('[data-dph="'+b2+'"]');await page.click('.tvdylb [data-a="d"]');await page.click('.tvdylb [data-a="d"]');await page.waitForTimeout(300);
+  /* 2026-12-30: 크게 보기에서 옆으로 넘기기 · ‹ › · 「1 / 2」 */await page.click('[data-dph="'+b1+'"]');assert.equal(await page.textContent('.tvdylb .cnt'),'1 / 2');{const bb=await (await page.$('.tvdylb img')).boundingBox();await page.mouse.move(bb.x+bb.width*.8,bb.y+bb.height/2);await page.mouse.down();await page.mouse.move(bb.x+bb.width*.1,bb.y+bb.height/2,{steps:6});await page.mouse.up()}assert.equal(await page.textContent('.tvdylb .cnt'),'2 / 2','옆으로 넘기기가 안 돼요');await page.click('.tvdylb .nv.p');assert.equal(await page.textContent('.tvdylb .cnt'),'1 / 2');await page.click('.tvdylb .x');
+  await page.click('[data-dph="'+b2+'"]');await page.click('.tvdylb [data-a="s"]');await page.click('.tvdylb .x');assert.equal(await page.evaluate(()=>R.travel.trips[0].cph),b2,'★ 대표 사진이 안 바뀌어요');
+  await page.click('[data-dph="'+b2+'"]');await page.click('.tvdylb [data-a="s"]');await page.click('.tvdylb .x');assert.equal(await page.evaluate(()=>R.travel.trips[0].cph),undefined,'★ 대표 사진 빼기가 안 돼요');
+  await page.click('[data-dph="'+b2+'"]');await page.click('.tvdylb [data-a="d"]');await page.click('.tvdylb [data-a="d"]');await page.waitForTimeout(300);await page.click('.tvdylb .x');await page.waitForTimeout(200);
   assert.equal(await page.evaluate(k=>idbGet('tv_'+k).then(v=>v==null),b2),true,'지운 사진이 남아요');assert.deepEqual(await page.evaluate(()=>R.travel.trips[0].diary['2027-04-12'].ph),[b1]);
   /* 아래 바: 날짜 고르기 · 완료 */
   await page.click('#tvdbd');await page.click('.tvdyds [data-i="1"]');assert.equal(await page.evaluate(()=>CTWTravel.view().d),1);await page.click('#tvdbd');await page.click('.tvdyds [data-i="0"]');
